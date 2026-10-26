@@ -14,7 +14,6 @@
 \usepackage{url}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
-\urldef{\mailsa}\path|author-one@example.org|   % TODO: anonymous contact
 \newcommand{\best}[1]{\textbf{#1}}
 
 \title{Ask the Regulations: A Type-Stratified Study of Hybrid Retrieval
@@ -37,7 +36,7 @@ fall into sharply different types, and every answer must be traceable to
 authoritative text. We study this regime on a registered corpus of 27
 assets---20 public marine-dumping regulatory documents from the national
 environmental authority plus 7 operational assets. We first construct a domain ontology (100 nodes, 200 relations) in
-which every LLM-extracted node and relation must cite its supporting passage,
+which every extracted node and relation must cite its supporting passage,
 and we audit the evidence chain with deterministic string verification: 96\% of
 node names and 85\% of relations are fully traceable to the cited source text,
 and 89.9\% of citations verify verbatim. Second, we build a 306-question
@@ -179,7 +178,8 @@ construct knowledge graphs~\cite{zhu2024llmkg,pan2024roadmap}, but extraction
 hallucination is a documented failure mode~\cite{hallucination-survey}. Our
 audit is a deterministic, model-free check that every extracted fact carries a
 verbatim-verifiable citation---related in spirit to grounding checks for
-RAG~\cite{rag-survey} but applied to ontology construction, where the unit of
+RAG~\cite{lewis-rag,rag-survey} but applied to ontology construction, where
+the unit of
 verification is a triple plus its cited evidence.
 
 \paragraph{Abstention in retrieval and RAG.} Calibration and knowing-when-not-
@@ -361,7 +361,8 @@ paired Wilcoxon signed-rank tests over per-question reciprocal rank, with
 Holm correction within families (Sect.~\ref{sec:route}).
 
 \paragraph{Implementation details.} The harness is pure Python. BGE-M3
-embeddings and BGE-Reranker-V2-M3 relevance scores are obtained from a
+embeddings~\cite{bge-m3} and BGE-Reranker-V2-M3 relevance scores are obtained
+from a
 managed inference endpoint and cached, so every number regenerates from the
 frozen artifact without further model calls; the lexical+graph baseline is
 the production service queried over HTTP on the same machine. All model calls are cached;
@@ -705,7 +706,7 @@ Guu, K., Lee, K., Tung, Z., Pasupat, P., Chang, M.: REALM: Retrieval-augmented
 language model pre-training. In: Proc.\ ICML (2020)
 
 \bibitem{rrf}
-Cormack, G.V., Clarke, C.L.A., Buettcher, S.: Reciprocal rank fusion
+Cormack, G.V., Clarke, C.L.A., B{\"u}ttcher, S.: Reciprocal rank fusion
 outperforms Condorcet and individual rank learning methods. In: Proc.\ SIGIR
 (2009)
 
@@ -755,7 +756,7 @@ retrieve, generate, and critique through self-reflection. In: Proc.\ ICLR
 (2024)
 
 \bibitem{bge-m3}
-Chen, J., Xiao, S., Zhang, P., Luo, Y., Lian, D., Liu, Z.: BGE M3-embedding:
+Chen, J., Xiao, S., Zhang, P., Luo, Y., Lian, D., Liu, Z.: M3-Embedding:
 Multi-lingual, multi-functionality, multi-granularity text embeddings through
 self-knowledge distillation. In: Proc.\ Findings of ACL (2024)
 
@@ -769,13 +770,13 @@ Learning to adapt retrieval-augmented large language models through
 question complexity. In: Proc.\ NAACL (2024)
 
 \bibitem{selfroute}
-Li, M., et al.: Retrieval augmented generation or long-context LLMs? A
-comprehensive study and hybrid approach. In: Proc.\ EMNLP (Industry Track)
-(2024)
+Li, Z., Li, C., Zhang, M., Mei, Q., Bendersky, M.: Retrieval augmented
+generation or long-context LLMs? A comprehensive study and hybrid approach.
+In: Proc.\ EMNLP (Industry Track) (2024)
 
 \bibitem{lightrag}
-Guo, Z., et al.: LightRAG: Simple and fast retrieval-augmented generation.
-In: Proc.\ Findings of EMNLP (2025)
+Guo, Z., Xia, L., Yu, Y., Ao, T., Huang, C.: LightRAG: Simple and fast
+retrieval-augmented generation. In: Proc.\ Findings of EMNLP (2025)
 
 \bibitem{hipporag2}
 Guti{\'e}rrez, B.J., et al.: From RAG to memory: Non-parametric continual
