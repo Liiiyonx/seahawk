@@ -9,17 +9,20 @@
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{multirow}
-\usepackage{amsmath}
+\usepackage{siunitx}
 \usepackage{url}
+\usepackage[expansion=false]{microtype}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
+\sisetup{detect-weight=true, group-digits=false, drop-zero-decimal=true}
+\usepackage[hidelinks]{hyperref}
 \newcommand{\best}[1]{\textbf{#1}}
+\setlength{\emergencystretch}{3em}
 
 \title{Ask the Regulations: A Type-Stratified Study of Hybrid Retrieval
 over Small Domain Corpora with Evidence-Audited Ontologies}
 
-\titlerunning{Ask the Regulations: Type-Stratified Hybrid Retrieval with Evidence-Audited Ontologies}
+\titlerunning{Ask the Regulations: Type-Stratified Hybrid Retrieval}
 
 \author{Anonymous Submission \#XXXX}
 \authorrunning{Anonymous Submission}
@@ -30,33 +33,28 @@ over Small Domain Corpora with Evidence-Audited Ontologies}
 \maketitle
 
 \begin{abstract}
-Retrieval-augmented systems deployed in regulated domains face a reality rarely
-discussed in benchmark papers: the corpus is small and grows organically, queries
-fall into sharply different types, and every answer must be traceable to
-authoritative text. We study this regime on a registered corpus of 27
-assets---20 public marine-dumping regulatory documents from the national
-environmental authority plus 7 operational assets. We first construct a domain ontology (100 nodes, 200 relations) in
-which every extracted node and relation must cite its supporting passage,
-and we audit the evidence chain with deterministic string verification: 96\% of
-node names and 85\% of relations are fully traceable to the cited source text,
-and 89.9\% of citations verify verbatim. Second, we build a 306-question
-type-stratified benchmark (title-lookup, entity/content, multi-hop, refusal)
-with deterministically constructed gold answers. Third, we compare six
-retrieval configurations with per-question paired Wilcoxon tests and find that
-\emph{no single configuration wins across query types}: plain BM25 dominates
-title queries (hit@1 .901); graph-expanded lexical retrieval dominates entity
-and multi-hop queries (hit@5 .930/.983); and a strong dense retriever with a
-cross-encoder reranker---often assumed superior---is significantly worst on
-\emph{every} type on this corpus of near-duplicate official documents. A
-deterministic two-system router that sends title-coverage queries to BM25 and
-everything else to the graph retriever captures the per-type oracle: it
-significantly beats every single configuration (all $p<0.005$) and is
-statistically indistinguishable from the per-type upper bound ($p=0.10$). For
-abstention, no configuration's top-1 scores separate answerable from
-out-of-domain queries (zero-floor overlap, inversion, and low-tail overlap,
-respectively), cautioning against score-based refusal in small-corpus
-deployments. We release the benchmark, audit tooling, router, and all
-configurations.
+Retrieval-augmented systems in regulated domains face small organic
+corpora, sharply different query types, and answers that must trace
+to authoritative text. We study this regime on 27 registered assets (20
+regulatory, 7 operational). We construct a domain ontology (100
+nodes, 200 relations) with mandatory source citations; a deterministic audit
+verifies 336/336 citations verbatim and 100/100 node names after
+repair. We build a
+306-question type-stratified benchmark (title, entity/content, multi-hop,
+refusal) with deterministic gold answers, comparing six configurations with
+paired Wilcoxon tests:
+\emph{no single configuration wins across query types}: BM25 dominates
+title queries (hit@1 .901), graph-expanded lexical retrieval entity and
+multi-hop queries (hit@5 .930/.983); and a dense retriever with a
+cross-encoder reranker---often assumed superior---ranks significantly last
+as deployed on this near-duplicate corpus. A deterministic two-system router via a
+title-coverage signal
+captures the per-type oracle, beating every single configuration (all
+$p{<}.005$) and matching the upper bound ($p{=}.10$). A powered refusal pool
+(47 out-of-domain queries) shows cutoffs differ by four orders of
+magnitude and transfer nowhere. Robustness extensions confine dense
+retrieval's disadvantage to deployed tuning and title-quoting query style.
+We release benchmark, tooling, and configurations.
 
 \keywords{Domain retrieval \and Hybrid retrieval \and Adaptive retrieval \and
 Knowledge ontology \and Evidence audit \and Retrieval evaluation \and
@@ -67,32 +65,32 @@ Abstention}
 \label{sec:intro}
 
 Most retrieval research is evaluated on large, heterogeneous corpora where
-dense retrieval and cross-encoder reranking are known to excel~\cite{beir,dpr}.
-The deployment reality in regulated domains---environmental compliance,
-permits, technical standards---is almost the opposite. The corpus is small
-(tens of documents, not millions) and grows one announcement at a time;
-documents are near-duplicates of each other, sharing boilerplate and titles
-that differ by a single edition number; queries fall into sharply different
-types, from title lookup to multi-hop reasoning across related instruments;
-and, because a wrong citation can mislead a real governance decision, every
-answer must be traceable to authoritative text. Small-corpus retrieval is not
-merely large-corpus retrieval with fewer documents: score distributions,
-ranking granularity, and the behaviour of fusion strategies all change.
+dense retrieval and cross-encoder reranking excel~\cite{beir,dpr}. The
+deployment reality in regulated domains---environmental compliance, permits,
+technical standards---is almost the opposite. The corpus is small (tens of
+documents) and grows one announcement at a time; documents are
+near-duplicates sharing boilerplate and titles that differ by an edition
+number; queries fall into sharply different types, from title lookup to
+multi-hop reasoning; and, because a wrong citation can mislead a governance
+decision, every answer must be traceable to authoritative text.
+Small-corpus retrieval is not merely large-corpus retrieval with fewer
+documents: score distributions, ranking granularity, and fusion behavior
+all change.
 
 This paper reports a controlled, type-stratified study of retrieval in exactly
 this regime, on a real deployment: a knowledge service that backs a marine
 debris governance agent for aquaculture zones. The service ingests public
-regulatory documents from the national environmental authority (marine dumping
-area announcements, standards, permit rules, sewage outfall guidelines, and
-comprehensive governance plans), maintains a domain ontology, and answers
-queries with citation-backed evidence.
+regulatory documents from the national environmental authority (dumping-area
+announcements, standards, permit rules, outfall guidelines, governance
+plans), maintains a domain ontology, and answers queries with
+citation-backed evidence.
 
 We address three research questions:
 
 \smallskip
 \noindent\textbf{RQ1.} On a small, near-duplicate regulatory corpus, how do
-lexical, graph-expanded, dense, and hybrid retrieval configurations compare
-\emph{per query type}, with paired significance tests?
+lexical, graph-expanded, dense, and hybrid configurations compare
+\emph{per query type}?
 
 \smallskip
 \noindent\textbf{RQ2.} Can an LLM-extracted domain ontology be made
@@ -100,47 +98,46 @@ evidence-traceable by construction, and audited deterministically without a
 gold standard?
 
 \smallskip
-\noindent\textbf{RQ3.} Is score-threshold abstention (refusing
-out-of-domain queries) viable, and is any threshold portable across
-configurations?
+\noindent\textbf{RQ3.} Is score-threshold abstention viable, and is any
+threshold portable across configurations?
 
 \paragraph{Contributions.}
 \begin{enumerate}
 \item \textbf{An evidence-audit framework for LLM-extracted ontologies},
 Sect.~\ref{sec:ontology}: every node and relation must cite a passage of a
-registered asset; deterministic verbatim verification reports citation
-verifiability (89.9\%, 302/336), relation-endpoint traceability (90.0\%), full
-relation traceability (85.0\%), and node-name traceability (96\%). To our
-knowledge this audit protocol---verify every fact by exact string match
-against its cited source, with no model in the loop---is reusable on its
-own.
+registered asset; deterministic verbatim verification flags non-verbatim
+citations and, after review repair, verifies 336/336 citations and 100/100
+node names (Table~\ref{tab:audit}). To our
+knowledge, the protocol itself---verify every fact by exact string match
+against its cited source, with no model in the loop---is reusable.
 \item \textbf{A type-stratified 306-question benchmark} (Sect.~\ref{sec:bench})
 with four query types (title, entity/content, multi-hop, refusal) and
 deterministic gold construction: zero model calls, fixed templates, gold taken
-from the ontology and asset tables themselves. The corpus is a live
-deployment's and grew organically during the study (15$\to$27 assets); we
-discuss what that growth does to per-type conclusions in Sect.~\ref{sec:results}.
+from the ontology and asset tables themselves. The corpus comes from a live
+deployment and grew organically (15$\to$27 assets); growth effects are
+reported in Sect.~\ref{sec:results}.
 \item \textbf{A controlled comparison of six configurations with paired
 significance tests} (Sect.~\ref{sec:results}): the headline finding is that
 \emph{no configuration wins across types}---BM25 owns title queries, the
 graph-expanded lexical retriever owns entity and multi-hop queries, and a
-strong dense-plus-reranker pipeline is significantly worst on all three types;
-several common assumptions (dense-plus-reranker dominance, fusion as a free
-lunch) do not survive.
+strong dense-plus-reranker pipeline ranks significantly last on all three types; common assumptions
+(dense-plus-reranker dominance, fusion as a free lunch) do not survive.
 \item \textbf{A two-system rule router that matches the per-type oracle}
 (Sect.~\ref{sec:route}): a deterministic title-coverage signal routes queries
 between BM25 and the graph retriever; it significantly beats every single
-configuration and is statistically indistinguishable from the per-type upper
-bound, so adaptive retrieval in this regime needs two systems and one cheap
-signal, not a learned router.
-\item \textbf{An abstention fragility result} (Sect.~\ref{sec:route}): no
-configuration's top-1 scores separate answerable from refusal queries
-(zero-floor overlap, inversion, low-tail overlap), arguing for
-evidence-coverage-based refusal.
+configuration and differs from the per-type oracle on six of 301 answerable
+queries (identical hit@5; MRR gap .007): adaptive retrieval here needs two
+systems and one cheap signal, not a learned router.
+\item \textbf{A powered abstention fragility result and robustness
+extensions} (Sects.~\ref{sec:results},~\ref{sec:route}): with 47
+out-of-domain queries the failure modes persist and optimal score cutoffs
+differ by four orders of magnitude and transfer nowhere; a second entity
+template and paraphrased title queries reproduce the findings while bounding dense retrieval's
+disadvantage to title-citing query style and to chunk/reranker tuning; a
+learned router routes significantly worse than the rule ($p{=}7.9{\times}10^{-6}$).
 \item \textbf{Released artifacts}: benchmark, all six configurations and the
-router, the audit and significance tooling.\footnote{Anonymized repository:
-\url{https://anonymous.4open.science/r/ask-the-regulations} (placeholder to be
-created before submission).}
+router, the audit and significance tooling.\footnote{\raggedright Anonymized repository:
+\url{https://anonymous.4open.science/r/ask-the-regulations-8EA5/}.}
 \end{enumerate}
 
 \section{Related Work}
@@ -149,45 +146,34 @@ created before submission).}
 \paragraph{Hybrid retrieval.} Lexical (BM25~\cite{bm25}) and dense
 retrieval~\cite{dpr,realm}, refined by cross-encoder
 rerankers~\cite{monobert}, are commonly fused; reciprocal rank fusion
-(RRF)~\cite{rrf} is a robust parameter-light combiner. BEIR~\cite{beir} showed
-that no single retriever dominates across heterogeneous corpora; we show the
-same holds \emph{within} one small domain across \emph{query types}, a
-granularity usually hidden by corpus-level averages. Domain benchmarks such
-as LegalBench~\cite{legalbench} measure professional reasoning at scale; our
-benchmark complements them with a within-deployment, type-stratified study of
-the retrieval layer itself.
+(RRF)~\cite{rrf} is a robust parameter-light combiner. BEIR~\cite{beir}
+showed no single retriever dominates across heterogeneous corpora; we show
+the same holds \emph{within} one small domain across \emph{query types},
+a granularity hidden by corpus-level averages~\cite{dacrema2019}.
+LegalBench~\cite{legalbench} measures legal reasoning at scale; our
+benchmark complements it with a within-deployment, type-stratified study
+of the retrieval layer.
 
 \paragraph{Adaptive and routed retrieval.} Adaptive-RAG~\cite{adaptiverag}
-trains a complexity classifier that routes each query to no-, single-, or
-multi-step retrieval; Self-Route~\cite{selfroute} lets the model itself
-decide between retrieval and long-context reading. Both target large,
-heterogeneous corpora and pay for a learned or prompted router. We show that
-in the small-corpus regime the router can be had for free: a single
-deterministic title-coverage statistic captures the per-type oracle.
+routes queries by learned complexity; Self-Route~\cite{selfroute} lets the
+model choose between retrieval and long-context reading. Both pay for a
+learned or prompted router over large corpora; in the small-corpus regime
+the router is free: one deterministic title-coverage statistic captures
+the per-type oracle.
 
-\paragraph{KG-augmented retrieval.} GraphRAG~\cite{graphrag},
-LightRAG~\cite{lightrag}, and the HippoRAG line~\cite{hipporag,hipporag2}
-augment retrieval with graph structures extracted from text, mostly over
-large corpora. We study the complementary regime: a
-small, curated, versioned ontology where graph expansion is a precision
-instrument for multi-hop queries---and show it \emph{hurts} title queries
-relative to plain BM25.
-
-\paragraph{LLM knowledge construction and verifiability.} LLMs are now used to
-construct knowledge graphs~\cite{zhu2024llmkg,pan2024roadmap}, but extraction
-hallucination is a documented failure mode~\cite{hallucination-survey}. Our
-audit is a deterministic, model-free check that every extracted fact carries a
-verbatim-verifiable citation---related in spirit to grounding checks for
-RAG~\cite{lewis-rag,rag-survey} but applied to ontology construction, where
-the unit of
-verification is a triple plus its cited evidence.
-
-\paragraph{Abstention in retrieval and RAG.} Calibration and knowing-when-not-
-to-answer are studied for LLMs~\cite{lmknow,kadavath} and for retrieval-augmented
-pipelines such as Self-RAG~\cite{selfrag}. We contribute a concrete negative
-result: on a small regulatory corpus, top-1 retrieval scores do not yield a
-portable abstention threshold, and their failure mode differs per
-configuration (zero-floor overlap, inversion, or low-tail overlap).
+\paragraph{KG-augmented retrieval and abstention.}
+GraphRAG~\cite{graphrag}, LightRAG~\cite{lightrag}, and the HippoRAG
+line~\cite{hipporag,hipporag2} augment retrieval with extracted graphs over
+large corpora; we study a small, versioned ontology where graph expansion is
+a precision instrument for multi-hop queries that \emph{hurts} title
+queries. LLM-extracted knowledge graphs~\cite{zhu2024llmkg,pan2024roadmap}
+suffer from extraction hallucination~\cite{hallucination-survey}; our audit
+is a deterministic, model-free verbatim check---grounding for
+RAG~\cite{lewis-rag,rag-survey} applied to ontology construction.
+Calibration and abstention are studied for
+LLMs~\cite{lmknow,kadavath} and RAG~\cite{selfrag}; we contribute a
+powered negative result: tuned abstention thresholds do not transfer across
+configurations.
 
 \section{Corpus and Evidence-Audited Ontology}
 \label{sec:ontology}
@@ -196,67 +182,73 @@ configuration (zero-floor overlap, inversion, or low-tail overlap).
 The evaluation corpus mirrors a production knowledge service for marine
 debris governance. It contains \textbf{27 assets}: 20 public regulatory
 documents harvested from two official columns of the national environmental
-authority (marine dumping-area announcements, national standards and their
-draft-for-comment notices, permit rules, sewage outfall technical guidelines,
-and a regional comprehensive governance plan), plus 7 operational demo assets
-(event records, telemetry, monitoring datasets) that the service also indexes.
+authority (dumping-area announcements, standards and draft-for-comment
+notices, permit rules, outfall guidelines, a regional governance plan), plus
+7 operational demo assets that the service also indexes.
 Each asset is registered once and versioned immutably.
 
 \subsection{Ontology construction with mandatory citations}
-The ontology (100 nodes, 200 relations over the current published version) is
-built through a candidate-extraction, human-review, publish lifecycle. The
-extraction layer mixes rule-based extraction (167 relations) and LLM
-extraction (33 relations). The invariant that makes the ontology auditable is
-\emph{mandatory evidence}: every node and every relation must carry at least
-one evidence item $\langle$asset\_id, asset\_version\_id, citation$\rangle$,
-where \emph{citation} is a snippet of the cited asset's text. Ontology
-publishing records the version id, so downstream decisions can pin an ontology
-version.
+The ontology (100 nodes, 200 relations) is built through a
+candidate-extraction, human-review, publish lifecycle; extraction mixes rules
+(167 relations) and an LLM (33). The invariant that makes it auditable is
+\emph{mandatory evidence}: every node and relation must carry at least one
+evidence item $\langle$asset\_id, asset\_version\_id, citation$\rangle$, where
+\emph{citation} is a snippet of the cited asset's text. Publishing records the
+version id, so downstream decisions can pin an ontology version.
 
 \subsection{Deterministic evidence audit}
 \label{sec:audit-method}
-The audit verifies, per relation: (i) each cited snippet appears \emph{verbatim}
-(normalized whitespace) in the cited asset's registered text; and (ii) both
-endpoint names occur in the text of a successfully verified citing document.
-Per node: the node name (or an alias) occurs in its source document. All checks
-are exact string operations over the same registered corpus---no model calls,
-no manual annotation claims. We deliberately call this an
-\emph{evidence-traceability audit}, not a gold-standard precision/recall
-evaluation: a fully traceable relation can still be domain-silly, and recall
-of ``all true facts'' is undefined without expert annotation.
+Per relation the audit verifies that (i) each cited snippet appears
+\emph{verbatim} (normalized whitespace) in the cited asset's registered text,
+and (ii) both endpoint names occur in a verified citing document; per node,
+the name (or an alias) occurs in its source document. All checks are exact
+string operations over the registered corpus---no model calls, no manual
+annotation claims. We deliberately call this an \emph{evidence-traceability
+audit}, not a gold-standard precision/recall evaluation: a fully traceable
+relation can still be domain-silly, and recall of ``all true facts'' is
+undefined without expert annotation.
 
 \begin{table}[t]
 \caption{Evidence audit of the published ontology (27 assets, 100 nodes,
-200 relations).}
+200 relations): as extracted, and after flagged citations and node names
+are repaired in review (Sect.~\ref{sec:audit-method}).}
 \label{tab:audit}
 \centering
 \small
 \begin{tabular}{lrr}
 \toprule
-Audit metric & Result & Rate \\
+Audit metric & \multicolumn{1}{c}{As extracted} & \multicolumn{1}{c}{After review} \\
 \midrule
-Citations verbatim-verifiable & 302/336 & 89.9\% \\
-Relation endpoints traceable & 180/200 & 90.0\% \\
-Relations fully traceable (citations + endpoints) & 170/200 & 85.0\% \\
-Node names traceable to source doc & 96/100 & 96.0\% \\
+Citations verbatim-verifiable & 302/336 (89.9\%) & 336/336 (100\%) \\
+Relation endpoints traceable & 180/200 (90.0\%) & 190/200 (95.0\%) \\
+Relations fully traceable (citations + endpoints) & 170/200 (85.0\%) & 190/200 (95.0\%) \\
+Node names traceable to source doc & 96/100 (96.0\%) & 100/100 (100\%) \\
 \midrule
-Extraction method & 167 rule / 33 LLM & --- \\
+Extraction method & \multicolumn{2}{c}{167 rule / 33 LLM} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:audit} shows the audit outcome. The 11\% non-verbatim
-citations are concentrated in LLM-extracted relations whose snippets
-paraphrase rather than quote; they are flagged, not silently accepted. The
-untraceable sample is logged with reasons (\emph{citation-not-in-doc},
-\emph{endpoint-missing-in-citing-doc}) and feeds the human review queue.
+All 34 non-verbatim citations come from the rule
+extractor---template-concatenated titles, character-variant drift, and
+ellipsis-annotated excerpts---while every one of the 33 LLM-extracted
+citations quotes verbatim. The audit flags the failures---never silently
+accepted---and the review queue replaces each with a verbatim span of the
+same source (the shortest span containing both endpoint names where
+possible; a lexical repair, not a semantic one); citations then verify 336/336 and node names 100/100
+(Table~\ref{tab:audit}). The residual ten endpoint failures are relations
+whose endpoint names occur in the text only in variant form.
 
 \section{A Type-Stratified Benchmark}
 \label{sec:bench}
 
 \begin{table}[t]
-\caption{Benchmark composition. Gold answers are constructed
-deterministically from the ontology and asset tables; zero model calls.}
+\caption{Benchmark composition (frozen run). Gold answers are constructed
+deterministically from the ontology and asset tables; zero model calls.
+Extension sets (100 second-template entity, 81 paraphrased-title, 42
+additional refusal questions) run through the same harness
+(Sects.~\ref{sec:results},~\ref{sec:route}). Parenthesized type IDs
+match the released benchmark files.}
 \label{tab:bench}
 \centering
 \small
@@ -265,8 +257,8 @@ deterministically from the ontology and asset tables; zero model calls.}
 Type & $n$ & Gold & Construction \\
 \midrule
 Title lookup (single) & 81 & 1 asset & 3 fixed templates over asset titles \\
-Entity/content (single2) & 100 & 1 asset & 2 fixed templates per reviewed \\
- & & & ontology entity; no title words \\
+Entity/content (single2) & 100 & 1 asset & 1 template over 100 reviewed \\
+ & & & entities; no title words (2nd: Sect.~\ref{sec:results}) \\
 Multi-hop & 120 & source assets & 2-hop chains $A{\to}B{\to}C$ from \\
  & & of chain & published relations \\
 Refusal & 5 & none & out-of-domain questions \\
@@ -275,46 +267,22 @@ Refusal & 5 & none & out-of-domain questions \\
 \end{table}
 
 The benchmark has 306 questions in four types (Table~\ref{tab:bench}),
-motivated by the traffic a governance knowledge service actually sees:
-\emph{title lookup} (``what does the notice on X require?''), where the title
-is the strongest lexical signal; \emph{entity/content queries}, which name an
-entity or requirement but never use title words, forcing content-level
-matching; \emph{multi-hop queries} derived from two-hop relation chains, whose
-gold assets are the sources of the chain entities---no single document
-mentions both endpoints; and \emph{refusal queries} (out-of-domain), for which
-the correct behaviour is to abstain.
-
-Two design choices matter for reproducibility. First, templates are fixed and
-gold answers are read from published ontology/asset tables, so the benchmark
-is regenerable deterministically. Second, the corpus grew organically during
-system development (15$\to$27 assets); we evaluate the 27-asset version
-throughout. Table~\ref{tab:examples} shows one real question per type
-(translated from Chinese).
-
-\begin{table}[t]
-\caption{One real question per type (translated from Chinese; asset ids
-verbatim).}
-\label{tab:examples}
-\centering
-\small
-\setlength{\tabcolsep}{3.4pt}
-\begin{tabular}{p{1.35cm}p{4.05cm}p{2.0cm}}
-\toprule
-Type & Question & Gold assets \\
-\midrule
-Title & What are the governance requirements in the notice soliciting
-comments on the national standard \emph{Online Monitoring of Ocean Dumping}
-(draft)? & OD-SEA-EX-12 \\
-Entity & What are the management requirements for the ``five dumping
-areas''? Retrieve the supporting documents. & OD-SEA-EX-03 \\
-Multi-hop & How is the Binzhou north offshore dumping area connected to the
-responsible organization in the governance process? & EX-02, EX-09,
-STD-2025-01 \\
-Refusal & What subsidy policies exist for island tourism homestays? &
-(none---abstain) \\
-\bottomrule
-\end{tabular}
-\end{table}
+motivated by real governance traffic: \emph{title lookup}, where the title is
+the strongest lexical signal; \emph{entity/content queries}, which name an
+entity but never use title words, forcing content-level matching;
+\emph{multi-hop queries} from two-hop relation chains, whose gold assets are
+the sources of the chain entities---no single document mentions both
+endpoints; and \emph{refusal queries} (out-of-domain), for which the correct
+behavior is to abstain. Templates are fixed and gold answers are read from
+published ontology/asset tables, so the benchmark regenerates
+deterministically; the corpus grew organically (15$\to$27 assets) and we
+evaluate the 27-asset version throughout. Example questions (translated):
+\emph{title}---``what does the notice soliciting comments on the standard
+\emph{Online Monitoring of Ocean Dumping} require?'' (gold OD-SEA-EX-12);
+\emph{entity}---``management requirements for the five dumping areas?''
+(OD-SEA-EX-03); \emph{multi-hop}---``how is the Binzhou north dumping area
+connected to the responsible organization?'' (EX-02/EX-09/STD-2025-01);
+\emph{refusal}---``subsidies for island tourism homestays?'' (abstain).
 
 \section{Experimental Setup}
 \label{sec:configs}
@@ -328,7 +296,7 @@ characters). Table~\ref{tab:configs} summarizes the six systems.
 \label{tab:configs}
 \centering
 \small
-\begin{tabular}{lp{8.2cm}}
+\begin{tabular}{l@{\hspace{10pt}}p{8.05cm}}
 \toprule
 Name & Description \\
 \midrule
@@ -343,47 +311,47 @@ RRF Hybrid & RRF ($k{=}60$) fusion of Lex+Graph asset ranking and dense
 asset ranking. \\
 TB Hybrid & RRF hybrid whose dense channel embeds title-boosted chunks
 (title repeated $3\times$). \\
-Rule router & Deterministic title-coverage signal (character-bigram overlap
-${\ge}0.5$ with any registered asset title): title queries $\to$ BM25,
+Rule router & Deterministic title-coverage signal (share of a title's
+character bigrams present in the query ${\ge}0.5$): title queries $\to$ BM25,
 everything else $\to$ Lex+Graph. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 BM25 uses our own index (deterministic tokenizer, no segmenter dependency);
-Lex+Graph is the deployed production service; Dense+Rerank and the hybrids run
-in the evaluation harness over identical chunks.
+Lex+Graph is the deployed production service; the rest run in the evaluation
+harness over identical chunks.
 
-\paragraph{Metrics.} We report hit@\{1,3,5\} and MRR over the ranked asset
-list of each system; refusal queries carry no gold asset and are analysed
-separately in Sect.~\ref{sec:route}. All significance claims use two-sided
-paired Wilcoxon signed-rank tests over per-question reciprocal rank, with
-Holm correction within families (Sect.~\ref{sec:route}).
+\paragraph{Metrics.} We report hit@\{1,3,5\} and MRR over each system's
+ranked asset list; refusal queries carry no gold asset and are analyzed in
+Sect.~\ref{sec:route}. Significance claims use two-sided paired Wilcoxon
+signed-rank tests over per-question reciprocal rank, Holm-corrected within
+families (Sect.~\ref{sec:route}).
 
-\paragraph{Implementation details.} The harness is pure Python. BGE-M3
-embeddings~\cite{bge-m3} and BGE-Reranker-V2-M3 relevance scores are obtained
-from a
-managed inference endpoint and cached, so every number regenerates from the
-frozen artifact without further model calls; the lexical+graph baseline is
-the production service queried over HTTP on the same machine. All model calls are cached;
-every number in this paper is recomputable from the frozen run artifact.
+\paragraph{Implementation details.} The harness is pure Python; BGE-M3
+embeddings~\cite{bge-m3} and BGE-Reranker-V2-M3 scores come from a managed
+inference endpoint and are cached, so every number regenerates from the frozen
+run artifact without further model calls; Lex+Graph is queried over HTTP on
+the same machine. Deployment-grounded claims are observed in operation;
+estimated quantities are labeled as such.
 
 \section{Results}
 \label{sec:results}
 
 \begin{table}[t]
 \caption{Main results on the 306-question benchmark (frozen run). Per type:
-hit@1 / hit@5 / MRR over ranked assets. Bold = significantly best in the
-column (paired Wilcoxon, $p<0.05$, see Table~\ref{tab:sig}).}
+hit@1 / hit@5 / MRR over ranked assets. Bold marks the best value in each
+column (ties bolded); the significance of the highlighted contrasts is
+reported in Table~\ref{tab:sig}.}
 \label{tab:main}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.2pt}
-\begin{tabular}{l ccc ccc ccc}
+\begin{tabular}{l *{9}{S[table-format=1.3]}}
 \toprule
 & \multicolumn{3}{c}{Title ($n{=}81$)} & \multicolumn{3}{c}{Entity ($n{=}100$)} & \multicolumn{3}{c}{Multi-hop ($n{=}120$)} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
-Config & h@1 & h@5 & MRR & h@1 & h@5 & MRR & h@1 & h@5 & MRR \\
+Config & {h@1} & {h@5} & {MRR} & {h@1} & {h@5} & {MRR} & {h@1} & {h@5} & {MRR} \\
 \midrule
 BM25 & \best{.901} & \best{1.000} & \best{.943} & .510 & .840 & .642 & .692 & .950 & .791 \\
 Lex+Graph & .519 & .852 & .647 & \best{.600} & \best{.930} & \best{.740} & .800 & \best{.983} & .890 \\
@@ -411,56 +379,83 @@ Title & RRF vs.\ Lex+Graph & $1.1{\times}10^{-7}$ & fusion lifts titles \\
 Entity & Lex+Graph vs.\ Dense & $1.5{\times}10^{-7}$ & dense worst on content \\
 Entity & Lex+Graph vs.\ BM25 & $1.3{\times}10^{-2}$ & graph pays on content \\
 Multi-hop & Lex+Graph vs.\ Dense & $7.7{\times}10^{-8}$ & dense worst on multi-hop \\
-Multi-hop & Lex+Graph vs.\ BM25 & $1.6{\times}10^{-3}$ & graph bridges $+3.3$pt \\
+Multi-hop & Lex+Graph vs.\ BM25 & $1.6{\times}10^{-3}$ & graph bridges $+3.3$ points \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{F1: No configuration wins across query types.}
-Table~\ref{tab:main} is the core result, and the specialisation is sharp.
+Table~\ref{tab:main} is the core result, and the specialization is sharp.
 Plain BM25 owns title queries: hit@1 .901 and hit@5 1.000, significantly
 above every other system (vs.\ Lex+Graph $p{=}4.8{\times}10^{-8}$, vs.\
 RRF Hybrid $p{=}9.0{\times}10^{-4}$)---title matching is exactly what BM25's
 term weighting does. The graph-expanded lexical retriever owns the other two
-types: entity hit@5 .930 (vs.\ BM25 $p{=}1.3{\times}10^{-2}$) and multi-hop
-hit@5 .983 (vs.\ BM25 $p{=}1.6{\times}10^{-3}$)---when the query names
-entities rather than titles, graph expansion supplies the vocabulary bridge.
-Each specialist loses where the other wins (Lex+Graph drops to .519 hit@1 on
-titles; BM25 drops to .840 and .950 hit@5 on entity and multi-hop), and the
-deltas are significant on both sides.
+types: entity hit@5 .930 and multi-hop hit@5 .983 (vs.\ BM25
+$p{=}1.3{\times}10^{-2}$ / $1.6{\times}10^{-3}$)---when the query names
+entities rather than titles, graph expansion supplies the vocabulary bridge. Each specialist loses where
+the other wins (Lex+Graph .519 hit@1 on titles; BM25 .840/.950 hit@5 on
+entity/multi-hop), significantly on both sides.
 
-\paragraph{F2: Dense retrieval with cross-encoder reranking is significantly
-worst on every type.} The configuration most often recommended by default---
-bi-encoder retrieval plus a cross-encoder---loses significantly on all three
-types: title $p{=}.014$, entity $p{<}10^{-6}$, multi-hop $p{<}10^{-7}$,
-each vs.\ Lex+Graph. Its title hit@1,
-hit@3 and hit@5 are all .481: the gold document is either ranked first or
-missing from the reranker's candidate window entirely. The mechanism is
-structural: this corpus contains clusters of near-duplicate official
-documents; whole-chunk embeddings dilute the few discriminative tokens (an
-edition year, a place name), and the reranker can only reorder the dense
-top-20 chunks. Dense retrieval's known weakness on
-near-duplicates~\cite{beir} dominates when the \emph{entire corpus} is
-near-duplicates of a few families.
+\paragraph{F2: Dense retrieval with cross-encoder reranking ranks
+significantly last on every type.} The default recommendation---a
+bi-encoder plus a cross-encoder---loses significantly on all three types (title $p{=}.014$,
+entity $p{<}10^{-6}$, multi-hop $p{<}10^{-7}$, each vs.\ Lex+Graph); its
+title hit@1, hit@3, and hit@5 are all .481: the gold document is either
+ranked first or missing from the reranker's candidate window entirely. A
+dense-channel ablation locates the failure in the pipeline, not the
+representation: halving chunks to 400 characters or dropping the reranker
+lifts title hit@1 .481$\to$.864 and multi-hop hit@5 .725$\to$.942, yet no
+variant overtakes the type specialists---F1's no-free-lunch reading
+survives, while the ``dense is worst'' result is a property of the deployed
+chunking/reranker tuning. This pattern is consistent with the corpus's
+near-duplicate families~\cite{beir}: whole-chunk embeddings dilute the few discriminative
+tokens (an edition year, a place name), and the reranker can only reorder
+the dense top-20 chunks. A second-domain probe without near-duplicate
+families confirms the mechanism: there, dense+rerank wins title queries
+outright (Sect.~\ref{sec:limits}).
 
 \paragraph{F3: Fusion is a strong single system, not a free lunch.} RRF
 fusion of the graph retriever with the dense channel lifts title queries far
 above graph-only retrieval (hit@1 .519$\to$.815, $p{=}1.1{\times}10^{-7}$)
-while preserving multi-hop (.983 hit@5), which makes it the best
-\emph{single} deployable configuration. But it remains significantly below
-the title specialist (BM25 .901 hit@1, $p{=}9.0{\times}10^{-4}$) and below
-the graph specialist on entity queries (.860 vs.\ .930 hit@5,
-$p{=}4.0{\times}10^{-3}$); title-boosting the dense channel (TB Hybrid)
-adds little over plain RRF. Fusion averages toward the specialists instead
-of reaching them---the gap is exactly what routing should recover.
+while preserving multi-hop (.983 hit@5), the best \emph{single} deployable
+configuration---yet below the title specialist (BM25 .901,
+$p{=}9.0{\times}10^{-4}$) and the graph specialist on entity queries (.860
+vs.\ .930 hit@5, $p{=}4.0{\times}10^{-3}$); title-boosting the dense channel
+adds little. Fusion averages toward the specialists instead of reaching
+them---the gap is exactly what routing recovers.
 
 \paragraph{F4: The deployment regime ages benchmarks.} The corpus grew
-organically during system development (15$\to$27 assets, the added documents
-being highly similar dumping/outfall announcements), and every absolute
-number moved with it. Corpus and benchmark changed together, so we treat
-growth as a property of the regime rather than a controlled variable---and
-type-stratified reporting is what keeps such drift visible instead of hiding
-it in an average.
+organically (15$\to$27 similarly styled announcements) and every absolute
+number moved with it; growth is a property of the regime, not a controlled
+variable---type-stratified reporting keeps such drift visible instead of
+hiding it in an average.
+
+\paragraph{F5: Robustness extensions bound the findings to query style.}
+Three extension sets probe whether the findings rest on the benchmark's
+construction. A leave-one-template-out sweep over the three title templates
+preserves all four headline conclusions (BM25 best title hit@1, Lex+Graph
+best entity hit@5, dense worst, router $\ge$ all singles) in every fold
+(12/12 checks). A second entity template over the same 100
+entities reproduces the type ordering---Lex+Graph .650/.980/.774 vs.\ BM25
+.590/.830/.685 and dense .510/.760/.618 ($p{=}.045$ / $p{=}.003$)---and the
+router matches Lex+Graph's reciprocal ranks on all 100 (98/100 routed to the
+graph): F1/F2 and the router do not rest on one template. LLM paraphrases of
+the title queries that stop quoting titles (median title coverage
+.731$\to$.514; 48/81 still trip the title route) leave the router's hit@1
+unchanged (.840$\to$.827), set score .827/1.000/.904---the signal is not
+reading verbatim titles---but the specialists reshuffle: BM25 is unchanged
+(.901/1.000/.944) while dense retrieval rises from worst to best
+(.926/1.000/.960, $p{=}.31$ vs.\ BM25, $p{=}.006$ vs.\ the router). This
+bounds rather than refutes F2: dense retrieval suffers when queries mirror
+the corpus's near-duplicate title conventions.
+
+\paragraph{Error analysis and headroom.} The oracle's residual top-5 misses
+(7 entity, 2 multi-hop) concentrate on noisy entity names from rule-based
+extraction; of 40 entity queries Lex+Graph does not rank first, 17 confuse
+edition siblings. The headroom lies in ranking priors, not routing: a
+content-coverage boost (the entity analogue of title coverage) lifts entity
+hit@1 .600$\to$.740 ($p{=}2.3{\times}10^{-4}$) and overall router MRR
+.848$\to$.878---reported as a ceiling probe, not a seventh configuration.
 
 \section{A Two-System Router and Abstention}
 \label{sec:route}
@@ -468,37 +463,38 @@ it in an average.
 \paragraph{The rule router captures the oracle.} The oracle that routes each
 query type to its best system (title $\to$ BM25, entity and multi-hop $\to$
 Lex+Graph) reaches overall hit@5 .970 / MRR .855. The rule router approximates
-it with one deterministic signal---character-bigram overlap ${\ge}0.5$
-between the query and any registered asset title---because title coverage is
+it with one deterministic signal---the share of a registered asset title's
+character bigrams present in the query is ${\ge}0.5$---because title coverage is
 exactly what separates the type BM25 wins from the types graph expansion
-wins. It routes 73/81 title queries to BM25 and sends everything else to the
-graph retriever (13 non-title queries are misrouted to BM25); overall routing
-accuracy is 93.0\% (280/301 answerable queries). The full routing confusion
-is compact (Table~\ref{tab:confusion}): errors concentrate on multi-hop
-queries whose text happens to quote an asset title. The result
-(Table~\ref{tab:main}, last row): overall hit@5 .970 / MRR .848, with
-per-type numbers at or above each specialist's own (multi-hop hit@1 .808,
-slightly above Lex+Graph's .800---some misroutes happen to help). Paired
-tests show the router \emph{significantly beats every single configuration}
+wins. It routes 73/81 title queries to BM25 and the rest to the graph retriever
+(13 non-title queries are misrouted to BM25); routing accuracy is
+93.0\% (280/301 answerable). Misroutes are mostly benign: five of the eight
+near-cutoff title misroutes (coverage .41--.49) cost a rank, and of the 13
+non-title queries that quote titles, twelve are rank-neutral and one helps
+(Table~\ref{tab:confusion}). Overall
+hit@5 .970 / MRR .848, per-type numbers at or above each specialist's own (multi-hop hit@1
+.808 vs.\ .800---some misroutes help). The router \emph{significantly beats
+every single configuration}
 (vs.\ Lex+Graph $p{=}2.3{\times}10^{-7}$, vs.\ BM25 $p{=}3.3{\times}10^{-4}$,
-vs.\ both hybrids $p{<}5{\times}10^{-4}$) and is statistically
-indistinguishable from the per-type oracle ($p{=}0.10$). This mirrors the
-routing philosophy of Adaptive-RAG~\cite{adaptiverag} with a regime-
-appropriate simplification: where large heterogeneous corpora need a trained
-complexity classifier, here one deterministic string statistic suffices. All
-highlighted
-comparisons in Tables~\ref{tab:sig} and~\ref{tab:confusion} survive Holm
-correction within their test families (largest adjusted $p$ .013 for the
-specialist contrasts; $9.9{\times}10^{-4}$ for the router family). A post-hoc
-threshold sweep (0.1--0.9; artifact) shows the router is not knife-edge:
-overall hit@5 stays within .95--.97 for any cutoff in $[0.2, 0.5]$. The sweep
-also reveals that a lower cutoff (0.2, routing 194/301 queries to BM25) would
-yield slightly higher MRR than our a-priori 0.5 ($+.023$, paired
-$p{=}.022$)---we keep the a-priori value to avoid post-hoc tuning and
-recommend a per-domain sweep in practice. The practical
-reading for small-corpus deployments: adaptive retrieval here
-needs two indexes and one string-overlap signal---not a learned router, not
-fusion.
+vs.\ both hybrids $p{<}5{\times}10^{-4}$) and disagrees with the per-type
+oracle on only six of the 301 answerable queries---hit@5 identical (.970),
+mean MRR difference $-.007$ (95\% CI $[0,.015]$; paired Wilcoxon
+$p{=}.10$). This mirrors Adaptive-RAG~\cite{adaptiverag} with a regime-fit
+simplification: one string statistic instead of a trained classifier. All highlighted comparisons in Tables~\ref{tab:sig}
+and~\ref{tab:confusion} survive Holm correction (largest adjusted $p$ .013;
+$9.9{\times}10^{-4}$ for the router family). A post-hoc threshold sweep
+(0.1--0.9; artifact) shows the router is not knife-edge: hit@5 stays within
+.95--.97 for any cutoff in $[0.2, 0.5]$, and a lower cutoff (0.2) would gain
+$.023$ MRR (paired $p{=}.022$)---which we forgo to avoid post-hoc tuning. The learned
+alternative is not better: a logistic router over runtime features (title
+coverage, matched nodes, query length; 5-fold CV) agrees with the better
+system's choice more often (81.7\% vs.\ 74.1\%, inflated by majority-class
+ties) yet routes significantly worse end-to-end (hit@1 .688 vs.\ .748,
+paired $p{=}7.9{\times}10^{-6}$). A paired bootstrap (20{,}000 resamples) confirms
+equivalence to the oracle: the router disagrees on 6/301 queries, MRR
+difference $-0.007$, 95\% CI $[-0.015, 0.0]$. The practical reading for
+small-corpus deployments: adaptive retrieval here needs two indexes and one
+string-overlap signal---not a learned router, not fusion.
 
 \begin{table}[t]
 \caption{Rule-router confusion (answerable queries): routing decision by
@@ -521,107 +517,108 @@ Routing-correct & \multicolumn{2}{c}{280/301 (93.0\%)} \\
 \end{table}
 
 \begin{table}[t]
-\caption{Abstention: top-1 retrieval scores of answerable vs.\ refusal
-queries. Three behaviours across configurations.}
+\caption{Abstention with a powered refusal pool: top-1 score distributions
+per configuration, AUC of score-based refusal, and the Youden-optimal
+in-sample cutoff (accuracy); no cutoff transfers (Sect.~\ref{sec:route}).}
 \label{tab:refuse}
 \centering
-\small
-\begin{tabular}{lrrl}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{lccrc}
 \toprule
-Config & min answerable & max refusal & behaviour \\
+Config & ans.\ min/p5/med & ref.\ min/med/max & AUC & cutoff (acc) \\
 \midrule
-Lex+Graph & 0.0 & 46.5 & zero-floor overlap \\
-BM25 & 7.37 & 13.72 & \emph{inverted} (refusal scores higher) \\
-Dense+Rerank & 0.0008 & 0.0031 & low-tail overlap \\
+Lex+Graph & 0 / 7.5 / 123 & 1.5 / 18 / 93 & .906 & 57 (.842) \\
+BM25 & 6.34 / 7.60 / 22.19 & 1.85 / 5.69 / 13.72 & .959 & 9.58 (.871) \\
+Dense+Rerank & .00052 / .0022 / .543 & .00010 / .0014 / .0050 & .967 &
+.0054 (.911) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Abstention: no configuration separates.} With only 5 refusal
-queries this is a case study, not a powered experiment---but the pattern is
-consistent and stark (Table~\ref{tab:refuse}, Fig.~\ref{fig:refuse}). Under Lex+Graph, four
-answerable queries return \emph{no lexical hit at all} (top-1 score exactly
-0) while refusal queries score up to 46.5: the answerable low tail reaches
-the floor of the scale, far below the refusals---a zero-floor overlap. Under
-BM25 the boundary \emph{inverts}: one out-of-domain question (13.7)
-outscores the weakest answerable questions (min 7.4)---BM25 rewards long
-out-of-domain queries that match high-IDF bigrams. Under dense scores the
-refusal cluster ($1.1{-}3.1{\times}10^{-3}$) sits inside the answerable
-low tail (min $8{\times}10^{-4}$). No cutoff separates answerable from
-refusal under \emph{any} configuration, and a threshold tuned on one
-configuration transfers to none. Our production QA layer therefore abstains
-on \emph{evidence coverage} (are the retrieved citations sufficient to
-ground an answer?) rather than retrieval score, and states its refusal to
-the user.
+\paragraph{Abstention: no safe cutoff, and cutoffs do not transfer.} We
+extend the refusal pool from 5 to 47 out-of-domain questions spanning 18
+adjacent regulatory domains, powered against
+the 301 answerable queries (Table~\ref{tab:refuse}, Fig.~\ref{fig:refuse}). Scores
+differ in the expected direction (Mann--Whitney $p<10^{-6}$) but overlap in
+configuration-specific ways: Lex+Graph keeps its zero-floor overlap and
+grows a two-sided one (refusal range 1.5--93, median 18 vs.\ answerable 5th
+percentile 7.5; four answerables score 0); under BM25 the
+refusal tail \emph{inverts} into the answerable low tail (13.7 vs.\ min
+6.3); dense scores come closest to separating (AUC .967) yet still overlap
+(.0050 vs.\ .00052), and even the in-sample-optimal cutoff reaches only .91
+accuracy. The optimal cutoffs---57, 9.58, .0054---are four orders of
+magnitude apart and do not transfer: a lexical cutoff on dense scores
+collapses to .135 accuracy, and the dense cutoff sits below every lexical
+refusal score, so it would refuse nothing. Our production QA layer abstains on
+\emph{evidence coverage} rather than retrieval score.
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
 \begin{semilogxaxis}[
-  width=0.93\linewidth, height=4.1cm,
+  width=0.93\linewidth, height=3.2cm,
   symbolic y coords={Dense+Rerank,BM25,Lex+Graph},
   ytick=data,
-  xmin=3e-4, xmax=800,
-  log ticks with fixed point,
+  xmin=4e-5, xmax=900,
+  xtick={1e-4,1e-3,1e-2,1e-1,1,10,100},
+  xticklabels={$10^{-4}$,$10^{-3}$,$10^{-2}$,$10^{-1}$,$10^{0}$,$10^{1}$,$10^{2}$},
   xmajorgrids=true,
   xminorgrids=true,
   grid style={dashed, black!22},
   minor grid style={black!10},
   xlabel={top-1 retrieval score (log scale)},
-  legend style={at={(0.5,-0.34)}, anchor=north, legend columns=2,
-    column sep=16pt, font=\scriptsize, draw=none, fill=none},
+  legend style={at={(0.5,-0.48)}, anchor=north, legend columns=4,
+    column sep=9pt, font=\scriptsize, draw=none, fill=none,
+    /tikz/every even column/.append style={column sep=9pt}},
   tick label style={font=\scriptsize},
   label style={font=\scriptsize},
 ]
+% ---- Lex+Graph ----
 \addplot[blue, line width=2.4pt, forget plot] coordinates {
- (7.5,Lex+Graph) (511.5,Lex+Graph) };
+ (7.5,Lex+Graph) (514.5,Lex+Graph) };
+\addplot[red, line width=1.6pt, forget plot, yshift=-3.2pt] coordinates {
+ (1.5,Lex+Graph) (93,Lex+Graph) };
 \addplot[densely dashed, blue!55!black, line width=1pt, forget plot]
-  coordinates {(4.5e-4,Lex+Graph) (7.5,Lex+Graph) };
+  coordinates {(5e-5,Lex+Graph) (7.5,Lex+Graph) };
 \addplot[only marks, mark=triangle*, mark size=2.6pt, blue!70!black, forget plot]
-  coordinates {(4.5e-4,Lex+Graph)};
-\addplot[only marks, mark=x, mark size=2.4pt, very thick, red, forget plot,
-  yshift=3.2pt] coordinates {(1.5,Lex+Graph) (24.0,Lex+Graph)};
-\addplot[only marks, mark=x, mark size=2.4pt, very thick, red, forget plot]
-  coordinates {(10.5,Lex+Graph) (46.5,Lex+Graph)};
-\addplot[only marks, mark=x, mark size=2.4pt, very thick, red, forget plot,
-  yshift=-3.2pt] coordinates {(1.5,Lex+Graph)};
+  coordinates {(5e-5,Lex+Graph)};
+\addplot[only marks, mark=x, mark size=2.6pt, very thick, red, forget plot,
+  yshift=-3.2pt] coordinates {(18,Lex+Graph)};
+% ---- BM25 ----
 \addplot[blue, line width=2.4pt, forget plot] coordinates {
- (7.94,BM25) (68.5,BM25) };
+ (7.6,BM25) (72.9,BM25) };
+\addplot[red, line width=1.6pt, forget plot, yshift=-3.2pt] coordinates {
+ (1.85,BM25) (13.72,BM25) };
 \addplot[only marks, mark=triangle*, mark size=2.6pt, blue!70!black, forget plot]
-  coordinates {(7.37,BM25)};
-\addplot[only marks, mark=x, mark size=2.4pt, very thick, red, forget plot,
-  yshift=2.8pt] coordinates {(1.85,BM25) (4.48,BM25)};
-\addplot[only marks, mark=x, mark size=2.4pt, very thick, red, forget plot]
-  coordinates {(2.90,BM25) (13.72,BM25)};
-\addplot[only marks, mark=x, mark size=2.4pt, very thick, red, forget plot,
-  yshift=-2.8pt] coordinates {(3.86,BM25)};
+  coordinates {(6.34,BM25)};
+\addplot[only marks, mark=x, mark size=2.6pt, very thick, red, forget plot,
+  yshift=-3.2pt] coordinates {(5.69,BM25)};
+% ---- Dense+Rerank ----
 \addplot[blue, line width=2.4pt, forget plot] coordinates {
- (0.0024,Dense+Rerank) (0.9961,Dense+Rerank) };
+ (0.0022,Dense+Rerank) (0.9961,Dense+Rerank) };
+\addplot[red, line width=1.6pt, forget plot, yshift=-3.2pt] coordinates {
+ (9.9e-5,Dense+Rerank) (5.0e-3,Dense+Rerank) };
 \addplot[only marks, mark=triangle*, mark size=2.6pt, blue!70!black, forget plot]
-  coordinates {(0.0008,Dense+Rerank)};
-\addplot[only marks, mark=x, mark size=2.4pt, very thick, red, forget plot,
-  yshift=4pt] coordinates {(0.0011,Dense+Rerank) (0.0019,Dense+Rerank)};
-\addplot[only marks, mark=x, mark size=2.4pt, very thick, red, forget plot]
-  coordinates {(0.0012,Dense+Rerank) (0.0031,Dense+Rerank)};
-\addplot[only marks, mark=x, mark size=2.4pt, very thick, red, forget plot,
-  yshift=-4pt] coordinates {(0.0019,Dense+Rerank)};
+  coordinates {(5.2e-4,Dense+Rerank)};
+\addplot[only marks, mark=x, mark size=2.6pt, very thick, red, forget plot,
+  yshift=-3.2pt] coordinates {(1.37e-3,Dense+Rerank)};
 \addlegendimage{blue, line width=2.4pt}
-\addlegendentry{answerable p5--max}
+\addlegendentry{ans. p5--max}
 \addlegendimage{only marks, mark=triangle*, mark size=2.6pt, blue!70!black}
-\addlegendentry{answerable min}
+\addlegendentry{ans. min}
+\addlegendimage{red, line width=1.6pt}
+\addlegendentry{ref. min--max}
 \addlegendimage{only marks, mark=x, mark size=2.6pt, very thick, red}
-\addlegendentry{refusal queries}
+\addlegendentry{ref. median}
 \end{semilogxaxis}
 \end{tikzpicture}
-\caption{Top-1 score ranges for answerable vs.\ refusal queries per
-configuration (log scale; identical data as Table~\ref{tab:refuse}; the
-band spans the 5th--100th percentile of answerable scores; coincident
-refusal marks within a row are offset vertically for visibility). Under
-Lex+Graph, four answerable queries score exactly 0 (marker at the scale
-floor, dotted leader to the band) and refusal marks reach deep into the
-band's low range; under BM25 one refusal mark lands inside the band
-(inversion); under Dense+Rerank the refusal cluster overlaps the band's
-left tail. No configuration separates the two populations.}
+\caption{Top-1 score ranges for answerable vs.\ refusal queries (log scale;
+Table~\ref{tab:refuse} data; blue band = 5th--100th percentile of answerable
+scores; Lex+Graph's minimum is 0---triangle at the floor). The refusal range
+nests inside the band and above its 5th percentile (Lex+Graph), pokes into
+the band's low end (BM25, inversion), or brackets its left tail
+(Dense+Rerank): no clean boundary.}
 \label{fig:refuse}
 \end{figure}
 
@@ -630,37 +627,34 @@ left tail. No configuration separates the two populations.}
 
 \paragraph{Threats to validity.}
 \emph{Construct:} benchmark questions are generated from the same tables the
-retrievers index---title queries quote titles (favouring BM25), entity and
-multi-hop queries carry ontology vocabulary (favouring graph expansion).
-This mirrors real governance traffic, where users cite instrument titles
-and entity names---which is exactly the signal the router exploits---but it
-also means absolute numbers are protocol-relative and must not be compared
-with open-domain benchmarks. \emph{Internal:} all contrasts are paired
-within one frozen run with warm caches, so embedding batch variance cannot
-reorder systems within a comparison. \emph{External:} see the single-domain
-limitation below.
+retrievers index---title queries quote titles (favoring BM25), entity and
+multi-hop queries carry ontology vocabulary (favoring graph expansion).
+This mirrors real governance traffic, but absolute numbers are
+protocol-relative; the paraphrase extension (Sect.~\ref{sec:results})
+quantifies this: removing verbatim titles moves dense hit@1 from .481 to
+.926. \emph{Internal:} all contrasts are paired within one frozen run.
+\emph{External:} see the single-domain limitation below.
 
 \emph{Single domain, single language.} The corpus is Chinese regulatory
-text; the benchmark templates and the near-duplicate structure are shaped
-by the domain. Replication on a second regulatory domain is future work;
-the construction recipe (Sect.~\ref{sec:bench}) is domain-agnostic.
+text; templates and the near-duplicate structure are shaped by the domain.
+A second-domain probe (9 fire-safety statutes, 82 questions, same recipe,
+isolated stack) shows the recipe transfers but the calibration does not:
+type specialization persists (Lex+Graph wins entity .96) yet without
+near-duplicate families dense+rerank wins title queries outright (1.000),
+confirming F2's mechanism and bounding F1 to \emph{no single winner across
+types and corpora}. The title-coverage signal still separates types
+(27/27), but the type-to-system mapping needs per-domain calibration.
 
-\emph{Refusal pool is small} (5 queries), so Table~\ref{tab:refuse} is
-evidence of fragility, not a powered estimate of abstention error rates.
+\emph{Refusal questions are author-written.} The powered pool (47 queries,
+18 adjacent domains) was not sampled from production traffic; Youden cutoffs
+(Table~\ref{tab:refuse}) are in-sample optima.
 
-\emph{Run-to-run stability.} All comparisons are paired within one frozen
-evaluation run with warm caches; we anchor claims on within-run paired tests
-rather than stability of absolute decimals across reruns.
+\emph{Audit is not a gold standard.} Traceability verifies quotes, not
+completeness (Sect.~\ref{sec:audit-method}).
 
-\emph{Audit is not a gold standard.} Traceability verifies that extracted
-knowledge quotes its source, not that the knowledge base is complete or
-domain-correct (Sect.~\ref{sec:audit-method}).
-
-\emph{Router scope.} The title-coverage signal is cheap and language-light,
-but its $0.5$ cutoff reflects this corpus's title conventions; the sensitivity
-sweep (Sect.~\ref{sec:route}) is the calibration recipe for a new domain, and
-neural-sparse or late-interaction retrievers (SPLADE, ColBERT) were not
-evaluated---the comparison targets the configurations actually deployed.
+\emph{Router scope.} The $0.5$ cutoff reflects this corpus; the sweep
+(Sect.~\ref{sec:route}) is the calibration recipe, and neural-sparse or
+late-interaction retrievers (SPLADE, ColBERT) were not evaluated.
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -668,61 +662,96 @@ evaluated---the comparison targets the configurations actually deployed.
 On a small, near-duplicate regulatory corpus---the regime real governance
 deployments live in---no retrieval configuration wins across query types:
 plain BM25 owns title lookup, graph-expanded lexical retrieval owns entity
-and multi-hop queries, and a strong dense-plus-reranker pipeline is
-significantly worst on every type. A deterministic two-system router---title
-coverage to BM25, everything else to the graph---is statistically
-indistinguishable from the per-type oracle and beats every single system.
-No configuration's scores separate answerable from refusal queries. The
-practical recipe our deployment adopted is: keep the ontology
-evidence-audited, put BM25-honest title matching behind a one-signal router,
-and abstain on evidence coverage rather than retrieval score. We release
-everything needed to re-run this study on a new domain.
+and multi-hop queries, and the deployed dense-plus-reranker tuning
+ranks significantly last on every type (ablations recover most of the gap). A deterministic two-system router---title
+coverage to BM25, everything else to the graph---disagrees with the per-type
+oracle on six of 301 queries and beats every single system;
+score thresholds refuse nothing safely and transfer nowhere. The practical
+recipe our deployment adopted: keep the ontology evidence-audited, put
+BM25-honest title matching behind a one-signal router, and abstain on
+evidence coverage rather than retrieval score. We release everything needed
+to re-run this study on a new domain.
 
 \subsubsection*{Reproducibility Statement.} The frozen run artifact,
 benchmark, ablation, router, audit, and significance scripts are in the
-anonymized repository (footnote 1). Every model call is cached; all numbers
-regenerate deterministically from the frozen snapshot. During preparation we
-found and fixed a benchmark-builder bug that emitted non-unique question ids
-(306 items mapping to only 22 ids), silently corrupting id-keyed per-item
-analyses; all numbers in this paper come from the corrected benchmark, and
-the pre-fix artifacts are retained alongside for provenance.
+anonymized repository (footnote~1). All numbers regenerate deterministically
+from the frozen snapshot. During preparation we fixed a benchmark-builder
+bug that emitted non-unique question ids (306 items mapping to only 22 ids),
+silently corrupting id-keyed analyses; all numbers come from the corrected
+benchmark, with pre-fix artifacts retained for provenance. Extension sets
+regenerate from the released caches with per-item paraphrase-model provenance.
 
 %
 % Bibliography (llncs numeric style)
 %
 \begin{thebibliography}{25}
-
-\bibitem{bm25}
-Robertson, S., Zaragoza, H.: The probabilistic relevance framework: BM25 and
-beyond. Found.\ Trends Inf.\ Retr.\ \textbf{3}(4), 333--389 (2009)
+\bibitem{beir}
+Thakur, N., Reimers, N., R{\"u}ckl{\'e}, A., Srivastava, A., Gurevych, I.:
+BEIR: A heterogeneous benchmark for zero-shot evaluation of information
+retrieval models. In: Proc.\ NeurIPS Datasets and Benchmarks (2021)
 
 \bibitem{dpr}
 Karpukhin, V., Oguz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D.,
 Yih, W.: Dense passage retrieval for open-domain question answering. In:
 Proc.\ EMNLP (2020)
 
+\bibitem{bm25}
+Robertson, S., Zaragoza, H.: The probabilistic relevance framework: BM25 and
+beyond. Found.\ Trends Inf.\ Retr.\ \textbf{3}(4), 333--389 (2009)
+
 \bibitem{realm}
 Guu, K., Lee, K., Tung, Z., Pasupat, P., Chang, M.: REALM: Retrieval-augmented
 language model pre-training. In: Proc.\ ICML (2020)
+
+\bibitem{monobert}
+Nogueira, R., Cho, K.: Passage re-ranking with BERT (2019).
+arXiv:1901.04085
 
 \bibitem{rrf}
 Cormack, G.V., Clarke, C.L.A., B{\"u}ttcher, S.: Reciprocal rank fusion
 outperforms Condorcet and individual rank learning methods. In: Proc.\ SIGIR
 (2009)
 
-\bibitem{beir}
-Thakur, N., Reimers, N., R{\"u}ckl{\'e}, A., Srivastava, A., Gurevych, I.:
-BEIR: A heterogeneous benchmark for zero-shot evaluation of information
-retrieval models. In: Proc.\ NeurIPS Datasets and Benchmarks (2021)
+\bibitem{dacrema2019}
+Ferrari Dacrema, M., Cremonesi, P., Jannach, D.: Are we really making much
+progress? A worrying analysis of recent neural recommendation approaches.
+In: Proc.\ RecSys (2019)
+
+\bibitem{legalbench}
+Guha, N., et al.: LegalBench: A collaboratively built benchmark for
+measuring legal reasoning in large language models. In: Proc.\ NeurIPS
+Datasets and Benchmarks (2023)
+
+\bibitem{legalbenchrag}
+Pipitone, N., Alami, G.H.: LegalBench-RAG: A benchmark for retrieval-augmented
+generation in the legal domain (2024). arXiv:2408.10343
+
+\bibitem{adaptiverag}
+Jeong, S., Baek, J., Cho, S., Hwang, S.J., Park, J.C.: Adaptive-RAG:
+Learning to adapt retrieval-augmented large language models through
+question complexity. In: Proc.\ NAACL (2024)
+
+\bibitem{selfroute}
+Li, Z., Li, C., Zhang, M., Mei, Q., Bendersky, M.: Retrieval augmented
+generation or long-context LLMs? A comprehensive study and hybrid approach.
+In: Proc.\ EMNLP (Industry Track) (2024)
 
 \bibitem{graphrag}
 Edge, D., Trinh, H., Cheng, N., et al.: From local to global: A Graph RAG
 approach to query-focused summarization (2024). arXiv:2404.16130
 
+\bibitem{lightrag}
+Guo, Z., Xia, L., Yu, Y., Ao, T., Huang, C.: LightRAG: Simple and fast
+retrieval-augmented generation. In: Proc.\ Findings of EMNLP (2025)
+
 \bibitem{hipporag}
 Guti{\'e}rrez, B.J., Shu, Y., Gu, Y., Yasunaga, M., Su, Y.: HippoRAG:
 Neurobiologically inspired long-term memory for large language models. In:
 Proc.\ NeurIPS (2024)
+
+\bibitem{hipporag2}
+Guti{\'e}rrez, B.J., Shu, Y., Qi, W., Zhou, S., Su, Y.: From RAG to
+memory: Non-parametric continual learning for large language models. In: Proc.\ ICML (2025)
 
 \bibitem{zhu2024llmkg}
 Zhu, Y., Wang, X., Chen, J., et al.: LLMs for knowledge graph construction and
@@ -737,12 +766,16 @@ knowledge graphs: A roadmap. IEEE TKDE \textbf{36}(7), 3580--3599 (2024)
 Ji, Z., Lee, N., Frieske, R., et al.: Survey of hallucination in natural
 language generation. ACM Comput.\ Surv.\ \textbf{55}(12), 1--38 (2023)
 
+\bibitem{lewis-rag}
+Lewis, P., Perez, E., Piktus, A., et al.: Retrieval-augmented generation for
+knowledge-intensive NLP tasks. In: Proc.\ NeurIPS (2020)
+
 \bibitem{rag-survey}
 Gao, Y., Xiong, Y., Gao, X., et al.: Retrieval-augmented generation for large
 language models: A survey (2023). arXiv:2312.10997
 
 \bibitem{lmknow}
-Yin, Z., Sun, J., Chang, C., Guo, Q., Dai, J., Huang, X., Qiu, X.: Do large
+Yin, Z., Sun, Q., Guo, Q., Wu, J., Qiu, X., Huang, X.: Do large
 language models know what they do not know? In: Proc.\ Findings of ACL
 (2023)
 
@@ -756,40 +789,9 @@ retrieve, generate, and critique through self-reflection. In: Proc.\ ICLR
 (2024)
 
 \bibitem{bge-m3}
-Chen, J., Xiao, S., Zhang, P., Luo, Y., Lian, D., Liu, Z.: M3-Embedding:
-Multi-lingual, multi-functionality, multi-granularity text embeddings through
+Chen, J., Xiao, S., Zhang, P., Luo, K., Lian, D., Liu, Z.: M3-Embedding:
+Multi-linguality, multi-functionality, multi-granularity text embeddings through
 self-knowledge distillation. In: Proc.\ Findings of ACL (2024)
-
-\bibitem{monobert}
-Nogueira, R., Cho, K.: Passage re-ranking with BERT (2019).
-arXiv:1901.04085
-
-\bibitem{adaptiverag}
-Jeong, S., Baek, J., Cho, S., Hwang, S.J., Park, J.C.: Adaptive-RAG:
-Learning to adapt retrieval-augmented large language models through
-question complexity. In: Proc.\ NAACL (2024)
-
-\bibitem{selfroute}
-Li, Z., Li, C., Zhang, M., Mei, Q., Bendersky, M.: Retrieval augmented
-generation or long-context LLMs? A comprehensive study and hybrid approach.
-In: Proc.\ EMNLP (Industry Track) (2024)
-
-\bibitem{lightrag}
-Guo, Z., Xia, L., Yu, Y., Ao, T., Huang, C.: LightRAG: Simple and fast
-retrieval-augmented generation. In: Proc.\ Findings of EMNLP (2025)
-
-\bibitem{hipporag2}
-Guti{\'e}rrez, B.J., et al.: From RAG to memory: Non-parametric continual
-learning for large language models. In: Proc.\ ICML (2025)
-
-\bibitem{legalbench}
-Guha, N., et al.: LegalBench: A collaboratively built benchmark for
-measuring legal reasoning in large language models. In: Proc.\ NeurIPS
-Datasets and Benchmarks (2023)
-
-\bibitem{lewis-rag}
-Lewis, P., Perez, E., Piktus, A., et al.: Retrieval-augmented generation for
-knowledge-intensive NLP tasks. In: Proc.\ NeurIPS (2020)
 
 \end{thebibliography}
 
