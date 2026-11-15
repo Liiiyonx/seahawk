@@ -47,6 +47,16 @@ QUESTION = (
 REFUSAL_MARKERS = ("证据不足", "证据缺口", "无法给出", "未包含", "没有依据",
                    "知识库中没", "未收录", "无法确认", "无法提供")
 
+# 双运行时路由（R-NX-11 同轨迹候选）：
+# - a1：agent-arts-rnx10-seasight-a1 绑定 vpc3 agent（MCP 已绑定，R-NX-10 六次调用
+#   实据）；注意其版本快照内 MCP URL 已死 + 模型为过期 GLM-5.3，恢复后需控制台
+#   更新 MCP 资产端点并切 provider 后重新发布版本。
+# - vpc2：managed-seasight-governance-agent-vpc2（DeepSeek relay 链路同 R-NX-08）；
+#   MCP 绑定状态未知（编辑表单不暴露），恢复后若 C2 失败按创建流程重建绑定。
+ROUTE_A1 = "a1"
+ROUTE_VPC2 = "vpc2"
+TUNNEL_URL = "https://layout-louise-islands-biblical.trycloudflare.com/mcp"
+
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
@@ -135,6 +145,9 @@ def ecs_check() -> dict:
             "backend_health": "curl -s -o /dev/null -w '%{http_code}' -m 8 'http://127.0.0.1:18000/api/v1/knowledge/assets?page=1&page_size=1'",
             "mcp_port": "curl -s -o /dev/null -w '%{http_code}' -m 8 'http://127.0.0.1:8100/mcp' -X POST -H 'Content-Type: application/json' -d '{}' || true",
             "mcp_service": "systemctl is-active seasight-mcp 2>/dev/null || true",
+            "tunnel_service": "systemctl is-active seasight-mcp-tunnel 2>/dev/null || true",
+            "tunnel_url": "journalctl -u seasight-mcp-tunnel -n 30 --no-pager 2>/dev/null | grep -o 'https://[a-z0-9-]*\\.trycloudflare\\.com' | tail -1",
+            "relay_service": "systemctl is-active seasight-model-relay 2>/dev/null || systemctl is-active seasight-relay-tls 2>/dev/null || true",
             "mcp_log_tail": "journalctl -u seasight-mcp -n 5 --no-pager 2>/dev/null | tail -5",
             "nginx_access_tail": "tail -3 /var/log/nginx/access.log 2>/dev/null || true",
             "server_time": "date -u +%Y-%m-%dT%H:%M:%S%z",
@@ -154,15 +167,37 @@ def ecs_check() -> dict:
         }
 
 
-def run_hosted_qa() -> tuple[int, Path | None]:
-    """复用 rnx08 运行器跑一次托管问答，返回退出码与帧文件路径。"""
+def _make_override_env(route: str) -> Path:
+    """按路由生成 rnx08 运行器的凭据覆盖文件（a1 用 A1 key + a1 runtime 名）。"""
+    env = load_secret_env(SECRET_ENV)
+    if route == ROUTE_A1:
+        api_key = env.get("SEASIGHT_AGENTARTS_API_KEY_A1_RNX11", "")
+        runtime = "agent-arts-rnx10-seasight-a1"
+    else:
+        api_key = env.get("SEASIGHT_AGENTARTS_API_KEY", "")
+        runtime = env.get("SEASIGHT_AGENTARTS_RUNTIME_NAME", "")
+    tmp = ROOT / "artifacts" / "demo-video-track3" / f".rnx11_route_{route}.env"
+    tmp.write_text(
+        f"SEASIGHT_AGENTARTS_API_KEY={api_key}\n"
+        f"SEASIGHT_AGENTARTS_ENDPOINT={env.get('SEASIGHT_AGENTARTS_ENDPOINT', '')}\n"
+        f"SEASIGHT_AGENTARTS_RUNTIME_NAME={runtime}\n",
+        encoding="utf-8",
+    )
+    return tmp
+
+
+def run_hosted_qa(route: str = ROUTE_VPC2) -> tuple[int, Path | None, str]:
+    """复用 rnx08 运行器按指定路由跑一次托管问答，返回退出码/帧文件/运行时名。"""
+    env_file = _make_override_env(route)
+    env = load_secret_env(SECRET_ENV)
+    runtime_name = "agent-arts-rnx10-seasight-a1" if route == ROUTE_A1 else env.get("SEASIGHT_AGENTARTS_RUNTIME_NAME", "")
     result = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "rnx08_hosted_qa_run.py"),
-         "--secret-env", SECRET_ENV, "--max-seconds", "840", "--question", QUESTION],
+         "--secret-env", str(env_file), "--max-seconds", "840", "--question", QUESTION],
         capture_output=True, text=True, timeout=960, encoding="utf-8", errors="replace",
     )
-    frames = sorted(EVIDENCE_BASE.glob("evidence/hosted-qa-*/hosted-ws-run-frames.json"), key=lambda p: p.stat().st_mtime)
-    return result.returncode, (frames[-1] if frames else None)
+    frames = sorted(EVIDENCE_BASE.glob("evidence/hosted-qa-*/**/hosted-ws-run-frames.json"), key=lambda p: p.stat().st_mtime)
+    return result.returncode, (frames[-1] if frames else None), runtime_name
 
 
 def analyze_frames(frames_path: Path) -> dict:
@@ -318,7 +353,8 @@ def correlate_server_logs(window: dict | None) -> dict:
         return {"c5": False, "reason": f"SSH/日志采集失败: {type(exc).__name__} {str(exc)[:120]}"}
 
 
-def register(criteria: dict, correlation: dict, frames_path: Path | None, ecs: dict) -> Path:
+def register(criteria: dict, correlation: dict, frames_path: Path | None, ecs: dict,
+             routes: list[dict] | None = None, route: str = ROUTE_VPC2) -> Path:
     stamp = datetime.now(timezone(timedelta(hours=8)))
     all_pass = all([
         criteria.get("c1_skill_events"),
@@ -335,6 +371,7 @@ def register(criteria: dict, correlation: dict, frames_path: Path | None, ecs: d
         f"  record_id: R-NX-11",
         f"  recorded_at: {stamp.isoformat(timespec='seconds')}",
         f"  verdict: {verdict}",
+        f"  route: {route}  # 双路由尝试记录见下方 routes；达标路线优先 a1(MCP已绑定) 后 vpc2",
         "  criteria:",
         f"    c1_skill_events: {criteria.get('c1_skill_events')}",
         f"    c2_mcp_knowledge_search_200: {criteria.get('c2_mcp_200')}  # calls={criteria.get('c2_detail', {}).get('knowledge_search_calls')}",
@@ -347,6 +384,10 @@ def register(criteria: dict, correlation: dict, frames_path: Path | None, ecs: d
         f"  frames_file: {frames_path}",
         f"  question: {QUESTION}",
     ]
+    if routes:
+        lines += ["  routes_tried:"]
+        for r in routes:
+            lines.append(f"    - {json.dumps(r, ensure_ascii=False, default=str)[:400]}")
     if not all_pass:
         lines += [
             "  not_completed_reason: 如实登记——任一验收标准未过不得写 completed",
@@ -363,44 +404,73 @@ def register(criteria: dict, correlation: dict, frames_path: Path | None, ecs: d
 
 
 MANUAL_CHECKLIST = """
-控制台人工步骤（平台恢复后约 10 分钟，配合自动流水线）：
+控制台人工步骤（平台恢复后约 10-15 分钟，配合自动流水线）：
   1. 弹性云服务器 → ecs-6b91 → 开机（若自动检测显示不可达）
-  2. AgentArts 控制台 → vpc2 智能体 → 确认绑定：5 Skill + Oceanus MCP 资产(91c76b1e, 21 只读工具) + DeepSeek provider(Base_url=192.168.0.230:8080/v1)；若 MCP 资产端点有变 → 编辑保存新版本 + 「同步部署至实例」
-  3. 预览调试 → 提交验收问题（本脚本已自动经 WS 跑同一问题，此处补控制台截图）
-  4. 截图：预览事件列表（含 MCP 调用入参/出参/时间戳）×4-6 张 → evidence/hosted-qa-<date>/
+  2. AgentArts 控制台 → 智能体准备（双路由任选其一，a1 优先——MCP 已绑定）：
+     a1 路线（vpc3 agent）：MCP 资产 91c76b1e 端点更新为 ECS 隧道新 URL（若变）→
+       模型 provider 切到 DeepSeek 中转（192.168.0.230:8080/v1，GLM-5.3 MaaS 已过期）→
+       「更新版本 + 同步部署至实例」
+     vpc2 兜底：确认 5 Skill + Oceanus MCP 资产(91c76b1e) + DeepSeek provider 绑定；
+       若未绑定 MCP（编辑表单不暴露）→ 按创建流程重建绑定
+  3. 预览调试 → 提交验收问题（流水线已自动经 WS 跑同一问题，此处补控制台截图）
+  4. 截图：预览事件列表（含 MCP 调用入参/出参/时间戳）×4-6 张 → evidence/hosted-qa-<date>/<运行序号>/
 """
 
 
 async def run_full_once() -> int:
     write_state({"at": now_bj(), "status": "running_full"})
     ecs = ecs_check()
-    print(f"[{now_bj()}] ECS 检查: reachable={ecs.get('reachable')}")
+    print(f"[{now_bj()}] ECS 检查: reachable={ecs.get('reachable')} mcp={ecs.get('mcp_service')} tunnel={ecs.get('tunnel_service')} relay={ecs.get('relay_service')}")
     if not ecs.get("reachable"):
         write_state({"at": now_bj(), "status": "ecs_unreachable", "ecs": ecs})
         print("[ECS 不可达]", ecs.get("manual") or ecs.get("reason"))
         print(MANUAL_CHECKLIST)
         return 1
 
-    code, frames_path = run_hosted_qa()
-    print(f"[{now_bj()}] 托管运行 exit={code} frames={frames_path.name if frames_path else '无'}")
-    if frames_path is None:
-        write_state({"at": now_bj(), "status": "no_frames"})
+    # 双运行时路由：a1（MCP 已绑定）优先，vpc2 兜底；任一路 C2+C4 过即达标
+    route_results: list[dict] = []
+    best: dict | None = None
+    for route in (ROUTE_A1, ROUTE_VPC2):
+        code, frames_path, runtime_name = run_hosted_qa(route)
+        print(f"[{now_bj()}] 路线 {route}（{runtime_name}）exit={code} frames={frames_path.name if frames_path else '无'}")
+        if frames_path is None:
+            route_results.append({"route": route, "runtime": runtime_name, "error": "无帧文件"})
+            continue
+        criteria = analyze_frames(frames_path)
+        correlation = correlate_server_logs(criteria.get("window"))
+        (frames_path.parent / "rnx11-criteria-analysis.json").write_text(
+            json.dumps(
+                {"route": route, "runtime": runtime_name, "criteria": criteria,
+                 "correlation": {**{k: v for k, v in correlation.items() if k != "journal_lines"},
+                                 "journal_tail": correlation.get("journal_lines", [])}},
+                ensure_ascii=False, indent=1, default=str),
+            encoding="utf-8",
+        )
+        route_results.append({
+            "route": route, "runtime": runtime_name, "frames": str(frames_path),
+            "criteria": {k: criteria.get(k) for k in ("c1_skill_events", "c2_mcp_200", "c3_citation_or_refusal", "c4_derives_from_mcp")},
+            "c5": correlation.get("c5"), "run_verdict": criteria.get("run_verdict"),
+        })
+        c2c4 = criteria.get("c2_mcp_200") and criteria.get("c4_derives_from_mcp")
+        if best is None or (c2c4 and not (best["criteria"].get("c2_mcp_200") and best["criteria"].get("c4_derives_from_mcp"))):
+            best = {"route": route, "criteria": criteria, "correlation": correlation, "frames_path": frames_path, "runtime": runtime_name}
+        if c2c4:
+            break  # 达标路线已找到，不再跑兜底路线
+
+    if best is None:
+        write_state({"at": now_bj(), "status": "no_frames", "routes": route_results})
         return 1
-    criteria = analyze_frames(frames_path)
-    correlation = correlate_server_logs(criteria.get("window"))
-    yaml_path = register(criteria, correlation, frames_path, ecs)
-    (frames_path.parent / "rnx11-criteria-analysis.json").write_text(
-        json.dumps({"criteria": criteria, "correlation": {k: v for k, v in correlation.items() if k != "journal_lines"} | {"journal_tail": correlation.get("journal_lines", [])}}, ensure_ascii=False, indent=1, default=str),
-        encoding="utf-8",
-    )
+    yaml_path = register(best["criteria"], best["correlation"], best["frames_path"], ecs, routes=route_results, route=best["route"])
     write_state({
         "at": now_bj(),
         "status": "acceptance_done",
-        "criteria": {k: criteria.get(k) for k in ("c1_skill_events", "c2_mcp_200", "c3_citation_or_refusal", "c4_derives_from_mcp")},
-        "c5_server_log_correlation": correlation.get("c5"),
+        "route": best["route"],
+        "routes": route_results,
+        "criteria": {k: best["criteria"].get(k) for k in ("c1_skill_events", "c2_mcp_200", "c3_citation_or_refusal", "c4_derives_from_mcp")},
+        "c5_server_log_correlation": best["correlation"].get("c5"),
         "yaml": str(yaml_path),
     })
-    print(f"[{now_bj()}] 登记: {yaml_path.name}")
+    print(f"[{now_bj()}] 登记: {yaml_path.name}（路线={best['route']}）")
     print(MANUAL_CHECKLIST)
     return 0 if yaml_path.name.startswith("R-NX-11_COMPLETED") else 1
 

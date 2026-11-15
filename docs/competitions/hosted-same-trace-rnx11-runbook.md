@@ -52,14 +52,28 @@
    经 API 灌入 ECS（脚本 `scripts/register_standard_clauses.py --register`
    把 `QA_BASE` 指到 ECS 隧道地址可复用）。
 
-## 2. 平台侧准备（AgentArts 控制台）
+## 2. 平台侧准备（AgentArts 控制台）——双路由，a1 优先
 
-1. 打开 vpc2 智能体 `seasight-governance-agent-vpc2`
-   （8d0e4717-a94a-4d4b-9dc9-256ebb154fc2，运行时 managed-…-vpc2）。
-2. 确认绑定：5 个 Skill + Oceanus MCP 资产（21 只读工具）+ DeepSeek provider
+**路线优先级（2026-11-16 定）**：a1 路线优先（MCP 已绑定有 R-NX-10 六次调用实据），
+vpc2 兜底（MCP 绑定未知）。全链编排器（rnx11_full_acceptance.py）会自动按
+a1 → vpc2 顺序各跑一次，任一路 C2+C4 过即达标。
+
+**a1 路线**（agent-arts-rnx10-seasight-a1 / 2942d994，绑定 vpc3 agent 2e8b6756），
+恢复后需三个控制台动作：
+
+1. MCP 资产 91c76b1e 端点更新为 ECS 隧道新 URL（旧 trycloudflare URL 已死；
+   快照内烤死的 URL 是 105004 报错根因）；
+2. 模型 provider 切到 DeepSeek 中转（Base_url=https://192.168.0.230:8080/v1，
+   R-NX-08 同链路；原 GLM-5.3 MaaS 已过期 81112）；
+3. 「更新版本 + 同步部署至实例」（平台机制：deploy 只建空运行时，必须 UI 发布
+   版本才注入智能体；实例重建依赖平台镜像拉取恢复）。
+
+**vpc2 兜底路线**（seasight-governance-agent-vpc2 / 8d0e4717）：
+
+1. 确认绑定：5 个 Skill + Oceanus MCP 资产（21 只读工具）+ DeepSeek provider
    （Base_url=https://192.168.0.230:8080/v1）。
-3. 若第 1 步更新过 MCP 资产端点：**编辑保存新版本 + 「同步部署至实例」**
-   （平台机制：deploy 只建空运行时，必须 UI 发布版本才注入智能体）。
+2. **绑定风险预登记**：编辑表单不暴露 MCP 工具绑定（§13.11）；若运行后 C2=0 次
+   MCP 调用，按创建流程重建并绑定网关工具面。
 
 ## 3. 同轨迹问答（一次运行内完成全部环节）
 
