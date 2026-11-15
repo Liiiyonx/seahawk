@@ -429,7 +429,9 @@ async def _prefetch_policy_refs(
     snapshot.policy_query = query
 
     try:
-        _mode, ontology_version_id, hits = await KnowledgeService(session).search(
+        _mode, ontology_version_id, hits, _route, _as_of_info = await KnowledgeService(
+            session
+        ).search(
             KnowledgeSearchRequest(
                 query=query,
                 hop_depth=2,

@@ -1,0 +1,937 @@
+{
+  "artifact_type": "policy_time_travel_as_of_acceptance",
+  "registration": "R-KN-12",
+  "generated_at": "2026-11-15T19:41:45.675232+08:00",
+  "backend": "http://localhost:18000",
+  "note": "政策时间旅行真实验收：检索按 as_of 时点选版（[valid_from, valid_to) 半开区间），无该时点有效版本时如实排除并提示，不回退现行版本。旧法登记资产不含条款原文（登记替代关系用），故 2024-03-01 问答对船舶条款如实拒答并给出版本说明——诚实边界，不编造历史法条。",
+  "cases": [
+    {
+      "case": "S1_2024-03-01_命中旧法",
+      "query": "海洋环境保护法 2023修订 施行",
+      "as_of": "2024-03-01T00:00:00+08:00",
+      "http": 200,
+      "mode": "ontology_graph",
+      "hits": [
+        {
+          "title": "2024年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173945_ed370598",
+          "score": 586.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2021年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173849_65215d06",
+          "score": 579.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2020年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173829_f2eeb657",
+          "score": 578.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2019年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173807_ccaeeed7",
+          "score": 577.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2018年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173745_a0d8490a",
+          "score": 576.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "中华人民共和国海洋环境保护法（2023修订）【已废止·历史版本】",
+          "asset_version_id": "kav_20261114171654_9bc63371",
+          "score": 143.5,
+          "version_no": 1,
+          "valid_from": "2023-12-31T16:00:00Z",
+          "valid_to": "2026-08-14T16:00:00Z",
+          "validity_state": "effective",
+          "superseded_by": "EEC-2026"
+        },
+        {
+          "title": "关于贯彻落实《国务院办公厅关于加强入河入海排污口监督管理工作的实施意见》的通知",
+          "asset_version_id": "kav_20261025120420_250478b2",
+          "score": 73.5,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "关于公开征求国家生态环境标准《海洋倾倒在线监控技术规范（征求意见稿）》意见的通知",
+          "asset_version_id": "kav_20261025120421_73eb5cfa",
+          "score": 72.0,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        }
+      ],
+      "as_of_notice": "时点 2024-03-01 00:00（北京时间）：中华人民共和国生态环境法典（海洋污染防治条款摘录）、马鼻镇泡沫塑料聚集事件（演示）、黄岐渔港风浪与潮汐遥测记录（演示） 等 7 个资产 在库内没有该时点的有效版本，已如实排除，不回退现行版本。",
+      "as_of_excluded": [
+        {
+          "asset_id": "ast_20261114171654_240d5f7b",
+          "title": "中华人民共和国生态环境法典（海洋污染防治条款摘录）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 2,
+              "valid_from": "2026-08-14T16:00:00+00:00",
+              "valid_to": null
+            },
+            {
+              "version_no": 1,
+              "valid_from": "2026-08-14T16:00:00+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-EVENT-001",
+          "title": "马鼻镇泡沫塑料聚集事件（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-29T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-TELEMETRY-001",
+          "title": "黄岐渔港风浪与潮汐遥测记录（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-30T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-IMAGE-001",
+          "title": "黄岐渔港泡沫垃圾识别记录（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-28T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-MONITOR-001",
+          "title": "马鼻镇海漂垃圾监测汇总（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-27T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-POLICY-001",
+          "title": "连江县海漂垃圾巡查处置指南（演示样本）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-03T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-DATASET-001",
+          "title": "连江岸线多模态训练集 v1（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-15T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "S2_2026-08-14_仍命中旧法",
+      "query": "海洋环境保护法 2023修订 施行",
+      "as_of": "2026-08-14T23:59:00+08:00",
+      "http": 200,
+      "mode": "ontology_graph",
+      "hits": [
+        {
+          "title": "2024年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173945_ed370598",
+          "score": 586.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2021年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173849_65215d06",
+          "score": 579.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2020年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173829_f2eeb657",
+          "score": 578.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2019年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173807_ccaeeed7",
+          "score": 577.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2018年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173745_a0d8490a",
+          "score": 576.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "中华人民共和国海洋环境保护法（2023修订）【已废止·历史版本】",
+          "asset_version_id": "kav_20261114171654_9bc63371",
+          "score": 143.5,
+          "version_no": 1,
+          "valid_from": "2023-12-31T16:00:00Z",
+          "valid_to": "2026-08-14T16:00:00Z",
+          "validity_state": "effective",
+          "superseded_by": "EEC-2026"
+        },
+        {
+          "title": "关于贯彻落实《国务院办公厅关于加强入河入海排污口监督管理工作的实施意见》的通知",
+          "asset_version_id": "kav_20261025120420_250478b2",
+          "score": 73.5,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "关于公开征求国家生态环境标准《海洋倾倒在线监控技术规范（征求意见稿）》意见的通知",
+          "asset_version_id": "kav_20261025120421_73eb5cfa",
+          "score": 72.0,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        }
+      ],
+      "as_of_notice": "时点 2026-08-14 23:59（北京时间）：中华人民共和国生态环境法典（海洋污染防治条款摘录）、马鼻镇泡沫塑料聚集事件（演示）、黄岐渔港风浪与潮汐遥测记录（演示） 等 7 个资产 在库内没有该时点的有效版本，已如实排除，不回退现行版本。",
+      "as_of_excluded": [
+        {
+          "asset_id": "ast_20261114171654_240d5f7b",
+          "title": "中华人民共和国生态环境法典（海洋污染防治条款摘录）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 2,
+              "valid_from": "2026-08-14T16:00:00+00:00",
+              "valid_to": null
+            },
+            {
+              "version_no": 1,
+              "valid_from": "2026-08-14T16:00:00+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-EVENT-001",
+          "title": "马鼻镇泡沫塑料聚集事件（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-29T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-TELEMETRY-001",
+          "title": "黄岐渔港风浪与潮汐遥测记录（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-30T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-IMAGE-001",
+          "title": "黄岐渔港泡沫垃圾识别记录（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-28T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-MONITOR-001",
+          "title": "马鼻镇海漂垃圾监测汇总（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-27T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-POLICY-001",
+          "title": "连江县海漂垃圾巡查处置指南（演示样本）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-03T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-DATASET-001",
+          "title": "连江岸线多模态训练集 v1（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-15T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "S3_2026-08-16_命中法典",
+      "query": "船舶防污设备 证书",
+      "as_of": "2026-08-16T00:00:00+08:00",
+      "http": 200,
+      "mode": "ontology_graph",
+      "hits": [
+        {
+          "title": "中华人民共和国生态环境法典（海洋污染防治条款摘录）",
+          "asset_version_id": "kav_20261115012816_e2e42409",
+          "score": 43.5,
+          "version_no": 2,
+          "valid_from": "2026-08-14T16:00:00Z",
+          "valid_to": null,
+          "validity_state": "effective",
+          "superseded_by": null
+        },
+        {
+          "title": "2018年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173745_a0d8490a",
+          "score": 7.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2019年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173807_ccaeeed7",
+          "score": 6.0,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "关于公开征求国家生态环境标准《海洋倾倒在线监控技术规范（征求意见稿）》意见的通知",
+          "asset_version_id": "kav_20261025120421_73eb5cfa",
+          "score": 3.0,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "关于发布国家生态环境标准《海洋倾倒在线监控技术规范》的公告",
+          "asset_version_id": "kav_20261023155808_ae2b41f4",
+          "score": 1.5,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        }
+      ],
+      "as_of_notice": "时点 2026-08-16 00:00（北京时间）：中华人民共和国海洋环境保护法（2023修订）【已废止·历史版本】、马鼻镇泡沫塑料聚集事件（演示）、黄岐渔港风浪与潮汐遥测记录（演示） 等 7 个资产 在库内没有该时点的有效版本，已如实排除，不回退现行版本。",
+      "as_of_excluded": [
+        {
+          "asset_id": "ast_20261114171654_95702f69",
+          "title": "中华人民共和国海洋环境保护法（2023修订）【已废止·历史版本】",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2023-12-31T16:00:00+00:00",
+              "valid_to": "2026-08-14T16:00:00+00:00"
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-EVENT-001",
+          "title": "马鼻镇泡沫塑料聚集事件（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-29T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-TELEMETRY-001",
+          "title": "黄岐渔港风浪与潮汐遥测记录（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-30T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-IMAGE-001",
+          "title": "黄岐渔港泡沫垃圾识别记录（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-28T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-MONITOR-001",
+          "title": "马鼻镇海漂垃圾监测汇总（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-27T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-POLICY-001",
+          "title": "连江县海漂垃圾巡查处置指南（演示样本）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-03T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-DATASET-001",
+          "title": "连江岸线多模态训练集 v1（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-15T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "S4_2019-01-01_未收录不回退",
+      "query": "海洋环境保护法 2023修订 施行",
+      "as_of": "2019-01-01T00:00:00+08:00",
+      "http": 200,
+      "mode": "ontology_graph",
+      "hits": [
+        {
+          "title": "2024年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173945_ed370598",
+          "score": 586.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2021年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173849_65215d06",
+          "score": 579.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2020年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173829_f2eeb657",
+          "score": 578.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2019年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173807_ccaeeed7",
+          "score": 577.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2018年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173745_a0d8490a",
+          "score": 576.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "关于贯彻落实《国务院办公厅关于加强入河入海排污口监督管理工作的实施意见》的通知",
+          "asset_version_id": "kav_20261025120420_250478b2",
+          "score": 73.5,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "关于公开征求国家生态环境标准《海洋倾倒在线监控技术规范（征求意见稿）》意见的通知",
+          "asset_version_id": "kav_20261025120421_73eb5cfa",
+          "score": 72.0,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "关于公开征求国家生态环境标准《生态环境损害鉴定评估技术指南 环境要素 第3部分：海洋（征求意见稿）》意见的通知",
+          "asset_version_id": "kav_20261023155808_b7387ef9",
+          "score": 55.5,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        }
+      ],
+      "as_of_notice": "库内未收录 2019-01-01 00:00（北京时间） 时点的有效政策版本（涉及：中华人民共和国生态环境法典（海洋污染防治条款摘录）、中华人民共和国海洋环境保护法（2023修订）【已废止·历史版本】、马鼻镇泡沫塑料聚集事件（演示） 等 8 个资产）；已如实排除，不回退现行版本。",
+      "as_of_excluded": [
+        {
+          "asset_id": "ast_20261114171654_240d5f7b",
+          "title": "中华人民共和国生态环境法典（海洋污染防治条款摘录）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 2,
+              "valid_from": "2026-08-14T16:00:00+00:00",
+              "valid_to": null
+            },
+            {
+              "version_no": 1,
+              "valid_from": "2026-08-14T16:00:00+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "ast_20261114171654_95702f69",
+          "title": "中华人民共和国海洋环境保护法（2023修订）【已废止·历史版本】",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2023-12-31T16:00:00+00:00",
+              "valid_to": "2026-08-14T16:00:00+00:00"
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-EVENT-001",
+          "title": "马鼻镇泡沫塑料聚集事件（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-29T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-TELEMETRY-001",
+          "title": "黄岐渔港风浪与潮汐遥测记录（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-30T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-IMAGE-001",
+          "title": "黄岐渔港泡沫垃圾识别记录（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-28T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-MONITOR-001",
+          "title": "马鼻镇海漂垃圾监测汇总（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-27T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-POLICY-001",
+          "title": "连江县海漂垃圾巡查处置指南（演示样本）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-03T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        },
+        {
+          "asset_id": "KA-DEMO-DATASET-001",
+          "title": "连江岸线多模态训练集 v1（演示）",
+          "reason": "库内没有该时点的有效版本",
+          "registered_versions": [
+            {
+              "version_no": 1,
+              "valid_from": "2026-09-15T07:06:25.712906+00:00",
+              "valid_to": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "S5_回归_无as_of现行口径",
+      "query": "海洋环境保护法 2023修订 施行",
+      "as_of": null,
+      "http": 200,
+      "mode": "ontology_graph",
+      "hits": [
+        {
+          "title": "2024年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173945_ed370598",
+          "score": 586.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "current",
+          "superseded_by": null
+        },
+        {
+          "title": "2021年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173849_65215d06",
+          "score": 579.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "current",
+          "superseded_by": null
+        },
+        {
+          "title": "2020年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173829_f2eeb657",
+          "score": 578.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "current",
+          "superseded_by": null
+        },
+        {
+          "title": "2019年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173807_ccaeeed7",
+          "score": 577.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "current",
+          "superseded_by": null
+        },
+        {
+          "title": "2018年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173745_a0d8490a",
+          "score": 576.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "current",
+          "superseded_by": null
+        },
+        {
+          "title": "中华人民共和国生态环境法典（海洋污染防治条款摘录）",
+          "asset_version_id": "kav_20261115012816_e2e42409",
+          "score": 304.5,
+          "version_no": 2,
+          "valid_from": "2026-08-14T16:00:00Z",
+          "valid_to": null,
+          "validity_state": "current",
+          "superseded_by": null
+        },
+        {
+          "title": "中华人民共和国海洋环境保护法（2023修订）【已废止·历史版本】",
+          "asset_version_id": "kav_20261114171654_9bc63371",
+          "score": 143.5,
+          "version_no": 1,
+          "valid_from": "2023-12-31T16:00:00Z",
+          "valid_to": "2026-08-14T16:00:00Z",
+          "validity_state": "current",
+          "superseded_by": "EEC-2026"
+        },
+        {
+          "title": "关于贯彻落实《国务院办公厅关于加强入河入海排污口监督管理工作的实施意见》的通知",
+          "asset_version_id": "kav_20261025120420_250478b2",
+          "score": 73.5,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "current",
+          "superseded_by": null
+        }
+      ],
+      "as_of_notice": null,
+      "as_of_excluded": []
+    },
+    {
+      "case": "Q1_2026-08-16_法典条款问答",
+      "query": "船舶防污设备和证书有什么要求？",
+      "as_of": "2026-08-16T00:00:00+08:00",
+      "http": 200,
+      "channel": "llm",
+      "model": "deepseek-chat",
+      "insufficient_evidence": false,
+      "cited_indexes": [
+        1
+      ],
+      "answer": "船舶应当配备相应的防污设备和器材，且其材料、结构、配备的防污设备和器材应当符合国家防治船舶污染海洋环境的规定，并经检验合格 [c:1]。船舶应当取得并持有防治海洋环境污染的证书与文书；进行涉及船舶污染物、压载水和沉积物等排放及操作时，应当按照规定开展监测、监控，如实记录并保存 [c:1]。上述要求出自《中华人民共和国生态环境法典》第三百八十一条（船舶海洋污染防治），该法典自2026年8月15日起施行 [c:1]。",
+      "as_of_notice": "时点 2026-08-16 00:00（北京时间）：中华人民共和国海洋环境保护法（2023修订）【已废止·历史版本】、马鼻镇泡沫塑料聚集事件（演示）、黄岐渔港风浪与潮汐遥测记录（演示） 等 7 个资产 在库内没有该时点的有效版本，已如实排除，不回退现行版本。",
+      "hits": [
+        {
+          "title": "中华人民共和国生态环境法典（海洋污染防治条款摘录）",
+          "asset_version_id": "kav_20261115012816_e2e42409",
+          "score": 52.5,
+          "version_no": 2,
+          "valid_from": "2026-08-14T16:00:00Z",
+          "valid_to": null,
+          "validity_state": "effective",
+          "superseded_by": null
+        },
+        {
+          "title": "关于贯彻落实《国务院办公厅关于加强入河入海排污口监督管理工作的实施意见》的通知",
+          "asset_version_id": "kav_20261025120420_250478b2",
+          "score": 12.0,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2018年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173745_a0d8490a",
+          "score": 10.5,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2019年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173807_ccaeeed7",
+          "score": 9.0,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "关于设立海南乐东远海倾倒区等5个倾倒区的公告",
+          "asset_version_id": "kav_20261025120421_3ec36c5c",
+          "score": 7.5,
+          "version_no": 1,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        }
+      ],
+      "audit_status": "verified",
+      "cited_traceability_ratio": 1.0
+    },
+    {
+      "case": "Q2_2024-03-01_旧法登记资产问答",
+      "query": "2024年海洋环境保护法对船舶有什么要求？",
+      "as_of": "2024-03-01T00:00:00+08:00",
+      "http": 200,
+      "channel": "llm",
+      "model": "deepseek-chat",
+      "insufficient_evidence": true,
+      "cited_indexes": [
+        4
+      ],
+      "answer": "现有证据不足以回答该问题：检索到的证据仅为2018—2024年《中国生态环境状况公报》的区域级解析片段，其中没有2024年海洋环境保护法对船舶要求的条款内容；2019年公报仅提及2018年发布《船舶水污染物排放控制标准》（GB 3552—2018）及提高船舶污染控制水平 [c:4]，并非2024年海洋环境保护法对船舶的要求。同时，时点说明指出中华人民共和国生态环境法典（海洋污染防治条款摘录）等资产在2024-03-01时点无有效版本、已排除，故无法据此给出法律要求。",
+      "as_of_notice": "时点 2024-03-01 00:00（北京时间）：中华人民共和国生态环境法典（海洋污染防治条款摘录）、马鼻镇泡沫塑料聚集事件（演示）、黄岐渔港风浪与潮汐遥测记录（演示） 等 7 个资产 在库内没有该时点的有效版本，已如实排除，不回退现行版本。",
+      "hits": [
+        {
+          "title": "2024年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173945_ed370598",
+          "score": 561.0,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2021年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173849_65215d06",
+          "score": 556.0,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2020年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173829_f2eeb657",
+          "score": 555.0,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2019年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173807_ccaeeed7",
+          "score": 554.0,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        },
+        {
+          "title": "2018年中国生态环境状况公报（官方全文PDF·区域级解析）",
+          "asset_version_id": "kav_20261114173745_a0d8490a",
+          "score": 553.0,
+          "version_no": 2,
+          "valid_from": null,
+          "valid_to": null,
+          "validity_state": "unversioned",
+          "superseded_by": null
+        }
+      ],
+      "audit_status": "verified",
+      "cited_traceability_ratio": 1.0
+    }
+  ]
+}

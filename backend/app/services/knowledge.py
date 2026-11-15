@@ -15,7 +15,7 @@ import re
 import uuid
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Iterable
 
@@ -65,6 +65,9 @@ KNOWLEDGE_QA_NOT_CONFIGURED = 7011
 
 _TERM_RE = re.compile(r"[A-Za-z][A-Za-z0-9_.\-]{1,63}|[\u4e00-\u9fff]{2,32}")
 _CHINESE_RE = re.compile(r"^[\u4e00-\u9fff]+$")
+# 混合块（如“2023年连江县…”）中的连续中文段：数字/字母附着会绕过纯中文分支，
+# 不补 n-gram 会导致带年份/数字的真实问句 0 召回。
+_CHINESE_RUN_RE = re.compile(r"[\u4e00-\u9fff]+")
 _SPLIT_RE = re.compile(r"[，。；：、,!?！？;:\s/\\|()（）\[\]【】<>《》“”\"'`]+")
 _STOPWORDS = {
     "the", "and", "for", "with", "from", "that", "this", "into", "where",
@@ -159,6 +162,8 @@ class DocumentCandidate:
     asset_type: str
     source_uri: str | None
     standard_codes: list[str] = field(default_factory=list)
+    # 资产级 attributes（含替代关系 superseded_by），供时效元数据透传。
+    asset_attributes: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -184,6 +189,121 @@ class SearchHitData:
     hop_count: int = 0
     path: list[dict[str, Any]] = field(default_factory=list)
     citations: list[str] = field(default_factory=list)
+    # 版本时效元数据（R-KN-12 政策时间旅行）：随命中返回，供前端时间轴与
+    # 模型证据标注使用；validity_state 语义见 KnowledgeSearchHit。
+    version_no: int | None = None
+    valid_from: datetime | None = None
+    valid_to: datetime | None = None
+    validity_state: str | None = None
+    superseded_by: str | None = None
+
+
+_BEIJING_TZ = timezone(timedelta(hours=8))
+_UTC_EPOCH_MIN = datetime.min.replace(tzinfo=timezone.utc)
+
+
+def _select_versions_as_of(
+    rows: list[tuple[KnowledgeAssetVersion, KnowledgeAsset]],
+    as_of: datetime,
+    excluded: list[dict[str, Any]],
+) -> list[tuple[KnowledgeAssetVersion, KnowledgeAsset, str]]:
+    """政策时点选版（R-KN-12）。
+
+    - 带有效期（valid_from/valid_to 任一非空）的资产：**只有带有效期的版本**
+      参与覆盖 as_of 的选版（后续追加的无日期内容刷新版本不视为"全时段有效"，
+      否则会顶替带日期的历史版本造成时间旅行失真——法典 v2 实测教训）；
+      多个覆盖时取最晚生效者；无覆盖时如实记入 excluded（不回退现行版本）。
+    - 无有效期数据的资产：取现行版本，视为不受政策时效门控（unversioned）。
+    """
+    by_asset: dict[str, list[tuple[KnowledgeAssetVersion, KnowledgeAsset]]] = {}
+    for row in rows:
+        by_asset.setdefault(row[1].asset_id, []).append(row)
+    selected: list[tuple[KnowledgeAssetVersion, KnowledgeAsset, str]] = []
+    for group in by_asset.values():
+        asset = group[0][1]
+        dated_versions = [
+            (version, _asset)
+            for version, _asset in group
+            if version.valid_from is not None or version.valid_to is not None
+        ]
+        if not dated_versions:
+            for version, _asset in group:
+                if version.version_no == asset.current_version:
+                    selected.append((version, asset, "unversioned"))
+            continue
+        covering = [
+            (version, _asset)
+            for version, _asset in dated_versions
+            if version_covers(as_of, version)
+        ]
+        if covering:
+            version, _asset = max(
+                covering,
+                key=lambda pair: _as_utc(pair[0].valid_from) or _UTC_EPOCH_MIN,
+            )
+            selected.append((version, asset, "effective"))
+        else:
+            excluded.append(
+                {
+                    "asset_id": asset.asset_id,
+                    "title": asset.title,
+                    "reason": "库内没有该时点的有效版本",
+                    "registered_versions": [
+                        {
+                            "version_no": version.version_no,
+                            "valid_from": (
+                                version.valid_from.isoformat()
+                                if version.valid_from
+                                else None
+                            ),
+                            "valid_to": (
+                                version.valid_to.isoformat()
+                                if version.valid_to
+                                else None
+                            ),
+                        }
+                        for version, _asset in group
+                    ],
+                }
+            )
+    return selected
+
+
+def normalize_as_of(as_of: datetime | None) -> datetime | None:
+    """时点归一：naive 值按北京时间解释，统一转 UTC 后做区间比较。
+
+    SQLite（测试）返回 naive datetime，PostgreSQL（生产）返回 aware——
+    统一归一后才可安全比较，否则会抛 TypeError。
+    """
+    if as_of is None:
+        return None
+    if as_of.tzinfo is None:
+        return as_of.replace(tzinfo=_BEIJING_TZ).astimezone(timezone.utc)
+    return as_of.astimezone(timezone.utc)
+
+
+def _as_utc(value: datetime | None) -> datetime | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=_BEIJING_TZ).astimezone(timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+def version_covers(as_of: datetime, version: KnowledgeAssetVersion) -> bool:
+    """版本是否在 as_of 时点有效：[valid_from, valid_to) 半开区间。
+
+    边界与登记数据一致：旧法 valid_to=2026-08-15、法典 valid_from=2026-08-15，
+    即 2026-08-14 命中旧法、2026-08-15 起命中法典（交替日旧法失效法典生效）。
+    """
+    as_of = normalize_as_of(as_of)  # 入参可能是 naive（视为北京时间）
+    valid_from = _as_utc(version.valid_from)
+    valid_to = _as_utc(version.valid_to)
+    if valid_from is not None and as_of < valid_from:
+        return False
+    if valid_to is not None and as_of >= valid_to:
+        return False
+    return True
 
 
 def new_business_id(prefix: str) -> str:
@@ -235,6 +355,15 @@ def query_terms(text: str, *, limit: int = 24) -> list[str]:
                     continue
                 terms.extend(chunk[i : i + size] for i in range(len(chunk) - size + 1))
         else:
+            # 混合块：除英文/数字术语外，对每个连续中文段补 2/3/4-gram，
+            # 与纯中文分支同一待遇（总量受 limit 截断约束）。
+            for run in _CHINESE_RUN_RE.findall(chunk):
+                if len(run) >= 2:
+                    terms.append(run)
+                for size in (2, 3, 4):
+                    if len(run) <= size:
+                        continue
+                    terms.extend(run[i : i + size] for i in range(len(run) - size + 1))
             terms.extend(_TERM_RE.findall(chunk))
 
     output: list[str] = []
@@ -248,6 +377,36 @@ def query_terms(text: str, *, limit: int = 24) -> list[str]:
         if len(output) >= limit:
             break
     return output
+
+
+def detect_query_route(query: str, documents: list[DocumentCandidate]) -> tuple[str, str]:
+    """两系统规则路由（确定性信号，口径与 R-KN-07 路由评测一致）。
+
+    查询的字符二元组被任一资产标题覆盖率 >= 0.5 → ``title``（查询像在问
+    "某个具体文件"，BM25 词法已最优，图扩展反而稀释标题精确命中）；
+    否则 → ``entity_or_multihop``（实体/跨文档问题，保留图扩展）。
+    路由评测结论：该信号显著优于全部单一配置且 ≈ 逐题型 oracle。
+    """
+    query_norm = "".join(str(query or "").split()).lower()
+    if len(query_norm) < 2:
+        return "entity_or_multihop", "query_too_short_default_graph"
+    qgrams = {query_norm[i : i + 2] for i in range(len(query_norm) - 1)}
+    best = 0.0
+    for doc in documents[:200]:
+        title_norm = "".join(str(doc.title or "").split()).lower()
+        if len(title_norm) < 2:
+            continue
+        tgrams = {title_norm[i : i + 2] for i in range(len(title_norm) - 1)}
+        if not tgrams:
+            continue
+        coverage = len(qgrams & tgrams) / len(qgrams)
+        if coverage > best:
+            best = coverage
+        if best >= 0.5:
+            break
+    if best >= 0.5:
+        return "title", f"max_title_char_bigram_coverage={best:.2f}>=0.5"
+    return "entity_or_multihop", f"max_title_char_bigram_coverage={best:.2f}<0.5"
 
 
 def _normalize_term(term: str) -> str:
@@ -275,10 +434,144 @@ def _snippet(text: str, terms: list[str], *, limit: int = 320) -> str:
     if not clean:
         return ""
     lowered = clean.lower()
-    positions = [lowered.find(term) for term in terms if lowered.find(term) >= 0]
-    start = max(0, min(positions) - 60) if positions else 0
-    excerpt = clean[start : start + limit]
-    return ("..." if start else "") + excerpt + ("..." if start + limit < len(clean) else "")
+    # 选"词密度最高"的窗口做摘要：窗口内命中的不同词条数优先、总命中数次之。
+    # 若仍取最早出现位置（旧口径），长文档的摘要会锚在封面/目录的首个弱命中，
+    # 模型看到的证据就只剩目录页——这是真实问答里"答非所检"的直接来源。
+    positions: list[int] = []
+    for term in sorted(set(terms)):
+        start = lowered.find(term)
+        while start >= 0:
+            positions.append(start)
+            start = lowered.find(term, start + len(term))
+    if not positions:
+        return clean[:limit]
+    unique_terms = sorted(set(terms))
+    best_start, best_key = 0, (-1, -1, -1)
+    # 命中位置最多取前 1200 个：长公报里高频词（如"2019年"）会占满 300 个
+    # 位置配额，真正含关键数字的窗口（第38页的76.6%）根本进不了候选——
+    # 实测教训（2026-11-15）：窗口选错导致模型把 76.6% 的年份归属读错。
+    for pos in positions[:1200]:
+        window_start = max(0, pos - 60)
+        window = lowered[window_start : window_start + limit]
+        distinct = sum(1 for term in unique_terms if term in window)
+        total = sum(window.count(term) for term in unique_terms[:8])
+        # 第三优先：窗口内的百分数数量——水质/污染指标类问答的关键数字
+        # （"劣四类比例为11.7%"）必须进入摘要窗口，否则模型只能凭无数字的
+        # 泛化片段作答，引用支持校验必然落空（2026-11-15 加）。
+        pct_count = len(re.findall(r"\d+(?:\.\d+)?%", window))
+        if (distinct, total, pct_count) > best_key:
+            best_key = (distinct, total, pct_count)
+            best_start = window_start
+    excerpt = clean[best_start : best_start + limit]
+    return ("..." if best_start else "") + excerpt + ("..." if best_start + limit < len(clean) else "")
+
+
+_YEAR_RE = re.compile(r"(?:19|20)\d{2}")
+_AREA_SCOPE_RE = re.compile(r"面积|平方公里|km²")
+_POINT_SCOPE_RE = re.compile(r"点位|监测站(位|点)")
+
+
+def _year_metric_rerank(
+    query: str,
+    hits: list[SearchHitData],
+    text_by_version: dict[str, str],
+) -> tuple[list[SearchHitData], dict[str, Any]]:
+    """年份与指标口径感知重排（P1-4，2026-11-15）。
+
+    - 数据年感知：问"2019 年…数据"时，优先 **2020 年公报**（海洋生态环境
+      状况公报 P 年发布 Y=P-1 年数据）——标题发布年=数据年+1 加成最大，
+      同年次之，远年按距离惩罚。
+    - 指标口径感知：问"面积比例"优先含面积口径数值的文档；问"点位比例"
+      优先监测点位口径，避免把监测点位比例混答成海域面积比例。
+
+    重排体现为直接调整 hit.score（bonus 有明确的 reason 逐条留痕，可审计），
+    仅调整顺序不增删命中。返回 ``(hits, rerank_info)``。
+    """
+    if not hits:
+        return hits, {"applied": False, "reason": "no_hits"}
+    years_in_query = [int(y) for y in _YEAR_RE.findall(query)]
+    # "2019 年近岸海域数据"的查询里公报名可能带发布年；数据年取最后出现的年份，
+    # 若查询同时含"公报"则以首个年份为发布年语义（数据年=发布年-1）。
+    data_year = years_in_query[-1] if years_in_query else None
+    if data_year and ("公报" in query and len(years_in_query) >= 1 and len(years_in_query) == 1):
+        data_year -= 1
+    want_area = bool(_AREA_SCOPE_RE.search(query))
+    want_point = bool(_POINT_SCOPE_RE.search(query))
+
+    reasons: dict[str, list[str]] = {}
+    top_base = max(hit.score for hit in hits)
+    for hit in hits:
+        bonus = 0.0
+        hit_reasons: list[str] = []
+        text = text_by_version.get(hit.asset_version_id) or ""
+        pub_years = [int(y) for y in _YEAR_RE.findall(hit.title or "")]
+        pub_year = pub_years[0] if pub_years else None
+        is_bulletin = "公报" in (hit.title or "")
+        # 公报类硬排序：公报 P 年发布 P-1 年数据（生态环境/海洋公报同口径）。
+        # 问"2019 年数据" → 2020 年公报(P=Y+1)必须置顶。bonus 以基础第一名为
+        # 基准分层（+6/+3/+2）——软 bonus(+3) 打不过词频分差 >100 的文档
+        # （2026-11-15 实测：684.5 vs 504.0，软加成后仍排第三）。
+        if data_year is not None and pub_year is not None and is_bulletin:
+            gap = abs(pub_year - (data_year + 1))
+            if gap == 0:
+                hit.score = round(top_base + 6.0, 6)
+                hit_reasons.append(f"bulletin_pub_year={pub_year}=data_year+1(guaranteed_top)")
+            elif gap == 1:
+                hit.score = round(top_base + 3.0, 6)
+                hit_reasons.append("bulletin_gap=1(prev_year_data)")
+            else:
+                hit.score = round(max(0.0, top_base + 2.0 - gap), 6)
+                hit_reasons.append(f"bulletin_gap={gap}")
+            bonus = 0.0  # 层级分已替换 score，不再叠加
+            # 数据年聚焦摘要：公报正文含"{Y}年"+百分数的句子才是答案所在，
+            # 把 snippet 换到该句子窗口，模型才能把 76.6% 读对年份归属。
+            # 必须先剥离 PDF 区域标记（〔p38-r1149:text〕）——"面积"会被标记
+            # 切成"面|积"，窗口匹配落空、聚焦到错误段落（2026-11-15 实测）。
+            if text and f"{data_year}年" in text and re.search(r"\d+(?:\.\d+)?%", text):
+                clean_text = re.sub(r"〔[^〕]*〕", " ", text)
+                focus_terms = [f"{data_year}年"]
+                focus_terms += [t for t in ("面积", "优良", "劣四类", "水质", "比例", "无机氮") if t in query]
+                focused = _snippet(clean_text, focus_terms or [f"{data_year}年"])
+                if focused:
+                    hit.snippet = focused
+                    hit_reasons.append("snippet_focused_on_data_year_sentence")
+            if hit_reasons:
+                reasons[hit.asset_version_id] = hit_reasons
+                continue  # 公报已定层级并聚焦摘要，不再叠加口径 bonus
+        elif data_year is not None and pub_year is not None:
+            if pub_year == data_year + 1:
+                bonus += 3.0
+                hit_reasons.append(f"pub_year={pub_year}=data_year+1")
+            elif pub_year == data_year:
+                bonus += 1.0
+                hit_reasons.append(f"pub_year={pub_year}=data_year")
+        if want_area and not want_point:
+            if _AREA_SCOPE_RE.search(text):
+                bonus += 1.0
+                hit_reasons.append("metric_scope=area_present")
+            if _POINT_SCOPE_RE.search(text) and not _AREA_SCOPE_RE.search(text):
+                bonus -= 1.0
+                hit_reasons.append("metric_scope_mismatch=point_only_text")
+        elif want_point and not want_area:
+            if _POINT_SCOPE_RE.search(text):
+                bonus += 1.0
+                hit_reasons.append("metric_scope=point_present")
+            if _AREA_SCOPE_RE.search(text) and not _POINT_SCOPE_RE.search(text):
+                bonus -= 1.0
+                hit_reasons.append("metric_scope_mismatch=area_only_text")
+        if bonus:
+            hit.score = round(max(0.0, hit.score + bonus), 6)
+            reasons[hit.asset_version_id] = hit_reasons
+    if not reasons:
+        return hits, {"applied": False, "reason": "no_signals", "data_year": data_year}
+    hits.sort(key=lambda hit: (-hit.score, hit.title))
+    info: dict[str, Any] = {
+        "applied": True,
+        "data_year": data_year,
+        "metric_scope": ("area" if want_area else None) or ("point" if want_point else None),
+        "adjusted": reasons,
+    }
+    return hits, info
 
 
 def extract_term_candidates(
@@ -1009,8 +1302,15 @@ class KnowledgeService:
                 asset_id=asset.asset_id,
                 asset_version_id=asset_version.version_id,
                 title=asset.title,
-                text=asset_version.content_text
-                or json.dumps(asset_version.content_json or {}, ensure_ascii=False),
+                # 剥离 PDF 区域标记（〔p38-r1149:text〕）：打分、snippet、回溯
+                # 必须同口径——标记把"面积"切成"面|积"会漏计词频、污染模型
+                # 证据、且逐字回溯必然失败（2026-11-15 实测）。
+                text=re.sub(
+                    r"〔[^〕]*〕",
+                    " ",
+                    asset_version.content_text
+                    or json.dumps(asset_version.content_json or {}, ensure_ascii=False),
+                ),
                 asset_type=asset.asset_type,
                 source_uri=asset.source_uri,
                 standard_codes=list(asset.standard_codes or []),
@@ -1309,12 +1609,24 @@ class KnowledgeService:
             ),
         }
 
+    # 查询感知路由的生产化实现（口径与 R-KN-07 路由评测一致）：查询的字符
+    # 二元组被某资产标题覆盖率 >= 0.5 → title（纯词法，抑制图扩展）；否则 →
+    # entity/multihop（词法 + 图扩展）。评测结论：无单一配置全能，title 型
+    # 走 BM25、实体/多跳走图扩展显著优于全量无差别混合。
+    TITLE_ROUTE_COVERAGE = 0.5
+
     async def search(
         self,
         payload: KnowledgeSearchRequest,
         *,
         township_scope: str | None = None,
-    ) -> tuple[str, str | None, list[SearchHitData]]:
+    ) -> tuple[
+        str,
+        str | None,
+        list[SearchHitData],
+        dict[str, Any] | None,
+        dict[str, Any] | None,
+    ]:
         ontology = None
         if payload.ontology_version_id:
             ontology = await self.get_ontology_version(payload.ontology_version_id)
@@ -1332,10 +1644,17 @@ class KnowledgeService:
                 .limit(1)
             )
 
-        conditions = [
-            KnowledgeAsset.status == KnowledgeAssetStatus.ACTIVE,
-            KnowledgeAsset.current_version == KnowledgeAssetVersion.version_no,
-        ]
+        # 政策时点门控（R-KN-12）：指定 as_of 时不再锁定 current_version，
+        # 加载资产全部版本后按 [valid_from, valid_to) 选版；未指定时保持
+        # 原口径（仅现行版本参与检索），行为完全不变。
+        as_of = normalize_as_of(getattr(payload, "as_of", None))
+        if as_of is None:
+            conditions = [
+                KnowledgeAsset.status == KnowledgeAssetStatus.ACTIVE,
+                KnowledgeAsset.current_version == KnowledgeAssetVersion.version_no,
+            ]
+        else:
+            conditions = [KnowledgeAsset.status == KnowledgeAssetStatus.ACTIVE]
         if payload.asset_types:
             conditions.append(KnowledgeAsset.asset_type.in_(payload.asset_types))
         if township_scope:
@@ -1353,24 +1672,52 @@ class KnowledgeService:
                 .limit(1000)
             )
         ).all()
+        excluded_records: list[dict[str, Any]] = []
+        as_of_rows: list[tuple[KnowledgeAssetVersion, KnowledgeAsset, str]]
+        if as_of is None:
+            as_of_rows = [(version, asset, "current") for version, asset in rows]
+        else:
+            as_of_rows = _select_versions_as_of(rows, as_of, excluded_records)
         documents = [
             DocumentCandidate(
                 asset_id=asset.asset_id,
                 asset_version_id=asset_version.version_id,
                 title=asset.title,
-                text=asset_version.content_text
-                or json.dumps(asset_version.content_json or {}, ensure_ascii=False),
+                # 剥离 PDF 区域标记（〔p38-r1149:text〕）：打分、snippet、回溯
+                # 必须同口径——标记把"面积"切成"面|积"会漏计词频、污染模型
+                # 证据、且逐字回溯必然失败（2026-11-15 实测）。
+                text=re.sub(
+                    r"〔[^〕]*〕",
+                    " ",
+                    asset_version.content_text
+                    or json.dumps(asset_version.content_json or {}, ensure_ascii=False),
+                ),
                 asset_type=asset.asset_type,
                 source_uri=asset.source_uri,
                 standard_codes=list(asset.standard_codes or []),
+                asset_attributes=dict(asset.attributes_json or {}),
             )
-            for asset_version, asset in rows
+            for asset_version, asset, _validity_state in as_of_rows
         ]
         if payload.standard_codes:
             required = set(payload.standard_codes)
             documents = [
                 doc for doc in documents if required.intersection(doc.standard_codes)
             ]
+
+        # auto 路由：title 型抑制图扩展（纯词法），entity/multihop 保留图扩展。
+        # 决策原因随响应返回，便于审计与演示"为什么这么路由"。
+        graph_boost_enabled = True
+        route_decision: dict[str, Any] | None = None
+        if getattr(payload, "retrieval_mode", "lexical") == "auto":
+            route, reason = detect_query_route(payload.query, documents)
+            graph_boost_enabled = route != "title"
+            route_decision = {
+                "route": route,
+                "reason": reason,
+                "graph_boost_enabled": graph_boost_enabled,
+                "ontology_available": ontology is not None,
+            }
 
         nodes: list[OntologyNode] = []
         relations: list[OntologyRelation] = []
@@ -1390,6 +1737,12 @@ class KnowledgeService:
         }
         paths = relation_paths(seed_nodes, relations, hop_depth=payload.hop_depth)
         node_depth = {node_id: len(path) for node_id, path in paths.items()}
+        version_by_id = {
+            version.version_id: version for version, _asset, _state in as_of_rows
+        }
+        state_by_version = {
+            version.version_id: state for version, _asset, state in as_of_rows
+        }
 
         hits: list[SearchHitData] = []
         for document in documents:
@@ -1401,8 +1754,12 @@ class KnowledgeService:
                 and node.review_status == OntologyReviewStatus.APPROVED
                 and node.node_id in node_depth
             ]
-            graph_score = sum(
-                3.0 / (1 + node_depth[node.node_id]) for node in matched_nodes
+            graph_score = (
+                sum(
+                    3.0 / (1 + node_depth[node.node_id]) for node in matched_nodes
+                )
+                if graph_boost_enabled
+                else 0.0
             )
             score = direct_score + graph_score
             if score <= 0:
@@ -1429,6 +1786,7 @@ class KnowledgeService:
                     f"-[{step['relation_type']}]-> "
                     f"{target_node.name if target_node else step['target_node_id']}"
                 )
+            version_row = version_by_id[document.asset_version_id]
             hits.append(
                 SearchHitData(
                     asset_id=document.asset_id,
@@ -1443,6 +1801,13 @@ class KnowledgeService:
                     hop_count=hop_count,
                     path=path_steps,
                     citations=citations,
+                    version_no=version_row.version_no,
+                    valid_from=version_row.valid_from,
+                    valid_to=version_row.valid_to,
+                    validity_state=state_by_version.get(document.asset_version_id),
+                    superseded_by=(document.asset_attributes or {}).get(
+                        "superseded_by"
+                    ),
                 )
             )
 
@@ -1452,13 +1817,60 @@ class KnowledgeService:
             hits, hybrid_applied = await self._hybrid_reorder(
                 payload.query, documents, hits, payload.limit
             )
+        # 年份+指标口径感知重排（P1-4）：在词法/图/稠密融合排序之后做确定性
+        # 加成——"2019 年数据"优先 2020 年公报、"面积比例"优先面积口径。
+        # 只调顺序与分值，不增删命中；理由逐条留痕进 route_decision 可审计。
+        rerank_info: dict[str, Any] | None = None
+        if getattr(payload, "retrieval_mode", "lexical") in ("lexical", "auto", "hybrid"):
+            doc_text_by_version = {
+                doc.asset_version_id: doc.text for doc in documents
+            }
+            hits, rerank_info = _year_metric_rerank(payload.query, hits, doc_text_by_version)
+            if rerank_info is not None and rerank_info.get("applied"):
+                if route_decision is None:
+                    route_decision = {}
+                route_decision["year_metric_rerank"] = rerank_info
         mode = ("hybrid_" if hybrid_applied else "") + (
             "ontology_graph" if ontology is not None else "keyword"
         )
+        if route_decision and route_decision.get("route"):
+            mode = f"{mode}_auto_{route_decision['route']}"
+
+        # 时点提示语（R-KN-12）：相关资产在库内无该时点有效版本时如实说明，
+        # 绝不回退现行版本——这是"历史可查询、版本可解释、结论可追责"的底线。
+        as_of_info: dict[str, Any] | None = None
+        if as_of is not None:
+            notice = None
+            if excluded_records:
+                shown = [record["title"] for record in excluded_records[:3]]
+                names = "、".join(shown)
+                if len(excluded_records) > len(shown):
+                    names += f" 等 {len(excluded_records)} 个资产"
+                as_of_text = f"{as_of.astimezone(_BEIJING_TZ):%Y-%m-%d %H:%M}（北京时间）"
+                has_effective = any(
+                    state == "effective" for _v, _a, state in as_of_rows
+                )
+                if has_effective:
+                    notice = (
+                        f"时点 {as_of_text}：{names} 在库内没有该时点的有效版本，"
+                        "已如实排除，不回退现行版本。"
+                    )
+                else:
+                    notice = (
+                        f"库内未收录 {as_of_text} 时点的有效政策版本"
+                        f"（涉及：{names}）；已如实排除，不回退现行版本。"
+                    )
+            as_of_info = {
+                "as_of": as_of,
+                "notice": notice,
+                "excluded": excluded_records,
+            }
         return (
             mode,
             ontology.version_id if ontology is not None else None,
             hits[: payload.limit],
+            route_decision,
+            as_of_info,
         )
 
     async def _hybrid_reorder(
@@ -1505,6 +1917,8 @@ class KnowledgeService:
             EvidenceQAResult,
             LLMChannelError,
             answer_question_with_evidence,
+            build_evidence_payload,
+            verify_evidence_traceability,
         )
 
         if llm_client is None:
@@ -1513,13 +1927,14 @@ class KnowledgeService:
                 message="生成式问答未配置 LLM 端点（KNOWLEDGE_LLM_*），检索通道仍可用",
                 http_status=200,
             )
-        mode, ontology_version_id, hits = await self.search(
+        mode, ontology_version_id, hits, route_decision, as_of_info = await self.search(
             KnowledgeSearchRequest(
                 query=payload.query,
                 ontology_version_id=payload.ontology_version_id,
                 hop_depth=payload.hop_depth,
                 limit=payload.limit,
                 retrieval_mode=getattr(payload, "retrieval_mode", "lexical"),
+                as_of=getattr(payload, "as_of", None),
             ),
             township_scope=township_scope,
         )
@@ -1532,10 +1947,33 @@ class KnowledgeService:
                     "hop_count": hit.hop_count,
                     "snippet": hit.snippet,
                     "citations": hit.citations,
+                    # 时效标注（R-KN-12）：模型可见的证据携带版本区间与时点状态，
+                    # 回答政策问题时必须落到"当时有效的版本"上。
+                    "validity": (
+                        {
+                            "version_no": hit.version_no,
+                            "valid_from": (
+                                hit.valid_from.isoformat() if hit.valid_from else None
+                            ),
+                            "valid_to": (
+                                hit.valid_to.isoformat() if hit.valid_to else None
+                            ),
+                            "validity_state": hit.validity_state,
+                            "superseded_by": hit.superseded_by,
+                        }
+                        if hit.validity_state
+                        in ("effective", "unversioned")
+                        else None
+                    ),
                 }
                 for hit in hits
             ],
         }
+        if as_of_info:
+            search_payload["as_of_context"] = {
+                "as_of": as_of_info["as_of"].isoformat(),
+                "notice": as_of_info.get("notice"),
+            }
         try:
             outcome = await answer_question_with_evidence(
                 complete=llm_client.complete,
@@ -1543,13 +1981,16 @@ class KnowledgeService:
                 search_payload=search_payload,
             )
         except LLMChannelError as exc:
+            # 降级输出的编号用 [证据N]（非 [c:n]）——[c:n] 是模型引用专用语法，
+            # 降级路径没有模型引用，cited_indexes 为空必须与正文形态一致，
+            # 否则审计会出现"正文有 [c:n] 但引用集为空"的自相矛盾。
             evidence_lines = [
-                f"[c:{index}] {hit.title}：{hit.snippet[:160]}"
+                f"[证据{index}] {hit.title}：{hit.snippet[:160]}"
                 for index, hit in enumerate(hits[:5], start=1)
             ]
             degraded_answer = (
                 "模型调用失败，以下为检索通道返回的原始证据（未生成模型结论，"
-                "不作为政策依据）：\n"
+                "不作为政策依据；[证据N] 为检索通道编号，非模型引用标注）：\n"
                 + ("\n".join(evidence_lines) if evidence_lines else "（无检索命中）")
             )
             return EvidenceQAResult(
@@ -1562,7 +2003,44 @@ class KnowledgeService:
                 model=getattr(llm_client, "model", None),
                 fallback_reason=str(exc),
                 channel="degraded",
+                model_declared_cited=[],
+                as_of=(as_of_info or {}).get("as_of"),
+                as_of_notice=(as_of_info or {}).get("notice"),
             )
+        # 引用逐字回溯（确定性）：每条模型可见证据的原文片段，要能在对应资产
+        # 版本（标题 + 正文/JSON 兜底）中逐字找到；回溯率是决策链路可溯源的
+        # 硬指标。回溯失败不阻断回答，只如实记录进审计。
+        citation_audit = dict(outcome.citation_audit or {})
+        try:
+            version_ids = {hit.asset_version_id for hit in hits}
+            text_by_version: dict[str, str] = {}
+            if version_ids:
+                rows = await self.session.execute(
+                    select(KnowledgeAssetVersion, KnowledgeAsset)
+                    .join(
+                        KnowledgeAsset,
+                        KnowledgeAsset.asset_id == KnowledgeAssetVersion.asset_id,
+                    )
+                    .where(KnowledgeAssetVersion.version_id.in_(version_ids))
+                )
+                for version_row, asset_row in rows.all():
+                    content = version_row.content_text or json.dumps(
+                        version_row.content_json or {}, ensure_ascii=False
+                    )
+                    # 剥离 PDF 区域标记（〔p38-r1149:text〕）——聚焦摘要生成于
+                    # 去标记文本，回溯比对必须同口径，否则"面|积"被标记切断
+                    # 导致 76.6% 段落逐字回溯必然失败（2026-11-15 实测）。
+                    content_clean = re.sub(r"〔[^〕]*〕", " ", content)
+                    text_by_version[version_row.version_id] = (
+                        f"{asset_row.title} {content_clean}"
+                    )
+            citation_audit["traceability"] = verify_evidence_traceability(
+                build_evidence_payload(search_payload),
+                text_by_version,
+                cited_indexes=outcome.cited_indexes,
+            )
+        except Exception as exc:  # 回溯链路异常不阻断问答，只留痕
+            citation_audit["traceability_error"] = str(exc)
         return EvidenceQAResult(
             answer=outcome.answer,
             insufficient_evidence=outcome.insufficient_evidence,
@@ -1573,6 +2051,11 @@ class KnowledgeService:
             model=getattr(llm_client, "model", None),
             fallback_reason=None,
             channel="llm",
+            citation_audit=citation_audit,
+            route_decision=route_decision,
+            model_declared_cited=outcome.model_declared_cited or [],
+            as_of=(as_of_info or {}).get("as_of"),
+            as_of_notice=(as_of_info or {}).get("notice"),
         )
 
     async def create_decision(
@@ -1585,7 +2068,7 @@ class KnowledgeService:
         evidence_payload = list(payload.evidence)
         search_meta: dict[str, Any] = {}
         if not evidence_payload:
-            _mode, ontology_version_id, hits = await self.search(
+            _mode, ontology_version_id, hits, _route, _as_of_info = await self.search(
                 KnowledgeSearchRequest(
                     query=payload.question,
                     ontology_version_id=payload.ontology_version_id,

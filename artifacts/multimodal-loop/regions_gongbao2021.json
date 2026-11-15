@@ -1,0 +1,279 @@
+{
+  "source_url": "https://www.mee.gov.cn/hjzl/sthjzk/zghjzkgb/202105/P020210526572756184785.pdf",
+  "pdf_sha256": "5d5b3c73a261bf05d4c0d1da662558eef3dff12b62ebdb23e65451f28ee2f27c",
+  "page_count": 59,
+  "region_counts": {
+    "image": 20
+  },
+  "localization_verification": {
+    "sampled": 2,
+    "matched": 2,
+    "accuracy": 1.0,
+    "crops": [
+      "p1-r1.png",
+      "p31-r11.png"
+    ]
+  },
+  "regions": [
+    {
+      "region_id": "p1-r1",
+      "page": 1,
+      "type": "image",
+      "bbox": [
+        0.0,
+        0.0,
+        595.2,
+        807.8
+      ],
+      "width_px": 2480,
+      "height_px": 3366
+    },
+    {
+      "region_id": "p2-r2",
+      "page": 2,
+      "type": "image",
+      "bbox": [
+        375.5,
+        408.7,
+        490.7,
+        455.1
+      ],
+      "width_px": 481,
+      "height_px": 194
+    },
+    {
+      "region_id": "p18-r3",
+      "page": 18,
+      "type": "image",
+      "bbox": [
+        108.9,
+        455.1,
+        505.8,
+        681.9
+      ],
+      "width_px": 1654,
+      "height_px": 945
+    },
+    {
+      "region_id": "p24-r4",
+      "page": 24,
+      "type": "image",
+      "bbox": [
+        118.9,
+        223.6,
+        501.4,
+        367.1
+      ],
+      "width_px": 1594,
+      "height_px": 598
+    },
+    {
+      "region_id": "p25-r5",
+      "page": 25,
+      "type": "image",
+      "bbox": [
+        115.5,
+        127.7,
+        498.2,
+        296.5
+      ],
+      "width_px": 1594,
+      "height_px": 703
+    },
+    {
+      "region_id": "p26-r6",
+      "page": 26,
+      "type": "image",
+      "bbox": [
+        142.8,
+        119.1,
+        469.5,
+        306.3
+      ],
+      "width_px": 1361,
+      "height_px": 780
+    },
+    {
+      "region_id": "p27-r7",
+      "page": 27,
+      "type": "image",
+      "bbox": [
+        155.3,
+        118.5,
+        457.0,
+        305.7
+      ],
+      "width_px": 1257,
+      "height_px": 780
+    },
+    {
+      "region_id": "p28-r8",
+      "page": 28,
+      "type": "image",
+      "bbox": [
+        166.0,
+        118.1,
+        446.3,
+        305.3
+      ],
+      "width_px": 1168,
+      "height_px": 780
+    },
+    {
+      "region_id": "p29-r9",
+      "page": 29,
+      "type": "image",
+      "bbox": [
+        173.9,
+        118.5,
+        438.4,
+        305.7
+      ],
+      "width_px": 1102,
+      "height_px": 780
+    },
+    {
+      "region_id": "p30-r10",
+      "page": 30,
+      "type": "image",
+      "bbox": [
+        143.4,
+        118.5,
+        468.9,
+        305.7
+      ],
+      "width_px": 1356,
+      "height_px": 780
+    },
+    {
+      "region_id": "p31-r11",
+      "page": 31,
+      "type": "image",
+      "bbox": [
+        222.6,
+        118.5,
+        389.7,
+        305.7
+      ],
+      "width_px": 696,
+      "height_px": 780
+    },
+    {
+      "region_id": "p32-r12",
+      "page": 32,
+      "type": "image",
+      "bbox": [
+        113.7,
+        140.4,
+        496.3,
+        283.9
+      ],
+      "width_px": 1594,
+      "height_px": 598
+    },
+    {
+      "region_id": "p32-r13",
+      "page": 32,
+      "type": "image",
+      "bbox": [
+        144.7,
+        488.4,
+        467.5,
+        675.6
+      ],
+      "width_px": 1345,
+      "height_px": 780
+    },
+    {
+      "region_id": "p33-r14",
+      "page": 33,
+      "type": "image",
+      "bbox": [
+        174.1,
+        463.1,
+        438.6,
+        650.3
+      ],
+      "width_px": 1102,
+      "height_px": 780
+    },
+    {
+      "region_id": "p34-r15",
+      "page": 34,
+      "type": "image",
+      "bbox": [
+        163.0,
+        332.9,
+        449.8,
+        520.1
+      ],
+      "width_px": 1195,
+      "height_px": 780
+    },
+    {
+      "region_id": "p35-r16",
+      "page": 35,
+      "type": "image",
+      "bbox": [
+        225.5,
+        118.5,
+        386.8,
+        305.7
+      ],
+      "width_px": 672,
+      "height_px": 780
+    },
+    {
+      "region_id": "p38-r17",
+      "page": 38,
+      "type": "image",
+      "bbox": [
+        112.9,
+        143.8,
+        499.3,
+        696.5
+      ],
+      "width_px": 1610,
+      "height_px": 2303
+    },
+    {
+      "region_id": "p43-r18",
+      "page": 43,
+      "type": "image",
+      "bbox": [
+        145.2,
+        400.2,
+        467.1,
+        627.0
+      ],
+      "width_px": 1341,
+      "height_px": 945
+    },
+    {
+      "region_id": "p48-r19",
+      "page": 48,
+      "type": "image",
+      "bbox": [
+        142.5,
+        488.8,
+        472.8,
+        715.6
+      ],
+      "width_px": 1376,
+      "height_px": 945
+    },
+    {
+      "region_id": "p49-r20",
+      "page": 49,
+      "type": "image",
+      "bbox": [
+        110.7,
+        144.2,
+        497.1,
+        696.9
+      ],
+      "width_px": 1610,
+      "height_px": 2303
+    }
+  ]
+}

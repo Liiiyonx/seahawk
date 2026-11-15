@@ -684,6 +684,10 @@
               <span class="form-label">返回条数</span>
               <input v-model.number="searchForm.limit" class="form-input" type="number" min="1" max="50" />
             </label>
+            <label class="form-row">
+              <span class="form-label">政策时点（可选）</span>
+              <input v-model="searchForm.as_of" class="form-input" type="datetime-local" />
+            </label>
             <label class="form-row knowledge__form-wide">
               <span class="form-label">标准号筛选（逗号分隔）</span>
               <input v-model.trim="searchForm.standard_codes" class="form-input" type="text" />
@@ -703,27 +707,54 @@
           <span v-for="i in 4" :key="i"></span>
         </div>
         <div v-else-if="!searchResult" class="empty">尚未执行检索</div>
-        <div v-else-if="!searchResult.results.length" class="empty">没有命中结果</div>
-        <div v-else class="knowledge__results">
-          <article v-for="hit in searchResult.results" :key="hit.asset_version_id" class="knowledge__result">
-            <div class="knowledge__result-head">
-              <strong>{{ hit.title }}</strong>
-              <span>{{ assetTypeLabel(hit.asset_type) }} · {{ hit.hop_count }} 跳</span>
+        <template v-else>
+          <div v-if="searchTimeline" class="knowledge__timeline">
+            <div class="knowledge__timeline-head">
+              <strong>政策时间轴 · 审查时点 {{ searchTimeline.asOfText }}</strong>
+              <span>检索只在"该时点有效"的资产版本上进行；库内没有该时点有效版本的资产如实排除，不回退现行版本</span>
             </div>
-            <p>{{ hit.snippet || '—' }}</p>
-            <div class="knowledge__id">{{ hit.asset_id }} / {{ hit.asset_version_id }}</div>
-            <div v-if="hit.path.length" class="knowledge__path">
-              <span v-for="step in hit.path" :key="`${hit.asset_version_id}-${step.hop_no}`">
-                {{ step.hop_no }}. {{ step.relation_type || 'relation' }}
-              </span>
-            </div>
-            <div v-if="hit.citations.length" class="knowledge__citations">
-              <div v-for="(citation, index) in hit.citations" :key="`${hit.asset_version_id}-citation-${index}`">
-                {{ citation }}
+            <div v-if="searchResult?.as_of_notice" class="knowledge__timeline-notice">{{ searchResult.as_of_notice }}</div>
+            <div class="knowledge__timeline-body">
+              <div
+                v-if="searchTimeline.axis?.asOfLeft !== null"
+                class="knowledge__timeline-asof"
+                :style="{ left: `${searchTimeline.axis.asOfLeft}%` }"
+              ><span>as_of</span></div>
+              <div v-for="row in searchTimeline.rows" :key="row.key" class="knowledge__timeline-row">
+                <span class="knowledge__timeline-title" :title="row.title">{{ row.title }}</span>
+                <div class="knowledge__timeline-track">
+                  <div
+                    class="knowledge__timeline-bar"
+                    :class="`knowledge__timeline-bar--${row.state}`"
+                    :style="{ left: `${row.left}%`, width: `${row.width}%` }"
+                  ></div>
+                </div>
+                <span class="knowledge__timeline-meta">{{ row.meta }}</span>
               </div>
             </div>
-          </article>
-        </div>
+          </div>
+          <div v-if="!searchResult.results.length" class="empty">没有命中结果</div>
+          <div v-else class="knowledge__results">
+            <article v-for="hit in searchResult.results" :key="hit.asset_version_id" class="knowledge__result">
+              <div class="knowledge__result-head">
+                <strong>{{ hit.title }}</strong>
+                <span>{{ assetTypeLabel(hit.asset_type) }} · {{ hit.hop_count }} 跳</span>
+              </div>
+              <p>{{ hit.snippet || '—' }}</p>
+              <div class="knowledge__id">{{ hit.asset_id }} / {{ hit.asset_version_id }}</div>
+              <div v-if="hit.path.length" class="knowledge__path">
+                <span v-for="step in hit.path" :key="`${hit.asset_version_id}-${step.hop_no}`">
+                  {{ step.hop_no }}. {{ step.relation_type || 'relation' }}
+                </span>
+              </div>
+              <div v-if="hit.citations.length" class="knowledge__citations">
+                <div v-for="(citation, index) in hit.citations" :key="`${hit.asset_version_id}-citation-${index}`">
+                  {{ citation }}
+                </div>
+              </div>
+            </article>
+          </div>
+        </template>
       </section>
     </template>
 
@@ -782,6 +813,10 @@
               <span class="form-label">证据条数</span>
               <input v-model.number="qaForm.limit" class="form-input" type="number" min="1" max="20" />
             </label>
+            <label class="form-row">
+              <span class="form-label">政策时点（可选）</span>
+              <input v-model="qaForm.as_of" class="form-input" type="datetime-local" />
+            </label>
           </div>
           <div class="knowledge__actions knowledge__actions--end">
             <button class="btn btn--primary" type="submit" :disabled="qaLoading">
@@ -804,6 +839,31 @@
           </div>
           <div v-if="qaResult.fallback_reason" class="knowledge__error">
             <span>模型通道降级（{{ qaResult.fallback_reason }}）——以下为检索证据，非模型结论</span>
+          </div>
+          <div v-if="qaTimeline" class="knowledge__timeline">
+            <div class="knowledge__timeline-head">
+              <strong>政策时间轴 · 审查时点 {{ qaTimeline.asOfText }}</strong>
+              <span>证据按"该时点有效"的资产版本选出；库内没有该时点有效版本的资产如实排除，不回退现行版本</span>
+            </div>
+            <div v-if="qaResult.as_of_notice" class="knowledge__timeline-notice">{{ qaResult.as_of_notice }}</div>
+            <div class="knowledge__timeline-body">
+              <div
+                v-if="qaTimeline.axis?.asOfLeft !== null"
+                class="knowledge__timeline-asof"
+                :style="{ left: `${qaTimeline.axis.asOfLeft}%` }"
+              ><span>as_of</span></div>
+              <div v-for="row in qaTimeline.rows" :key="row.key" class="knowledge__timeline-row">
+                <span class="knowledge__timeline-title" :title="row.title">{{ row.title }}</span>
+                <div class="knowledge__timeline-track">
+                  <div
+                    class="knowledge__timeline-bar"
+                    :class="`knowledge__timeline-bar--${row.state}`"
+                    :style="{ left: `${row.left}%`, width: `${row.width}%` }"
+                  ></div>
+                </div>
+                <span class="knowledge__timeline-meta">{{ row.meta }}</span>
+              </div>
+            </div>
           </div>
           <article class="knowledge__qa-answer">
             <p>
@@ -1100,6 +1160,7 @@ const searchForm = reactive({
   hop_depth: 2,
   limit: 10,
   standard_codes: '',
+  as_of: '',
 })
 const searching = ref(false)
 const searchError = ref('')
@@ -1110,6 +1171,7 @@ const qaForm = reactive({
   ontology_version_id: '',
   hop_depth: 2,
   limit: 8,
+  as_of: '',
 })
 const qaLoading = ref(false)
 const qaError = ref('')
@@ -1528,6 +1590,8 @@ async function submitSearch() {
       asset_types: [],
       standard_codes: parseCsv(searchForm.standard_codes),
       limit: searchForm.limit,
+      // 政策时间旅行（R-KN-12）：datetime-local 产生 naive 值，后端按北京时间解释
+      as_of: searchForm.as_of || null,
     })
   } catch (error) {
     searchError.value = error.message
@@ -1586,6 +1650,8 @@ async function submitQa() {
       ontology_version_id: qaForm.ontology_version_id || null,
       hop_depth: qaForm.hop_depth,
       limit: qaForm.limit,
+      // 政策时间旅行（R-KN-12）：datetime-local 产生 naive 值，后端按北京时间解释
+      as_of: qaForm.as_of || null,
     })
   } catch (error) {
     qaError.value = error.message
@@ -1593,6 +1659,116 @@ async function submitQa() {
     qaLoading.value = false
   }
 }
+
+// ---------- 政策时间旅行（R-KN-12）：时间轴构建 ----------
+// 行 = 命中证据的版本区间 + 被排除资产的已登记区间；竖线 = 审查时点 as_of。
+const _TIMELINE_DAY_MS = 24 * 3600 * 1000
+
+function _timelineRows(result) {
+  const rows = []
+  for (const hit of result?.results || []) {
+    if (!hit.valid_from && !hit.valid_to) continue // 无时效语义的资产不上时间轴
+    rows.push({
+      key: `hit-${hit.asset_version_id}`,
+      title: hit.title,
+      state: hit.validity_state || 'current',
+      versionNo: hit.version_no,
+      validFrom: hit.valid_from,
+      validTo: hit.valid_to,
+      supersededBy: hit.superseded_by,
+    })
+  }
+  for (const record of result?.as_of_excluded || []) {
+    for (const version of record.registered_versions || []) {
+      rows.push({
+        key: `ex-${record.asset_id}-${version.version_no}`,
+        title: record.title,
+        state: 'excluded',
+        versionNo: version.version_no,
+        validFrom: version.valid_from,
+        validTo: version.valid_to,
+        supersededBy: null,
+      })
+    }
+  }
+  return rows
+}
+
+function _timelineAxis(result) {
+  const asOfMs = result?.as_of ? Date.parse(result.as_of) : null
+  const points = []
+  for (const row of _timelineRows(result)) {
+    if (row.validFrom) points.push(Date.parse(row.validFrom))
+    if (row.validTo) points.push(Date.parse(row.validTo))
+  }
+  if (asOfMs) points.push(asOfMs)
+  if (!points.length) return null
+  const minMs = Math.min(...points)
+  const maxMs = Math.max(...points)
+  const pad = Math.max((maxMs - minMs) * 0.08, 60 * _TIMELINE_DAY_MS)
+  const lo = minMs - pad
+  const hi = maxMs + pad
+  const span = hi - lo
+  const pct = (ms) => Math.min(100, Math.max(0, ((ms - lo) / span) * 100))
+  return { asOfLeft: asOfMs === null ? null : pct(asOfMs), pct }
+}
+
+function _fmtTimelineDay(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  const mm = String(date.getMonth() + 1).padStart(2, '0')
+  const dd = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${mm}-${dd}`
+}
+
+function _fmtAsOfText(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  const hh = String(date.getHours()).padStart(2, '0')
+  const mi = String(date.getMinutes()).padStart(2, '0')
+  return `${_fmtTimelineDay(value)} ${hh}:${mi}`
+}
+
+function _timelineRowsPlaced(result) {
+  const axis = _timelineAxis(result)
+  if (!axis) return []
+  return _timelineRows(result).map((row) => {
+    const fromMs = row.validFrom ? Date.parse(row.validFrom) : null
+    const toMs = row.validTo ? Date.parse(row.validTo) : null
+    const left = fromMs === null ? 0 : axis.pct(fromMs)
+    const right = toMs === null ? 100 : axis.pct(toMs)
+    const spanText = `${row.validFrom ? _fmtTimelineDay(row.validFrom) : '登记前'} → ${row.validTo ? _fmtTimelineDay(row.validTo) : '现行'}`
+    const stateText =
+      row.state === 'effective'
+        ? '该时点有效'
+        : row.state === 'excluded'
+          ? '该时点无有效版本'
+          : '现行版本'
+    const metaParts = [`v${row.versionNo ?? '?'}`, spanText, stateText]
+    if (row.supersededBy) metaParts.push(`后由 ${row.supersededBy} 替代`)
+    return { ...row, left, width: Math.max(right - left, 0.5), meta: metaParts.join(' · ') }
+  })
+}
+
+const qaTimeline = computed(() => {
+  const result = qaResult.value
+  if (!result?.as_of) return null
+  return {
+    rows: _timelineRowsPlaced(result),
+    axis: _timelineAxis(result),
+    asOfText: _fmtAsOfText(result.as_of),
+  }
+})
+
+const searchTimeline = computed(() => {
+  const result = searchResult.value
+  if (!result?.as_of) return null
+  return {
+    rows: _timelineRowsPlaced(result),
+    axis: _timelineAxis(result),
+    asOfText: _fmtAsOfText(result.as_of),
+  }
+})
 
 function applyQaExample(query) {
   qaForm.query = query
@@ -2307,6 +2483,116 @@ onMounted(() => {
   color: var(--text-sub);
   cursor: not-allowed;
   text-decoration: line-through;
+}
+
+/* ---------- 政策时间旅行：时间轴（R-KN-12） ---------- */
+.knowledge__timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(90, 159, 212, 0.4);
+  border-radius: 4px;
+}
+
+.knowledge__timeline-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.knowledge__timeline-head strong {
+  font-size: 13px;
+}
+
+.knowledge__timeline-head span {
+  font-size: 11px;
+  color: var(--text-sub);
+}
+
+.knowledge__timeline-notice {
+  padding: 8px 12px;
+  border-left: 3px solid #e0a043;
+  background: rgba(224, 160, 67, 0.12);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.knowledge__timeline-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 0 4px;
+}
+
+.knowledge__timeline-asof {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed #e06c43;
+  z-index: 1;
+}
+
+.knowledge__timeline-asof span {
+  position: absolute;
+  top: -2px;
+  left: 4px;
+  font-size: 10px;
+  color: #e06c43;
+}
+
+.knowledge__timeline-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 260px) 1fr minmax(220px, auto);
+  align-items: center;
+  gap: 10px;
+}
+
+.knowledge__timeline-title {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.knowledge__timeline-track {
+  position: relative;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.knowledge__timeline-bar {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  min-width: 2px;
+  border-radius: 2px;
+}
+
+.knowledge__timeline-bar--effective {
+  background: rgba(97, 197, 84, 0.75);
+}
+
+.knowledge__timeline-bar--current {
+  background: rgba(97, 197, 84, 0.45);
+}
+
+.knowledge__timeline-bar--excluded {
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(224, 108, 67, 0.55) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.knowledge__timeline-meta {
+  font-size: 11px;
+  color: var(--text-sub);
+  white-space: nowrap;
 }
 
 .knowledge__qa-refusal {

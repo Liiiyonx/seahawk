@@ -1,0 +1,103 @@
+{
+  "artifact_type": "multimodal_region_parse_report",
+  "registration": "R-KN-11",
+  "generated_at": "2026-11-15T01:39:45+08:00",
+  "acceptance_line": "区域定位抽查准确率 >= 0.90",
+  "parser": "pymupdf 1.28.6（文本块/表格/图像三类区域，页面坐标 bbox）",
+  "documents": {
+    "gongbao2018.pdf": {
+      "pages": 59,
+      "regions": 2223,
+      "counts": {
+        "image": 23,
+        "text": 2190,
+        "table": 10
+      },
+      "verification": {
+        "sampled": 4,
+        "matched": 4,
+        "accuracy": 1.0,
+        "crops": [
+          "p2-r2.png",
+          "p30-r1117.png",
+          "p1-r1.png"
+        ]
+      },
+      "regions_file": "regions_gongbao2018.json"
+    },
+    "gongbao2019.pdf": {
+      "pages": 61,
+      "regions": 1957,
+      "counts": {
+        "image": 20,
+        "text": 1917,
+        "table": 20
+      },
+      "verification": {
+        "sampled": 4,
+        "matched": 4,
+        "accuracy": 1.0,
+        "crops": [
+          "p2-r2.png",
+          "p32-r982.png",
+          "p1-r1.png"
+        ]
+      },
+      "regions_file": "regions_gongbao2019.json"
+    },
+    "gongbao2020.pdf": {
+      "pages": 57,
+      "regions": 1806,
+      "counts": {
+        "image": 22,
+        "text": 1764,
+        "table": 20
+      },
+      "verification": {
+        "sampled": 4,
+        "matched": 4,
+        "accuracy": 1.0,
+        "crops": [
+          "p2-r2.png",
+          "p32-r906.png",
+          "p1-r1.png"
+        ]
+      },
+      "regions_file": "regions_gongbao2020.json"
+    },
+    "gongbao2021.pdf": {
+      "pages": 59,
+      "regions": 20,
+      "counts": {
+        "image": 20
+      },
+      "verification": {
+        "sampled": 2,
+        "matched": 2,
+        "accuracy": 1.0,
+        "crops": [
+          "p1-r1.png",
+          "p31-r11.png"
+        ]
+      },
+      "regions_file": "regions_gongbao2021.json"
+    },
+    "gongbao2024.pdf": {
+      "pages": 150,
+      "regions": 107,
+      "counts": {
+        "image": 107
+      },
+      "verification": {
+        "sampled": 2,
+        "matched": 2,
+        "accuracy": 1.0,
+        "crops": [
+          "p1-r1.png",
+          "p58-r54.png"
+        ]
+      },
+      "regions_file": "regions_gongbao2024.json"
+    }
+  }
+}

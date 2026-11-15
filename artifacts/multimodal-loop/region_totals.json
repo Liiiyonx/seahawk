@@ -1,0 +1,65 @@
+{
+  "artifact_type": "multimodal_region_totals",
+  "generated_at": "2026-11-15T09:13:13+08:00",
+  "method": "由 regions_*.json 逐文件 len(regions) 自动求和,禁止手工维护",
+  "generator": "scripts/sum_region_counts.py",
+  "total_regions": 6113,
+  "counts": {
+    "image": 192,
+    "text": 5871,
+    "table": 50
+  },
+  "documents": {
+    "gongbao2018": {
+      "regions": 2223,
+      "counts": {
+        "image": 23,
+        "text": 2190,
+        "table": 10
+      },
+      "pages": 59,
+      "source_file": "regions_gongbao2018.json",
+      "file_sha256": "5db394617a4f2587857dc11051fa94cda865ddeca8f21369d00faeee1481de39"
+    },
+    "gongbao2019": {
+      "regions": 1957,
+      "counts": {
+        "image": 20,
+        "text": 1917,
+        "table": 20
+      },
+      "pages": 61,
+      "source_file": "regions_gongbao2019.json",
+      "file_sha256": "a5f6cfd8eb2cb673ffcfde723d547080022551cc6a7a08a35605b677a56ed46c"
+    },
+    "gongbao2020": {
+      "regions": 1806,
+      "counts": {
+        "image": 22,
+        "text": 1764,
+        "table": 20
+      },
+      "pages": 57,
+      "source_file": "regions_gongbao2020.json",
+      "file_sha256": "bfc9c44766ca46e93c88768911ce691baa2bd85246b9bf08e58326dd2b2acdce"
+    },
+    "gongbao2021": {
+      "regions": 20,
+      "counts": {
+        "image": 20
+      },
+      "pages": 59,
+      "source_file": "regions_gongbao2021.json",
+      "file_sha256": "da1371f362b304aa5a06d0c8ce7204c35b18fb2864fcd019d3c9a3ae2e06d6bf"
+    },
+    "gongbao2024": {
+      "regions": 107,
+      "counts": {
+        "image": 107
+      },
+      "pages": 150,
+      "source_file": "regions_gongbao2024.json",
+      "file_sha256": "f3cd94878483aeb8b555a3f683201b90cd68ca0fcc7de7f08b86c9b20ea3b6fa"
+    }
+  }
+}

@@ -568,7 +568,13 @@ async def search_knowledge(
     session: AsyncSession = Depends(get_session),
     user: CurrentUser = Depends(get_current_user),
 ):
-    mode, ontology_version_id, hits = await KnowledgeService(session).search(
+    (
+        mode,
+        ontology_version_id,
+        hits,
+        route_decision,
+        as_of_info,
+    ) = await KnowledgeService(session).search(
         payload,
         township_scope=user.township_scope if user.role == "operator" else None,
     )
@@ -578,6 +584,7 @@ async def search_knowledge(
             mode=mode,
             ontology_version_id=ontology_version_id,
             total=len(hits),
+            route_decision=route_decision,
             results=[
                 KnowledgeSearchHit(
                     **{
@@ -587,6 +594,9 @@ async def search_knowledge(
                 )
                 for hit in hits
             ],
+            as_of=(as_of_info or {}).get("as_of"),
+            as_of_notice=(as_of_info or {}).get("notice"),
+            as_of_excluded=(as_of_info or {}).get("excluded", []),
         )
     )
 
@@ -625,9 +635,14 @@ async def knowledge_qa(
                 for hit in result.hits
             ],
             cited_indexes=result.cited_indexes,
+            model_declared_cited=result.model_declared_cited or [],
             model=result.model,
             fallback_reason=result.fallback_reason,
             channel=result.channel,
+            citation_audit=result.citation_audit,
+            route_decision=result.route_decision,
+            as_of=getattr(result, "as_of", None),
+            as_of_notice=getattr(result, "as_of_notice", None),
         )
     )
 

@@ -1,0 +1,131 @@
+{
+ "artifact_type": "multimodal_region_qa_demo",
+ "registration": "R-KN-11",
+ "generated_at": "2026-11-15T18:40:46.593340+08:00",
+ "question": "近岸海域水质类别比例是多少？优良点位比例如何？",
+ "answer": "2018年全国近岸海域监测的417个点位中，优良（一类、二类）海水比例为74.6%，三类为6.7%，四类为3.1%，劣四类为15.6% [c:2]。2019年全国近岸海域优良（一、二类）水质海域面积比例为76.6%，劣四类为11.7% [c:3]。",
+ "channel": "llm",
+ "model": "deepseek-chat",
+ "model_declared_cited": [],
+ "insufficient_evidence": false,
+ "cited_indexes": [
+  2,
+  3
+ ],
+ "citation_audit": {
+  "status": "verified",
+  "support_ratio": 1.0,
+  "verifiable_claims": 2,
+  "supported_claims": 2,
+  "negative_claims": 0,
+  "negative_claim_samples": [],
+  "verifiable_claim_samples": [
+   {
+    "claim": "2018年全国近岸海域监测的417个点位中，优良（一类、二类）海水比例为74.6%，三类为6.7%，四类为3.1%，劣四类为15.6%",
+    "supported": true
+   },
+   {
+    "claim": "2019年全国近岸海域优良（一、二类）水质海域面积比例为76.6%，劣四类为11.7%",
+    "supported": true
+   }
+  ],
+  "entries": [
+   {
+    "index": 2,
+    "referenced_in_text": true,
+    "in_cited_list": true,
+    "claims": [
+     "2018年全国近岸海域监测的417个点位中，优良（一类、二类）海水比例为74.6%，三类为6.7%，四类为3.1%，劣四类为15.6%"
+    ],
+    "support": "verbatim",
+    "support_score": 0.8036
+   },
+   {
+    "index": 3,
+    "referenced_in_text": true,
+    "in_cited_list": true,
+    "claims": [
+     "。",
+     "2019年全国近岸海域优良（一、二类）水质海域面积比例为76.6%，劣四类为11.7%"
+    ],
+    "support": "lexical",
+    "support_score": 0.9429
+   }
+  ],
+  "consistency": {
+   "markers_missing_from_cited_list": [],
+   "cited_but_unreferenced": []
+  },
+  "downgraded": false,
+  "downgrade_reason": null,
+  "model_declared_cited": [],
+  "effective_cited": [
+   2,
+   3
+  ],
+  "declared_vs_effective": {
+   "declared_only": [],
+   "effective_only": [
+    2,
+    3
+   ],
+   "declared_out_of_range": [],
+   "note": "对外主口径为 effective_cited（正文合法 [c:n]）；model_declared 仅审计对照"
+  },
+  "traceability": {
+   "all_evidence_traceability": {
+    "total": 5,
+    "verbatim_found": 5,
+    "ratio": 1.0,
+    "checks": [
+     {
+      "index": 1,
+      "asset_version_id": "kav_20261114173745_a0d8490a",
+      "verbatim_in_asset_version": true
+     },
+     {
+      "index": 2,
+      "asset_version_id": "kav_20261114173807_ccaeeed7",
+      "verbatim_in_asset_version": true
+     },
+     {
+      "index": 3,
+      "asset_version_id": "kav_20261114173829_f2eeb657",
+      "verbatim_in_asset_version": true
+     },
+     {
+      "index": 4,
+      "asset_version_id": "kav_20261115012816_e2e42409",
+      "verbatim_in_asset_version": true
+     },
+     {
+      "index": 5,
+      "asset_version_id": "kav_20261023155808_e0ed1b1f",
+      "verbatim_in_asset_version": true
+     }
+    ]
+   },
+   "cited_evidence_traceability": {
+    "total": 2,
+    "verbatim_found": 2,
+    "ratio": 1.0,
+    "checks": [
+     {
+      "index": 2,
+      "asset_version_id": "kav_20261114173807_ccaeeed7",
+      "verbatim_in_asset_version": true
+     },
+     {
+      "index": 3,
+      "asset_version_id": "kav_20261114173829_f2eeb657",
+      "verbatim_in_asset_version": true
+     }
+    ]
+   },
+   "note": "对外主指标为 cited_evidence_traceability(回答实际引用的证据的回溯率);all_evidence_traceability 仅描述模型可见证据整体质量"
+  }
+ },
+ "chain": "原PDF(mee官网,SHA256留痕) → pymupdf区域解析(page+bbox,text/table/image) → 资产版本content_json → 检索命中 → 模型引用[c:n] → 引用审计+逐字回溯",
+ "localization_verification_ref": "artifacts/multimodal-loop/parse_report_2026-11-15.json",
+ "rerun_note": "2026-11-15 评审整改重跑:恢复模型通道(DeepSeek)+effective_cited 口径+PDF标记剥离;本文件由 scripts/rerun_kn11_qa_demo.py 生成,数字与 R-KN-11 yaml / 审计页三方一致"
+}

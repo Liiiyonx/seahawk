@@ -206,7 +206,17 @@ class KnowledgeSearchRequest(BaseModel):
     asset_types: list[AssetTypeLiteral] = Field(default_factory=list, max_length=6)
     standard_codes: list[str] = Field(default_factory=list, max_length=32)
     limit: int = Field(default=10, ge=1, le=50)
-    retrieval_mode: Literal["lexical", "hybrid"] = "lexical"
+    # lexical=纯词法；hybrid=词法+稠密RRF；auto=查询感知路由（title型抑制图扩展，
+    # entity/multihop保留图扩展，决策原因随 route_decision 返回）。
+    retrieval_mode: Literal["lexical", "hybrid", "auto"] = "lexical"
+    # 政策时间旅行（R-KN-12）：给定 as_of 时点后，检索只在"该时点有效"的资产
+    # 版本上进行——带有效期的资产按 [valid_from, valid_to) 半开区间选版，
+    # 无有效期数据的资产不受政策时效门控（validity_state=unversioned）。
+    # 库内没有任何版本覆盖该时点时如实返回 as_of_notice，绝不回退现行版本。
+    as_of: datetime | None = Field(
+        default=None,
+        description="政策时点（ISO8601）；不带时区时按北京时间（+08:00）解释",
+    )
 
 
 class KnowledgePathStep(BaseModel):
@@ -230,6 +240,16 @@ class KnowledgeSearchHit(BaseModel):
     hop_count: int = 0
     path: list[KnowledgePathStep] = Field(default_factory=list)
     citations: list[str] = Field(default_factory=list)
+    # 版本时效元数据（R-KN-12 政策时间旅行）：version_no + 有效区间 + 时点状态。
+    # validity_state: current=现行版本检索（未指定 as_of）；effective=该时点有效；
+    # unversioned=资产无有效期数据，不受政策时效门控。
+    version_no: int | None = None
+    valid_from: datetime | None = None
+    valid_to: datetime | None = None
+    validity_state: str | None = None
+    superseded_by: str | None = Field(
+        default=None, description="后续替代版本的标识（登记在资产 attributes）"
+    )
 
 
 class KnowledgeSearchOut(BaseModel):
@@ -237,7 +257,19 @@ class KnowledgeSearchOut(BaseModel):
     mode: str
     ontology_version_id: str | None = None
     total: int
+    route_decision: dict[str, Any] | None = Field(
+        default=None, description="retrieval_mode=auto 时的路由决策与原因"
+    )
     results: list[KnowledgeSearchHit] = Field(default_factory=list)
+    as_of: datetime | None = Field(default=None, description="本次检索的政策时点")
+    as_of_notice: str | None = Field(
+        default=None,
+        description="时点门控提示：相关资产在库内无该时点有效版本时如实说明（不回退现行版本）",
+    )
+    as_of_excluded: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="因无该时点有效版本而被排除的资产及其已登记版本区间（供前端时间轴展示）",
+    )
 
 
 class KnowledgeQARequest(BaseModel):
@@ -247,11 +279,20 @@ class KnowledgeQARequest(BaseModel):
     ontology_version_id: str | None = Field(default=None, max_length=64)
     hop_depth: int = Field(default=2, ge=1, le=3)
     limit: int = Field(default=8, ge=1, le=20)
-    retrieval_mode: Literal["lexical", "hybrid"] = "lexical"
+    retrieval_mode: Literal["lexical", "hybrid", "auto"] = "lexical"
+    # 政策时间旅行：问答在指定时点的有效政策版本上进行（口径同检索 as_of）。
+    as_of: datetime | None = Field(
+        default=None,
+        description="政策时点（ISO8601）；不带时区时按北京时间（+08:00）解释",
+    )
 
 
 class KnowledgeQAOut(BaseModel):
-    """生成式问答结果：answer 内的 [c:编号] 引用对应 results 的序号（1 起）。"""
+    """生成式问答结果：answer 内的 [c:编号] 引用对应 results 的序号（1 起）。
+
+    ``citation_audit`` 为引用支持校验结果（确定性，不调用模型）：status/support_ratio
+    描述论断支持情况，traceability 描述证据原文回溯到资产版本的情况。
+    """
 
     answer: str
     insufficient_evidence: bool = False
@@ -259,9 +300,21 @@ class KnowledgeQAOut(BaseModel):
     ontology_version_id: str | None = None
     results: list[KnowledgeSearchHit] = Field(default_factory=list)
     cited_indexes: list[int] = Field(default_factory=list)
+    model_declared_cited: list[int] = Field(
+        default_factory=list,
+        description="模型 JSON 声明的引用编号（审计对照）；对外主口径为 cited_indexes（正文合法 [c:n]）",
+    )
     model: str | None = None
     fallback_reason: str | None = None
     channel: str = "llm"
+    citation_audit: dict[str, Any] | None = None
+    route_decision: dict[str, Any] | None = Field(
+        default=None, description="retrieval_mode=auto 时的路由决策与原因"
+    )
+    as_of: datetime | None = Field(default=None, description="本次问答的政策时点")
+    as_of_notice: str | None = Field(
+        default=None, description="时点门控提示（口径同 KnowledgeSearchOut.as_of_notice）"
+    )
 
 
 class DecisionEvidenceIn(BaseModel):

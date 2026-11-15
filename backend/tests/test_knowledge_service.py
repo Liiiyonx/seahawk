@@ -8,6 +8,7 @@ PostgreSQL, Redis, MQTT, or robot infrastructure.
 from __future__ import annotations
 
 import json
+from datetime import datetime, timedelta, timezone
 
 import pytest
 import pytest_asyncio
@@ -33,6 +34,7 @@ from app.schemas.knowledge import (
     DecisionCreate,
     KnowledgeAssetCreate,
     KnowledgeAssetVersionCreate,
+    KnowledgeQARequest,
     KnowledgeSearchRequest,
     OntologyExtractRequest,
     OntologyVersionCreate,
@@ -42,12 +44,16 @@ from app.services.knowledge import (
     ONTOLOGY_NOT_PUBLISHABLE,
     TermCandidate,
     KnowledgeService,
+    SearchHitData,
+    _year_metric_rerank,
     cooccurrence_relations,
     content_digest,
     extract_term_candidates,
+    normalize_as_of,
     query_terms,
     relation_paths,
     score_document,
+    version_covers,
 )
 
 
@@ -432,7 +438,7 @@ async def test_search_and_decision_use_approved_multihop_evidence(
     knowledge_session.add_all([ontology, *nodes, *relations])
     await knowledge_session.flush()
 
-    mode, ontology_version_id, hits = await service.search(
+    mode, ontology_version_id, hits, _route, _as_of_info = await service.search(
         KnowledgeSearchRequest(
             query="红树林",
             ontology_version_id=ontology.version_id,
@@ -646,3 +652,238 @@ def test_standard_title_relations_cover_dumping_material_types() -> None:
     }
     for material in ("疏浚物", "渔业废料", "惰性无机地质材料"):
         assert ("海洋倾倒物质评价规范", material) in relation_pairs
+
+
+def _hit(version_id: str, title: str, score: float) -> SearchHitData:
+    return SearchHitData(
+        asset_id=f"asset-{version_id}",
+        asset_version_id=version_id,
+        title=title,
+        asset_type="report",
+        source_uri=None,
+        score=score,
+        snippet="",
+        matched_node_ids=[],
+        matched_relation_ids=[],
+        hop_count=0,
+        path=[],
+        citations=[],
+    )
+
+
+def test_year_metric_rerank_prefers_next_year_bulletin() -> None:
+    """问"2019 年数据"应把 2020 年公报排到 2018 年公报之前（P1-4）。"""
+    hits = [
+        _hit("v2018", "2019年中国海洋生态环境状况公报", 12.0),
+        _hit("v2020", "2021年中国海洋生态环境状况公报", 12.0),
+        _hit("v2019", "2020年中国海洋生态环境状况公报", 12.0),
+    ]
+    texts = {
+        "v2019": "2019年近岸海域劣四类比例为11.7%，比2018年下降1.8个百分点。",
+        "v2018": "2018年近岸海域水质总体一般。",
+        "v2020": "2020年近岸海域水质总体良好。",
+    }
+    reordered, info = _year_metric_rerank("2019年近岸海域水质数据", hits, texts)
+    assert info["applied"] is True and info["data_year"] == 2019
+    # 公报硬排序：2020公报(P=数据年+1) 置顶；2019公报(P=数据年,发布2018数据)次之
+    assert reordered[0].asset_version_id == "v2019"
+    assert reordered[1].asset_version_id == "v2018"
+
+
+def test_year_metric_rerank_metric_scope_area_vs_point() -> None:
+    """问"面积比例"应加成含面积口径的文档、降位仅有点位口径的文档（P1-4）。"""
+    hits = [
+        _hit("v-point", "某省海洋环境质量监测报告", 10.0),
+        _hit("v-area", "某省海域面积统计说明", 10.0),
+    ]
+    texts = {
+        "v-point": "近岸海域监测点位比例为76.6%，监测点位共布设500个。",
+        "v-area": "近岸海域面积比例为12.3%，管辖海域面积约4.7万平方公里。",
+    }
+    reordered, info = _year_metric_rerank("近岸海域优良面积比例是多少", hits, texts)
+    assert info["applied"] is True and info["metric_scope"] == "area"
+    assert reordered[0].asset_version_id == "v-area"
+
+
+# ---------------------------------------------------------------------------
+# R-KN-12 政策时间旅行：as_of 时点选版检索（不回退现行版本）
+# ---------------------------------------------------------------------------
+
+_BEIJING = timezone(timedelta(hours=8))
+
+
+async def _register_policy_pair(service: KnowledgeService) -> None:
+    """登记与 scripts/register_standard_clauses.py 同构的政策版本对：
+    - 生态环境法典（EEC-2026）：valid_from=2026-08-15，现行有效；
+    - 海洋环境保护法（2023修订）：[2024-01-01, 2026-08-15)，被 EEC-2026 替代。
+    """
+    await service.create_asset(
+        KnowledgeAssetCreate(
+            asset_type=KnowledgeAssetType.DOCUMENT,
+            title="中华人民共和国生态环境法典（海洋污染防治条款摘录）",
+            attributes={"standard_registry_ref": "EEC-2026"},
+            initial_content=KnowledgeAssetVersionCreate(
+                content_text=(
+                    "第三百八十一条 船舶海洋污染防治：船舶应当配备相应的防污设备和器材，"
+                    "并持有防治海洋环境污染的证书与文书。"
+                ),
+                valid_from=datetime(2026, 8, 15, tzinfo=_BEIJING),
+            ),
+        ),
+        username="operator-a",
+    )
+    await service.create_asset(
+        KnowledgeAssetCreate(
+            asset_type=KnowledgeAssetType.DOCUMENT,
+            title="中华人民共和国海洋环境保护法（2023修订）【已废止·历史版本】",
+            attributes={"superseded_by": "EEC-2026"},
+            initial_content=KnowledgeAssetVersionCreate(
+                content_text="船舶应当持有防治海洋环境污染的证书与文书，并配备防污设备。",
+                valid_from=datetime(2024, 1, 1, tzinfo=_BEIJING),
+                valid_to=datetime(2026, 8, 15, tzinfo=_BEIJING),
+            ),
+        ),
+        username="operator-a",
+    )
+
+
+def test_version_covers_half_open_interval() -> None:
+    """[valid_from, valid_to) 半开区间与交替日边界：2026-08-14 旧法有效，
+    2026-08-15 起法典生效（同日旧法失效、法典施行，无重叠无空窗）。"""
+    old = KnowledgeAssetVersion(
+        version_no=1,
+        valid_from=datetime(2024, 1, 1, tzinfo=_BEIJING),
+        valid_to=datetime(2026, 8, 15, tzinfo=_BEIJING),
+    )
+    code = KnowledgeAssetVersion(version_no=1, valid_from=datetime(2026, 8, 15, tzinfo=_BEIJING))
+    assert version_covers(datetime(2024, 3, 1, tzinfo=_BEIJING), old) is True
+    assert version_covers(datetime(2026, 8, 14, 23, 59, tzinfo=_BEIJING), old) is True
+    assert version_covers(datetime(2026, 8, 15, tzinfo=_BEIJING), old) is False
+    assert version_covers(datetime(2026, 8, 15, tzinfo=_BEIJING), code) is True
+    assert version_covers(datetime(2026, 8, 16, tzinfo=_BEIJING), code) is True
+    assert version_covers(datetime(2026, 8, 16), code) is True  # naive → 北京时间
+    assert version_covers(datetime(2019, 1, 1, tzinfo=_BEIJING), old) is False
+
+
+@pytest.mark.asyncio
+async def test_search_as_of_policy_time_travel(knowledge_session: AsyncSession) -> None:
+    """四场景验收（与 R-KN-12 登记数据一致）：
+    2024-03-01 命中旧法；2026-08-14 仍命中旧法；2026-08-16 命中法典；
+    2019-01-01 如实返回"库内未收录该时点版本"，不回退现行版本。
+    """
+    service = KnowledgeService(knowledge_session)
+    await _register_policy_pair(service)
+    query = "船舶防污设备"
+
+    def _titles(hit_list):
+        return {hit.title for hit in hit_list}
+
+    # 场景1：2024-03-01 命中 2023 修订版（旧法），且携带替代关系
+    _mode, _onto, hits, _route, as_of_info = await service.search(
+        KnowledgeSearchRequest(query=query, as_of=datetime(2024, 3, 1))
+    )
+    assert any("海洋环境保护法" in t for t in _titles(hits))
+    old_hit = next(h for h in hits if "海洋环境保护法" in h.title)
+    assert old_hit.validity_state == "effective"
+    assert old_hit.version_no == 1
+    assert normalize_as_of(old_hit.valid_from) == normalize_as_of(
+        datetime(2024, 1, 1, tzinfo=_BEIJING)
+    )
+    assert old_hit.superseded_by == "EEC-2026"
+    assert any("生态环境法典" in rec["title"] for rec in as_of_info["excluded"])
+    # 法典在库内登记了有效期（2026-08-15 起），但该时点未生效 → 部分排除提示
+    assert as_of_info["notice"] is not None
+    assert "生态环境法典" in as_of_info["notice"]
+
+    # 场景2：2026-08-14 仍命中旧法（valid_to 交替日之前）
+    _m, _o, hits, _r, info2 = await service.search(
+        KnowledgeSearchRequest(query=query, as_of=datetime(2026, 8, 14))
+    )
+    assert any("海洋环境保护法" in t for t in _titles(hits))
+    assert not any("生态环境法典" in t for t in _titles(hits))
+    assert any("生态环境法典" in rec["title"] for rec in info2["excluded"])
+
+    # 场景3：2026-08-16 命中生态环境法典，旧法被排除
+    _m, _o, hits, _r, info3 = await service.search(
+        KnowledgeSearchRequest(query=query, as_of=datetime(2026, 8, 16))
+    )
+    assert any("生态环境法典" in t for t in _titles(hits))
+    assert not any("海洋环境保护法" in t for t in _titles(hits))
+    assert any("海洋环境保护法" in rec["title"] for rec in info3["excluded"])
+    code_hit = next(h for h in hits if "生态环境法典" in h.title)
+    assert code_hit.validity_state == "effective"
+
+    # 场景4：2019-01-01 无有效版本——如实提示，绝不回退现行版本
+    _m, _o, hits, _r, info4 = await service.search(
+        KnowledgeSearchRequest(query=query, as_of=datetime(2019, 1, 1))
+    )
+    assert not any("生态环境法典" in t for t in _titles(hits))
+    assert not any("海洋环境保护法" in t for t in _titles(hits))
+    assert len(info4["excluded"]) == 2
+    assert info4["notice"] is not None and "库内未收录" in info4["notice"]
+    assert "不回退现行版本" in info4["notice"]
+
+    # 回归：不指定 as_of 时保持原口径（现行版本，validity_state=current）
+    _m, _o, hits, _r, as_of_info_none = await service.search(
+        KnowledgeSearchRequest(query=query)
+    )
+    assert {hit.validity_state for hit in hits} == {"current"}
+    assert len(hits) == 2
+    assert as_of_info_none is None
+
+
+@pytest.mark.asyncio
+async def test_answer_question_as_of_injects_temporal_context(
+    knowledge_session: AsyncSession,
+) -> None:
+    """时点问答：证据携带 validity 标注、模型请求注入 as_of_context，
+    回答落到当时有效的版本（旧法），响应透传 as_of/as_of_notice。"""
+
+    class _StubLLM:
+        model = "stub-model"
+
+        def __init__(self) -> None:
+            self.seen_payloads: list[dict] = []
+
+        def complete(self, payload: dict) -> str:
+            self.seen_payloads.append(payload)
+            return json.dumps(
+                {
+                    "answer": "按当时有效的《海洋环境保护法》，船舶应当持有防治海洋环境污染的证书与文书 [c:1]。",
+                    "insufficient_evidence": False,
+                    "cited": [1],
+                },
+                ensure_ascii=False,
+            )
+
+    service = KnowledgeService(knowledge_session)
+    await _register_policy_pair(service)
+    stub = _StubLLM()
+    result = await service.answer_question(
+        KnowledgeQARequest(
+            query="2024年3月船舶防污设备有什么要求？",
+            as_of=datetime(2024, 3, 1),
+            limit=5,
+        ),
+        llm_client=stub,
+    )
+    assert result.channel == "llm"
+    assert result.cited_indexes == [1]
+    assert result.as_of is not None
+    # 法典在该时点未生效被排除 → notice 如实说明部分排除
+    assert result.as_of_notice is not None
+    assert "生态环境法典" in result.as_of_notice
+    assert result.hits[0].validity_state == "effective"
+    assert result.hits[0].superseded_by == "EEC-2026"
+
+    assert len(stub.seen_payloads) == 1
+    payload = stub.seen_payloads[0]
+    assert payload["as_of_context"]["as_of"] == normalize_as_of(
+        datetime(2024, 3, 1)
+    ).isoformat()
+    assert payload["evidence"][0]["validity"]["validity_state"] == "effective"
+
+    # 回溯与支持校验仍在：引用证据逐字回溯到资产版本
+    audit = result.citation_audit or {}
+    cited_trace = (audit.get("traceability") or {}).get("cited_evidence_traceability") or {}
+    assert cited_trace.get("ratio") == 1.0

@@ -451,21 +451,28 @@ def knowledge_search(
     asset_types: Optional[list[str]] = None,
     standard_codes: Optional[list[str]] = None,
     limit: int = 10,
+    as_of: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Search assets with ontology-guided, cross-document multi-hop retrieval."""
+    """Search assets with ontology-guided, cross-document multi-hop retrieval.
 
-    return _call(
-        "POST",
-        "/knowledge/search",
-        body={
-            "query": query,
-            "ontology_version_id": ontology_version_id,
-            "hop_depth": hop_depth,
-            "asset_types": asset_types or [],
-            "standard_codes": standard_codes or [],
-            "limit": limit,
-        },
-    )
+    政策时间旅行（R-KN-12）：as_of 为 ISO8601 政策时点（如 "2024-03-01" 或
+    "2026-08-15T00:00:00+08:00"，不带时区按北京时间解释）。指定后检索只在
+    "该时点有效"的资产版本上进行：结果携带 version_no/valid_from/valid_to/
+    validity_state/superseded_by；库内没有该时点有效版本的资产会进入
+    as_of_excluded 并在 as_of_notice 中如实说明（不回退现行版本）。
+    """
+
+    body: dict[str, Any] = {
+        "query": query,
+        "ontology_version_id": ontology_version_id,
+        "hop_depth": hop_depth,
+        "asset_types": asset_types or [],
+        "standard_codes": standard_codes or [],
+        "limit": limit,
+    }
+    if as_of:
+        body["as_of"] = as_of
+    return _call("POST", "/knowledge/search", body=body)
 
 
 @mcp.tool()
