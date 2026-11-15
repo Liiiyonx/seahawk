@@ -217,6 +217,9 @@ class KnowledgeSearchRequest(BaseModel):
         default=None,
         description="政策时点（ISO8601）；不带时区时按北京时间（+08:00）解释",
     )
+    # 统一 run trace（R-KN-14）：可选外部 run_id（MCP/Agent 域传入可互链），
+    # 缺省由服务端生成；trace 随请求事务落库，可离线回放。
+    run_id: str | None = Field(default=None, max_length=64)
 
 
 class KnowledgePathStep(BaseModel):
@@ -270,6 +273,9 @@ class KnowledgeSearchOut(BaseModel):
         default_factory=list,
         description="因无该时点有效版本而被排除的资产及其已登记版本区间（供前端时间轴展示）",
     )
+    run_id: str | None = Field(
+        default=None, description="本次检索的 run trace 标识（可据此离线回放）"
+    )
 
 
 class KnowledgeQARequest(BaseModel):
@@ -285,6 +291,8 @@ class KnowledgeQARequest(BaseModel):
         default=None,
         description="政策时点（ISO8601）；不带时区时按北京时间（+08:00）解释",
     )
+    # 统一 run trace（R-KN-14）：可选外部 run_id（Agent 域派单可传以互链）。
+    run_id: str | None = Field(default=None, max_length=64)
 
 
 class KnowledgeQAOut(BaseModel):
@@ -315,6 +323,50 @@ class KnowledgeQAOut(BaseModel):
     as_of_notice: str | None = Field(
         default=None, description="时点门控提示（口径同 KnowledgeSearchOut.as_of_notice）"
     )
+    run_id: str | None = Field(
+        default=None, description="本次问答的 run trace 标识（可据此离线回放）"
+    )
+
+
+class KnowledgeRunTraceOut(BaseModel):
+    """一次 run 的全链路证据链（步骤哈希 + 单向链根）。"""
+
+    run_id: str
+    kind: str
+    question: str
+    status: str
+    retrieval_mode: str | None = None
+    as_of: datetime | None = None
+    channel: str | None = None
+    model: str | None = None
+    skill_version: str | None = None
+    steps: list[dict[str, Any]] = Field(default_factory=list)
+    chain_hash: str | None = None
+    answer: str | None = None
+    created_at: datetime | None = None
+
+
+class KnowledgeRunReplayOut(BaseModel):
+    """离线回放结果：链完整性 + 确定性步骤复算结论（不调用模型）。"""
+
+    run_id: str
+    found: bool = False
+    kind: str | None = None
+    status: str | None = None
+    question: str | None = None
+    as_of: str | None = None
+    channel: str | None = None
+    model: str | None = None
+    skill_version: str | None = None
+    created_at: str | None = None
+    chain_intact: bool | None = None
+    stored_chain_hash: str | None = None
+    recomputed_chain_hash: str | None = None
+    retrieval_reproduced: bool | None = None
+    audit_reproduced: bool | None = None
+    model_recalled: bool = False
+    steps: list[dict[str, Any]] = Field(default_factory=list)
+    verdict: str | None = None
 
 
 class DecisionEvidenceIn(BaseModel):

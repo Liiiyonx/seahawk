@@ -461,3 +461,48 @@ class DecisionEvidence(Base):
         Index("idx_decision_evidence_trace", "trace_id", "rank_no"),
         Index("idx_decision_evidence_asset", "asset_id", "asset_version_id"),
     )
+
+
+class KnowledgeRunTrace(Base):
+    """知识域统一 run trace（R-KN-14）：一次检索/问答的全链路证据链。
+
+    与 Agent 域 t_agent_step 同一 hash 纪律：每步只存 canonical JSON 的
+    sha256 与决策摘要，不存模型私有思维链；chain_hash 把全部步骤哈希串成
+    单向链，回放时重算比对即可发现任何篡改/内容漂移。
+    """
+
+    __tablename__ = "t_knowledge_run_trace"
+
+    id: Mapped[int] = mapped_column(_pk_type(), primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)  # search | qa
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(16), nullable=False, server_default=text("'completed'")
+    )  # completed | failed
+    retrieval_mode: Mapped[str | None] = mapped_column(String(32))
+    as_of: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    channel: Mapped[str | None] = mapped_column(String(16))  # llm | degraded | None
+    model: Mapped[str | None] = mapped_column(String(128))
+    skill_version: Mapped[str | None] = mapped_column(String(64))
+    steps_json: Mapped[list[dict[str, Any]]] = mapped_column(
+        _json_type(), default=list, nullable=False
+    )
+    chain_hash: Mapped[str | None] = mapped_column(String(64))
+    answer: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    __table_args__ = (
+        UniqueConstraint("run_id", name="uq_knowledge_run_trace_run_id"),
+        CheckConstraint(
+            "kind IN ('search','qa')", name="chk_knowledge_run_trace_kind"
+        ),
+        CheckConstraint(
+            "status IN ('completed','failed')",
+            name="chk_knowledge_run_trace_status",
+        ),
+        Index("idx_knowledge_run_trace_created", text("created_at DESC")),
+    )

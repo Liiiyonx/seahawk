@@ -1906,11 +1906,14 @@ class KnowledgeService:
         *,
         township_scope: str | None = None,
         llm_client: Any | None = None,
+        recorder: Any | None = None,
     ) -> Any:
         """检索-生成问答：先检索后生成，模型只允许依据检索证据作答。
 
         未配 LLM 客户端时抛 ``KNOWLEDGE_QA_NOT_CONFIGURED``；模型调用失败时
         降级为确定性证据列表输出（channel="degraded"），绝不伪装成模型结论。
+        传入 ``recorder``（RunTraceRecorder）时，检索/模型/审计/回溯四步按
+        真实发生顺序记录哈希步骤（R-KN-14 统一 run trace）。
         返回 ``knowledge_llm.EvidenceQAResult``。
         """
         from app.services.knowledge_llm import (
@@ -1920,12 +1923,33 @@ class KnowledgeService:
             build_evidence_payload,
             verify_evidence_traceability,
         )
+        from app.services.knowledge_run_trace import truncate_text as truncate_for_trace
 
         if llm_client is None:
             raise AppException(
                 code=KNOWLEDGE_QA_NOT_CONFIGURED,
                 message="生成式问答未配置 LLM 端点（KNOWLEDGE_LLM_*），检索通道仍可用",
                 http_status=200,
+            )
+        retrieval_input = {
+            "query": payload.query,
+            "retrieval_mode": getattr(payload, "retrieval_mode", "lexical"),
+            "hop_depth": payload.hop_depth,
+            "limit": payload.limit,
+            "ontology_version_id": payload.ontology_version_id,
+            "as_of": (
+                payload.as_of.astimezone(timezone(timedelta(hours=8))).isoformat()
+                if getattr(payload, "as_of", None)
+                else None
+            ),
+        }
+        retrieval_seq = None
+        if recorder is not None:
+            retrieval_seq = recorder.start_step(
+                "retrieval",
+                "knowledge.search",
+                input=retrieval_input,
+                tool_version="knowledge-service",
             )
         mode, ontology_version_id, hits, route_decision, as_of_info = await self.search(
             KnowledgeSearchRequest(
@@ -1938,6 +1962,28 @@ class KnowledgeService:
             ),
             township_scope=township_scope,
         )
+        if recorder is not None and retrieval_seq is not None:
+            recorder.finish_step(
+                retrieval_seq,
+                output={
+                    "mode": mode,
+                    "hits": [
+                        {
+                            "title": hit.title,
+                            "asset_version_id": hit.asset_version_id,
+                            "score": hit.score,
+                            "validity_state": hit.validity_state,
+                        }
+                        for hit in hits
+                    ],
+                    "as_of_notice": (as_of_info or {}).get("notice"),
+                },
+                output_summary=f"检索命中 {len(hits)} 条（mode={mode}）",
+                refs={
+                    "asset_version_ids": [hit.asset_version_id for hit in hits],
+                    "ontology_version_id": ontology_version_id,
+                },
+            )
         search_payload = {
             "mode": mode,
             "results": [
@@ -1974,13 +2020,45 @@ class KnowledgeService:
                 "as_of": as_of_info["as_of"].isoformat(),
                 "notice": as_of_info.get("notice"),
             }
+        model_input = {
+            "question": payload.query,
+            "evidence": build_evidence_payload(search_payload),
+            "as_of_context": search_payload.get("as_of_context"),
+        }
+        model_seq = None
+        if recorder is not None:
+            model_seq = recorder.start_step(
+                "model",
+                "knowledge.answer_question_with_evidence",
+                input=model_input,
+                tool_version=getattr(llm_client, "model", None),
+            )
         try:
             outcome = await answer_question_with_evidence(
                 complete=llm_client.complete,
                 question=payload.query,
                 search_payload=search_payload,
             )
+            if recorder is not None and model_seq is not None:
+                recorder.finish_step(
+                    model_seq,
+                    output={
+                        "answer": outcome.answer,
+                        "insufficient_evidence": outcome.insufficient_evidence,
+                        "model_declared_cited": outcome.model_declared_cited or [],
+                    },
+                    output_summary=truncate_for_trace(outcome.answer, 200),
+                    refs={"cited_indexes": outcome.cited_indexes},
+                )
         except LLMChannelError as exc:
+            if recorder is not None and model_seq is not None:
+                recorder.finish_step(
+                    model_seq,
+                    output={"answer": None, "model_declared_cited": []},
+                    status="failed",
+                    error=str(exc),
+                    output_summary="模型调用失败（降级输出）",
+                )
             # 降级输出的编号用 [证据N]（非 [c:n]）——[c:n] 是模型引用专用语法，
             # 降级路径没有模型引用，cited_indexes 为空必须与正文形态一致，
             # 否则审计会出现"正文有 [c:n] 但引用集为空"的自相矛盾。
@@ -2011,6 +2089,31 @@ class KnowledgeService:
         # 版本（标题 + 正文/JSON 兜底）中逐字找到；回溯率是决策链路可溯源的
         # 硬指标。回溯失败不阻断回答，只如实记录进审计。
         citation_audit = dict(outcome.citation_audit or {})
+        evidence_payload = build_evidence_payload(search_payload)
+        audit_seq = None
+        if recorder is not None:
+            audit_seq = recorder.start_step(
+                "audit",
+                "knowledge.audit_citation_support",
+                input={
+                    "answer": outcome.answer,
+                    "evidence": evidence_payload,
+                    "cited_indexes": outcome.cited_indexes,
+                },
+            )
+        traceability_seq = None
+        if recorder is not None:
+            traceability_seq = recorder.start_step(
+                "traceability",
+                "knowledge.verify_evidence_traceability",
+                input={
+                    "evidence": evidence_payload,
+                    "cited_indexes": outcome.cited_indexes,
+                    "version_ids": sorted({hit.asset_version_id for hit in hits}),
+                },
+            )
+        audit_done = False
+        trace_done = False
         try:
             version_ids = {hit.asset_version_id for hit in hits}
             text_by_version: dict[str, str] = {}
@@ -2034,13 +2137,52 @@ class KnowledgeService:
                     text_by_version[version_row.version_id] = (
                         f"{asset_row.title} {content_clean}"
                     )
+            if recorder is not None and audit_seq is not None:
+                # 存基础审计（剥掉 model_declared/effective/declared_vs_effective——
+                # 这三个是回答链路的后处理字段，回放复算的对象是 audit_citation_support
+                # 的直接返回，口径必须一致才能逐哈希比对）。
+                audit_view = {
+                    key: value
+                    for key, value in citation_audit.items()
+                    if key
+                    not in (
+                        "traceability",
+                        "model_declared_cited",
+                        "effective_cited",
+                        "declared_vs_effective",
+                    )
+                }
+                recorder.finish_step(
+                    audit_seq,
+                    output=audit_view,
+                    output_summary=f"audit status={audit_view.get('status')} support_ratio={audit_view.get('support_ratio')}",
+                )
+                audit_done = True
             citation_audit["traceability"] = verify_evidence_traceability(
-                build_evidence_payload(search_payload),
+                evidence_payload,
                 text_by_version,
                 cited_indexes=outcome.cited_indexes,
             )
+            if recorder is not None and traceability_seq is not None:
+                recorder.finish_step(
+                    traceability_seq,
+                    output=citation_audit["traceability"],
+                    output_summary=f"cited_trace={(citation_audit['traceability'].get('cited_evidence_traceability') or {}).get('ratio')}",
+                    refs={"version_ids": sorted(version_ids)},
+                )
+                trace_done = True
         except Exception as exc:  # 回溯链路异常不阻断问答，只留痕
             citation_audit["traceability_error"] = str(exc)
+            if recorder is not None:
+                for seq, done in ((audit_seq, audit_done), (traceability_seq, trace_done)):
+                    if seq is not None and not done:
+                        recorder.finish_step(
+                            seq,
+                            output={"error": str(exc)},
+                            status="failed",
+                            error=str(exc),
+                            output_summary="审计/回溯异常（不阻断回答）",
+                        )
         return EvidenceQAResult(
             answer=outcome.answer,
             insufficient_evidence=outcome.insufficient_evidence,

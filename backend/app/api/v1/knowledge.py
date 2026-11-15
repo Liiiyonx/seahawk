@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
@@ -40,6 +41,8 @@ from app.schemas import (
     KnowledgePathStep,
     KnowledgeQAOut,
     KnowledgeQARequest,
+    KnowledgeRunReplayOut,
+    KnowledgeRunTraceOut,
     KnowledgeSearchHit,
     KnowledgeSearchOut,
     KnowledgeSearchRequest,
@@ -59,9 +62,18 @@ from app.services.knowledge import (
     DECISION_TRACE_NOT_FOUND,
     KnowledgeService,
 )
+from app.services.knowledge_run_trace import (
+    RunTraceRecorder,
+    append_decision_step,
+    load_trace,
+    persist_trace,
+    replay_trace,
+)
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
+_BEIJING_TZ_API = timezone(timedelta(hours=8))
 
 ONTOLOGY_REVIEW_ROLES = ("admin", "approver")
 
@@ -568,15 +580,65 @@ async def search_knowledge(
     session: AsyncSession = Depends(get_session),
     user: CurrentUser = Depends(get_current_user),
 ):
+    service = KnowledgeService(session)
+    # 统一 run trace（R-KN-14）：检索输入即刻定哈希，执行后记录输出；
+    # 请求级校验错误（本体未发布等）不算一次 run，不留痕。
+    recorder = RunTraceRecorder(kind="search", question=payload.query, run_id=payload.run_id)
+    retrieval_seq = recorder.start_step(
+        "retrieval",
+        "knowledge.search",
+        input={
+            "query": payload.query,
+            "retrieval_mode": payload.retrieval_mode,
+            "hop_depth": payload.hop_depth,
+            "limit": payload.limit,
+            "ontology_version_id": payload.ontology_version_id,
+            "asset_types": payload.asset_types,
+            "standard_codes": payload.standard_codes,
+            "as_of": (
+                payload.as_of.astimezone(_BEIJING_TZ_API).isoformat() if payload.as_of else None
+            ),
+        },
+        tool_version="knowledge-service",
+    )
     (
         mode,
         ontology_version_id,
         hits,
         route_decision,
         as_of_info,
-    ) = await KnowledgeService(session).search(
+    ) = await service.search(
         payload,
         township_scope=user.township_scope if user.role == "operator" else None,
+    )
+    recorder.finish_step(
+        retrieval_seq,
+        output={
+            "mode": mode,
+            "hits": [
+                {
+                    "title": hit.title,
+                    "asset_version_id": hit.asset_version_id,
+                    "score": hit.score,
+                    "validity_state": hit.validity_state,
+                }
+                for hit in hits
+            ],
+            "as_of_notice": (as_of_info or {}).get("notice"),
+        },
+        output_summary=f"检索命中 {len(hits)} 条（mode={mode}）",
+        refs={
+            "asset_version_ids": [hit.asset_version_id for hit in hits],
+            "ontology_version_id": ontology_version_id,
+        },
+    )
+    await persist_trace(
+        session,
+        recorder,
+        status="completed",
+        retrieval_mode=payload.retrieval_mode,
+        as_of=payload.as_of,
+        created_by=user.username,
     )
     return ApiResponse.ok(
         KnowledgeSearchOut(
@@ -597,6 +659,7 @@ async def search_knowledge(
             as_of=(as_of_info or {}).get("as_of"),
             as_of_notice=(as_of_info or {}).get("notice"),
             as_of_excluded=(as_of_info or {}).get("excluded", []),
+            run_id=recorder.run_id,
         )
     )
 
@@ -614,10 +677,25 @@ async def knowledge_qa(
     llm_client, llm_missing = build_knowledge_llm_client(system_prompt=QA_SYSTEM_PROMPT)
     if settings.knowledge_llm_enabled and llm_client is None:
         logger.warning("[Knowledge] QA LLM 配置不完整: %s", llm_missing)
+    # 统一 run trace（R-KN-14）：检索/模型/审计/回溯四步由服务层按真实发生
+    # 顺序记录；模型调用失败（degraded）如实记为 failed run，一并落库可回放。
+    recorder = RunTraceRecorder(kind="qa", question=payload.query, run_id=payload.run_id)
     result = await KnowledgeService(session).answer_question(
         payload,
         township_scope=user.township_scope if user.role == "operator" else None,
         llm_client=llm_client,
+        recorder=recorder,
+    )
+    await persist_trace(
+        session,
+        recorder,
+        status="completed" if result.channel == "llm" else "failed",
+        retrieval_mode=getattr(payload, "retrieval_mode", "lexical"),
+        as_of=getattr(payload, "as_of", None),
+        channel=result.channel,
+        model=result.model,
+        answer=result.answer,
+        created_by=user.username,
     )
     return ApiResponse.ok(
         KnowledgeQAOut(
@@ -643,6 +721,7 @@ async def knowledge_qa(
             route_decision=result.route_decision,
             as_of=getattr(result, "as_of", None),
             as_of_notice=getattr(result, "as_of_notice", None),
+            run_id=recorder.run_id,
         )
     )
 
@@ -673,6 +752,15 @@ async def create_decision(
         target_id=trace.trace_id,
         detail=f"status={trace.status} evidence={len(evidence)}",
     )
+    # run trace 互链（R-KN-14）：决策挂到产生它的 run 上（若 run_id 命中 trace）
+    if payload.run_id:
+        await append_decision_step(
+            session,
+            payload.run_id,
+            decision_trace_id=trace.trace_id,
+            question=payload.question,
+            status=trace.status,
+        )
     return ApiResponse.ok(
         _trace_out(trace, evidence),
         message="决策轨迹已记录" if evidence else "证据不足，未形成可引用决策",
@@ -716,3 +804,80 @@ async def get_decision_evidence(
 ):
     _trace, evidence = await KnowledgeService(session).get_decision(trace_id)
     return ApiResponse.ok([_evidence_out(item) for item in evidence])
+
+
+@router.get(
+    "/runs/{run_id}",
+    response_model=ApiResponse[KnowledgeRunTraceOut],
+    summary="run trace 详情：一次检索/问答的全链路哈希证据链",
+)
+async def get_run_trace(
+    run_id: str,
+    session: AsyncSession = Depends(get_session),
+    _user: CurrentUser = Depends(get_current_user),
+):
+    trace = await load_trace(session, run_id)
+    if trace is None:
+        raise AppException(
+            code=ErrorCode.NOT_FOUND,
+            message=f"run trace 不存在: {run_id}",
+            http_status=200,
+        )
+    return ApiResponse.ok(
+        KnowledgeRunTraceOut(
+            run_id=trace.run_id,
+            kind=trace.kind,
+            question=trace.question,
+            status=trace.status,
+            retrieval_mode=trace.retrieval_mode,
+            as_of=trace.as_of,
+            channel=trace.channel,
+            model=trace.model,
+            skill_version=trace.skill_version,
+            steps=trace.steps_json or [],
+            chain_hash=trace.chain_hash,
+            answer=trace.answer,
+            created_at=trace.created_at,
+        )
+    )
+
+
+@router.post(
+    "/runs/{run_id}/replay",
+    response_model=ApiResponse[KnowledgeRunReplayOut],
+    summary="离线回放：不调用模型，按哈希链重放并核对（检索/审计真实复算）",
+)
+async def replay_run_trace(
+    run_id: str,
+    session: AsyncSession = Depends(get_session),
+    _user: CurrentUser = Depends(get_current_user),
+):
+    report = await replay_trace(session, run_id, service=KnowledgeService(session))
+    if not report.get("found"):
+        raise AppException(
+            code=ErrorCode.NOT_FOUND,
+            message=f"run trace 不存在: {run_id}",
+            http_status=200,
+        )
+    return ApiResponse.ok(
+        KnowledgeRunReplayOut(
+            run_id=report["run_id"],
+            found=True,
+            kind=report.get("kind"),
+            status=report.get("status"),
+            question=report.get("question"),
+            as_of=report.get("as_of"),
+            channel=report.get("channel"),
+            model=report.get("model"),
+            skill_version=report.get("skill_version"),
+            created_at=report.get("created_at"),
+            chain_intact=report.get("chain_intact"),
+            stored_chain_hash=report.get("stored_chain_hash"),
+            recomputed_chain_hash=report.get("recomputed_chain_hash"),
+            retrieval_reproduced=report.get("retrieval_reproduced"),
+            audit_reproduced=report.get("audit_reproduced"),
+            model_recalled=False,
+            steps=report.get("steps") or [],
+            verdict=report.get("verdict"),
+        )
+    )

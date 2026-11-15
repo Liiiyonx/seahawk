@@ -452,6 +452,7 @@ def knowledge_search(
     standard_codes: Optional[list[str]] = None,
     limit: int = 10,
     as_of: Optional[str] = None,
+    run_id: Optional[str] = None,
 ) -> dict[str, Any]:
     """Search assets with ontology-guided, cross-document multi-hop retrieval.
 
@@ -460,6 +461,9 @@ def knowledge_search(
     "该时点有效"的资产版本上进行：结果携带 version_no/valid_from/valid_to/
     validity_state/superseded_by；库内没有该时点有效版本的资产会进入
     as_of_excluded 并在 as_of_notice 中如实说明（不回退现行版本）。
+
+    统一 run trace（R-KN-14）：run_id 透传后该次检索纳入全链路证据链
+    （步骤哈希 + 单向链），可随后 POST /knowledge/runs/{run_id}/replay 离线回放。
     """
 
     body: dict[str, Any] = {
@@ -472,6 +476,8 @@ def knowledge_search(
     }
     if as_of:
         body["as_of"] = as_of
+    if run_id:
+        body["run_id"] = run_id
     return _call("POST", "/knowledge/search", body=body)
 
 

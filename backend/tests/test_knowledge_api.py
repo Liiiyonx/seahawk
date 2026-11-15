@@ -21,6 +21,7 @@ from app.models.knowledge import (
     DecisionTrace,
     KnowledgeAsset,
     KnowledgeAssetVersion,
+    KnowledgeRunTrace,
     OntologyNode,
     OntologyRelation,
     OntologyVersion,
@@ -36,6 +37,7 @@ KNOWLEDGE_TABLES = [
     OntologyRelation.__table__,
     DecisionTrace.__table__,
     DecisionEvidence.__table__,
+    KnowledgeRunTrace.__table__,
     AuditLog.__table__,
 ]
 
