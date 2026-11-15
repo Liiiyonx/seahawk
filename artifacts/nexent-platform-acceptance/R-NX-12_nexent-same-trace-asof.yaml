@@ -1,0 +1,48 @@
+acceptance:
+  record_id: R-NX-12
+  date: "2026-11-15"
+  title: 同轨迹闭环（Nexent 运行时·本地部署）——Skill→MCP(as_of)→回答 在同一次运行内完成
+  status: completed
+  reviewer: liyongxiang + ZCode
+
+  what_it_is:
+    - 在本地官方源码部署的 Nexent v2.6.1（与赛题要求同框架）运行时内，通过
+      `POST /agent/run`（SSE, is_debug=true）发起一次真实 LLM 运行：
+      智能体 seasight_governance_decision_agent（v4，绑定 21 个 SeaSight MCP
+      只读工具 + 5 个 Skill，模型 deepseek-v4-pro @ api.deepseek.com）。
+    - **同一次运行**内完成：Skill 加载（read_skill_md "policy-evidence-qa"）
+      → MCP 工具调用（**knowledge_search 显式传 as_of=2024-03-01**，
+      knowledge_list_assets、knowledge_asset_detail 跟进核查）
+      → 最终回答。共 8 步 / 4 次工具调用，无 run error。
+
+  honest_boundary:
+    - 本记录的运行时为本地 Nexent 部署（赛题同框架），**不是华为云托管
+      AgentArts**——托管侧同轨迹（R-NX-11）因平台 sandbox 镜像拉取失败
+      （NA.20000，registry 拉取凭据欠费期间被回收）仍在平台侧恢复中，
+      已提工单并部署恢复即自动验收脚本（scripts/rnx11_auto_acceptance.py）。
+    - 该时点问答的诚实结论：2024-03-01 时点旧法（2023修订）有效，但库内登记
+      资产**不含该法条款原文**（登记替代关系用）——智能体如实说明"无该时点
+      可引用的条款级原文"，**未用现行版本冒充**。这正是时点门控+诚实边界的
+      预期行为。
+
+  trace(同一次运行,证据文件可逐帧复核):
+    - step2: read_skill_md("policy-evidence-qa")          [Skill 环节]
+    - step4: knowledge_search(query="船舶防污设备 证书",
+              as_of="2024-03-01", hop_depth=2, limit=10)  [MCP·时点门控]
+    - step5: knowledge_list_assets(query="海洋环境保护法")  [MCP]
+    - step7: knowledge_asset_detail("ast_20261114171654_95702f69") [MCP]
+    - final_answer: "已按您的要求调用 knowledge_search…显式传入 as_of=2024-03-01…
+      库内仅登记旧法资产且不含条款原文…无该时点可引用的条款级原文"
+
+  artifacts:
+    evidence: artifacts/nexent-platform-acceptance/evidence/llm-qa-asof-2026-11-15/
+      （agent-run-sse.txt 全帧 / agent-run-tools.json 逐步参数 / agent-run-summary.json）
+    runner: artifacts/nexent-platform-acceptance/probe-agent-asof-qa.cjs（--ask-only）
+    mcp_endpoint: http://host.docker.internal:8100/mcp（Oceanus Domain Cognition MCP,
+      streamable-http + Bearer 入站鉴权, 21 只读工具, as_of 已上线）
+    backend: http://127.0.0.1:18000/api/v1（as_of 时点门控 R-KN-13 同款代码）
+
+  related:
+    - R-NX-09：本地 Nexent 完整 Skill 问答（2026-09-30, 13204 事件/8 步/31 工具调用）
+    - R-KN-13：as_of 政策时间旅行（检索/问答/MCP 全链路时点门控）
+    - R-NX-11：华为托管 AgentArts 同轨迹（平台侧阻塞恢复中，自动验收脚本就绪）
