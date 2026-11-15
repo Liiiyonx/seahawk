@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+  body { background:#0a1a2e; color:#e8f1f8; }
+  section { height:100vh; padding:64px 90px; position:relative; overflow:hidden; }
+  section::before { content:""; position:absolute; inset:0;
+     background:radial-gradient(1200px 500px at 85% -10%, #123a5e55, transparent); pointer-events:none; }
+  .kicker { color:#5ec8ff; font-size:20px; letter-spacing:6px; }
+  h1 { font-size:44px; margin:10px 0 6px; }
+  .sub { color:#9fb6c9; font-size:20px; margin-bottom:26px; }
+  .card { background:#0f2740cc; border:1px solid #1e4568; border-radius:14px; padding:20px 26px; margin-bottom:14px; }
+  .row { display:flex; gap:14px; }
+  .kv { font-size:17px; color:#c8d9e8; line-height:1.75; }
+  .kv b { color:#2bd576; }
+  .mono { font-family:Consolas,monospace; color:#8fd3ff; }
+  table { width:100%; border-collapse:collapse; font-size:17px; }
+  th,td { padding:8px 12px; border-bottom:1px solid #1e4568; text-align:left; }
+  th { color:#7fa8c9; font-weight:600; }
+  .idx { color:#5ec8ff; font-weight:700; white-space:nowrap; }
+  .score { color:#9fb6c9; white-space:nowrap; }
+  .claim { color:#c8d9e8; }
+  .badge { padding:2px 10px; border-radius:999px; font-size:15px; white-space:nowrap; }
+  .clause { display:flex; gap:14px; padding:7px 0; border-bottom:1px dashed #1e4568; font-size:17px; }
+  .cno { color:#2bd576; font-weight:700; white-space:nowrap; }
+  .ctext { color:#c8d9e8; }
+  .repealed { border:1px solid #ff5c7a55; background:#3a1420cc; }
+  .acc { color:#2bd576; font-weight:700; }
+  .route .q { color:#e8f1f8; font-size:19px; margin-bottom:4px; }
+  .route .a { color:#8fd3ff; font-size:16px; font-family:Consolas,monospace; }
+  .route { border-left:3px solid #5ec8ff; padding:10px 16px; background:#0f2740aa; margin-bottom:12px; border-radius:0 10px 10px 0; }
+  .footer { position:absolute; bottom:26px; left:90px; right:90px; display:flex; justify-content:space-between;
+      color:#5f7a92; font-size:15px; letter-spacing:2px; }
+  .big { font-size:30px; color:#2bd576; font-weight:700; }
+  .chain { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .chain span { background:#123a5e66; border:1px solid #1e4568; border-radius:999px; padding:6px 14px; font-size:16px; color:#bcd6ea; }
+  .chain b { color:#2bd576; }
+</style></head><body>
+<section id="standards">
+  <div class="kicker">本体 · 标准体系对齐</div>
+  <h1>标准条款知识模型 —— 现行有效版本 + 替代关系</h1>
+  <div class="sub">条款逐字摘自官方全文页,URL 与 SHA256 全部留痕</div>
+  <div class="row" style="margin-top:56px">
+    <div style="flex:1.5">
+      <div class="card kv">
+        <b>中华人民共和国生态环境法典</b>(现行有效) ｜ 主席令第七十号 ｜
+        2026-03-12 通过 ｜ 2026-08-15 施行<br>
+        <span class="mono">https://www.mee.gov.cn/ywgz/fgbz/fl/202603/t20260313_1146496.shtml</span><br>
+        条款数 <b>15</b>(倾倒专章全量) ｜ 页面 SHA256 <span class="mono">42d1e7d5c1550669…</span>
+      </div>
+      <div class="card" style="max-height:300px;overflow:hidden"><div class="clause"><span class="cno">第三百七十一条</span><span class="ctext">任何个人和未经批准的单位，不得向中华人民共和国管辖海域倾倒任何废弃物。需要倾倒废弃物的，产生废弃物的单位应当向国务院生态环境主管…</span></div><div class="clause"><span class="cno">第三百七十二条</span><span class="ctext">国务院生态环境主管部门根据废弃物的毒性、有毒物质含量和对海洋生态环境的影响程度，制定海洋倾倒废弃物评价程序和标准。可以向海洋倾倒…</span></div><div class="clause"><span class="cno">第三百七十三条</span><span class="ctext">国务院生态环境主管部门会同国务院自然资源主管部门编制全国海洋倾倒区规划，并征求国务院交通运输、渔业渔政等有关部门和海警机构的意见…</span></div><div class="clause"><span class="cno">第三百七十四条</span><span class="ctext">国务院生态环境主管部门组织开展海洋倾倒区使用状况评估，根据评估结果予以调整、暂停使用或者封闭海洋倾倒区。海洋倾倒区的调整、暂停使…</span></div><div class="clause" style="border:none"><span class="cno">…</span><span class="ctext">共 9 条,倾倒专章全量收录(371-379)</span></div></div>
+    </div>
+    <div style="flex:1">
+      <div class="card repealed kv">
+        <b style="color:#ff8fa3">中华人民共和国海洋环境保护法（2023 修订）</b>(已废止·历史版本)<br>
+        主席令第十二号 ｜ 2024-01-01 施行<br>
+        废止于 2026-08-15(法典第一千二百四十二条明列)<br><br>
+        资产按 valid_to 封口,superseded_by=EEC-2026;<br>
+        回答若引用已废止法名,审计<b>当场标出</b>
+      </div>
+      <div class="card kv">本体动态更新:条款资产 → 本体 v2<br>15 节点 + 20 关系 → 全部审核 → <b>已发布</b></div>
+    </div>
+  </div>
+  <div class="footer"><span>探海灵眸 Oceanus · 华为 ICT 创新赛赛道三</span><span>R-KN-10 · 实测存档 2026-11-15</span></div>
+</section>
+</body></html>

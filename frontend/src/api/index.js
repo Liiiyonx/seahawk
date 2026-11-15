@@ -361,6 +361,16 @@ export const knowledgeApi = {
     return http.post('/knowledge/qa', payload)
   },
 
+  /** run trace 详情：一次检索/问答的全链路哈希证据链（R-KN-14） */
+  runTrace(runId) {
+    return http.get(`/knowledge/runs/${runId}`)
+  },
+
+  /** 离线回放：不调用模型，按哈希链重放并核对（检索/审计真实复算） */
+  replayRun(runId) {
+    return http.post(`/knowledge/runs/${runId}/replay`)
+  },
+
   /** 创建可追溯决策轨迹；未显式传证据时由后端自动检索 */
   createDecision(payload) {
     return http.post('/knowledge/decisions', payload)

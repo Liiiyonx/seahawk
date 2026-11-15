@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+  body { background:#0a1a2e; color:#e8f1f8; }
+  section { height:100vh; padding:64px 90px; position:relative; overflow:hidden; }
+  section::before { content:""; position:absolute; inset:0;
+     background:radial-gradient(1200px 500px at 85% -10%, #123a5e55, transparent); pointer-events:none; }
+  .kicker { color:#5ec8ff; font-size:20px; letter-spacing:6px; }
+  h1 { font-size:44px; margin:10px 0 6px; }
+  .sub { color:#9fb6c9; font-size:20px; margin-bottom:26px; }
+  .card { background:#0f2740cc; border:1px solid #1e4568; border-radius:14px; padding:20px 26px; margin-bottom:14px; }
+  .row { display:flex; gap:14px; }
+  .kv { font-size:17px; color:#c8d9e8; line-height:1.75; }
+  .kv b { color:#2bd576; }
+  .mono { font-family:Consolas,monospace; color:#8fd3ff; }
+  table { width:100%; border-collapse:collapse; font-size:17px; }
+  th,td { padding:8px 12px; border-bottom:1px solid #1e4568; text-align:left; }
+  th { color:#7fa8c9; font-weight:600; }
+  .idx { color:#5ec8ff; font-weight:700; white-space:nowrap; }
+  .score { color:#9fb6c9; white-space:nowrap; }
+  .claim { color:#c8d9e8; }
+  .badge { padding:2px 10px; border-radius:999px; font-size:15px; white-space:nowrap; }
+  .clause { display:flex; gap:14px; padding:7px 0; border-bottom:1px dashed #1e4568; font-size:17px; }
+  .cno { color:#2bd576; font-weight:700; white-space:nowrap; }
+  .ctext { color:#c8d9e8; }
+  .repealed { border:1px solid #ff5c7a55; background:#3a1420cc; }
+  .acc { color:#2bd576; font-weight:700; }
+  .route .q { color:#e8f1f8; font-size:19px; margin-bottom:4px; }
+  .route .a { color:#8fd3ff; font-size:16px; font-family:Consolas,monospace; }
+  .route { border-left:3px solid #5ec8ff; padding:10px 16px; background:#0f2740aa; margin-bottom:12px; border-radius:0 10px 10px 0; }
+  .footer { position:absolute; bottom:26px; left:90px; right:90px; display:flex; justify-content:space-between;
+      color:#5f7a92; font-size:15px; letter-spacing:2px; }
+  .big { font-size:30px; color:#2bd576; font-weight:700; }
+  .chain { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .chain span { background:#123a5e66; border:1px solid #1e4568; border-radius:999px; padding:6px 14px; font-size:16px; color:#bcd6ea; }
+  .chain b { color:#2bd576; }
+</style></head><body>
+<section id="multimodal">
+  <div class="kicker">多模态资产认知 · 纵向闭环</div>
+  <h1>原始 PDF → 区域(page+bbox) → 引用回原始页面区域</h1>
+  <div class="sub">官方公报 PDF 逐页解析,文本/表格/图像三类区域共 6113 个</div>
+  <div class="card" style="margin-top:44px">
+    <table><tr><th>文档</th><th>页数</th><th>文本区域</th><th>表格</th><th>图像</th><th>定位抽查准确率</th></tr><tr><td>2018年公报</td><td>59页</td><td>2190</td><td>10</td><td>23</td><td class="acc">1.0</td></tr><tr><td>2019年公报</td><td>61页</td><td>1917</td><td>20</td><td>20</td><td class="acc">1.0</td></tr><tr><td>2020年公报</td><td>57页</td><td>1764</td><td>20</td><td>22</td><td class="acc">1.0</td></tr><tr><td>2021年公报</td><td>59页</td><td>0</td><td>0</td><td>20</td><td class="acc">1.0</td></tr><tr><td>2024年公报</td><td>150页</td><td>0</td><td>0</td><td>107</td><td class="acc">1.0</td></tr></table>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <div class="card kv" style="flex:1">
+      区域引用问答(真实模型):<br>
+      <span class="mono">问:近岸海域水质类别比例?优良点位比例?</span><br>
+      通道 <b>llm</b>/deepseek-chat ｜ 审计 <b>verified 1.0</b> ｜ 引用 [c:2,3] ｜ 逐字回溯 <b>1.0</b><br>
+      <span style="color:#c8d9e8">2018年全国近岸海域监测的417个点位中，优良（一类、二类）海水比例为74.6%，三类为6.7%，四类为3.1%，劣四类为15.6% [c:2]。2019年全国近岸海域优良（一、二类）水质海域面积比例为76.6%，劣四类为11.7% [c:3]。…</span>
+    </div>
+    <div class="card kv" style="flex:1">
+      证据链闭环:<div class="chain">
+        <span>原始PDF<b>SHA256</b></span><span>→</span><span>区域<b>page+bbox</b></span><span>→</span>
+        <span>资产版本</span><span>→</span><span>检索</span><span>→</span><span>回答<b>[c:n]</b></span><span>→</span>
+        <span>审计+回溯</span><span>→</span><span>裁剪复核<b>PNG</b></span>
+      </div>
+      扫描版公报(2021/2024)以图像区域定位,内容级识别由感知侧通道负责——不越级宣称。
+    </div>
+  </div>
+  <div class="footer"><span>探海灵眸 Oceanus · 华为 ICT 创新赛赛道三</span><span>R-KN-11 · 实测存档 2026-11-15</span></div>
+</section>
+</body></html>

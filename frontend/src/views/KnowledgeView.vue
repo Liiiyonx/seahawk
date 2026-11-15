@@ -905,6 +905,37 @@
               </div>
             </article>
           </div>
+          <!-- 统一 run trace（R-KN-14）：全链路哈希证据链 + 离线回放 -->
+          <div v-if="qaResult.run_id" class="knowledge__runtrace">
+            <div class="knowledge__runtrace-head">
+              <strong>运行轨迹 · {{ qaResult.run_id }}<span class="knowledge__runtrace-status" :class="{ 'knowledge__runtrace-status--failed': qaTrace?.status === 'failed' }">{{ qaTrace ? `（${qaTrace.status === 'failed' ? '失败 run' : '成功 run'}）` : '' }}</span></strong>
+              <button class="btn" type="button" :disabled="replayLoading" @click="replayQaRun">
+                {{ replayLoading ? '回放中…' : '离线回放（不调用模型）' }}
+              </button>
+            </div>
+            <div v-if="qaTrace" class="knowledge__runtrace-steps">
+              <div
+                v-for="step in qaTrace.steps"
+                :key="step.seq"
+                class="knowledge__runtrace-step"
+                :class="{ 'knowledge__runtrace-step--failed': step.status === 'failed' }"
+              >
+                <span class="knowledge__runtrace-seq">{{ step.seq }}</span>
+                <span class="knowledge__runtrace-kind">{{ step.kind }}</span>
+                <span class="knowledge__runtrace-name" :title="`${step.name} · refs=${JSON.stringify(step.refs || {})}`">{{ step.name }}</span>
+                <span class="knowledge__runtrace-meta">{{ step.latency_ms }}ms · in {{ shortHash(step.input_hash) }} · out {{ shortHash(step.output_hash) }}{{ step.error ? ' · ' + step.error : '' }}</span>
+              </div>
+            </div>
+            <div v-if="replayResult" class="knowledge__runtrace-replay" :class="replayResult.verdict === 'pass' ? 'knowledge__runtrace-replay--pass' : 'knowledge__runtrace-replay--fail'">
+              <strong>回放结论：{{ replayResult.verdict === 'pass' ? '通过' : '不匹配（存在篡改或内容漂移）' }}</strong>
+              <span>链完整={{ replayResult.chain_intact ? '是' : '否' }} · 检索复算={{ fmtReplay(replayResult.retrieval_reproduced) }} · 审计复算={{ fmtReplay(replayResult.audit_reproduced) }} · 模型重调={{ replayResult.model_recalled ? '是' : '否（硬承诺）' }}</span>
+              <div v-for="step in replayResult.steps" :key="`replay-${step.seq}`" class="knowledge__runtrace-step">
+                <span class="knowledge__runtrace-seq">{{ step.seq }}</span>
+                <span class="knowledge__runtrace-kind">{{ step.kind }}</span>
+                <span class="knowledge__runtrace-meta">{{ step.checked ? (step.reproduced ? '复算一致' : '复算不一致') : (step.note || '仅链校验') }}</span>
+              </div>
+            </div>
+          </div>
         </template>
       </section>
     </template>
@@ -1052,7 +1083,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { knowledgeApi } from '@/api'
 import { canWrite, getUser } from '@/utils/auth'
@@ -1769,6 +1800,52 @@ const searchTimeline = computed(() => {
     asOfText: _fmtAsOfText(result.as_of),
   }
 })
+
+// ---------- 统一 run trace（R-KN-14）：全链路哈希证据链 + 离线回放 ----------
+const qaTrace = ref(null)
+const replayLoading = ref(false)
+const replayResult = ref(null)
+
+function shortHash(value) {
+  return value ? `${String(value).slice(0, 8)}…` : '—'
+}
+
+function fmtReplay(value) {
+  return value === null || value === undefined ? '—' : value ? '一致' : '不一致'
+}
+
+async function loadQaTrace(runId) {
+  if (!runId) {
+    qaTrace.value = null
+    return
+  }
+  replayResult.value = null
+  try {
+    qaTrace.value = await knowledgeApi.runTrace(runId)
+  } catch {
+    qaTrace.value = null
+  }
+}
+
+async function replayQaRun() {
+  const runId = qaResult.value?.run_id
+  if (!runId) return
+  replayLoading.value = true
+  try {
+    replayResult.value = await knowledgeApi.replayRun(runId)
+  } catch (error) {
+    replayResult.value = { verdict: 'error', steps: [], error: error.message }
+  } finally {
+    replayLoading.value = false
+  }
+}
+
+watch(
+  () => qaResult.value?.run_id,
+  (runId) => {
+    loadQaTrace(runId)
+  },
+)
 
 function applyQaExample(query) {
   qaForm.query = query
@@ -2593,6 +2670,99 @@ onMounted(() => {
   font-size: 11px;
   color: var(--text-sub);
   white-space: nowrap;
+}
+
+/* ---------- 统一 run trace：哈希证据链 + 离线回放（R-KN-14） ---------- */
+.knowledge__runtrace {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(97, 197, 84, 0.4);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.knowledge__runtrace-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.knowledge__runtrace-head strong {
+  font-size: 13px;
+}
+
+.knowledge__runtrace-status {
+  color: #61c554;
+  font-weight: 600;
+}
+
+.knowledge__runtrace-status--failed {
+  color: #e06c43;
+}
+
+.knowledge__runtrace-steps,
+.knowledge__runtrace-replay {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.knowledge__runtrace-step {
+  display: grid;
+  grid-template-columns: 24px 88px minmax(180px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 3px;
+}
+
+.knowledge__runtrace-step--failed {
+  border-left: 3px solid #e06c43;
+}
+
+.knowledge__runtrace-seq {
+  color: var(--text-sub);
+  font-size: 11px;
+}
+
+.knowledge__runtrace-kind {
+  font-weight: 600;
+}
+
+.knowledge__runtrace-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.knowledge__runtrace-meta {
+  color: var(--text-sub);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.knowledge__runtrace-replay {
+  padding: 8px 10px;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.knowledge__runtrace-replay--pass {
+  border-left: 3px solid #61c554;
+  background: rgba(97, 197, 84, 0.1);
+}
+
+.knowledge__runtrace-replay--fail {
+  border-left: 3px solid #e06c43;
+  background: rgba(224, 108, 67, 0.12);
 }
 
 .knowledge__qa-refusal {

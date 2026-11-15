@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+  body { background:#0a1a2e; color:#e8f1f8; }
+  section { height:100vh; padding:64px 90px; position:relative; overflow:hidden; }
+  section::before { content:""; position:absolute; inset:0;
+     background:radial-gradient(1200px 500px at 85% -10%, #123a5e55, transparent); pointer-events:none; }
+  .kicker { color:#5ec8ff; font-size:20px; letter-spacing:6px; }
+  h1 { font-size:44px; margin:10px 0 6px; }
+  .sub { color:#9fb6c9; font-size:20px; margin-bottom:26px; }
+  .card { background:#0f2740cc; border:1px solid #1e4568; border-radius:14px; padding:20px 26px; margin-bottom:14px; }
+  .row { display:flex; gap:14px; }
+  .kv { font-size:17px; color:#c8d9e8; line-height:1.75; }
+  .kv b { color:#2bd576; }
+  .mono { font-family:Consolas,monospace; color:#8fd3ff; }
+  table { width:100%; border-collapse:collapse; font-size:17px; }
+  th,td { padding:8px 12px; border-bottom:1px solid #1e4568; text-align:left; }
+  th { color:#7fa8c9; font-weight:600; }
+  .idx { color:#5ec8ff; font-weight:700; white-space:nowrap; }
+  .score { color:#9fb6c9; white-space:nowrap; }
+  .claim { color:#c8d9e8; }
+  .badge { padding:2px 10px; border-radius:999px; font-size:15px; white-space:nowrap; }
+  .clause { display:flex; gap:14px; padding:7px 0; border-bottom:1px dashed #1e4568; font-size:17px; }
+  .cno { color:#2bd576; font-weight:700; white-space:nowrap; }
+  .ctext { color:#c8d9e8; }
+  .repealed { border:1px solid #ff5c7a55; background:#3a1420cc; }
+  .acc { color:#2bd576; font-weight:700; }
+  .route .q { color:#e8f1f8; font-size:19px; margin-bottom:4px; }
+  .route .a { color:#8fd3ff; font-size:16px; font-family:Consolas,monospace; }
+  .route { border-left:3px solid #5ec8ff; padding:10px 16px; background:#0f2740aa; margin-bottom:12px; border-radius:0 10px 10px 0; }
+  .footer { position:absolute; bottom:26px; left:90px; right:90px; display:flex; justify-content:space-between;
+      color:#5f7a92; font-size:15px; letter-spacing:2px; }
+  .big { font-size:30px; color:#2bd576; font-weight:700; }
+  .chain { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .chain span { background:#123a5e66; border:1px solid #1e4568; border-radius:999px; padding:6px 14px; font-size:16px; color:#bcd6ea; }
+  .chain b { color:#2bd576; }
+</style></head><body>
+<section id="runtrace">
+  <div class="kicker">可审计治理 · 全链路回放</div>
+  <h1>统一 run trace —— 每一步可哈希溯源,回放不调用模型</h1>
+  <div class="sub">检索 → 模型 → 审计 → 回溯(+决策) 单向哈希链;成功 run 显示成功,失败 run 必须显示失败</div>
+  <div class="row" style="margin-top:44px">
+    <div class="card" style="flex:1.5">
+      <table><tr><th>#</th><th>步骤</th><th>名称</th><th>耗时</th><th>状态</th><th>输出哈希</th></tr><tr><td class="idx">1</td><td>retrieval</td><td>knowledge.search</td><td class="score">155ms</td><td><span class="badge" style="background:#2bd57622;color:#2bd576;border:1px solid #2bd57655">ok</span></td><td class="mono">bb07c8818fb0…</td></tr><tr><td class="idx">2</td><td>model</td><td>knowledge.answer_question_with_evidence</td><td class="score">1028ms</td><td><span class="badge" style="background:#2bd57622;color:#2bd576;border:1px solid #2bd57655">ok</span></td><td class="mono">bc003c846d70…</td></tr><tr><td class="idx">3</td><td>audit</td><td>knowledge.audit_citation_support</td><td class="score">24ms</td><td><span class="badge" style="background:#2bd57622;color:#2bd576;border:1px solid #2bd57655">ok</span></td><td class="mono">43999a6c0516…</td></tr><tr><td class="idx">4</td><td>traceability</td><td>knowledge.verify_evidence_traceability</td><td class="score">29ms</td><td><span class="badge" style="background:#2bd57622;color:#2bd576;border:1px solid #2bd57655">ok</span></td><td class="mono">e5e0b0764931…</td></tr></table>
+    </div>
+    <div style="flex:1">
+      <div class="card kv">
+        成功 run <span class="mono">run_20261115120143_b17094d4</span>(时点问答)<br>
+        <span style="font-size:15px">链完整=<b>是</b> ｜ 检索复算=<b>一致</b> ｜ 审计复算=<b>一致</b> ｜ 模型重调=<b>否(硬承诺)</b> ｜ verdict=<b>pass</b></span><br><br>
+        失败 run <span class="mono">run_20261115120217_d4fd1616</span>(真实故障注入:LLM 端点断开)<br>
+        status=<b style="color:#ff5c7a">failed</b> · model 步骤 failed<br>
+        回放如实显示失败,不伪装成功:<br>
+        <span style="font-size:15px">链完整=<b>是</b> ｜ 检索复算=<b>一致</b> ｜ 审计复算=<b>—</b> ｜ 模型重调=<b>否(硬承诺)</b> ｜ verdict=<b>pass</b></span>
+      </div>
+      <div class="card kv">
+        决策互链:DecisionCreate.run_id → run trace 追加 decision 步骤 + 链根重算<br>
+        篡改检出:单测改链上 output_hash → verdict=<b>mismatch</b><br>
+        与 Agent 域 t_agent_step(input_hash/output_hash)同一 hash 纪律
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>探海灵眸 Oceanus · 华为 ICT 创新赛赛道三</span><span>R-KN-14 · 实测存档 2026-11-15</span></div>
+</section>
+</body></html>

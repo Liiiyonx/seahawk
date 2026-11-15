@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+  body { background:#0a1a2e; color:#e8f1f8; }
+  section { height:100vh; padding:64px 90px; position:relative; overflow:hidden; }
+  section::before { content:""; position:absolute; inset:0;
+     background:radial-gradient(1200px 500px at 85% -10%, #123a5e55, transparent); pointer-events:none; }
+  .kicker { color:#5ec8ff; font-size:20px; letter-spacing:6px; }
+  h1 { font-size:44px; margin:10px 0 6px; }
+  .sub { color:#9fb6c9; font-size:20px; margin-bottom:26px; }
+  .card { background:#0f2740cc; border:1px solid #1e4568; border-radius:14px; padding:20px 26px; margin-bottom:14px; }
+  .row { display:flex; gap:14px; }
+  .kv { font-size:17px; color:#c8d9e8; line-height:1.75; }
+  .kv b { color:#2bd576; }
+  .mono { font-family:Consolas,monospace; color:#8fd3ff; }
+  table { width:100%; border-collapse:collapse; font-size:17px; }
+  th,td { padding:8px 12px; border-bottom:1px solid #1e4568; text-align:left; }
+  th { color:#7fa8c9; font-weight:600; }
+  .idx { color:#5ec8ff; font-weight:700; white-space:nowrap; }
+  .score { color:#9fb6c9; white-space:nowrap; }
+  .claim { color:#c8d9e8; }
+  .badge { padding:2px 10px; border-radius:999px; font-size:15px; white-space:nowrap; }
+  .clause { display:flex; gap:14px; padding:7px 0; border-bottom:1px dashed #1e4568; font-size:17px; }
+  .cno { color:#2bd576; font-weight:700; white-space:nowrap; }
+  .ctext { color:#c8d9e8; }
+  .repealed { border:1px solid #ff5c7a55; background:#3a1420cc; }
+  .acc { color:#2bd576; font-weight:700; }
+  .route .q { color:#e8f1f8; font-size:19px; margin-bottom:4px; }
+  .route .a { color:#8fd3ff; font-size:16px; font-family:Consolas,monospace; }
+  .route { border-left:3px solid #5ec8ff; padding:10px 16px; background:#0f2740aa; margin-bottom:12px; border-radius:0 10px 10px 0; }
+  .footer { position:absolute; bottom:26px; left:90px; right:90px; display:flex; justify-content:space-between;
+      color:#5f7a92; font-size:15px; letter-spacing:2px; }
+  .big { font-size:30px; color:#2bd576; font-weight:700; }
+  .chain { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .chain span { background:#123a5e66; border:1px solid #1e4568; border-radius:999px; padding:6px 14px; font-size:16px; color:#bcd6ea; }
+  .chain b { color:#2bd576; }
+</style></head><body>
+<section id="timetravel">
+  <div class="kicker">时空证据图谱 · 政策有效期门控</div>
+  <h1>政策时间旅行 —— 历史可查询 · 版本可解释 · 结论可追责</h1>
+  <div class="sub">[valid_from, valid_to) 半开区间选版;无该时点有效版本如实排除,<b>不回退现行版本</b></div>
+  <div class="card" style="margin-top:40px">
+    <table><tr><th>审查时点</th><th>命中的政策版本(时点状态)</th><th>排除资产</th><th>时点提示</th></tr><tr><td class="idx">2024-03-01</td><td>中华人民共和国海洋环境保护法（2023修订）【已废止·历史版本】（effective v1,后被 EEC-2026 替代）</td><td class="score">7</td><td class="claim" style="color:#9fb6c9">时点 2024-03-01 00:00（北京时间）：中华人民共和国生态环境法…</td></tr><tr><td class="idx">2026-08-14</td><td>中华人民共和国海洋环境保护法（2023修订）【已废止·历史版本】（effective v1,后被 EEC-2026 替代）</td><td class="score">7</td><td class="claim" style="color:#9fb6c9">时点 2026-08-14 23:59（北京时间）：中华人民共和国生态环境法…</td></tr><tr><td class="idx">2026-08-16</td><td>中华人民共和国生态环境法典（海洋污染防治条款摘录）（effective v2）</td><td class="score">7</td><td class="claim" style="color:#9fb6c9">时点 2026-08-16 00:00（北京时间）：中华人民共和国海洋环境保…</td></tr><tr><td class="idx">2019-01-01</td><td><span style="color:#ff8fa3">无政策版本命中（如实）</span></td><td class="score">8</td><td class="claim" style="color:#ff8fa3">库内未收录 2019-01-01 00:00（北京时间） 时点的有效政策版本…</td></tr></table>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <div class="card kv" style="flex:1.4">
+      时点问答(真实模型):<br>
+      <span class="mono">问:船舶防污设备和证书有什么要求? 时点 2026-08-16</span><br>
+      通道 <b>llm</b>/deepseek-chat ｜ 引用 [c:1] ｜
+      逐字回溯 <b>1.0</b><br>
+      回答按"当时有效版本"作答:证据携带 validity 标注 + as_of_context 注入模型
+    </div>
+    <div class="card kv" style="flex:1">
+      前端:政策时点输入 + <b>时间轴</b>(版本区间条 + as_of 竖线 + 排除清单)<br>
+      登记数据:法典 2026-08-15 起 / 旧法 [2024-01-01, 2026-08-15)<br>
+      替代关系:superseded_by=<span class="mono">EEC-2026</span> 随命中返回
+    </div>
+  </div>
+  <div class="footer"><span>探海灵眸 Oceanus · 华为 ICT 创新赛赛道三</span><span>R-KN-13 · 真实验收 10/10 · 2026-11-15</span></div>
+</section>
+</body></html>

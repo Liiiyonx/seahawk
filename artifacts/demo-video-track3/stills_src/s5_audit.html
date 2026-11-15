@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","PingFang SC",sans-serif; }
+  body { background:#0a1a2e; color:#e8f1f8; }
+  section { height:100vh; padding:64px 90px; position:relative; overflow:hidden; }
+  section::before { content:""; position:absolute; inset:0;
+     background:radial-gradient(1200px 500px at 85% -10%, #123a5e55, transparent); pointer-events:none; }
+  .kicker { color:#5ec8ff; font-size:20px; letter-spacing:6px; }
+  h1 { font-size:44px; margin:10px 0 6px; }
+  .sub { color:#9fb6c9; font-size:20px; margin-bottom:26px; }
+  .card { background:#0f2740cc; border:1px solid #1e4568; border-radius:14px; padding:20px 26px; margin-bottom:14px; }
+  .row { display:flex; gap:14px; }
+  .kv { font-size:17px; color:#c8d9e8; line-height:1.75; }
+  .kv b { color:#2bd576; }
+  .mono { font-family:Consolas,monospace; color:#8fd3ff; }
+  table { width:100%; border-collapse:collapse; font-size:17px; }
+  th,td { padding:8px 12px; border-bottom:1px solid #1e4568; text-align:left; }
+  th { color:#7fa8c9; font-weight:600; }
+  .idx { color:#5ec8ff; font-weight:700; white-space:nowrap; }
+  .score { color:#9fb6c9; white-space:nowrap; }
+  .claim { color:#c8d9e8; }
+  .badge { padding:2px 10px; border-radius:999px; font-size:15px; white-space:nowrap; }
+  .clause { display:flex; gap:14px; padding:7px 0; border-bottom:1px dashed #1e4568; font-size:17px; }
+  .cno { color:#2bd576; font-weight:700; white-space:nowrap; }
+  .ctext { color:#c8d9e8; }
+  .repealed { border:1px solid #ff5c7a55; background:#3a1420cc; }
+  .acc { color:#2bd576; font-weight:700; }
+  .route .q { color:#e8f1f8; font-size:19px; margin-bottom:4px; }
+  .route .a { color:#8fd3ff; font-size:16px; font-family:Consolas,monospace; }
+  .route { border-left:3px solid #5ec8ff; padding:10px 16px; background:#0f2740aa; margin-bottom:12px; border-radius:0 10px 10px 0; }
+  .footer { position:absolute; bottom:26px; left:90px; right:90px; display:flex; justify-content:space-between;
+      color:#5f7a92; font-size:15px; letter-spacing:2px; }
+  .big { font-size:30px; color:#2bd576; font-weight:700; }
+  .chain { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .chain span { background:#123a5e66; border:1px solid #1e4568; border-radius:999px; padding:6px 14px; font-size:16px; color:#bcd6ea; }
+  .chain b { color:#2bd576; }
+</style></head><body>
+<section id="audit">
+  <div class="kicker">检索推理 · 决策溯源</div>
+  <h1>引用支持审计 —— 编造论断当场拦截</h1>
+  <div class="sub">确定性校验,不调用模型 ｜ 真实模型运行存档:倾倒废弃物法律要求,8 条引用逐条判定</div>
+  <div class="row" style="margin-top:56px">
+    <div class="card" style="flex:1.35">
+      <table><tr><th>引用</th><th>片段判定</th><th>分值</th><th>支撑片段(截取)</th></tr><tr><td class="idx">[1]</td><td><span class="badge" style="background:#5ec8ff22;color:#5ec8ff;border:1px solid #5ec8ff55">词面支持</span></td><td class="score">0.86</td><td class="claim">向海洋倾倒废弃物须遵守以下法律要求：获准和实施倾倒废弃物的单位应按规定向颁发许可证的国务院生态环境主管部…</td></tr><tr><td class="idx">[2]</td><td><span class="badge" style="background:#5ec8ff22;color:#5ec8ff;border:1px solid #5ec8ff55">词面支持</span></td><td class="score">0.75</td><td class="claim">；…</td></tr><tr><td class="idx">[4]</td><td><span class="badge" style="background:#2bd57622;color:#2bd576;border:1px solid #2bd57655">逐字支持</span></td><td class="score">0.53</td><td class="claim">；…</td></tr><tr><td class="idx">[5]</td><td><span class="badge" style="background:#5ec8ff22;color:#5ec8ff;border:1px solid #5ec8ff55">词面支持</span></td><td class="score">0.83</td><td class="claim">和海洋倾倒在线监控技术规范（HJ 1466—2026，2027年1月1日实施）等标准要求…</td></tr><tr><td class="idx">[6]</td><td><span class="badge" style="background:#5ec8ff22;color:#5ec8ff;border:1px solid #5ec8ff55">词面支持</span></td><td class="score">0.64</td><td class="claim">；…</td></tr></table>
+    </div>
+    <div style="flex:1">
+      <div class="card kv">
+        逐字回溯·主指标=回答实际引用的证据(cited)<br>
+        <span class="big">5/5 = 100%</span><br>
+        全部模型可见证据回溯:8/8 = 100%<br><br>
+        否定性片段(诚实拒答形态)不计分:<b>0</b><br>
+        标记/列表一致性缺口自动记录<br><br>
+        编造论断 → <span style="color:#ff5c7a;font-weight:700">自动降级拒答</span><br>
+        <span class="mono">[引用支持校验] …本回答不可作为政策依据</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>探海灵眸 Oceanus · 华为 ICT 创新赛赛道三</span><span>R-KN-09 · 实测存档 2026-11-15</span></div>
+</section>
+</body></html>

@@ -1,0 +1,57 @@
+{
+  "durations": {
+    "s1": {
+      "narration_s": 15.14,
+      "video_s": 16.74
+    },
+    "s2": {
+      "narration_s": 13.58,
+      "video_s": 24.0
+    },
+    "s3": {
+      "narration_s": 19.97,
+      "video_s": 34.0
+    },
+    "s4": {
+      "narration_s": 19.8,
+      "video_s": 35.0
+    },
+    "s5": {
+      "narration_s": 21.77,
+      "video_s": 34.0
+    },
+    "s6": {
+      "narration_s": 19.68,
+      "video_s": 34.0
+    },
+    "s7": {
+      "narration_s": 16.7,
+      "video_s": 34.0
+    },
+    "s8": {
+      "narration_s": 13.73,
+      "video_s": 30.0
+    },
+    "s9": {
+      "narration_s": 8.35,
+      "video_s": 19.0
+    },
+    "s10": {
+      "narration_s": 21.17,
+      "video_s": 28.0
+    },
+    "s11": {
+      "narration_s": 21.96,
+      "video_s": 28.0
+    },
+    "s12": {
+      "narration_s": 19.73,
+      "video_s": 26.0
+    },
+    "s13": {
+      "narration_s": 13.68,
+      "video_s": 19.0
+    }
+  },
+  "total_s": 361.7
+}

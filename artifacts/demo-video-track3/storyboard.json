@@ -1,0 +1,109 @@
+{
+ "fps": 30,
+ "scenes": [
+  {
+   "id": "s1",
+   "kind": "still",
+   "source": "slides/s1_title.png",
+   "narration": "华为ICT大赛创新赛赛道三——基于Nexent的领域资产认知智能体。这是探海灵眸Oceanus:面向海洋环境治理,把原始文件变成可定位、可审计的证据链。",
+   "subtitle": "赛道三 · 领域资产认知智能体 | 探海灵眸 Oceanus",
+   "min_seconds": 14
+  },
+  {
+   "id": "s2",
+   "kind": "live",
+   "source": "scenes/live_s2_dashboard.mp4",
+   "narration": "系统运行在可复现的全栈编排上。治理大屏实时汇聚岸基视频、漂浮物事件与打捞任务;四路海域摄像头由演示流驱动,事件从感知到派单全程留痕。",
+   "subtitle": "治理大屏:感知 → 事件 → 派单 全程留痕",
+   "min_seconds": 24
+  },
+  {
+   "id": "s3",
+   "kind": "live",
+   "source": "scenes/live_s3_knowledge.mp4",
+   "narration": "知识域是本项目核心。34个知识资产:真实公开语料、生态环境法典条款级摘录、官方公报PDF。本体已迭代到第二个发布版本——一百多个节点、两百多条关系;新标准条款纳入后,走完候选、审核、发布的完整生命周期。",
+   "subtitle": "知识资产 34 项 | 本体 v2 已发布(条款纳入)",
+   "min_seconds": 34
+  },
+  {
+   "id": "s4",
+   "kind": "live",
+   "source": "scenes/live_s4_qa.mp4",
+   "narration": "在问答工作台,我们问近岸海域水质类别比例。智能体检索公报资产,回答逐条标注证据编号;点开徽章,引用片段与来源资产一一对应。换成知识库没有的问题——船舶漏油处置——系统诚实拒答,说明证据缺口,不编造政策依据。",
+   "subtitle": "问答工作台:[c:n] 引用 + 诚实拒答",
+   "min_seconds": 35
+  },
+  {
+   "id": "s5",
+   "kind": "still",
+   "source": "stills/s5_audit.png",
+   "narration": "引用不只是编号。每次回答,系统做确定性引用审计:把回答切成支撑片段,逐条校验是否被引用证据逐字或词面支持;否定性片段单独归类。编造的论断会被自动降级拒答。证据片段同时回溯到资产版本原文,回溯率实时返回。",
+   "subtitle": "引用支持审计:编造论断当场拦截 | R-KN-09",
+   "min_seconds": 34
+  },
+  {
+   "id": "s6",
+   "kind": "still",
+   "source": "stills/s6_standards.png",
+   "narration": "标准对齐落到了条款级。现行《生态环境法典》十五条海洋条款逐字录入,带发布机关、施行日期、官方链接与SHA256;已废止的《海洋环境保护法》登记替代关系。当回答引用了已废止的法名,审计会当场标出。",
+   "subtitle": "标准条款知识模型:现行法典 + 废止替代关系 | R-KN-10",
+   "min_seconds": 34
+  },
+  {
+   "id": "s7",
+   "kind": "still",
+   "source": "stills/s7_multimodal.png",
+   "narration": "多模态不只区分资产类型。官方公报PDF解析成六千多个区域——文本、表格、图像都带页号与坐标;抽查定位准确率百分之百。回答引用的数据,可以一路定位回原始PDF的页面区域。",
+   "subtitle": "多模态区域闭环:定位抽查 5/5 文档 100% | R-KN-11",
+   "min_seconds": 34
+  },
+  {
+   "id": "s8",
+   "kind": "montage",
+   "source": "stills/s8_hosted_*.png",
+   "narration": "在华为AgentArts托管平台上,这套智能体完成过真实编排:五个技能、二十一个MCP工具,调用链与服务端日志逐条对应。画面为二〇二六年十月实测存档。",
+   "subtitle": "华为 AgentArts 托管平台实测存档 R-NX-08/10 · 2026-10",
+   "min_seconds": 30
+  },
+  {
+   "id": "s9",
+   "kind": "still",
+   "source": "stills/s9_route.png",
+   "narration": "检索按问题自适应:标题型查询走词法,实体与多跳保留图扩展,路由决策随响应返回。",
+   "subtitle": "查询感知路由 retrieval_mode=auto 已进生产",
+   "min_seconds": 19
+  },
+  {
+   "id": "s10",
+   "kind": "still",
+   "source": "stills/s10_timetravel.png",
+   "narration": "在同一套知识资产上,系统支持政策时间旅行。指定任意审查时点,检索只在当时有效的政策版本上进行:2024年3月命中旧海洋环境保护法,2026年8月16日命中生态环境法典,2019年则如实告知库内未收录——绝不回退现行版本。",
+   "subtitle": "政策时间旅行:历史可查询·版本可解释·结论可追责 | R-KN-13",
+   "min_seconds": 28
+  },
+  {
+   "id": "s11",
+   "kind": "still",
+   "source": "stills/s11_runtrace.png",
+   "narration": "每一次检索与问答,都串成一条哈希证据链:检索、模型、审计、回溯,每一步的输入输出都计算哈希,链根落库。回放不调用模型:确定性步骤真实复算、逐哈希比对,模型重调恒为否。真实故障注入的失败运行,回放时如实显示失败。",
+   "subtitle": "统一 run trace:回放不调用模型,失败 run 如实显示 | R-KN-14",
+   "min_seconds": 28
+  },
+  {
+   "id": "s12",
+   "kind": "still",
+   "source": "stills/s12_drift.png",
+   "narration": "针对海漂垃圾,系统提供二维漂移风险情景:八百个确定性粒子,风漂系数与涡扩散按区间采样,输出未来六到二十四小时各岸段的风险带与置信范围。这是情景分析,不含搁浅模型,不承诺精确上岸——诚实边界写进产物清单。",
+   "subtitle": "漂移风险情景:风险带与置信范围,不承诺上岸 | R-DR-01",
+   "min_seconds": 26
+  },
+  {
+   "id": "s13",
+   "kind": "still",
+   "source": "slides/s10_close.png",
+   "narration": "原始文件、解析区域、资产版本、标准条款、本体、MCP调用、结论、审计——一条完整、不可伪造的证据链。探海灵眸Oceanus,谢谢观看。",
+   "subtitle": "完整证据链:原文件 → 区域 → 资产 → 条款 → 本体 → MCP → 结论 → 审计",
+   "min_seconds": 19
+  }
+ ]
+}
