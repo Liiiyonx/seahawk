@@ -52,7 +52,11 @@ captures the per-type oracle, beating every single configuration (all
 $p{<}.005$) and matching the upper bound ($p{=}.10$). A powered refusal pool
 (47 out-of-domain queries) shows cutoffs differ by four orders of
 magnitude and transfer nowhere. Robustness extensions confine dense
-retrieval's disadvantage to deployed tuning and title-quoting query style.
+retrieval's disadvantage to deployed tuning and title-quoting query style,
+and a near-duplicate-title statistic predicts which system should own
+titles in a new corpus. A live corpus-growth replication then flips the
+specialist structure outright (graph-expanded entity hit@1 .600$\to$.280
+while BM25 holds), so routing calibration must carry a growth trigger.
 We release benchmark, tooling, and configurations.
 
 \begin{keyword}
@@ -160,10 +164,13 @@ of the retrieval layer.
 
 \paragraph{Adaptive and routed retrieval.} Adaptive-RAG~\cite{adaptiverag}
 routes queries by learned complexity; Self-Route~\cite{selfroute} lets the
-model choose between retrieval and long-context reading. Both pay for a
-learned or prompted router over large corpora; in the small-corpus regime
-the router is free: one deterministic title-coverage statistic captures
-the per-type oracle.
+model choose between retrieval and long-context reading;
+LTRR~\cite{ltrr} learns to rank retrievers jointly with a no-retrieval
+option. All pay for a learned or prompted router and target large,
+heterogeneous corpora; in the small-corpus regime the router is free: one
+deterministic title-coverage statistic captures the per-type oracle, and
+its scope of validity is measurable from the corpus itself
+(near-duplicate title structure, Sect.~\ref{sec:limits}).
 
 \paragraph{KG-augmented retrieval and abstention.}
 GraphRAG~\cite{graphrag}, LightRAG~\cite{lightrag}, and the HippoRAG
@@ -172,12 +179,17 @@ large corpora; we study a small, versioned ontology where graph expansion is
 a precision instrument for multi-hop queries that \emph{hurts} title
 queries. LLM-extracted knowledge graphs~\cite{zhu2024llmkg,pan2024roadmap}
 suffer from extraction hallucination~\cite{hallucination-survey}; our audit
-is a deterministic, model-free verbatim check---grounding for
-RAG~\cite{lewis-rag,rag-survey} applied to ontology construction.
+is a deterministic, model-free verbatim check---grounding checks for
+RAG~\cite{lewis-rag,rag-survey} applied to ontology construction, where the
+unit of verification is a triple plus its cited evidence; the same
+discipline now reaches generated answers via structured inline
+citations~\cite{fullcite}.
 Calibration and abstention are studied for
-LLMs~\cite{lmknow,kadavath} and RAG~\cite{selfrag}; we contribute a
-powered negative result: tuned abstention thresholds do not transfer across
-configurations.
+LLMs~\cite{lmknow,kadavath} and RAG~\cite{selfrag}; AbstentionBench
+shows reasoning LLMs largely fail to abstain on unanswerable
+questions~\cite{abstentionbench} at the generation layer. We contribute the
+complementary retrieval-layer result: a powered pool shows tuned score
+thresholds do not transfer across configurations.
 
 \section{Corpus and Evidence-Audited Ontology}
 \label{sec:ontology}
@@ -428,11 +440,31 @@ vs.\ .930 hit@5, $p{=}4.0{\times}10^{-3}$); title-boosting the dense channel
 adds little. Fusion averages toward the specialists instead of reaching
 them---the gap is exactly what routing recovers.
 
-\paragraph{F4: The deployment regime ages benchmarks.} The corpus grew
-organically (15$\to$27 similarly styled announcements) and every absolute
-number moved with it; growth is a property of the regime, not a controlled
-variable---type-stratified reporting keeps such drift visible instead of
-hiding it in an average.
+\paragraph{F4: Organic corpus growth is not benign---a live replication.}
+The corpus grew organically during the study (15$\to$27 similarly styled
+announcements) and every absolute number moved with it; growth is a
+property of the regime, not a controlled variable. The regime then
+demonstrated itself mid-study: on 2026-11-14 the deployment grew
+27$\to$34 assets, absorbing seven broad, high-authority documents (a
+statute codex's marine-pollution excerpts, the 2023 marine environment
+protection law, five annual environmental bulletins). Re-scoring the
+frozen 301 questions against the grown corpus collapses the
+graph-expanded specialist---entity hit@1 .600$\to$.280, multi-hop
+.800$\to$.217---while BM25 drifts only .510$\to$.490 and .692$\to$.625:
+hub documents that share vocabulary with everything invert the
+type-specialist structure, BM25 now leads \emph{every} type, and the
+router's frozen calibration turns anti-optimal (overall hit@1 .429,
+versus .648 for BM25-everywhere). Growth did not dilute conclusions
+gradually; it flipped the winner. Three mitigations follow. First,
+type-stratified reporting made the flip visible the day it happened.
+Second, the near-duplicate-title statistic (33\% vs.\ 0\%,
+Sect.~\ref{sec:limits}) predicts which side of such flips a corpus sits
+on, so the type-to-system mapping is choosable at index-build time.
+Third, routing calibration needs a \emph{growth trigger}: re-run the
+two-specialist comparison whenever high-authority documents join the
+corpus. Latency reinforces the recipe---the BM25 route costs 1.2\,ms
+median per query versus 53.8\,ms for the production lexical+graph
+service on identical queries (p90: 1.7 vs.\ 116\,ms).
 
 \paragraph{F5: Robustness extensions bound the findings to query style.}
 Three extension sets probe whether the findings rest on the benchmark's
@@ -648,6 +680,15 @@ near-duplicate families dense+rerank wins title queries outright (1.000),
 confirming F2's mechanism and bounding F1 to \emph{no single winner across
 types and corpora}. The title-coverage signal still separates types
 (27/27), but the type-to-system mapping needs per-domain calibration.
+The divergence is however \emph{predicted} by a measurable corpus
+statistic: 9/27 marine titles (33\%) have a near-duplicate sibling
+(title-bigram Jaccard $\ge$0.5 --- edition siblings of the same standards),
+versus 0/9 fire titles (max pairwise similarity 0.30). Near-duplicate
+title clusters reward BM25's IDF discrimination and defeat whole-chunk
+embeddings, so which system should own titles is \emph{choosable before
+deployment} from title statistics alone; the routing rule and the corpus
+regime can be matched at index-build time rather than discovered in
+production.
 
 \emph{Refusal questions are author-written.} The powered pool (47 queries,
 18 adjacent domains) was not sampled from production traffic; Youden cutoffs
@@ -670,7 +711,12 @@ and multi-hop queries, and the deployed dense-plus-reranker tuning
 ranks significantly last on every type (ablations recover most of the gap). A deterministic two-system router---title
 coverage to BM25, everything else to the graph---disagrees with the per-type
 oracle on six of 301 queries and beats every single system;
-score thresholds refuse nothing safely and transfer nowhere. The practical
+score thresholds refuse nothing safely and transfer nowhere. Organic
+growth is the regime's sharpest hazard: absorbing seven broad statutes
+flipped the specialist structure within a day (graph-specialist entity
+hit@1 .600$\to$.280 while BM25 held), so routing calibration must carry a
+growth trigger---re-run the two-specialist comparison when high-authority
+documents join. The practical
 recipe our deployment adopted: keep the ontology evidence-audited, put
 BM25-honest title matching behind a one-signal router, and abstain on
 evidence coverage rather than retrieval score. We release everything needed
@@ -725,6 +771,18 @@ In: Proc.\ RecSys (2019)
 Guha, N., et al.: LegalBench: A collaboratively built benchmark for
 measuring legal reasoning in large language models. In: Proc.\ NeurIPS
 Datasets and Benchmarks (2023)
+
+\bibitem{ltrr}
+Kim, T.E., Diaz, F.: Learning to rank retrievers for LLMs (2025).
+arXiv:2506.13743
+
+\bibitem{abstentionbench}
+Kirichenko, P., Ibrahim, M., Chaudhuri, K., Bell, S.J.: AbstentionBench:
+Reasoning LLMs fail on unanswerable questions (2025). arXiv:2506.09038
+
+\bibitem{fullcite}
+Yeginbergen, A., W{\"u}hrl, A., Rogers, A., Agerri, R.: Explicit evidence
+grounding via structured inline citation generation (2026). arXiv:2606.07130
 
 \bibitem{adaptiverag}
 Jeong, S., Baek, J., Cho, S., Hwang, S.J., Park, J.C.: Adaptive-RAG:

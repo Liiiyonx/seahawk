@@ -1,0 +1,29 @@
+{
+  "registration": "R-KN-07-title-distinctiveness",
+  "run_at": "2026-11-15T01:44:56.181950+00:00",
+  "hypothesis": "high intra-corpus title similarity (near-duplicate titles) -> BM25 wins title queries; low similarity -> dense wins; predicts the type->system mapping per domain",
+  "marine": {
+    "n_titles": 27,
+    "mean_pairwise_jaccard": 0.0892,
+    "median_pairwise_jaccard": 0.0357,
+    "max_pairwise_jaccard": 0.7692,
+    "title_unique_bigram_fraction": 0.7222,
+    "near_dup_cluster_fraction": 0.3333,
+    "titles_with_near_dup_sibling": 9,
+    "mean_per_title_max_jaccard": 0.3773
+  },
+  "fire": {
+    "n_titles": 9,
+    "mean_pairwise_jaccard": 0.1221,
+    "median_pairwise_jaccard": 0.1111,
+    "max_pairwise_jaccard": 0.3043,
+    "title_unique_bigram_fraction": 0.8701,
+    "near_dup_cluster_fraction": 0.0,
+    "titles_with_near_dup_sibling": 0,
+    "mean_per_title_max_jaccard": 0.2234
+  },
+  "title_query_winner": {
+    "marine": "BM25 (.901 hit@1)",
+    "fire": "Dense+Rerank (1.000 hit@1)"
+  }
+}
