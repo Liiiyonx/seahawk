@@ -301,13 +301,19 @@ def _summarize(
 
 
 def save_evidence(summary: dict[str, Any]) -> Path:
-    date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    # 目录带运行序号与 verdict：同日多次运行互不覆写
+    # （教训：hosted-qa-2026-10-24/ 曾被同日早停运行覆写，R-NX-08 完成运行的
+    # 2254 字答案帧丢失——2026-11-15 复核发现并在 yaml 加更正注记）
+    now = datetime.now(timezone.utc)
+    date = now.strftime("%Y-%m-%d")
+    run_stamp = now.strftime("%H%M%S")
     out_dir = (
         ROOT
         / "artifacts"
         / "nexent-platform-acceptance"
         / "evidence"
         / f"hosted-qa-{date}"
+        / f"{run_stamp}-{summary.get('verdict', 'run')}"
     )
     out_dir.mkdir(parents=True, exist_ok=True)
     frames_path = out_dir / "hosted-ws-run-frames.json"

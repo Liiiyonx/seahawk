@@ -83,6 +83,30 @@
   + 回答基于工具返回内容 + 引用或诚实拒答，且平台事件与服务端日志时间戳对应。
 - 不得表述为：海域现场验证、感知精度、或"托管平台已全面验收"。
 
+## 4.1 六条验收标准 → 自动流水线映射（2026-11-15 深夜落地）
+
+恢复信号出现后，`scripts/rnx11_full_acceptance.py --loop` 自动执行，逐条判定：
+
+| 标准 | 采集器 | 自动化程度 |
+| --- | --- | --- |
+| C1 Skill 编排事件 | 帧分析：read_skill_md 调用或 skill 事件类型（hosted-ws-run-frames.json） | 全自动 |
+| C2 ≥1 次 knowledge_search 200 | 帧分析：chat.tool_call/tool_result 按 tool_call_id 配对 + success 判定 | 全自动 |
+| C3 [c:n] 或明确拒答 | 帧重建回答（delta str/dict 双形态兜底）+ 正则/拒答标记 | 全自动 |
+| C4 回答来自 MCP 返回 | knowledge_search 结果特征片段（≥14 字符）回查答案 | 全自动 |
+| C5 时间戳对应 | paramiko SSH 拉 journalctl -u seasight-mcp（--utc）+ nginx access.log，与帧时间窗比对 | 全自动（ECS 开机后） |
+| C6 证据归档+截图 | R-NX-11_COMPLETED/ATTEMPTED yaml 自动登记 + 帧/日志落盘；控制台截图按 R-NX-10 惯例人工补拍 | 半自动 |
+
+**恢复后仍需人工的步骤（约 10 分钟）**：①开机 ECS ecs-6b91（1 分钟，脚本检测不可达时会打印此步骤）；②确认 vpc2 绑定（5 Skill + Oceanus MCP 资产 91c76b1e + DeepSeek provider），若 MCP 资产端点有变需"编辑保存新版本+同步部署至实例"；③控制台预览调试补截图 ×4-6 张。其余（探测/运行/帧分析/日志比对/登记）全自动。
+
+**已知风险预登记**：若 C2/C4 失败 → 最大可能是 vpc2 未绑定 MCP 资产（编辑表单不暴露绑定，需按创建流程重建）；若 C5 失败 → 核对 nginx/mcp 服务与时间窗时区。任一标准不过 → 登记 R-NX-11_ATTEMPTED.yaml（如实，含下一步动作），绝不写 completed。
+
+## 4.2 历史证据完整性更正（2026-11-15）
+
+R-NX-08 COMPLETED 引用的 2254 字回答原始帧，已被同日晚间另一次早停运行覆写丢失
+（当时证据目录按日期命名、无运行序号）。已：①R-NX-08 yaml 加 integrity_correction
+注记（复核口径=yaml 文本 + R-NX-10 的 MCP 调用证据）；②rnx08 运行器改为带运行
+序号+verdict 的独立目录，杜绝覆写。
+
 ## 5. 2026-11-15 欠费恢复与凭据重建实录(自动化完成)
 
 **根因链(实锤)**:欠费冻结期间 CSMS secret `workloadidentity-a890309b`

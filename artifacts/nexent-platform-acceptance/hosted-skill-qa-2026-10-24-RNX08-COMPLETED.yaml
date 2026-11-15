@@ -85,3 +85,10 @@ acceptance:
     impact_on_this_acceptance: 不影响——本次问答验收口径为「真实模型+完整 Skill 编排+诚实拒答」;
       MCP 工具调用轨迹留作后续补充证据(恢复绑定后复跑一次即可)
 
+integrity_correction_20261115: >-
+  复核发现：本 yaml 引用的 evidence 文件（hosted-ws-run-frames.json / hosted-ws-answer.txt）
+  已被同日晚间另一次早停运行覆写（当时目录按日期命名、无运行序号），2254 字回答的
+  原始帧已不在存档中，现文件仅含 28 字符流式片段。answer_chars=2254 取自当时运行器
+  控制台输出记录。复核口径：托管侧历史证据以本 yaml 文本记录 + R-NX-10 的 6 次 MCP
+  调用证据为准；R-NX-11 完成后将产生全帧可复核的新运行（运行器已改为带运行序号的
+  独立目录，杜绝覆写）。
