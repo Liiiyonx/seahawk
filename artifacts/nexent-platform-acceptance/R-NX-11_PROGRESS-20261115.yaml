@@ -1,0 +1,80 @@
+acceptance:
+  record_id: R-NX-11
+  date: "2026-11-15"
+  platform: huawei-agentarts-hosted
+  region: cn-southwest-2
+  operator_account: hid_b7bcgi-i88yqw0x
+  status: in_progress   # credentials_restored / gateway_auth_passed / sandbox_pending_platform_recovery
+  supersedes: R-NX-07_blocked.yaml 与 R-NX-08_COMPLETED.yaml 的同链路拼接缺口（R-NX-08 的 MCP 走本地、R-NX-10 的问答走预览通道，二者未在同一运行内闭环）
+  full_closure_pending: sandbox 实例创建依赖平台侧 registry 拉取凭据（NA.20000），恢复后 10 分钟内可完成同轨迹问答并出 R-NX-11_COMPLETED.yaml
+
+  # ── 欠费恢复与凭据链重建（2026-11-15 全自动化完成）────────────
+  incident:
+    cause: 账号欠费冻结期间，平台删除了 workload identity 的 CSMS secret
+      （vpc2 → workloadidentity-a890309b；a1 → workloadidentity-715fd96d）
+    symptom: |
+      Playground 报 AgentIdentity.1005；runtime 详情 inbound 区 "API Key Name: --"；
+      GET /agent-identity/rest/v1/workload-identities/{name}/authorizer-configuration
+      → 400 AgentIdentity.1005 "CSMS secret not found"；一切 WS 调用 401。
+  credentials_rebuild:
+    method: 华为云 console API（CSRF 头 = cookie cftk；此前 7 种 X-CSRFTOKEN 候选全错）
+    steps_verified:
+      - "CSMS 重建 secret：POST /dew/v1/{project}/secrets（console 代理、无包装 body、
+         name+secret_string+secret_type=COMMON）→ ENABLED（vpc2: ac0dc724 / a1: dbf751b1）"
+      - "身份重绑：PUT /agent-identity/rest/v1/workload-identities/{name}
+         body.authorizer_configuration.key_auth.api_keys=[{api_key_name, api_key}]
+         → 200；authorizer-configuration 恢复 200 并返回 key 明文
+         （GET /core/agents/{id} 的 api_key 为 write-only 恒空，勿作判断依据）"
+      - "vpc2 runtime 重建：DELETE /core/runtimes/c6a2916a（204）→
+         POST /core/runtimes 全量 body（快照 artifacts/demo-video-track3/vpc2_runtime_snapshot.json）；
+         identity_configuration 必须带完整 {api_key_name, api_key} 值，否则网关 401"
+    new_keys: 仅存 D:/VeriCall_data/secrets/seasight_agentarts.env（SEASIGHT_AGENTARTS_API_KEY
+      与 SEASIGHT_AGENTARTS_API_KEY_A1_RNX11），不入仓库
+    identity_console_state_after: vpc2 与 a1 身份详情 API Key 名称恢复显示
+      （APIKey-seasight-rnx08 / APIKey-seasight-rnx10），runtime 详情抽屉同步恢复
+
+  verification:
+    vpc2_runtime:
+      runtime_id: 849cc385-1325-4ddc-9946-0afb241ec563（2026-11-15 09:05 重建，同名）
+      gateway_auth: 通过（WS 握手 403 = sandbox 层错误，不再是认证失败 401）
+    a1_runtime:
+      runtime_id: 2942d994-29fa-4f06-9290-9f023762762e（未重建，10-25 原实例）
+      sessions_start_http: "POST /runtimes/{a1}/sessions-start → 200
+        （Bearer 新 key，\"Session generated successfully\"，热实例存活期实测）"
+      ws_channel: 500（node-proxy 平台通道差异，与 R-NX-10 记录一致，非本证据问题）
+      invocations_sse: "POST /runtimes/{a1}/invocations → 200 流式响应正常
+        （SSE event stream）；版本快照内烤的自定义 MCP URL 已死
+        （105004 mcp's url is illegal），需版本重部署拉新 MCP 资产端点"
+      hot_instance_note: v3 版本部署重启实例后同样触发 NA.20000（重启=重新拉镜像），
+        进一步确证平台全局性
+
+  remaining_blocker:
+    error: "NA.20000 failed to pull image: image registry auth check failed:
+      no pull permission in registry access（模板状态 Error，应 Initialized/Ready）"
+    image: swr.cn-southwest-2.myhuaweicloud.com/agentarts-claw/claw-agent:1.0.0_20260923153
+    scope: 平台全局（vpc2 重建实例、v14/v15/v2/v3 重部署、a1 热实例重启三路交叉验证同错；
+      本机 docker pull 同镜像亦被拒——SWR 私有镜像，平台拉取凭据欠费期间被回收）
+    console_api: sandbox 模板无管理端点（/sandbox、/sandboxes、/instances 等均 404×8）
+    recovery_watch: 第一轮 40 次×5min（15:53-20:23）耗尽仍 403（done=false，
+      rnx11_ws_retry_state.json 留痕）；第二轮 48 次×10min 过夜监测运行中。
+      恢复信号 = WS 403 转为 connection.ack
+    escalation: 建议 AgentArts 工单（恢复 registry 拉取凭据）
+
+  evidence_artifacts:
+    - artifacts/demo-video-track3/vpc2_runtime_snapshot.json（vpc2 全量配置快照）
+    - artifacts/demo-video-track3/vpc3_agent_snapshot.json（a1 绑定 agent 配置）
+    - docs/competitions/hosted-same-trace-rnx11-runbook.md §5-§6（恢复实录）
+    - scripts/rnx11_ws_retry_loop.py（恢复监测）
+
+  full_acceptance_pipeline_20261115:
+    added: scripts/rnx11_full_acceptance.py（后台 --loop 常驻）
+    trigger: WS 403→connection.ack 恢复信号出现的第一时间
+    criteria_auto:
+      - "C1 Skill 编排事件（帧分析 read_skill_md/skill 事件）"
+      - "C2 ≥1 次 knowledge_search 真实调用 HTTP 200（tool_call/tool_result 按 id 配对）"
+      - "C3 回答带 [c:n] 或明确拒答（帧重建回答 + 正则/拒答标记）"
+      - "C4 回答来自 MCP 返回（结果特征片段回查答案）"
+      - "C5 平台事件时间戳 ↔ ECS journalctl/nginx 日志比对（paramiko, --utc）"
+      - "C6 证据归档：全过=R-NX-11_COMPLETED.yaml；任一不过=R-NX-11_ATTEMPTED.yaml（如实含下一步动作）"
+    manual_after_recovery_minutes: 约 10 分钟（开机 ECS ecs-6b91 / 确认 vpc2 MCP 绑定 / 控制台补截图，清单见 runbook §4.1）
+    runtime_level_evidence: R-NX-12（Nexent 运行时·本地部署同轨迹含 as_of，已完成）与本记录互补——对外口径：创新主线和本地全链路已完成并验收；华为托管平台同轨迹仍在平台侧恢复中
