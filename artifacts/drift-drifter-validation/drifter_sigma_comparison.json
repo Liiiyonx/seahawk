@@ -1,0 +1,38 @@
+{
+  "source": "NOAA GDP drifter_6hour_qc (ERDDAP aoml), 105-125E/15-35N, 2023",
+  "n_trajectories_total": 22,
+  "n_trajectories_used": 17,
+  "n_points": 4070,
+  "kh_mean_m2s": 1.25,
+  "velocity_spread_mps": [
+    0.014433756729740658,
+    0.024999999999999994
+  ],
+  "lags": {
+    "4": {
+      "lag_days": 1.0,
+      "observed_rms_m": 41984.7,
+      "model_sigma_m": 2537.1,
+      "ratio_obs_model": 16.55
+    },
+    "8": {
+      "lag_days": 2.0,
+      "observed_rms_m": 72691.1,
+      "model_sigma_m": 5031.4,
+      "ratio_obs_model": 14.45
+    },
+    "16": {
+      "lag_days": 4.0,
+      "observed_rms_m": 123038.5,
+      "model_sigma_m": 10019.8,
+      "ratio_obs_model": 12.28
+    },
+    "32": {
+      "lag_days": 8.0,
+      "observed_rms_m": 190396.5,
+      "model_sigma_m": 19996.5,
+      "ratio_obs_model": 9.52
+    }
+  },
+  "interpretation": "observed regional dispersion >> declared calm scenario (~order of magnitude); benchmark is a mild-drift regime; scenario not a forecast; K_h not identifiable at these lags"
+}

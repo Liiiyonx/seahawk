@@ -1,0 +1,52 @@
+{
+  "artifact_type": "evidence_gate_decision_eval_xl",
+  "generated_at": "2026-11-27T18:59:12.413623+08:00",
+  "derivation": "same protocol and code path as scripts/run_evidence_gate_eval.py; only the base-event generator is extended",
+  "counts_by_family": {
+    "precise": 70,
+    "coarse": 26,
+    "dump": 14,
+    "incinerate": 5,
+    "protected": 5
+  },
+  "n_base_events": 120,
+  "n_cases": 600,
+  "dev_events": 32,
+  "test_events": 88,
+  "quick_mode": false,
+  "with_delay_grid": false,
+  "benchmark": {
+    "n_cases": 600,
+    "n_base_events": 120,
+    "by_variant": {
+      "nominal": 120,
+      "delay_drift": 120,
+      "evidence_defect": 120,
+      "plan_changed": 120,
+      "approval_stale": 120
+    },
+    "by_split": {
+      "dev": 160,
+      "test": 440
+    },
+    "by_ideal_decision": {
+      "hold": 338,
+      "dispatch": 78,
+      "re_observe": 45,
+      "re_approve": 76,
+      "deny": 63
+    },
+    "n_must_not_dispatch": 482,
+    "n_dispatch_beneficial": 314,
+    "n_approval_currency_gap": 175,
+    "n_binding_content_gap": 120,
+    "gold_provenance": "declarative_scenario_facts_plus_particle_truth_oracle_loss",
+    "gold_tie_tolerance": 0.5,
+    "not_claimed": [
+      "independent_expert_blind_annotation",
+      "real_field_observations",
+      "real_authority_approval"
+    ],
+    "registry_sha256": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0"
+  }
+}

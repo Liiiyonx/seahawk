@@ -1,0 +1,16 @@
+{
+  "source": "NOAA GDP drifter_6hour_qc (ERDDAP aoml), coastal China 105-125E/15-35N, 2023",
+  "n_trajectories_total": 22,
+  "n_trajectories_used": 17,
+  "n_points": 4070,
+  "kh_median_m2s": 8951.97984402002,
+  "kh_p25_m2s": 5026.3726170514965,
+  "kh_p75_m2s": 10638.909243360918,
+  "declared_KH_RANGE_m2s": [
+    0.5,
+    2.0
+  ],
+  "method": "detrended single-particle structure function, lags>=2d, per-axis K_h=D/(2tau)",
+  "median_within_declared_range": false,
+  "overlap_p25_p75_with_range": false
+}

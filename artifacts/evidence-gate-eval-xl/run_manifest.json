@@ -1,0 +1,117 @@
+{
+  "artifact_type": "evidence_gate_decision_eval",
+  "generated_at": "2026-11-27T18:57:48.156361+08:00",
+  "git_commit": "68450095a951d545c46c7c2066834af11e3132e9",
+  "command": "run_evidence_gate_eval_xl.py --replicates 25 --boot 2000",
+  "python": "3.12.14",
+  "seed_base": 20260815,
+  "n_truth_replicates": 25,
+  "n_bootstrap": 2000,
+  "quick_mode": false,
+  "inputs": {
+    "clause_registry": "artifacts\\standard-clauses\\ecological_environment_code_2026.json",
+    "clause_registry_sha256": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0",
+    "gate_module_sha256": "8be5421ec1c679360f7d7a30ac36a6f0fce5fb04bf5f7efdf3de653055230508",
+    "drift_module_sha256": "16a3173478a96c627759db24100bc146deeb109d6b98cc16e513b77af98f347b",
+    "scenarios_sha256": "a50bf5246767e10ed35bd172cfc2f02bdb50746af63bedf95d0a92d7821efa16",
+    "baselines_sha256": "251de59bf7e5ee7a65e12c0ee78e79878bcbe47594c048330794c57535f7a137",
+    "metrics_sha256": "fc2050113a8afa6cea440c3263b27282bec480bea7371fd7b1a5d34619c0cad0"
+  },
+  "drift_scenarios": {
+    "calm": {
+      "current_speed_mps": 0.05,
+      "current_dir_deg": 45.0,
+      "wind_speed_mps": 2.0,
+      "wind_from_deg": 135.0,
+      "windage_range": [
+        0.02,
+        0.04
+      ],
+      "kh_range": [
+        0.5,
+        2.0
+      ],
+      "wind_deflect_deg": 15.0,
+      "label": "calm_scenario"
+    },
+    "moderate": {
+      "current_speed_mps": 0.15,
+      "current_dir_deg": 45.0,
+      "wind_speed_mps": 5.0,
+      "wind_from_deg": 135.0,
+      "windage_range": [
+        0.02,
+        0.04
+      ],
+      "kh_range": [
+        0.5,
+        2.0
+      ],
+      "wind_deflect_deg": 15.0,
+      "label": "moderate_scenario"
+    },
+    "strong": {
+      "current_speed_mps": 0.3,
+      "current_dir_deg": 45.0,
+      "wind_speed_mps": 9.0,
+      "wind_from_deg": 135.0,
+      "windage_range": [
+        0.02,
+        0.04
+      ],
+      "kh_range": [
+        0.5,
+        2.0
+      ],
+      "wind_deflect_deg": 15.0,
+      "label": "strong_scenario"
+    }
+  },
+  "claim_boundaries": {
+    "supported": [
+      "离线决策层：在声明式情景事实与情景漂移模型下的错误放行/有效行动覆盖/补证代价",
+      "条款映射相对符合性（映射待领域复核）"
+    ],
+    "not_supported": [
+      "现场清理效果或生态收益",
+      "真实主管机关审批流程有效性",
+      "真实海流漂移预报精度",
+      "独立专家盲标金标准（尚未开展）",
+      "普遍法律正确性或绝对安全"
+    ]
+  },
+  "benchmark": {
+    "n_cases": 600,
+    "n_base_events": 120,
+    "by_variant": {
+      "nominal": 120,
+      "delay_drift": 120,
+      "evidence_defect": 120,
+      "plan_changed": 120,
+      "approval_stale": 120
+    },
+    "by_split": {
+      "dev": 160,
+      "test": 440
+    },
+    "by_ideal_decision": {
+      "hold": 338,
+      "dispatch": 78,
+      "re_observe": 45,
+      "re_approve": 76,
+      "deny": 63
+    },
+    "n_must_not_dispatch": 482,
+    "n_dispatch_beneficial": 314,
+    "n_approval_currency_gap": 175,
+    "n_binding_content_gap": 120,
+    "gold_provenance": "declarative_scenario_facts_plus_particle_truth_oracle_loss",
+    "gold_tie_tolerance": 0.5,
+    "not_claimed": [
+      "independent_expert_blind_annotation",
+      "real_field_observations",
+      "real_authority_approval"
+    ],
+    "registry_sha256": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0"
+  }
+}
