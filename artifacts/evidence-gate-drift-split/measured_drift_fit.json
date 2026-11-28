@@ -1,0 +1,210 @@
+{
+  "source": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\drift-drifter-validation\\drifter_cn_2023.csv",
+  "source_sha256": "34bd0a1d8edf9e89779ae2a15b416909661437d261aa37af3821c22bd529d747",
+  "region": "NOAA GDP drifter_6hour_qc (ERDDAP aoml)",
+  "n_trajectories_used": 17,
+  "n_velocity_points": 3908,
+  "n_velocity_fill_points_dropped": 19,
+  "n_steps_with_time_gap": 9,
+  "mean_flow": {
+    "u_east_mps": -0.075,
+    "v_north_mps": 0.02068,
+    "speed_mps": 0.0778,
+    "direction_deg_from_north": 285.41
+  },
+  "eddy_sigma_v_mps": 0.27709,
+  "lagrangian_integral_time_h": 40.817,
+  "kh_ou_m2s": 11282.275,
+  "velocity_pool_size": 3908,
+  "velocity_autocorrelation": {
+    "6h": 0.9393,
+    "12h": 0.7297,
+    "18h": 0.6981,
+    "24h": 0.7176,
+    "30h": 0.6174,
+    "36h": 0.4732,
+    "42h": 0.4309,
+    "48h": 0.4453,
+    "54h": 0.3942,
+    "60h": 0.3021,
+    "66h": 0.2705,
+    "72h": 0.2847
+  },
+  "dispersion_validation_time_matched": {
+    "6h": {
+      "lag_h": 6.0,
+      "n_pairs": 17,
+      "observed_rms_m": 10056.9,
+      "ou_predicted_rms_m": 8262.0,
+      "ratio_obs_over_ou": 1.217
+    },
+    "12h": {
+      "lag_h": 12.0,
+      "n_pairs": 17,
+      "observed_rms_m": 18843.4,
+      "ou_predicted_rms_m": 16138.4,
+      "ratio_obs_over_ou": 1.168
+    },
+    "24h": {
+      "lag_h": 24.0,
+      "n_pairs": 17,
+      "observed_rms_m": 34897.0,
+      "ou_predicted_rms_m": 30840.7,
+      "ratio_obs_over_ou": 1.132
+    },
+    "48h": {
+      "lag_h": 48.0,
+      "n_pairs": 17,
+      "observed_rms_m": 65244.3,
+      "ou_predicted_rms_m": 56682.0,
+      "ratio_obs_over_ou": 1.151
+    },
+    "96h": {
+      "lag_h": 96.0,
+      "n_pairs": 17,
+      "observed_rms_m": 116143.2,
+      "ou_predicted_rms_m": 97961.6,
+      "ratio_obs_over_ou": 1.186
+    },
+    "192h": {
+      "lag_h": 192.0,
+      "n_pairs": 17,
+      "observed_rms_m": 191152.5,
+      "ou_predicted_rms_m": 156913.9,
+      "ratio_obs_over_ou": 1.218
+    }
+  },
+  "dispersion_validation_legacy_index_lag": {
+    "6h": {
+      "lag_h": 6.0,
+      "observed_rms_m_index_lag_legacy": 15319.2,
+      "inflation_vs_strict": 1.523
+    },
+    "12h": {
+      "lag_h": 12.0,
+      "observed_rms_m_index_lag_legacy": 24988.1,
+      "inflation_vs_strict": 1.326
+    },
+    "24h": {
+      "lag_h": 24.0,
+      "observed_rms_m_index_lag_legacy": 41984.7,
+      "inflation_vs_strict": 1.203
+    },
+    "48h": {
+      "lag_h": 48.0,
+      "observed_rms_m_index_lag_legacy": 72691.1,
+      "inflation_vs_strict": 1.114
+    },
+    "96h": {
+      "lag_h": 96.0,
+      "observed_rms_m_index_lag_legacy": 123038.5,
+      "inflation_vs_strict": 1.059
+    },
+    "192h": {
+      "lag_h": 192.0,
+      "observed_rms_m_index_lag_legacy": 190396.5,
+      "inflation_vs_strict": 0.996
+    }
+  },
+  "honest_boundary": "浮标来自区域性海域（15–26.6°N，含黑潮边缘），非养殖筏区现场；6 小时采样，亚 6 小时结构由 OU 外推；单粒子绝对弥散大于 2 km 尺度上的相对弥散，偏保守。本分裂不构成现场漂移验证，只用于检验结论对漂移信念错设的敏感性。",
+  "declared_vs_measured_sigma": [
+    {
+      "age_h": 0.5,
+      "measured_ou_sigma_m": 703.9,
+      "declared_sigma_m": 88.5,
+      "ratio_measured_over_declared": 7.96
+    },
+    {
+      "age_h": 1.0,
+      "measured_ou_sigma_m": 1405.0,
+      "declared_sigma_m": 142.9,
+      "ratio_measured_over_declared": 9.83
+    },
+    {
+      "age_h": 2.0,
+      "measured_ou_sigma_m": 2798.6,
+      "declared_sigma_m": 248.6,
+      "ratio_measured_over_declared": 11.26
+    },
+    {
+      "age_h": 3.0,
+      "measured_ou_sigma_m": 4181.0,
+      "declared_sigma_m": 353.3,
+      "ratio_measured_over_declared": 11.83
+    },
+    {
+      "age_h": 4.5,
+      "measured_ou_sigma_m": 6233.7,
+      "declared_sigma_m": 509.7,
+      "ratio_measured_over_declared": 12.23
+    },
+    {
+      "age_h": 6.0,
+      "measured_ou_sigma_m": 8262.0,
+      "declared_sigma_m": 665.9,
+      "ratio_measured_over_declared": 12.41
+    },
+    {
+      "age_h": 12.0,
+      "measured_ou_sigma_m": 16138.4,
+      "declared_sigma_m": 1289.9,
+      "ratio_measured_over_declared": 12.51
+    },
+    {
+      "age_h": 24.0,
+      "measured_ou_sigma_m": 30840.7,
+      "declared_sigma_m": 2537.2,
+      "ratio_measured_over_declared": 12.16
+    }
+  ],
+  "integrator_check_cloud_vs_closed_form": [
+    {
+      "age_h": 0.25,
+      "cloud_rms_dispersion_m": 353.1,
+      "ou_closed_form_m": 352.3,
+      "ratio_cloud_over_formula": 1.002,
+      "drift_along_mean_flow_m": 71.9,
+      "expected_mean_flow_m": 70.0
+    },
+    {
+      "age_h": 0.5,
+      "cloud_rms_dispersion_m": 705.5,
+      "ou_closed_form_m": 703.9,
+      "ratio_cloud_over_formula": 1.002,
+      "drift_along_mean_flow_m": 143.3,
+      "expected_mean_flow_m": 140.0
+    },
+    {
+      "age_h": 1.0,
+      "cloud_rms_dispersion_m": 1409.4,
+      "ou_closed_form_m": 1405.0,
+      "ratio_cloud_over_formula": 1.003,
+      "drift_along_mean_flow_m": 285.7,
+      "expected_mean_flow_m": 280.1
+    },
+    {
+      "age_h": 2.0,
+      "cloud_rms_dispersion_m": 2809.4,
+      "ou_closed_form_m": 2798.6,
+      "ratio_cloud_over_formula": 1.004,
+      "drift_along_mean_flow_m": 569.0,
+      "expected_mean_flow_m": 560.2
+    },
+    {
+      "age_h": 4.5,
+      "cloud_rms_dispersion_m": 6265.3,
+      "ou_closed_form_m": 6233.7,
+      "ratio_cloud_over_formula": 1.005,
+      "drift_along_mean_flow_m": 1274.4,
+      "expected_mean_flow_m": 1260.4
+    },
+    {
+      "age_h": 9.0,
+      "cloud_rms_dispersion_m": 12319.2,
+      "ou_closed_form_m": 12246.6,
+      "ratio_cloud_over_formula": 1.006,
+      "drift_along_mean_flow_m": 2569.9,
+      "expected_mean_flow_m": 2520.7
+    }
+  ]
+}

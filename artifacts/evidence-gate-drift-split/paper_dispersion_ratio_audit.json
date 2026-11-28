@@ -1,0 +1,72 @@
+{
+  "per_lag": {
+    "6h": {
+      "declared_calm_sigma_m": 665.4,
+      "strict_time_matched_ratio": 15.11,
+      "legacy_index_lag_ratio": 23.02,
+      "legacy_over_strict": 1.523
+    },
+    "12h": {
+      "declared_calm_sigma_m": 1289.7,
+      "strict_time_matched_ratio": 14.61,
+      "legacy_index_lag_ratio": 19.38,
+      "legacy_over_strict": 1.326
+    },
+    "24h": {
+      "declared_calm_sigma_m": 2537.1,
+      "strict_time_matched_ratio": 13.75,
+      "legacy_index_lag_ratio": 16.55,
+      "legacy_over_strict": 1.203
+    },
+    "48h": {
+      "declared_calm_sigma_m": 5031.4,
+      "strict_time_matched_ratio": 12.97,
+      "legacy_index_lag_ratio": 14.45,
+      "legacy_over_strict": 1.114
+    },
+    "96h": {
+      "declared_calm_sigma_m": 10019.8,
+      "strict_time_matched_ratio": 11.59,
+      "legacy_index_lag_ratio": 12.28,
+      "legacy_over_strict": 1.059
+    },
+    "192h": {
+      "declared_calm_sigma_m": 19996.5,
+      "strict_time_matched_ratio": 9.56,
+      "legacy_index_lag_ratio": 9.52,
+      "legacy_over_strict": 0.996
+    }
+  },
+  "published_lag_subset": [
+    "24h",
+    "48h",
+    "96h",
+    "192h"
+  ],
+  "strict_range_published_lags": [
+    9.56,
+    13.75
+  ],
+  "legacy_range_published_lags": [
+    9.52,
+    16.55
+  ],
+  "strict_range_all_lags": [
+    9.56,
+    15.11
+  ],
+  "legacy_range_all_lags": [
+    9.52,
+    23.02
+  ],
+  "published_text_range": [
+    9.5,
+    16.6
+  ],
+  "fixes_needed": [
+    "main_v4.tex: 9.5--16.6x -> 9.6--13.8x（时间戳严格匹配）",
+    "extended_abstract_v4.tex: 同上",
+    "fixes needed: '4,070 fixes' 属全部 22 条轨迹；参与统计的是 17 条 / 3,927 点"
+  ],
+  "note": "旧口径 scripts/validate_drift_drifters.py 按数组索引取滞后，缺测（最长 738 h 间隔）使短滞后位移被当作 6 h 位移，系统性高估实测弥散；按时间戳严格匹配后同一滞后集合的上界下降。"
+}

@@ -1,0 +1,23 @@
+OCEANS 2027 Aberdeen — 门户提交字段草稿
+状态：草稿，已回填实测漂流压力分裂（A–F 六臂完成；另含四档剂量—响应网格）。
+字符闸门：门户短摘要不超过 2250 字符（OCEANS 2026 Monterey 口径）。本文件里只有
+Abstract 段计入字符数；Title / Keywords / 主分组建议是独立字段，不计入。
+
+=== Title（门户标题字段） ===
+Oceanus: Execution-Time Evidence Gating for Auditable Marine Debris Response in Aquaculture Zones
+
+=== Keywords（门户关键词字段） ===
+marine debris; aquaculture; execution-time verification; decision gating; auditability; human-in-the-loop
+
+=== Abstract（门户短摘要字段，≤2250 字符） ===
+Detection is not the whole problem in marine debris response for aquaculture zones: an action approved on valid evidence can be invalid when it executes. Approval binds evidence at t_a, the action runs at t_e > t_a, and meanwhile debris drifts, plans are edited, or permits lapse; and none of six clause-to-rule mappings registered from China's Ecological Environment Code authorizes collecting floating debris, so a verbatim citation can still be the wrong authority.
+
+Oceanus re-verifies at t_e, separating citation truth, semantic support, applicability (version, jurisdiction, scope) and authorization (mandate, permit window). Outlets: deny for hard violations; evidence insufficient, where content gaps force re-approval and currency gaps allow re-observation, re-approval or hold via a one-step expected-loss lookahead; and human review for lawful discretion. Every refusal names the failed item and when.
+
+On an independent 600-case benchmark (11,000 decisions), execution-time re-checking cuts unsafe releases 25x versus plan time (0.323 to 0.013), raises coverage 0.386 to 0.573 and costs a quarter as much. Rule-only and retrieval-score gating never reach zero unsafe release. At matched risk 0.02, the tuned execution-time guard leads envelope coverage (0.573 vs 0.563 and 0.550). The untuned default is safer and cheaper (0.005 vs 0.013 unsafe, 6.46 vs 7.60 cost); the calibrated gate reaches zero risk at 0.461 coverage vs 0.423.
+
+The gate runs in a three-tier system (edge, agent, robot) passing a 32-assertion software-in-the-loop run against live services. This is not a sea trial. A buoy-driven stress split shows that retaining the declared belief raises the untuned gate's unsafe release to 0.151; an OU belief fitted to the same buoys restores 0.006 but only 0.204 coverage. Safety is conditional on drift calibration. The audit study and field pilot are pre-registered but unrun; auditability remains architectural.
+
+=== 主题方向（提交时选择） ===
+首选：海洋垃圾与海洋环境保护 / 水产养殖工程；备选：自主系统与人工智能安全。
+以官网公布的主题清单为准；可先给技术程序主席发一封简短邮件确认分组，并在摘要末尾注明建议分组。

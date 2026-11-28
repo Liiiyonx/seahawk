@@ -1,4 +1,4 @@
-"""只读统计 extended_abstract / main 的词数与页数合规性（OCEANS 500-1000 词闸门）。"""
+r"""只读统计 extended_abstract / main 的词数与页数合规性（OCEANS 500-1000 词闸门）。"""
 
 from __future__ import annotations
 

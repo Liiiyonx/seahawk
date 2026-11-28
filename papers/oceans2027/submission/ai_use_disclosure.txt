@@ -1,0 +1,56 @@
+OCEANS 2027 — 人工智能使用披露（AI-Generated Content Disclosure）
+==============================================================
+
+依据：IEEE 对论文中人工智能生成内容的要求——使用了 AI 生成内容应当在文中披露所用工具
+与涉及章节；仅做语法润色可以不披露，但建议披露。本稿属"深度使用"（评测代码、图表脚本、
+部分散文由智能体实现或起草），因此按最宽口径披露，宁可多写。
+
+放置位置：
+1. 全文 main_v4.tex 已在 Data Availability 之前加 \section*{AI-Generated Content Disclosure}
+   （6 页约束已复核：加入后仍为 6 页、0 overfull）。
+2. 两页扩展摘要受 500–1000 词与 2 页硬限，未放独立小节；如门户有单独字段，粘贴下面英文正文。
+3. 若 Aberdeen 官网另有 AI 政策表，以官网为准，本文件作为口径底稿。
+
+
+=== 英文正文（门户字段 / 致谢通用） ===
+
+Sections affected: the benchmark and risk-matched evaluation, the measured-drift
+pressure split, the implementation description, and the scripts that generate
+every table and figure.
+
+Tools used: an autonomous coding assistant (Qoder, an agentic IDE) was used to
+implement and refactor the evaluation harness, the benchmark generator, the
+buoy-drift estimation module and the figure/table scripts, and to draft and edit
+prose in the benchmark and limitations sections.
+
+Nature of use: the research questions, benchmark design and acceptance criteria
+are the author's; the assistant contributed implementation, drafting and
+suggestions, each of which the author reviewed and either accepted or rejected.
+The author directed the work and reviewed the outputs. Every number reported in
+the paper is re-derived from the archived result files in the repository, and
+tables and figures are generated only from those files. The assistant produced
+no data, no measurement and no citation; the six legal clause texts were checked
+against the published sources, with one article number still pending review.
+
+Responsibility: the author reviewed the manuscript and takes full
+responsibility for its content, including any error the assistant introduced.
+
+
+=== 中文版（内部留档，说明披露范围与可核查证据） ===
+
+涉及章节：基准与风险对齐评测、实测漂流压力分裂、系统实现、生成全部表图的脚本。
+
+使用方式：智能体编程助手（Qoder）实现并重构了评测框架、基准生成、浮标漂移估计与
+表图生成脚本，并起草/改写了评测与局限两节的文字。研究问题、基准设计与验收标准由
+作者确定；助手的产出逐条审阅后接受或否决。文中每个数字都能从仓库内归档的结果文件
+复算得到，表图只由这些文件生成；助手未产生任何数据、测量或引文。六条法条原文已对照
+官方公布文本核查，其中一个条文号仍待复核。
+
+可核查证据（提交时仓库内可见）：
+- artifacts/evidence-gate-eval-xl/：论文表 V、表 VI、图 1–5 的全部数字来源；
+- artifacts/evidence-gate-drift-split/：实测漂流压力分裂六臂产物与 dispersive 比值审计；
+- artifacts/standard-clauses/official_reverify_20261120.json：法条原文复核记录；
+- scripts/verify_v4_numbers.py、scripts/paper_wordcount.py、
+  scripts/check_submission_consistency.py、scripts/verify_drift_split_repro.py：
+  数字溯源、篇幅、投稿字段一致性与对照臂复现检查；其中 verify_v4_numbers.py 与
+  check_submission_consistency.py 带 --selftest 反证，其余为只读门禁。

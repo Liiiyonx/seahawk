@@ -287,15 +287,32 @@ def matched_from_points(points: list[dict[str, Any]]) -> dict[str, dict[str, Any
 
 
 def reproduction_check(results: dict[str, dict]) -> dict[str, Any]:
-    """对照臂 A 必须复现 xl 已发表的主结果，否则说明注入污染了公共路径。"""
+    """对照臂 A 必须复现 xl 已发表的主结果，否则说明注入污染了公共路径。
+
+    两条独立判据：①与 `evidence-gate-eval-xl/results.json` 的**全精度**值逐位比较（真正的
+    公共路径污染检测，阈值 1e-9）；②与稿件表 V 的**四舍五入**值比较，必须落在取整栅格内。
+    只比栅格会漏掉小偏差，只比全精度则会因稿件取整而误报不一致——两者都要。
+    """
+    xl_full: dict[str, float] = {}
+    xl_path = XL_DIR / "results.json"
+    if xl_path.exists():
+        payload = json.loads(xl_path.read_text(encoding="utf-8"))
+        for name, entry in payload.items():
+            block = entry.get("test", entry) if isinstance(entry, dict) else {}
+            if isinstance(block, dict) and isinstance(block.get("unsafe_release_rate"), (int, float)):
+                xl_full[name] = float(block["unsafe_release_rate"])
     out: dict[str, Any] = {}
-    for name, expected in XL_HEADLINE.items():
+    for name, table_value in XL_HEADLINE.items():
         actual = results[name]["test"]["unsafe_release_rate"]
+        expected = xl_full.get(name)
+        grid = 0.5 * 10.0 ** -len(repr(float(table_value)).split(".", 1)[1])
         out[name] = {
-            "xl_unsafe_release_rate": expected,
+            "xl_table_rounded": table_value,
+            "xl_full_precision": expected,
             "arm_A_unsafe_release_rate": actual,
-            "abs_diff": round(abs(actual - expected), 6),
-            "match": bool(abs(actual - expected) < 1e-9),
+            "abs_diff_vs_full": (abs(actual - expected) if expected is not None else None),
+            "bitwise_match": bool(expected is not None and abs(actual - expected) < 1e-9),
+            "table_grid_match": bool(abs(actual - table_value) <= grid),
         }
     return out
 
@@ -538,6 +555,45 @@ def arm_view(arm: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def write_system_summary(arms: dict[str, Any]) -> None:
+    """逐臂逐系统登记点估计、聚类 CI 与分母，避免只在正文保留部分系统。"""
+    fields = [
+        "arm", "truth", "belief", "stress_scale", "system", "threshold_used",
+        "unsafe_release_rate", "unsafe_ci95_lo", "unsafe_ci95_hi",
+        "valid_action_coverage", "coverage_ci95_lo", "coverage_ci95_hi",
+        "mean_total_cost", "mean_interventions", "denominator_unsafe",
+        "denominator_beneficial", "n_evaluations",
+    ]
+    with (OUT_DIR / "arm_system_summary.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        for label, arm in arms.items():
+            for name, result in arm["results"].items():
+                test = result["test"]
+                ci = result.get("test_ci95", {})
+                unsafe_ci = ci.get("unsafe_release_rate", {})
+                coverage_ci = ci.get("valid_action_coverage", {})
+                writer.writerow({
+                    "arm": label,
+                    "truth": arm["truth"],
+                    "belief": arm["belief"],
+                    "stress_scale": arm["stress_scale"],
+                    "system": name,
+                    "threshold_used": result.get("threshold_used"),
+                    "unsafe_release_rate": test["unsafe_release_rate"],
+                    "unsafe_ci95_lo": unsafe_ci.get("lo", ""),
+                    "unsafe_ci95_hi": unsafe_ci.get("hi", ""),
+                    "valid_action_coverage": test["valid_action_coverage"],
+                    "coverage_ci95_lo": coverage_ci.get("lo", ""),
+                    "coverage_ci95_hi": coverage_ci.get("hi", ""),
+                    "mean_total_cost": test["mean_total_cost"],
+                    "mean_interventions": test["mean_interventions"],
+                    "denominator_unsafe": test["denominator_unsafe"],
+                    "denominator_beneficial": test["denominator_beneficial"],
+                    "n_evaluations": test["n_evaluations"],
+                })
+
+
 def build_report(arms: dict[str, Any], dose: list[dict[str, Any]], audit: dict[str, Any],
                  drift_manifest: dict[str, Any]) -> str:
     fit = drift_manifest
@@ -546,7 +602,7 @@ def build_report(arms: dict[str, Any], dose: list[dict[str, Any]], audit: dict[s
         "## 实测漂移场",
         f"- 浮标数据：{fit['n_trajectories_used']} 条轨迹 / {fit['n_velocity_points']} 个 6 h 速度点"
         f"（剔除缺测填充 {fit['n_velocity_fill_points_dropped']} 个，识别时间缺口 {fit['n_steps_with_time_gap']} 处）",
-        f"- 实测平均流 {fit['mean_flow']['speed_mps']} m/s（来向 {fit['mean_flow']['direction_deg_from_north']}°），"
+        f"- 实测平均流 {fit['mean_flow']['speed_mps']} m/s（流向 {fit['mean_flow']['direction_deg_from_north']}°），"
         f"涡动 σ_v={fit['eddy_sigma_v_mps']} m/s，积分时间尺度 {fit['lagrangian_integral_time_h']} h，"
         f"渐近扩散系数 K_h={fit['kh_ou_m2s']} m²/s（声明情景 KH_RANGE={list(KH_RANGE)} m²/s）",
         "- OU 色散对实测位移的检验（时间严格匹配）："
@@ -556,7 +612,7 @@ def build_report(arms: dict[str, Any], dose: list[dict[str, Any]], audit: dict[s
                     for r in fit.get("integrator_check_cloud_vs_closed_form", [])),
         "",
         "## 论文引用口径核查",
-        f"- 正文引用区间 9.5–16.6×（旧索引口径在同一滞后集合复算 "
+        f"- 修正前正文区间 9.5–16.6×（旧索引口径在同一滞后集合复算 "
         f"{audit['legacy_range_published_lags'][0]}–{audit['legacy_range_published_lags'][1]}×）；"
         f"按时间戳严格匹配后为 {audit['strict_range_published_lags'][0]}–{audit['strict_range_published_lags'][1]}×"
         f"（含 6 h/12 h 短滞后时全区间 "
@@ -580,12 +636,16 @@ def build_report(arms: dict[str, Any], dose: list[dict[str, Any]], audit: dict[s
             f"| {h['coverage_M5']:.4f} [{ci['lo']:.3f}, {ci['hi']:.3f}] "
             f"| {h['n_beneficial_cases']}/{arm['benchmark']['n_cases']} |"
         )
+    lines += ["", "逐系统点估计、95% 事件聚类 CI、阈值与分母见 `arm_system_summary.csv`。"]
     if "A" in arms and "reproduction_vs_xl" in arms["A"]:
         lines += ["", "### 对照臂复现检查（证明注入未污染公共路径）", ""]
         for name, chk in arms["A"]["reproduction_vs_xl"].items():
+            full = chk.get("xl_full_precision", chk.get("xl_unsafe_release_rate"))
+            bit = chk.get("bitwise_match", chk.get("match"))
+            diff = chk.get("abs_diff_vs_full", chk.get("abs_diff"))
             lines.append(
-                f"- {name}: xl={chk['xl_unsafe_release_rate']} → 臂 A={chk['arm_A_unsafe_release_rate']:.4f}"
-                f"（逐位一致：{chk['match']}，差 {chk['abs_diff']}）"
+                f"- {name}: xl={full} → 臂 A={chk['arm_A_unsafe_release_rate']:.4f}"
+                f"（逐位一致：{bit}，差 {diff}）"
             )
     if any(a.get("risk_matched") for a in arms.values()):
         lines += ["", "## 风险对齐比较（同错误放行率上限内的最高覆盖率）", "",
@@ -604,7 +664,10 @@ def build_report(arms: dict[str, Any], dose: list[dict[str, Any]], audit: dict[s
                         f"| {row['valid_action_coverage']:.4f} | {row['mean_interventions']:.2f} "
                         f"| {row['mean_total_cost']:.2f} |")
     if dose:
+        dose_replicates = "/".join(str(n) for n in sorted({int(row["n_truth_replicates"]) for row in dose}))
         lines += ["", "## 处方—响应（涡动强度 × 信念来源）", "",
+                  f"网格使用各案例声明的 `dispatch_threshold()`，未按压力格重新调参；每格 {dose_replicates} 次真值重复。"
+                  "因此该网格用于观察固定默认策略的剂量—响应，不与主臂中经 dev 选阈值的结果逐格等同。", "",
                   "| 强度 | 信念 | 系统 | 错误放行率 | 覆盖率 | 平均代价 | 可派单分母 |",
                   "|---|---|---|---|---|---|---|"]
         for row in dose:
@@ -675,6 +738,9 @@ def main() -> int:
             try:
                 payload = json.loads(cached.read_text(encoding="utf-8"))
                 if int(payload.get("truth_replicates", -1)) == replicates and payload.get("results"):
+                    if label == "A":
+                        payload["reproduction_vs_xl"] = reproduction_check(payload["results"])
+                        write_json(f"arm_{label}.json", payload)
                     arms[label] = payload
                     print(f"    臂 {label} 已有产物（真值重复 {replicates}），跳过；--force 可重算")
                     continue
@@ -709,8 +775,9 @@ def main() -> int:
             "dev_events": DEV_EVENTS,
             "n_truth_replicates": replicates,
             "bootstrap": BOOT,
-            "threshold_rule": "阈值类系统在 dev split 上按 (acceptable_rate, -unsafe_release_rate) 取最优，与 xl 相同",
+            "threshold_rule": "主臂阈值类系统在 dev split 上按 (acceptable_rate, -unsafe_release_rate) 取最优，与 xl 相同",
             "arm_A_reuse": "对照臂 A 的 dev 阈值与风险曲线直接引用 xl 同协议产物，不重复计算",
+            "dose_response": "固定使用各案例声明的 dispatch_threshold()，不按压力格重新调参；真值重复 max(5, replicates//3)",
         },
         "inputs": {
             "drifter_csv": str(CSV_PATH.relative_to(ROOT)),
@@ -751,6 +818,7 @@ def main() -> int:
                 "seconds": arm["seconds"]}
         for label, arm in arms.items()
     })
+    write_system_summary(arms)
     (OUT_DIR / "split_report.md").write_text(
         build_report(arms, dose, audit, drift_manifest), encoding="utf-8")
     print(f"[saved] {OUT_DIR}")

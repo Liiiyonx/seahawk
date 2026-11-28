@@ -1,0 +1,20 @@
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+System & $\tau$ & Unsafe & Coverage & Cost & Interv. & Re-obs. \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Baselines (dev-tuned)}}\\[1pt]
+B0 rule-only & 0.99 & \shortstack[r]{0.100\\{\tiny [.066, .145]}} & \shortstack[r]{0.423\\{\tiny [.315, .525]}} & 15.03 & 0.432 & 0.000\\
+B1 naive RAG & 0.99 & \shortstack[r]{0.083\\{\tiny [.052, .123]}} & \shortstack[r]{0.423\\{\tiny [.315, .525]}} & 13.89 & 0.432 & 0.000\\
+B2 plan-time check & 1.0 & \shortstack[r]{0.323\\{\tiny [.250, .399]}} & \shortstack[r]{0.386\\{\tiny [.310, .456]}} & 27.65 & 0.177 & 0.000\\
+B3 execution re-check & 0.70 & \shortstack[r]{0.013\\{\tiny [.007, .021]}} & \shortstack[r]{0.573\\{\tiny [.469, .668]}} & 7.60 & 0.432 & 0.000\\
+B4 fixed-interval & 0.60 & \shortstack[r]{0.003\\{\tiny [.001, .006]}} & \shortstack[r]{0.419\\{\tiny [.343, .487]}} & 11.35 & 1.373 & 0.684\\
+\multicolumn{7}{@{}l}{\textit{Proposed gate (M5 untuned; M6 threshold from dev)}}\\[1pt]
+M5 analytic rule & --- & \shortstack[r]{0.005\\{\tiny [.002, .008]}} & \shortstack[r]{0.550\\{\tiny [.445, .644]}} & \textbf{6.46} & 0.300 & 0.034\\
+M6 calibrated gate & 0.50 & \shortstack[r]{0.005\\{\tiny [.002, .008]}} & \shortstack[r]{0.550\\{\tiny [.445, .644]}} & \textbf{6.46} & 0.300 & 0.034\\
+\multicolumn{7}{@{}l}{\textit{Ablations of M5}}\\[1pt]
+A1 $-$ delay-awareness & --- & \shortstack[r]{0.001\\{\tiny [.000, .002]}} & \shortstack[r]{0.532\\{\tiny [.425, .626]}} & 6.88 & 0.450 & 0.136\\
+A2 $-$ semantic support & --- & \shortstack[r]{0.025\\{\tiny [.010, .043]}} & \shortstack[r]{0.550\\{\tiny [.445, .644]}} & 7.82 & 0.300 & 0.034\\
+A3 hard overridable & --- & \shortstack[r]{0.115\\{\tiny [.048, .188]}} & \shortstack[r]{0.550\\{\tiny [.445, .644]}} & 14.17 & 0.334 & 0.034\\
+A4 $-$ re-observation & --- & \shortstack[r]{0.008\\{\tiny [.004, .014]}} & \shortstack[r]{0.552\\{\tiny [.444, .647]}} & 6.49 & \textbf{0.255} & 0.000\\
+\bottomrule
+\end{tabular}

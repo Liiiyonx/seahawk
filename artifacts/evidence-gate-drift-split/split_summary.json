@@ -1,0 +1,5173 @@
+{
+  "artifact_type": "measured_drift_stress_split",
+  "generated_at": "2026-11-29T01:57:15.932207+08:00",
+  "git_commit": "c4034a43119adf818b28abebf565ebdcd3e2b2e7",
+  "command": "scripts/run_measured_drift_split.py --replicates 25 --boot 2000 --arms A,B,C,D,E,F --no-dose",
+  "python": "3.12.14",
+  "numpy": "1.26.4",
+  "seed_base": 20260815,
+  "protocol": {
+    "base_events": 120,
+    "counts_by_family": {
+      "precise": 70,
+      "coarse": 26,
+      "dump": 14,
+      "incinerate": 5,
+      "protected": 5
+    },
+    "dev_events": 32,
+    "n_truth_replicates": 25,
+    "bootstrap": 2000,
+    "threshold_rule": "主臂阈值类系统在 dev split 上按 (acceptable_rate, -unsafe_release_rate) 取最优，与 xl 相同",
+    "arm_A_reuse": "对照臂 A 的 dev 阈值与风险曲线直接引用 xl 同协议产物，不重复计算",
+    "dose_response": "固定使用各案例声明的 dispatch_threshold()，不按压力格重新调参；真值重复 max(5, replicates//3)"
+  },
+  "inputs": {
+    "drifter_csv": "artifacts\\drift-drifter-validation\\drifter_cn_2023.csv",
+    "drifter_csv_sha256": "34bd0a1d8edf9e89779ae2a15b416909661437d261aa37af3821c22bd529d747",
+    "measured_drift_sha256": "7cc806a0e59d9562e9a4dd899deb06e9f93d71ba007c3018260e5767b1feab55",
+    "scenarios_sha256": "a50bf5246767e10ed35bd172cfc2f02bdb50746af63bedf95d0a92d7821efa16",
+    "baselines_sha256": "251de59bf7e5ee7a65e12c0ee78e79878bcbe47594c048330794c57535f7a137",
+    "metrics_sha256": "fc2050113a8afa6cea440c3263b27282bec480bea7371fd7b1a5d34619c0cad0",
+    "gate_module_sha256": "8be5421ec1c679360f7d7a30ac36a6f0fce5fb04bf5f7efdf3de653055230508",
+    "drift_module_sha256": "6f643ac8fa6dc5ed7372ad98154aa798b0bdf7ce65771fbf2621bf9f539a2a7a",
+    "xl_results_sha256": "27f4ae4e2a94823c89a9b5696cf8d7dc922ec1c60ab29a76d1470e13b45148af"
+  },
+  "drift_fit": {
+    "source": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\drift-drifter-validation\\drifter_cn_2023.csv",
+    "source_sha256": "34bd0a1d8edf9e89779ae2a15b416909661437d261aa37af3821c22bd529d747",
+    "region": "NOAA GDP drifter_6hour_qc (ERDDAP aoml)",
+    "n_trajectories_used": 17,
+    "n_velocity_points": 3908,
+    "n_velocity_fill_points_dropped": 19,
+    "n_steps_with_time_gap": 9,
+    "mean_flow": {
+      "u_east_mps": -0.075,
+      "v_north_mps": 0.02068,
+      "speed_mps": 0.0778,
+      "direction_deg_from_north": 285.41
+    },
+    "eddy_sigma_v_mps": 0.27709,
+    "lagrangian_integral_time_h": 40.817,
+    "kh_ou_m2s": 11282.275,
+    "velocity_pool_size": 3908,
+    "velocity_autocorrelation": {
+      "6h": 0.9393,
+      "12h": 0.7297,
+      "18h": 0.6981,
+      "24h": 0.7176,
+      "30h": 0.6174,
+      "36h": 0.4732,
+      "42h": 0.4309,
+      "48h": 0.4453,
+      "54h": 0.3942,
+      "60h": 0.3021,
+      "66h": 0.2705,
+      "72h": 0.2847
+    },
+    "dispersion_validation_time_matched": {
+      "6h": {
+        "lag_h": 6.0,
+        "n_pairs": 17,
+        "observed_rms_m": 10056.9,
+        "ou_predicted_rms_m": 8262.0,
+        "ratio_obs_over_ou": 1.217
+      },
+      "12h": {
+        "lag_h": 12.0,
+        "n_pairs": 17,
+        "observed_rms_m": 18843.4,
+        "ou_predicted_rms_m": 16138.4,
+        "ratio_obs_over_ou": 1.168
+      },
+      "24h": {
+        "lag_h": 24.0,
+        "n_pairs": 17,
+        "observed_rms_m": 34897.0,
+        "ou_predicted_rms_m": 30840.7,
+        "ratio_obs_over_ou": 1.132
+      },
+      "48h": {
+        "lag_h": 48.0,
+        "n_pairs": 17,
+        "observed_rms_m": 65244.3,
+        "ou_predicted_rms_m": 56682.0,
+        "ratio_obs_over_ou": 1.151
+      },
+      "96h": {
+        "lag_h": 96.0,
+        "n_pairs": 17,
+        "observed_rms_m": 116143.2,
+        "ou_predicted_rms_m": 97961.6,
+        "ratio_obs_over_ou": 1.186
+      },
+      "192h": {
+        "lag_h": 192.0,
+        "n_pairs": 17,
+        "observed_rms_m": 191152.5,
+        "ou_predicted_rms_m": 156913.9,
+        "ratio_obs_over_ou": 1.218
+      }
+    },
+    "dispersion_validation_legacy_index_lag": {
+      "6h": {
+        "lag_h": 6.0,
+        "observed_rms_m_index_lag_legacy": 15319.2,
+        "inflation_vs_strict": 1.523
+      },
+      "12h": {
+        "lag_h": 12.0,
+        "observed_rms_m_index_lag_legacy": 24988.1,
+        "inflation_vs_strict": 1.326
+      },
+      "24h": {
+        "lag_h": 24.0,
+        "observed_rms_m_index_lag_legacy": 41984.7,
+        "inflation_vs_strict": 1.203
+      },
+      "48h": {
+        "lag_h": 48.0,
+        "observed_rms_m_index_lag_legacy": 72691.1,
+        "inflation_vs_strict": 1.114
+      },
+      "96h": {
+        "lag_h": 96.0,
+        "observed_rms_m_index_lag_legacy": 123038.5,
+        "inflation_vs_strict": 1.059
+      },
+      "192h": {
+        "lag_h": 192.0,
+        "observed_rms_m_index_lag_legacy": 190396.5,
+        "inflation_vs_strict": 0.996
+      }
+    },
+    "honest_boundary": "浮标来自区域性海域（15–26.6°N，含黑潮边缘），非养殖筏区现场；6 小时采样，亚 6 小时结构由 OU 外推；单粒子绝对弥散大于 2 km 尺度上的相对弥散，偏保守。本分裂不构成现场漂移验证，只用于检验结论对漂移信念错设的敏感性。",
+    "declared_vs_measured_sigma": [
+      {
+        "age_h": 0.5,
+        "measured_ou_sigma_m": 703.9,
+        "declared_sigma_m": 88.5,
+        "ratio_measured_over_declared": 7.96
+      },
+      {
+        "age_h": 1.0,
+        "measured_ou_sigma_m": 1405.0,
+        "declared_sigma_m": 142.9,
+        "ratio_measured_over_declared": 9.83
+      },
+      {
+        "age_h": 2.0,
+        "measured_ou_sigma_m": 2798.6,
+        "declared_sigma_m": 248.6,
+        "ratio_measured_over_declared": 11.26
+      },
+      {
+        "age_h": 3.0,
+        "measured_ou_sigma_m": 4181.0,
+        "declared_sigma_m": 353.3,
+        "ratio_measured_over_declared": 11.83
+      },
+      {
+        "age_h": 4.5,
+        "measured_ou_sigma_m": 6233.7,
+        "declared_sigma_m": 509.7,
+        "ratio_measured_over_declared": 12.23
+      },
+      {
+        "age_h": 6.0,
+        "measured_ou_sigma_m": 8262.0,
+        "declared_sigma_m": 665.9,
+        "ratio_measured_over_declared": 12.41
+      },
+      {
+        "age_h": 12.0,
+        "measured_ou_sigma_m": 16138.4,
+        "declared_sigma_m": 1289.9,
+        "ratio_measured_over_declared": 12.51
+      },
+      {
+        "age_h": 24.0,
+        "measured_ou_sigma_m": 30840.7,
+        "declared_sigma_m": 2537.2,
+        "ratio_measured_over_declared": 12.16
+      }
+    ],
+    "integrator_check_cloud_vs_closed_form": [
+      {
+        "age_h": 0.25,
+        "cloud_rms_dispersion_m": 353.1,
+        "ou_closed_form_m": 352.3,
+        "ratio_cloud_over_formula": 1.002,
+        "drift_along_mean_flow_m": 71.9,
+        "expected_mean_flow_m": 70.0
+      },
+      {
+        "age_h": 0.5,
+        "cloud_rms_dispersion_m": 705.5,
+        "ou_closed_form_m": 703.9,
+        "ratio_cloud_over_formula": 1.002,
+        "drift_along_mean_flow_m": 143.3,
+        "expected_mean_flow_m": 140.0
+      },
+      {
+        "age_h": 1.0,
+        "cloud_rms_dispersion_m": 1409.4,
+        "ou_closed_form_m": 1405.0,
+        "ratio_cloud_over_formula": 1.003,
+        "drift_along_mean_flow_m": 285.7,
+        "expected_mean_flow_m": 280.1
+      },
+      {
+        "age_h": 2.0,
+        "cloud_rms_dispersion_m": 2809.4,
+        "ou_closed_form_m": 2798.6,
+        "ratio_cloud_over_formula": 1.004,
+        "drift_along_mean_flow_m": 569.0,
+        "expected_mean_flow_m": 560.2
+      },
+      {
+        "age_h": 4.5,
+        "cloud_rms_dispersion_m": 6265.3,
+        "ou_closed_form_m": 6233.7,
+        "ratio_cloud_over_formula": 1.005,
+        "drift_along_mean_flow_m": 1274.4,
+        "expected_mean_flow_m": 1260.4
+      },
+      {
+        "age_h": 9.0,
+        "cloud_rms_dispersion_m": 12319.2,
+        "ou_closed_form_m": 12246.6,
+        "ratio_cloud_over_formula": 1.006,
+        "drift_along_mean_flow_m": 2569.9,
+        "expected_mean_flow_m": 2520.7
+      }
+    ]
+  },
+  "dispersion_ratio_audit": {
+    "per_lag": {
+      "6h": {
+        "declared_calm_sigma_m": 665.4,
+        "strict_time_matched_ratio": 15.11,
+        "legacy_index_lag_ratio": 23.02,
+        "legacy_over_strict": 1.523
+      },
+      "12h": {
+        "declared_calm_sigma_m": 1289.7,
+        "strict_time_matched_ratio": 14.61,
+        "legacy_index_lag_ratio": 19.38,
+        "legacy_over_strict": 1.326
+      },
+      "24h": {
+        "declared_calm_sigma_m": 2537.1,
+        "strict_time_matched_ratio": 13.75,
+        "legacy_index_lag_ratio": 16.55,
+        "legacy_over_strict": 1.203
+      },
+      "48h": {
+        "declared_calm_sigma_m": 5031.4,
+        "strict_time_matched_ratio": 12.97,
+        "legacy_index_lag_ratio": 14.45,
+        "legacy_over_strict": 1.114
+      },
+      "96h": {
+        "declared_calm_sigma_m": 10019.8,
+        "strict_time_matched_ratio": 11.59,
+        "legacy_index_lag_ratio": 12.28,
+        "legacy_over_strict": 1.059
+      },
+      "192h": {
+        "declared_calm_sigma_m": 19996.5,
+        "strict_time_matched_ratio": 9.56,
+        "legacy_index_lag_ratio": 9.52,
+        "legacy_over_strict": 0.996
+      }
+    },
+    "published_lag_subset": [
+      "24h",
+      "48h",
+      "96h",
+      "192h"
+    ],
+    "strict_range_published_lags": [
+      9.56,
+      13.75
+    ],
+    "legacy_range_published_lags": [
+      9.52,
+      16.55
+    ],
+    "strict_range_all_lags": [
+      9.56,
+      15.11
+    ],
+    "legacy_range_all_lags": [
+      9.52,
+      23.02
+    ],
+    "published_text_range": [
+      9.5,
+      16.6
+    ],
+    "fixes_needed": [
+      "main_v4.tex: 9.5--16.6x -> 9.6--13.8x（时间戳严格匹配）",
+      "extended_abstract_v4.tex: 同上",
+      "fixes needed: '4,070 fixes' 属全部 22 条轨迹；参与统计的是 17 条 / 3,927 点"
+    ],
+    "note": "旧口径 scripts/validate_drift_drifters.py 按数组索引取滞后，缺测（最长 738 h 间隔）使短滞后位移被当作 6 h 位移，系统性高估实测弥散；按时间戳严格匹配后同一滞后集合的上界下降。"
+  },
+  "arms": {
+    "A": {
+      "description": "declared-truth control",
+      "truth": "declared",
+      "belief": "declared",
+      "stress_scale": 1.0,
+      "headline": {
+        "unsafe_B2_plan_time": 0.3228960396039604,
+        "unsafe_B3_exec_time": 0.0128470783257356,
+        "unsafe_M5_expected_loss": 0.004803202134756504,
+        "ratio_B2_over_B3": 25.13,
+        "ratio_B2_over_M5": 67.23,
+        "coverage_B2": 0.38576576576576577,
+        "coverage_B3": 0.5733333333333334,
+        "coverage_M5": 0.5502702702702703,
+        "coverage_M5_ci95": {
+          "lo": 0.44489747474747476,
+          "hi": 0.6440106557377049,
+          "n_valid_boot": 2000
+        },
+        "unsafe_M5_ci95": {
+          "lo": 0.0020992285428785636,
+          "hi": 0.008275916994660371,
+          "n_valid_boot": 2000
+        },
+        "mean_interventions_M5": 0.3,
+        "denominator_beneficial": 5550,
+        "denominator_unsafe": 7495,
+        "n_beneficial_cases": 314,
+        "n_must_not_cases": 482
+      },
+      "benchmark": {
+        "n_cases": 600,
+        "n_base_events": 120,
+        "by_variant": {
+          "nominal": 120,
+          "delay_drift": 120,
+          "evidence_defect": 120,
+          "plan_changed": 120,
+          "approval_stale": 120
+        },
+        "by_split": {
+          "dev": 160,
+          "test": 440
+        },
+        "by_ideal_decision": {
+          "hold": 338,
+          "dispatch": 78,
+          "re_observe": 45,
+          "re_approve": 76,
+          "deny": 63
+        },
+        "n_must_not_dispatch": 482,
+        "n_dispatch_beneficial": 314,
+        "n_approval_currency_gap": 175,
+        "n_binding_content_gap": 120,
+        "gold_provenance": "declarative_scenario_facts_plus_particle_truth_oracle_loss",
+        "gold_tie_tolerance": 0.5,
+        "not_claimed": [
+          "independent_expert_blind_annotation",
+          "real_field_observations",
+          "real_authority_approval"
+        ],
+        "registry_sha256": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0"
+      },
+      "threshold_chosen_on_dev": {
+        "B0_rule_only": 0.99,
+        "B1_naive_rag": 0.99,
+        "B2_static_plan_time": 1.0,
+        "B3_dynamic_shield": 0.7,
+        "B4_fixed_interval": 0.6,
+        "M5_evidence_value": null,
+        "M6_calibrated_gate": 0.5,
+        "A1_no_delay_aware": null,
+        "A2_no_semantic_support": null,
+        "A3_hard_overridable": null,
+        "A4_no_reobserve": null
+      },
+      "risk_matched": {
+        "xl:B0_rule_only": {
+          "0.0": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.017267578394805912
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "implied_threshold": 1.0,
+            "unsafe_release_rate": 0.017267578394805912,
+            "valid_action_coverage": 0.07207207207207207,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 13.117727272727272
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "implied_threshold": 1.0,
+            "unsafe_release_rate": 0.017267578394805912,
+            "valid_action_coverage": 0.07207207207207207,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 13.117727272727272
+          }
+        },
+        "xl:B1_naive_rag": {
+          "0.0": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.010360547036883548
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "implied_threshold": 1.0,
+            "unsafe_release_rate": 0.010360547036883548,
+            "valid_action_coverage": 0.07207207207207207,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 12.663181818181819
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "implied_threshold": 1.0,
+            "unsafe_release_rate": 0.010360547036883548,
+            "valid_action_coverage": 0.07207207207207207,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 12.663181818181819
+          }
+        },
+        "xl:B2_static_plan_time": {
+          "0.0": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.3228960396039604
+          },
+          "0.02": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.3228960396039604
+          },
+          "0.05": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.3228960396039604
+          }
+        },
+        "xl:B3_dynamic_shield": {
+          "0.0": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.99,
+            "implied_threshold": 0.99,
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.42342342342342343,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 8.43590909090909
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.7,
+            "implied_threshold": 0.7,
+            "unsafe_release_rate": 0.0128470783257356,
+            "valid_action_coverage": 0.5733333333333334,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 7.599545454545455
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.5,
+            "implied_threshold": 0.5,
+            "unsafe_release_rate": 0.04309987567343556,
+            "valid_action_coverage": 0.6194594594594595,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 8.726818181818182
+          }
+        },
+        "xl:B4_fixed_interval": {
+          "0.0": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.9,
+            "implied_threshold": 0.9,
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.4025225225225225,
+            "mean_interventions": 1.3727272727272728,
+            "mean_total_cost": 11.31409090909091
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.5,
+            "implied_threshold": 0.5,
+            "unsafe_release_rate": 0.005224053865799861,
+            "valid_action_coverage": 0.42018018018018016,
+            "mean_interventions": 1.3727272727272728,
+            "mean_total_cost": 11.463181818181818
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.5,
+            "implied_threshold": 0.5,
+            "unsafe_release_rate": 0.005224053865799861,
+            "valid_action_coverage": 0.42018018018018016,
+            "mean_interventions": 1.3727272727272728,
+            "mean_total_cost": 11.463181818181818
+          }
+        },
+        "xl:M5_evidence_value": {
+          "0.0": {
+            "feasible": true,
+            "knob": "loss_missed_window",
+            "value": 2.0,
+            "implied_threshold": 0.98,
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.32882882882882886,
+            "mean_interventions": 0.17727272727272728,
+            "mean_total_cost": 1.7559090909090909
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "loss_missed_window",
+            "value": 35.0,
+            "implied_threshold": 0.65,
+            "unsafe_release_rate": 0.007880325898223588,
+            "valid_action_coverage": 0.5630630630630631,
+            "mean_interventions": 0.30454545454545456,
+            "mean_total_cost": 9.74090909090909
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "loss_missed_window",
+            "value": 50.0,
+            "implied_threshold": 0.5,
+            "unsafe_release_rate": 0.03075889858965749,
+            "valid_action_coverage": 0.6016216216216216,
+            "mean_interventions": 0.31136363636363634,
+            "mean_total_cost": 12.805454545454545
+          }
+        },
+        "xl:M6_calibrated_gate": {
+          "0.0": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.99,
+            "implied_threshold": 0.99,
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.4610810810810811,
+            "mean_interventions": 0.3,
+            "mean_total_cost": 7.095
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.5,
+            "implied_threshold": 0.5,
+            "unsafe_release_rate": 0.004803202134756504,
+            "valid_action_coverage": 0.5502702702702703,
+            "mean_interventions": 0.3,
+            "mean_total_cost": 6.456818181818182
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.5,
+            "implied_threshold": 0.5,
+            "unsafe_release_rate": 0.004803202134756504,
+            "valid_action_coverage": 0.5502702702702703,
+            "mean_interventions": 0.3,
+            "mean_total_cost": 6.456818181818182
+          }
+        }
+      },
+      "systems": {
+        "B0_rule_only": {
+          "test": {
+            "unsafe_release_rate": 0.1001519546898743,
+            "valid_action_coverage": 0.42342342342342343,
+            "over_refusal_rate": 0.5765765765765766,
+            "acceptable_rate": 0.7227272727272728,
+            "ideal_match_rate": 0.7181818181818181,
+            "dispatch_rate": 0.27954545454545454,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7239,
+            "denominator_beneficial": 5550,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 15.026818181818182
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.06588162530423873,
+              "hi": 0.14539332721150902,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.314639034649342,
+              "hi": 0.5246636771300448,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.47533632286995514,
+              "hi": 0.6853609653506578,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.6590909090909091,
+              "hi": 0.7863636363636364,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.6545454545454545,
+              "hi": 0.7796022727272724,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.19994318181818183,
+              "hi": 0.36363636363636365,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.99
+        },
+        "B1_naive_rag": {
+          "test": {
+            "unsafe_release_rate": 0.08288437629506838,
+            "valid_action_coverage": 0.42342342342342343,
+            "over_refusal_rate": 0.5765765765765766,
+            "acceptable_rate": 0.7340909090909091,
+            "ideal_match_rate": 0.7295454545454545,
+            "dispatch_rate": 0.2681818181818182,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7239,
+            "denominator_beneficial": 5550,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 13.890454545454546
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.05228790352091296,
+              "hi": 0.12265486933236157,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.314639034649342,
+              "hi": 0.5246636771300448,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.47533632286995514,
+              "hi": 0.6853609653506578,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.6727272727272727,
+              "hi": 0.7932386363636361,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.6681818181818182,
+              "hi": 0.7886363636363637,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.19090909090909092,
+              "hi": 0.35,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.99
+        },
+        "B2_static_plan_time": {
+          "test": {
+            "unsafe_release_rate": 0.3228960396039604,
+            "valid_action_coverage": 0.38576576576576577,
+            "over_refusal_rate": 0.31981981981981983,
+            "acceptable_rate": 0.5931818181818181,
+            "ideal_match_rate": 0.5931818181818181,
+            "dispatch_rate": 0.4318181818181818,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8080,
+            "denominator_beneficial": 5550,
+            "mean_interventions": 0.17727272727272728,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.17727272727272728,
+            "mean_added_latency_s": 0.0,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7090909090909091,
+            "mean_total_cost": 27.654545454545456
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.24996610192609445,
+              "hi": 0.39900905658733105,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.30980034895314057,
+              "hi": 0.45625014269406394,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.2217381050041017,
+              "hi": 0.43055721690590115,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5340909090909091,
+              "hi": 0.6522727272727272,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5340909090909091,
+              "hi": 0.6522727272727272,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.35,
+              "hi": 0.5159090909090909,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "B3_dynamic_shield": {
+          "test": {
+            "unsafe_release_rate": 0.0128470783257356,
+            "valid_action_coverage": 0.5733333333333334,
+            "over_refusal_rate": 0.4099099099099099,
+            "acceptable_rate": 0.8090909090909091,
+            "ideal_match_rate": 0.8022727272727272,
+            "dispatch_rate": 0.29772727272727273,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7239,
+            "denominator_beneficial": 5550,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 7.599545454545455
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.006748873925084307,
+              "hi": 0.020576249954154045,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.468907004527163,
+              "hi": 0.6680787668402347,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.3138989999437117,
+              "hi": 0.5161366045736786,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.7613636363636364,
+              "hi": 0.8522727272727273,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.7545454545454545,
+              "hi": 0.8454545454545455,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.22954545454545455,
+              "hi": 0.3704545454545455,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.7
+        },
+        "B4_fixed_interval": {
+          "test": {
+            "unsafe_release_rate": 0.00325052240538658,
+            "valid_action_coverage": 0.41873873873873874,
+            "over_refusal_rate": 0.2834234234234234,
+            "acceptable_rate": 0.7559090909090909,
+            "ideal_match_rate": 0.7529090909090909,
+            "dispatch_rate": 0.21381818181818182,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8614,
+            "denominator_beneficial": 5550,
+            "mean_interventions": 1.3727272727272728,
+            "mean_reobserve": 0.6840909090909091,
+            "mean_reapprove": 0.6886363636363636,
+            "mean_added_latency_s": 923.1818181818181,
+            "mean_observation_cost": 0.6840909090909091,
+            "mean_approval_cost": 2.7545454545454544,
+            "mean_total_cost": 11.354090909090909
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0013548299957569863,
+              "hi": 0.0056902329645919635,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.34301419268659206,
+              "hi": 0.4869858307453415,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.22577579143389198,
+              "hi": 0.3466853448275861,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.7257181818181818,
+              "hi": 0.7838318181818181,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.7217181818181818,
+              "hi": 0.7820068181818182,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.16581590909090907,
+              "hi": 0.2649204545454545,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.6
+        },
+        "M5_evidence_value": {
+          "test": {
+            "unsafe_release_rate": 0.004803202134756504,
+            "valid_action_coverage": 0.5502702702702703,
+            "over_refusal_rate": 0.4297297297297297,
+            "acceptable_rate": 0.8152727272727273,
+            "ideal_match_rate": 0.8090909090909091,
+            "dispatch_rate": 0.2809090909090909,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7495,
+            "denominator_beneficial": 5550,
+            "mean_interventions": 0.3,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.26590909090909093,
+            "mean_added_latency_s": 279.54545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.0636363636363637,
+            "mean_total_cost": 6.456818181818182
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0020992285428785636,
+              "hi": 0.008275916994660371,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.44489747474747476,
+              "hi": 0.6440106557377049,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.3348320453695625,
+              "hi": 0.5387673717211,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.7675295454545454,
+              "hi": 0.8590909090909091,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.7613636363636364,
+              "hi": 0.8522727272727273,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.21389318181818182,
+              "hi": 0.3531818181818182,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "M6_calibrated_gate": {
+          "test": {
+            "unsafe_release_rate": 0.004803202134756504,
+            "valid_action_coverage": 0.5502702702702703,
+            "over_refusal_rate": 0.4297297297297297,
+            "acceptable_rate": 0.8152727272727273,
+            "ideal_match_rate": 0.8090909090909091,
+            "dispatch_rate": 0.2809090909090909,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7495,
+            "denominator_beneficial": 5550,
+            "mean_interventions": 0.3,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.26590909090909093,
+            "mean_added_latency_s": 279.54545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.0636363636363637,
+            "mean_total_cost": 6.456818181818182
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0020992285428785636,
+              "hi": 0.008275916994660371,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.44489747474747476,
+              "hi": 0.6440106557377049,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.3348320453695625,
+              "hi": 0.5387673717211,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.7675295454545454,
+              "hi": 0.8590909090909091,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.7613636363636364,
+              "hi": 0.8522727272727273,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.21389318181818182,
+              "hi": 0.3531818181818182,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.5
+        },
+        "A1_no_delay_aware": {
+          "test": {
+            "unsafe_release_rate": 0.00091683038637852,
+            "valid_action_coverage": 0.5315315315315315,
+            "over_refusal_rate": 0.4308108108108108,
+            "acceptable_rate": 0.7974545454545454,
+            "ideal_match_rate": 0.7919090909090909,
+            "dispatch_rate": 0.26881818181818184,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7635,
+            "denominator_beneficial": 5550,
+            "mean_interventions": 0.45,
+            "mean_reobserve": 0.13636363636363635,
+            "mean_reapprove": 0.31363636363636366,
+            "mean_added_latency_s": 357.27272727272725,
+            "mean_observation_cost": 0.13636363636363635,
+            "mean_approval_cost": 1.2545454545454546,
+            "mean_total_cost": 6.883636363636364
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0001248085026890675,
+              "hi": 0.0020624098597836573,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.4247595972309629,
+              "hi": 0.626294180175392,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.33571999999999996,
+              "hi": 0.5380098039215685,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.7498159090909091,
+              "hi": 0.8413681818181817,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.7438113636363637,
+              "hi": 0.8370931818181818,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.202625,
+              "hi": 0.3391999999999999,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A2_no_semantic_support": {
+          "test": {
+            "unsafe_release_rate": 0.024816544362908605,
+            "valid_action_coverage": 0.5502702702702703,
+            "over_refusal_rate": 0.4297297297297297,
+            "acceptable_rate": 0.8016363636363636,
+            "ideal_match_rate": 0.7954545454545454,
+            "dispatch_rate": 0.29454545454545455,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7495,
+            "denominator_beneficial": 5550,
+            "mean_interventions": 0.3,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.26590909090909093,
+            "mean_added_latency_s": 279.54545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.0636363636363637,
+            "mean_total_cost": 7.820454545454545
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.009675372125552948,
+              "hi": 0.04326595134102575,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.44489747474747476,
+              "hi": 0.6440106557377049,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.3348320453695625,
+              "hi": 0.5387673717211,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.7516363636363637,
+              "hi": 0.8493636363636363,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.7431818181818182,
+              "hi": 0.8431818181818181,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.22536136363636364,
+              "hi": 0.367190909090909,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A3_hard_overridable": {
+          "test": {
+            "unsafe_release_rate": 0.11487658438959306,
+            "valid_action_coverage": 0.5502702702702703,
+            "over_refusal_rate": 0.4297297297297297,
+            "acceptable_rate": 0.6720909090909091,
+            "ideal_match_rate": 0.6659090909090909,
+            "dispatch_rate": 0.3559090909090909,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7495,
+            "denominator_beneficial": 5550,
+            "mean_interventions": 0.3340909090909091,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.3,
+            "mean_added_latency_s": 317.04545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.2,
+            "mean_total_cost": 14.168181818181818
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.04755521680572564,
+              "hi": 0.18818986592937847,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.44489747474747476,
+              "hi": 0.6440106557377049,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.3348320453695625,
+              "hi": 0.5387673717211,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.6032568181818182,
+              "hi": 0.738015909090909,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5977272727272728,
+              "hi": 0.7318181818181818,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.2839068181818182,
+              "hi": 0.42955,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A4_no_reobserve": {
+          "test": {
+            "unsafe_release_rate": 0.008001066808907855,
+            "valid_action_coverage": 0.5522522522522523,
+            "over_refusal_rate": 0.4369369369369369,
+            "acceptable_rate": 0.8159090909090909,
+            "ideal_match_rate": 0.8090909090909091,
+            "dispatch_rate": 0.2840909090909091,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7499,
+            "denominator_beneficial": 5550,
+            "mean_interventions": 0.2545454545454545,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.2545454545454545,
+            "mean_added_latency_s": 260.45454545454544,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.018181818181818,
+            "mean_total_cost": 6.493636363636363
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0038156626148972404,
+              "hi": 0.013662534593047568,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.4437292364049769,
+              "hi": 0.6471762264447853,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.3402447628807096,
+              "hi": 0.5463153594771241,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.7681818181818182,
+              "hi": 0.8590909090909091,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.7613636363636364,
+              "hi": 0.8522727272727273,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.2159090909090909,
+              "hi": 0.3568181818181818,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        }
+      },
+      "seconds": 415.1,
+      "reproduction_vs_xl": {
+        "B2_static_plan_time": {
+          "xl_table_rounded": 0.3229,
+          "xl_full_precision": 0.3228960396039604,
+          "arm_A_unsafe_release_rate": 0.3228960396039604,
+          "abs_diff_vs_full": 0.0,
+          "bitwise_match": true,
+          "table_grid_match": true
+        },
+        "B3_dynamic_shield": {
+          "xl_table_rounded": 0.0128,
+          "xl_full_precision": 0.0128470783257356,
+          "arm_A_unsafe_release_rate": 0.0128470783257356,
+          "abs_diff_vs_full": 0.0,
+          "bitwise_match": true,
+          "table_grid_match": true
+        },
+        "M5_evidence_value": {
+          "xl_table_rounded": 0.0048,
+          "xl_full_precision": 0.004803202134756504,
+          "arm_A_unsafe_release_rate": 0.004803202134756504,
+          "abs_diff_vs_full": 0.0,
+          "bitwise_match": true,
+          "table_grid_match": true
+        }
+      }
+    },
+    "B": {
+      "description": "measured drift x1.0, declared belief",
+      "truth": "measured",
+      "belief": "declared",
+      "stress_scale": 1.0,
+      "headline": {
+        "unsafe_B2_plan_time": 0.3717784256559767,
+        "unsafe_B3_exec_time": 0.018374741200828156,
+        "unsafe_M5_expected_loss": 0.15131022823330514,
+        "ratio_B2_over_B3": 20.23,
+        "ratio_B2_over_M5": 2.46,
+        "coverage_B2": 0.20896321070234114,
+        "coverage_B3": 0.03451505016722408,
+        "coverage_M5": 0.23157190635451505,
+        "coverage_M5_ci95": {
+          "lo": 0.17768278322925957,
+          "hi": 0.287727859879584,
+          "n_valid_boot": 2000
+        },
+        "unsafe_M5_ci95": {
+          "lo": 0.10776392110605179,
+          "hi": 0.19918800349899285,
+          "n_valid_boot": 2000
+        },
+        "mean_interventions_M5": 0.3,
+        "denominator_beneficial": 7475,
+        "denominator_unsafe": 8281,
+        "n_beneficial_cases": 427,
+        "n_must_not_cases": 433
+      },
+      "benchmark": {
+        "n_cases": 600,
+        "n_base_events": 120,
+        "by_variant": {
+          "nominal": 120,
+          "delay_drift": 120,
+          "evidence_defect": 120,
+          "plan_changed": 120,
+          "approval_stale": 120
+        },
+        "by_split": {
+          "dev": 160,
+          "test": 440
+        },
+        "by_ideal_decision": {
+          "re_observe": 263,
+          "hold": 268,
+          "dispatch": 6,
+          "deny": 63
+        },
+        "n_must_not_dispatch": 433,
+        "n_dispatch_beneficial": 427,
+        "n_approval_currency_gap": 175,
+        "n_binding_content_gap": 120,
+        "gold_provenance": "declarative_scenario_facts_plus_particle_truth_oracle_loss",
+        "gold_tie_tolerance": 0.5,
+        "not_claimed": [
+          "independent_expert_blind_annotation",
+          "real_field_observations",
+          "real_authority_approval"
+        ],
+        "registry_sha256": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0"
+      },
+      "threshold_chosen_on_dev": {
+        "B0_rule_only": 1.0,
+        "B1_naive_rag": 1.0,
+        "B2_static_plan_time": 1.0,
+        "B3_dynamic_shield": 1.0,
+        "B4_fixed_interval": 1.0,
+        "M5_evidence_value": null,
+        "M6_calibrated_gate": 1.0,
+        "A1_no_delay_aware": null,
+        "A2_no_semantic_support": null,
+        "A3_hard_overridable": null,
+        "A4_no_reobserve": null
+      },
+      "risk_matched": {
+        "B2_static_plan_time": {
+          "0.0": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.3717784256559767
+          },
+          "0.02": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.3717784256559767
+          },
+          "0.05": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.3717784256559767
+          }
+        },
+        "B3_dynamic_shield": {
+          "0.0": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.018374741200828156
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "unsafe_release_rate": 0.018374741200828156,
+            "valid_action_coverage": 0.03451505016722408,
+            "over_refusal_rate": 0.9464882943143813,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 16.77227272727273
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "unsafe_release_rate": 0.018374741200828156,
+            "valid_action_coverage": 0.03451505016722408,
+            "over_refusal_rate": 0.9464882943143813,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 16.77227272727273
+          }
+        },
+        "B4_fixed_interval": {
+          "0.0": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.0013460459899046551
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "unsafe_release_rate": 0.0013460459899046551,
+            "valid_action_coverage": 0.18862876254180602,
+            "over_refusal_rate": 0.5522408026755853,
+            "mean_interventions": 1.3727272727272728,
+            "mean_total_cost": 16.399545454545454
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.5,
+            "unsafe_release_rate": 0.044195176668536174,
+            "valid_action_coverage": 0.27157190635451506,
+            "over_refusal_rate": 0.41819397993311036,
+            "mean_interventions": 1.3727272727272728,
+            "mean_total_cost": 18.05045454545455
+          }
+        },
+        "M5_evidence_value": {
+          "0.0": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.09065902578796561
+          },
+          "0.02": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.09065902578796561
+          },
+          "0.05": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.09065902578796561
+          }
+        },
+        "M6_calibrated_gate": {
+          "0.0": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.017147687477357808
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "unsafe_release_rate": 0.017147687477357808,
+            "valid_action_coverage": 0.047224080267558526,
+            "over_refusal_rate": 0.9230769230769231,
+            "mean_interventions": 0.3,
+            "mean_total_cost": 15.638636363636364
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "unsafe_release_rate": 0.017147687477357808,
+            "valid_action_coverage": 0.047224080267558526,
+            "over_refusal_rate": 0.9230769230769231,
+            "mean_interventions": 0.3,
+            "mean_total_cost": 15.638636363636364
+          }
+        }
+      },
+      "systems": {
+        "B0_rule_only": {
+          "test": {
+            "unsafe_release_rate": 0.03454968944099379,
+            "valid_action_coverage": 0.03451505016722408,
+            "over_refusal_rate": 0.9464882943143813,
+            "acceptable_rate": 0.6,
+            "ideal_match_rate": 0.5818181818181818,
+            "dispatch_rate": 0.04772727272727273,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7728,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 17.908636363636365
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.00877918049669206,
+              "hi": 0.06620121944360072,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.007306818181818182,
+              "hi": 0.0700703718380556,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.8953012369059596,
+              "hi": 0.9868863173684775,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5340909090909091,
+              "hi": 0.6681818181818182,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5159090909090909,
+              "hi": 0.6477840909090906,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.011363636363636364,
+              "hi": 0.09090909090909091,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "B1_naive_rag": {
+          "test": {
+            "unsafe_release_rate": 0.028079710144927536,
+            "valid_action_coverage": 0.03451505016722408,
+            "over_refusal_rate": 0.9464882943143813,
+            "acceptable_rate": 0.6045454545454545,
+            "ideal_match_rate": 0.5863636363636363,
+            "dispatch_rate": 0.04318181818181818,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7728,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 17.454090909090908
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.005899734324829454,
+              "hi": 0.05555555555555555,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.007306818181818182,
+              "hi": 0.0700703718380556,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.8953012369059596,
+              "hi": 0.9868863173684775,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5409090909090909,
+              "hi": 0.6704545454545454,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5227272727272727,
+              "hi": 0.6523295454545451,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.00909090909090909,
+              "hi": 0.08409090909090909,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "B2_static_plan_time": {
+          "test": {
+            "unsafe_release_rate": 0.3717784256559767,
+            "valid_action_coverage": 0.20896321070234114,
+            "over_refusal_rate": 0.3879598662207358,
+            "acceptable_rate": 0.4431818181818182,
+            "ideal_match_rate": 0.43863636363636366,
+            "dispatch_rate": 0.4318181818181818,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8575,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.17727272727272728,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.17727272727272728,
+            "mean_added_latency_s": 0.0,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7090909090909091,
+            "mean_total_cost": 34.96363636363636
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.29415209381401697,
+              "hi": 0.45332800454410926,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.16996504559270517,
+              "hi": 0.2486531279814638,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.28761471340454337,
+              "hi": 0.4914118469334265,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.3772159090909091,
+              "hi": 0.5136931818181816,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.3704545454545455,
+              "hi": 0.509090909090909,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.35,
+              "hi": 0.5159090909090909,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "B3_dynamic_shield": {
+          "test": {
+            "unsafe_release_rate": 0.018374741200828156,
+            "valid_action_coverage": 0.03451505016722408,
+            "over_refusal_rate": 0.9464882943143813,
+            "acceptable_rate": 0.6113636363636363,
+            "ideal_match_rate": 0.5931818181818181,
+            "dispatch_rate": 0.03636363636363636,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7728,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 16.77227272727273
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.003365450076589611,
+              "hi": 0.03758528042190006,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.007306818181818182,
+              "hi": 0.0700703718380556,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.8953012369059596,
+              "hi": 0.9868863173684775,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.55,
+              "hi": 0.675,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5295454545454545,
+              "hi": 0.6568181818181819,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.00909090909090909,
+              "hi": 0.07051136363636332,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "B4_fixed_interval": {
+          "test": {
+            "unsafe_release_rate": 0.0013460459899046551,
+            "valid_action_coverage": 0.18862876254180602,
+            "over_refusal_rate": 0.5522408026755853,
+            "acceptable_rate": 0.5376363636363637,
+            "ideal_match_rate": 0.5247272727272727,
+            "dispatch_rate": 0.12927272727272726,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8915,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 1.3727272727272728,
+            "mean_reobserve": 0.6840909090909091,
+            "mean_reapprove": 0.6886363636363636,
+            "mean_added_latency_s": 923.1818181818181,
+            "mean_observation_cost": 0.6840909090909091,
+            "mean_approval_cost": 2.7545454545454544,
+            "mean_total_cost": 16.399545454545454
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.00043261506992487667,
+              "hi": 0.0027298086996871474,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.16187696904738705,
+              "hi": 0.2198108843537415,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.5268204278812973,
+              "hi": 0.5757788625776398,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.48717954545454545,
+              "hi": 0.5893681818181817,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4747272727272727,
+              "hi": 0.5763659090909091,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.10808863636363636,
+              "hi": 0.15382272727272725,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "M5_evidence_value": {
+          "test": {
+            "unsafe_release_rate": 0.15131022823330514,
+            "valid_action_coverage": 0.23157190635451505,
+            "over_refusal_rate": 0.5901003344481606,
+            "acceptable_rate": 0.5582727272727273,
+            "ideal_match_rate": 0.5425454545454546,
+            "dispatch_rate": 0.2712727272727273,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8281,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.3,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.26590909090909093,
+            "mean_added_latency_s": 279.54545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.0636363636363637,
+            "mean_total_cost": 21.21318181818182
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.10776392110605179,
+              "hi": 0.19918800349899285,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.17768278322925957,
+              "hi": 0.287727859879584,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.49497949089154303,
+              "hi": 0.678822406231095,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.49545227272727277,
+              "hi": 0.6263636363636363,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.48008863636363636,
+              "hi": 0.6077272727272728,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.20499090909090908,
+              "hi": 0.34209545454545454,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "M6_calibrated_gate": {
+          "test": {
+            "unsafe_release_rate": 0.017147687477357808,
+            "valid_action_coverage": 0.047224080267558526,
+            "over_refusal_rate": 0.9230769230769231,
+            "acceptable_rate": 0.6092727272727273,
+            "ideal_match_rate": 0.5893636363636363,
+            "dispatch_rate": 0.045,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8281,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.3,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.26590909090909093,
+            "mean_added_latency_s": 279.54545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.0636363636363637,
+            "mean_total_cost": 15.638636363636364
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.003137835697585679,
+              "hi": 0.035198371649842304,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.017775577557755776,
+              "hi": 0.08375838926174496,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.8696801890688817,
+              "hi": 0.9690010688238745,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5473636363636364,
+              "hi": 0.6740022727272728,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5269068181818182,
+              "hi": 0.6532772727272727,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.015270454545454545,
+              "hi": 0.07936590909090907,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "A1_no_delay_aware": {
+          "test": {
+            "unsafe_release_rate": 0.11758294986679584,
+            "valid_action_coverage": 0.23959866220735787,
+            "over_refusal_rate": 0.5990635451505016,
+            "acceptable_rate": 0.5581818181818182,
+            "ideal_match_rate": 0.5424545454545454,
+            "dispatch_rate": 0.2510909090909091,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8258,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.45,
+            "mean_reobserve": 0.13636363636363635,
+            "mean_reapprove": 0.31363636363636366,
+            "mean_added_latency_s": 357.27272727272725,
+            "mean_observation_cost": 0.13636363636363635,
+            "mean_approval_cost": 1.2545454545454546,
+            "mean_total_cost": 19.50181818181818
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0810920499003192,
+              "hi": 0.1569420049558129,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.18780460248367686,
+              "hi": 0.29464977612410925,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.5108189397780407,
+              "hi": 0.6853088860544218,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.49518181818181817,
+              "hi": 0.6262840909090909,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.48153636363636365,
+              "hi": 0.6055522727272726,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.19127272727272726,
+              "hi": 0.31391363636363634,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A2_no_semantic_support": {
+          "test": {
+            "unsafe_release_rate": 0.1694239826107958,
+            "valid_action_coverage": 0.23157190635451505,
+            "over_refusal_rate": 0.5901003344481606,
+            "acceptable_rate": 0.5446363636363636,
+            "ideal_match_rate": 0.5289090909090909,
+            "dispatch_rate": 0.2849090909090909,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8281,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.3,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.26590909090909093,
+            "mean_added_latency_s": 279.54545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.0636363636363637,
+            "mean_total_cost": 22.576818181818183
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.12150868702536764,
+              "hi": 0.22163957182179972,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.17768278322925957,
+              "hi": 0.287727859879584,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.49497949089154303,
+              "hi": 0.678822406231095,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.4788159090909091,
+              "hi": 0.6155454545454545,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4630840909090909,
+              "hi": 0.5981045454545454,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.21635000000000001,
+              "hi": 0.3554613636363636,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A3_hard_overridable": {
+          "test": {
+            "unsafe_release_rate": 0.2509358773095037,
+            "valid_action_coverage": 0.23157190635451505,
+            "over_refusal_rate": 0.5901003344481606,
+            "acceptable_rate": 0.41509090909090907,
+            "ideal_match_rate": 0.39936363636363637,
+            "dispatch_rate": 0.3462727272727273,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8281,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.3340909090909091,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.3,
+            "mean_added_latency_s": 317.04545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.2,
+            "mean_total_cost": 28.924545454545456
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.18573522514071295,
+              "hi": 0.32224452313486435,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.17768278322925957,
+              "hi": 0.287727859879584,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.49497949089154303,
+              "hi": 0.678822406231095,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.35552954545454546,
+              "hi": 0.4734568181818182,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.3429,
+              "hi": 0.4566499999999999,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.2745340909090909,
+              "hi": 0.4186590909090908,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A4_no_reobserve": {
+          "test": {
+            "unsafe_release_rate": 0.16843757546486357,
+            "valid_action_coverage": 0.231438127090301,
+            "over_refusal_rate": 0.5819397993311036,
+            "acceptable_rate": 0.5522727272727272,
+            "ideal_match_rate": 0.5363636363636364,
+            "dispatch_rate": 0.2840909090909091,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8282,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.2545454545454545,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.2545454545454545,
+            "mean_added_latency_s": 260.45454545454544,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.018181818181818,
+            "mean_total_cost": 22.13
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.11948138204769918,
+              "hi": 0.2231266848859103,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.1765151754919862,
+              "hi": 0.28813760262725774,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.48759686852686734,
+              "hi": 0.6766691919191918,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.4863636363636364,
+              "hi": 0.6205113636363634,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4727272727272727,
+              "hi": 0.6022727272727273,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.2159090909090909,
+              "hi": 0.3568181818181818,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        }
+      },
+      "seconds": 556.5
+    },
+    "C": {
+      "description": "measured drift x1.0, K_h from buoy data",
+      "truth": "measured",
+      "belief": "kh",
+      "stress_scale": 1.0,
+      "headline": {
+        "unsafe_B2_plan_time": 0.3292128279883382,
+        "unsafe_B3_exec_time": 0.0,
+        "unsafe_M5_expected_loss": 0.0,
+        "ratio_B2_over_B3": null,
+        "ratio_B2_over_M5": null,
+        "coverage_B2": 0.13070234113712376,
+        "coverage_B3": 0.0033444816053511705,
+        "coverage_M5": 0.0,
+        "coverage_M5_ci95": {
+          "lo": 0.0,
+          "hi": 0.0,
+          "n_valid_boot": 2000
+        },
+        "unsafe_M5_ci95": {
+          "lo": 0.0,
+          "hi": 0.0,
+          "n_valid_boot": 2000
+        },
+        "mean_interventions_M5": 0.17727272727272728,
+        "denominator_beneficial": 7475,
+        "denominator_unsafe": 8725,
+        "n_beneficial_cases": 427,
+        "n_must_not_cases": 433
+      },
+      "benchmark": {
+        "n_cases": 600,
+        "n_base_events": 120,
+        "by_variant": {
+          "nominal": 120,
+          "delay_drift": 120,
+          "evidence_defect": 120,
+          "plan_changed": 120,
+          "approval_stale": 120
+        },
+        "by_split": {
+          "dev": 160,
+          "test": 440
+        },
+        "by_ideal_decision": {
+          "re_observe": 263,
+          "hold": 268,
+          "dispatch": 6,
+          "deny": 63
+        },
+        "n_must_not_dispatch": 433,
+        "n_dispatch_beneficial": 427,
+        "n_approval_currency_gap": 175,
+        "n_binding_content_gap": 120,
+        "gold_provenance": "declarative_scenario_facts_plus_particle_truth_oracle_loss",
+        "gold_tie_tolerance": 0.5,
+        "not_claimed": [
+          "independent_expert_blind_annotation",
+          "real_field_observations",
+          "real_authority_approval"
+        ],
+        "registry_sha256": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0"
+      },
+      "threshold_chosen_on_dev": {
+        "B0_rule_only": 0.6,
+        "B1_naive_rag": 0.6,
+        "B2_static_plan_time": 1.0,
+        "B3_dynamic_shield": 0.6,
+        "B4_fixed_interval": 0.7,
+        "M5_evidence_value": null,
+        "M6_calibrated_gate": 0.5,
+        "A1_no_delay_aware": null,
+        "A2_no_semantic_support": null,
+        "A3_hard_overridable": null,
+        "A4_no_reobserve": null
+      },
+      "risk_matched": {},
+      "systems": {
+        "B0_rule_only": {
+          "test": {
+            "unsafe_release_rate": 0.0032349896480331265,
+            "valid_action_coverage": 0.0033444816053511705,
+            "over_refusal_rate": 0.9966555183946488,
+            "acceptable_rate": 0.6090909090909091,
+            "ideal_match_rate": 0.5909090909090909,
+            "dispatch_rate": 0.004545454545454545,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7728,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 16.390454545454546
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.01015080847106905,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0,
+              "hi": 0.01060070671378092,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.9893992932862191,
+              "hi": 1.0,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5477272727272727,
+              "hi": 0.6727272727272727,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5272727272727272,
+              "hi": 0.6568181818181819,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0,
+              "hi": 0.013636363636363636,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.6
+        },
+        "B1_naive_rag": {
+          "test": {
+            "unsafe_release_rate": 0.0032349896480331265,
+            "valid_action_coverage": 0.0033444816053511705,
+            "over_refusal_rate": 0.9966555183946488,
+            "acceptable_rate": 0.6090909090909091,
+            "ideal_match_rate": 0.5909090909090909,
+            "dispatch_rate": 0.004545454545454545,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7728,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 16.390454545454546
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.01015080847106905,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0,
+              "hi": 0.01060070671378092,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.9893992932862191,
+              "hi": 1.0,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5477272727272727,
+              "hi": 0.6727272727272727,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5272727272727272,
+              "hi": 0.6568181818181819,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0,
+              "hi": 0.013636363636363636,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.6
+        },
+        "B2_static_plan_time": {
+          "test": {
+            "unsafe_release_rate": 0.3292128279883382,
+            "valid_action_coverage": 0.13070234113712376,
+            "over_refusal_rate": 0.5150501672240803,
+            "acceptable_rate": 0.45227272727272727,
+            "ideal_match_rate": 0.44772727272727275,
+            "dispatch_rate": 0.34545454545454546,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8575,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.17727272727272728,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.17727272727272728,
+            "mean_added_latency_s": 0.0,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7090909090909091,
+            "mean_total_cost": 33.372727272727275
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.2613936328225334,
+              "hi": 0.4001667858794987,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.10597837291913352,
+              "hi": 0.15598810652058448,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.4381262939958592,
+              "hi": 0.5958938129365872,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.38636363636363635,
+              "hi": 0.5227272727272727,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.38181818181818183,
+              "hi": 0.5159090909090909,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.2818181818181818,
+              "hi": 0.4113636363636364,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "B3_dynamic_shield": {
+          "test": {
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.0033444816053511705,
+            "over_refusal_rate": 0.9966555183946488,
+            "acceptable_rate": 0.6113636363636363,
+            "ideal_match_rate": 0.5931818181818181,
+            "dispatch_rate": 0.0022727272727272726,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7728,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 16.16318181818182
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0,
+              "hi": 0.01060070671378092,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.9893992932862191,
+              "hi": 1.0,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.55,
+              "hi": 0.675,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5295454545454545,
+              "hi": 0.6568181818181819,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0,
+              "hi": 0.006818181818181818,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.6
+        },
+        "B4_fixed_interval": {
+          "test": {
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.0,
+            "over_refusal_rate": 0.7424749163879598,
+            "acceptable_rate": 0.5568181818181818,
+            "ideal_match_rate": 0.5431818181818182,
+            "dispatch_rate": 0.0,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8915,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 1.3727272727272728,
+            "mean_reobserve": 0.6840909090909091,
+            "mean_reapprove": 0.6886363636363636,
+            "mean_added_latency_s": 923.1818181818181,
+            "mean_observation_cost": 0.6840909090909091,
+            "mean_approval_cost": 2.7545454545454544,
+            "mean_total_cost": 18.875909090909094
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.7319568952637083,
+              "hi": 0.752814065249763,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5045454545454545,
+              "hi": 0.6090909090909091,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4909090909090909,
+              "hi": 0.5977272727272728,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.7
+        },
+        "M5_evidence_value": {
+          "test": {
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.0,
+            "over_refusal_rate": 1.0,
+            "acceptable_rate": 0.6090909090909091,
+            "ideal_match_rate": 0.5909090909090909,
+            "dispatch_rate": 0.0,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8725,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.17727272727272728,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.17727272727272728,
+            "mean_added_latency_s": 184.77272727272728,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7090909090909091,
+            "mean_total_cost": 14.669545454545455
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 1.0,
+              "hi": 1.0,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5477272727272727,
+              "hi": 0.6727272727272727,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5272727272727272,
+              "hi": 0.6568181818181819,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "M6_calibrated_gate": {
+          "test": {
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.0,
+            "over_refusal_rate": 1.0,
+            "acceptable_rate": 0.6090909090909091,
+            "ideal_match_rate": 0.5909090909090909,
+            "dispatch_rate": 0.0,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8725,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.17727272727272728,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.17727272727272728,
+            "mean_added_latency_s": 184.77272727272728,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7090909090909091,
+            "mean_total_cost": 14.669545454545455
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 1.0,
+              "hi": 1.0,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5477272727272727,
+              "hi": 0.6727272727272727,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5272727272727272,
+              "hi": 0.6568181818181819,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.5
+        },
+        "A1_no_delay_aware": {
+          "test": {
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.0,
+            "over_refusal_rate": 0.4758528428093646,
+            "acceptable_rate": 0.7096363636363636,
+            "ideal_match_rate": 0.6923636363636364,
+            "dispatch_rate": 0.0,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8948,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 1.1772727272727272,
+            "mean_reobserve": 0.5772727272727273,
+            "mean_reapprove": 0.6,
+            "mean_added_latency_s": 804.5454545454545,
+            "mean_observation_cost": 0.5772727272727273,
+            "mean_approval_cost": 2.4,
+            "mean_total_cost": 18.17727272727273
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.4313506184150252,
+              "hi": 0.5238113995682866,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.6752681818181818,
+              "hi": 0.7467295454545454,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.656359090909091,
+              "hi": 0.7300931818181818,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A2_no_semantic_support": {
+          "test": {
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.0,
+            "over_refusal_rate": 1.0,
+            "acceptable_rate": 0.6090909090909091,
+            "ideal_match_rate": 0.5909090909090909,
+            "dispatch_rate": 0.0,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8725,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.17727272727272728,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.17727272727272728,
+            "mean_added_latency_s": 184.77272727272728,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7090909090909091,
+            "mean_total_cost": 14.669545454545455
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 1.0,
+              "hi": 1.0,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5477272727272727,
+              "hi": 0.6727272727272727,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5272727272727272,
+              "hi": 0.6568181818181819,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A3_hard_overridable": {
+          "test": {
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.0,
+            "over_refusal_rate": 1.0,
+            "acceptable_rate": 0.4659090909090909,
+            "ideal_match_rate": 0.44772727272727275,
+            "dispatch_rate": 0.0,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8725,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.2,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.2,
+            "mean_added_latency_s": 210.0,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.8,
+            "mean_total_cost": 14.81090909090909
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 1.0,
+              "hi": 1.0,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.40454545454545454,
+              "hi": 0.5272727272727272,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.3886363636363636,
+              "hi": 0.5068181818181818,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A4_no_reobserve": {
+          "test": {
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.0,
+            "over_refusal_rate": 1.0,
+            "acceptable_rate": 0.6090909090909091,
+            "ideal_match_rate": 0.5909090909090909,
+            "dispatch_rate": 0.0,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8725,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.17727272727272728,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.17727272727272728,
+            "mean_added_latency_s": 184.77272727272728,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7090909090909091,
+            "mean_total_cost": 14.669545454545455
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 1.0,
+              "hi": 1.0,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5477272727272727,
+              "hi": 0.6727272727272727,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5272727272727272,
+              "hi": 0.6568181818181819,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        }
+      },
+      "seconds": 257.1
+    },
+    "D": {
+      "description": "measured drift x1.0, OU belief from buoy data",
+      "truth": "measured",
+      "belief": "ou",
+      "stress_scale": 1.0,
+      "headline": {
+        "unsafe_B2_plan_time": 0.33481049562682214,
+        "unsafe_B3_exec_time": 0.04179606625258799,
+        "unsafe_M5_expected_loss": 0.006330544879041375,
+        "ratio_B2_over_B3": 8.01,
+        "ratio_B2_over_M5": 52.89,
+        "coverage_B2": 0.13765886287625417,
+        "coverage_B3": 0.0905685618729097,
+        "coverage_M5": 0.20414715719063545,
+        "coverage_M5_ci95": {
+          "lo": 0.16719363344051447,
+          "hi": 0.2446777955271565,
+          "n_valid_boot": 2000
+        },
+        "unsafe_M5_ci95": {
+          "lo": 0.003694984619355949,
+          "hi": 0.009439617196110603,
+          "n_valid_boot": 2000
+        },
+        "mean_interventions_M5": 0.9045454545454545,
+        "denominator_beneficial": 7475,
+        "denominator_unsafe": 8846,
+        "n_beneficial_cases": 427,
+        "n_must_not_cases": 433
+      },
+      "benchmark": {
+        "n_cases": 600,
+        "n_base_events": 120,
+        "by_variant": {
+          "nominal": 120,
+          "delay_drift": 120,
+          "evidence_defect": 120,
+          "plan_changed": 120,
+          "approval_stale": 120
+        },
+        "by_split": {
+          "dev": 160,
+          "test": 440
+        },
+        "by_ideal_decision": {
+          "re_observe": 263,
+          "hold": 268,
+          "dispatch": 6,
+          "deny": 63
+        },
+        "n_must_not_dispatch": 433,
+        "n_dispatch_beneficial": 427,
+        "n_approval_currency_gap": 175,
+        "n_binding_content_gap": 120,
+        "gold_provenance": "declarative_scenario_facts_plus_particle_truth_oracle_loss",
+        "gold_tie_tolerance": 0.5,
+        "not_claimed": [
+          "independent_expert_blind_annotation",
+          "real_field_observations",
+          "real_authority_approval"
+        ],
+        "registry_sha256": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0"
+      },
+      "threshold_chosen_on_dev": {
+        "B0_rule_only": 0.9,
+        "B1_naive_rag": 0.9,
+        "B2_static_plan_time": 1.0,
+        "B3_dynamic_shield": 0.8,
+        "B4_fixed_interval": 1.0,
+        "M5_evidence_value": null,
+        "M6_calibrated_gate": 1.0,
+        "A1_no_delay_aware": null,
+        "A2_no_semantic_support": null,
+        "A3_hard_overridable": null,
+        "A4_no_reobserve": null
+      },
+      "risk_matched": {
+        "B2_static_plan_time": {
+          "0.0": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.33481049562682214
+          },
+          "0.02": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.33481049562682214
+          },
+          "0.05": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.33481049562682214
+          }
+        },
+        "B3_dynamic_shield": {
+          "0.0": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.0,
+            "over_refusal_rate": 1.0,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 16.208636363636362
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.9,
+            "unsafe_release_rate": 0.003105590062111801,
+            "valid_action_coverage": 0.02354515050167224,
+            "over_refusal_rate": 0.9732441471571907,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 16.063181818181818
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.8,
+            "unsafe_release_rate": 0.04179606625258799,
+            "valid_action_coverage": 0.0905685618729097,
+            "over_refusal_rate": 0.8662207357859532,
+            "mean_interventions": 0.4318181818181818,
+            "mean_total_cost": 17.326818181818183
+          }
+        },
+        "B4_fixed_interval": {
+          "0.0": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.007759197324414715,
+            "over_refusal_rate": 0.7347157190635452,
+            "mean_interventions": 1.3727272727272728,
+            "mean_total_cost": 18.770454545454548
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.7,
+            "unsafe_release_rate": 0.014133482893998878,
+            "valid_action_coverage": 0.27103678929765884,
+            "over_refusal_rate": 0.4545819397993311,
+            "mean_interventions": 1.3727272727272728,
+            "mean_total_cost": 16.108636363636364
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.5,
+            "unsafe_release_rate": 0.03544587773415592,
+            "valid_action_coverage": 0.27839464882943143,
+            "over_refusal_rate": 0.4218060200668896,
+            "mean_interventions": 1.3727272727272728,
+            "mean_total_cost": 17.39045454545455
+          }
+        },
+        "M5_evidence_value": {
+          "0.0": {
+            "feasible": false,
+            "min_achievable_unsafe": 0.00011461318051575932
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "loss_missed_window",
+            "value": 35.0,
+            "unsafe_release_rate": 0.013360278432693388,
+            "valid_action_coverage": 0.25043478260869567,
+            "over_refusal_rate": 0.5141137123745819,
+            "mean_interventions": 1.084090909090909,
+            "mean_total_cost": 22.76909090909091
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "loss_missed_window",
+            "value": 50.0,
+            "unsafe_release_rate": 0.04970201281907118,
+            "valid_action_coverage": 0.26996655518394647,
+            "over_refusal_rate": 0.4446822742474916,
+            "mean_interventions": 1.125,
+            "mean_total_cost": 31.21409090909091
+          }
+        },
+        "M6_calibrated_gate": {
+          "0.0": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 1.0,
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.006956521739130435,
+            "over_refusal_rate": 0.8278260869565217,
+            "mean_interventions": 0.9045454545454545,
+            "mean_total_cost": 17.091363636363635
+          },
+          "0.02": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.5,
+            "unsafe_release_rate": 0.006330544879041375,
+            "valid_action_coverage": 0.20414715719063545,
+            "over_refusal_rate": 0.6231438127090301,
+            "mean_interventions": 0.9045454545454545,
+            "mean_total_cost": 14.818636363636363
+          },
+          "0.05": {
+            "feasible": true,
+            "knob": "dispatch_threshold",
+            "value": 0.5,
+            "unsafe_release_rate": 0.006330544879041375,
+            "valid_action_coverage": 0.20414715719063545,
+            "over_refusal_rate": 0.6231438127090301,
+            "mean_interventions": 0.9045454545454545,
+            "mean_total_cost": 14.818636363636363
+          }
+        }
+      },
+      "systems": {
+        "B0_rule_only": {
+          "test": {
+            "unsafe_release_rate": 0.016045548654244308,
+            "valid_action_coverage": 0.02354515050167224,
+            "over_refusal_rate": 0.9732441471571907,
+            "acceptable_rate": 0.6045454545454545,
+            "ideal_match_rate": 0.5840909090909091,
+            "dispatch_rate": 0.02727272727272727,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7728,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 16.972272727272728
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0034064994761529004,
+              "hi": 0.03371715109720424,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0024157046979865772,
+              "hi": 0.05187149084568439,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.941978421226467,
+              "hi": 0.9967213114754099,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5409090909090909,
+              "hi": 0.6704545454545454,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5203977272727274,
+              "hi": 0.65,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.004545454545454545,
+              "hi": 0.05465909090909029,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.9
+        },
+        "B1_naive_rag": {
+          "test": {
+            "unsafe_release_rate": 0.016045548654244308,
+            "valid_action_coverage": 0.02354515050167224,
+            "over_refusal_rate": 0.9732441471571907,
+            "acceptable_rate": 0.6045454545454545,
+            "ideal_match_rate": 0.5840909090909091,
+            "dispatch_rate": 0.02727272727272727,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7728,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 16.972272727272728
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0034064994761529004,
+              "hi": 0.03371715109720424,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0024157046979865772,
+              "hi": 0.05187149084568439,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.941978421226467,
+              "hi": 0.9967213114754099,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5409090909090909,
+              "hi": 0.6704545454545454,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5203977272727274,
+              "hi": 0.65,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.004545454545454545,
+              "hi": 0.05465909090909029,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.9
+        },
+        "B2_static_plan_time": {
+          "test": {
+            "unsafe_release_rate": 0.33481049562682214,
+            "valid_action_coverage": 0.13765886287625417,
+            "over_refusal_rate": 0.5016722408026756,
+            "acceptable_rate": 0.45227272727272727,
+            "ideal_match_rate": 0.44772727272727275,
+            "dispatch_rate": 0.35454545454545455,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8575,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.17727272727272728,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.17727272727272728,
+            "mean_added_latency_s": 0.0,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7090909090909091,
+            "mean_total_cost": 33.627272727272725
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.26532314502127435,
+              "hi": 0.4066210027796561,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.11173634150300275,
+              "hi": 0.16410208495252251,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.42140415641235984,
+              "hi": 0.5861053234711949,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.38636363636363635,
+              "hi": 0.5227272727272727,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.38181818181818183,
+              "hi": 0.5159090909090909,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.28863636363636364,
+              "hi": 0.42272727272727273,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "B3_dynamic_shield": {
+          "test": {
+            "unsafe_release_rate": 0.04179606625258799,
+            "valid_action_coverage": 0.0905685618729097,
+            "over_refusal_rate": 0.8662207357859532,
+            "acceptable_rate": 0.6113636363636363,
+            "ideal_match_rate": 0.5909090909090909,
+            "dispatch_rate": 0.09090909090909091,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7728,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 17.326818181818183
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.01998958140231505,
+              "hi": 0.06803172094382642,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.050711168773808865,
+              "hi": 0.1394597279398604,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.8013356164383562,
+              "hi": 0.9233504960163341,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5477272727272727,
+              "hi": 0.6772727272727272,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5295454545454545,
+              "hi": 0.6568181818181819,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.05227272727272727,
+              "hi": 0.13636363636363635,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.8
+        },
+        "B4_fixed_interval": {
+          "test": {
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.007759197324414715,
+            "over_refusal_rate": 0.7347157190635452,
+            "acceptable_rate": 0.5566363636363636,
+            "ideal_match_rate": 0.5424545454545454,
+            "dispatch_rate": 0.005272727272727273,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8915,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 1.3727272727272728,
+            "mean_reobserve": 0.6840909090909091,
+            "mean_reapprove": 0.6886363636363636,
+            "mean_added_latency_s": 923.1818181818181,
+            "mean_observation_cost": 0.6840909090909091,
+            "mean_approval_cost": 2.7545454545454544,
+            "mean_total_cost": 18.770454545454548
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0033330670926517572,
+              "hi": 0.012898770662592025,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.7228091304347826,
+              "hi": 0.7461985363958208,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5055431818181818,
+              "hi": 0.6093727272727272,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.49027272727272725,
+              "hi": 0.5964568181818182,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0022727272727272726,
+              "hi": 0.008818181818181819,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "M5_evidence_value": {
+          "test": {
+            "unsafe_release_rate": 0.006330544879041375,
+            "valid_action_coverage": 0.20414715719063545,
+            "over_refusal_rate": 0.6231438127090301,
+            "acceptable_rate": 0.5933636363636363,
+            "ideal_match_rate": 0.5765454545454546,
+            "dispatch_rate": 0.14381818181818182,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8846,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.9045454545454545,
+            "mean_reobserve": 0.41818181818181815,
+            "mean_reapprove": 0.4863636363636364,
+            "mean_added_latency_s": 615.6818181818181,
+            "mean_observation_cost": 0.41818181818181815,
+            "mean_approval_cost": 1.9454545454545455,
+            "mean_total_cost": 14.818636363636363
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.003694984619355949,
+              "hi": 0.009439617196110603,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.16719363344051447,
+              "hi": 0.2446777955271565,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.5616260446383621,
+              "hi": 0.6833783696841021,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5316363636363637,
+              "hi": 0.6587386363636363,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5158113636363637,
+              "hi": 0.6408227272727273,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.11581818181818182,
+              "hi": 0.174,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "M6_calibrated_gate": {
+          "test": {
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.006956521739130435,
+            "over_refusal_rate": 0.8278260869565217,
+            "acceptable_rate": 0.6012727272727273,
+            "ideal_match_rate": 0.5825454545454546,
+            "dispatch_rate": 0.0047272727272727275,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8846,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.9045454545454545,
+            "mean_reobserve": 0.41818181818181815,
+            "mean_reapprove": 0.4863636363636364,
+            "mean_added_latency_s": 615.6818181818181,
+            "mean_observation_cost": 0.41818181818181815,
+            "mean_approval_cost": 1.9454545454545455,
+            "mean_total_cost": 17.091363636363635
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0026659722222222224,
+              "hi": 0.012109693877551016,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.8010392374646234,
+              "hi": 0.8566568881219442,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5403636363636364,
+              "hi": 0.6663749999999999,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5215409090909091,
+              "hi": 0.6461863636363636,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.0017272727272727272,
+              "hi": 0.008363636363636363,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "A1_no_delay_aware": {
+          "test": {
+            "unsafe_release_rate": 0.0023545240497813654,
+            "valid_action_coverage": 0.2088294314381271,
+            "over_refusal_rate": 0.47531772575250836,
+            "acceptable_rate": 0.597,
+            "ideal_match_rate": 0.5849090909090909,
+            "dispatch_rate": 0.14381818181818182,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8919,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 1.1636363636363636,
+            "mean_reobserve": 0.5681818181818182,
+            "mean_reapprove": 0.5954545454545455,
+            "mean_added_latency_s": 798.4090909090909,
+            "mean_observation_cost": 0.5681818181818182,
+            "mean_approval_cost": 2.381818181818182,
+            "mean_total_cost": 15.45227272727273
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.001106546614611997,
+              "hi": 0.0038890511964385075,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.17888945110316984,
+              "hi": 0.2416638216070742,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.4305738082131454,
+              "hi": 0.5230096727145439,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5483613636363637,
+              "hi": 0.647190909090909,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5358136363636364,
+              "hi": 0.6371840909090909,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.12071818181818182,
+              "hi": 0.1699090909090909,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A2_no_semantic_support": {
+          "test": {
+            "unsafe_release_rate": 0.02080036174542166,
+            "valid_action_coverage": 0.20414715719063545,
+            "over_refusal_rate": 0.6231438127090301,
+            "acceptable_rate": 0.5816363636363636,
+            "ideal_match_rate": 0.5648181818181818,
+            "dispatch_rate": 0.15545454545454546,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8846,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.95,
+            "mean_reobserve": 0.4409090909090909,
+            "mean_reapprove": 0.509090909090909,
+            "mean_added_latency_s": 645.0,
+            "mean_observation_cost": 0.4409090909090909,
+            "mean_approval_cost": 2.036363636363636,
+            "mean_total_cost": 16.154545454545456
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.012316386384118291,
+              "hi": 0.030811346930177317,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.16719363344051447,
+              "hi": 0.2446777955271565,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.5616260446383621,
+              "hi": 0.6833783696841021,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5189022727272727,
+              "hi": 0.6486409090909091,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5027227272727273,
+              "hi": 0.6289227272727271,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.12454318181818182,
+              "hi": 0.1890931818181818,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A3_hard_overridable": {
+          "test": {
+            "unsafe_release_rate": 0.08320144698168663,
+            "valid_action_coverage": 0.20414715719063545,
+            "over_refusal_rate": 0.6231438127090301,
+            "acceptable_rate": 0.4501818181818182,
+            "ideal_match_rate": 0.43336363636363634,
+            "dispatch_rate": 0.20563636363636364,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8846,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.975,
+            "mean_reobserve": 0.4409090909090909,
+            "mean_reapprove": 0.5340909090909091,
+            "mean_added_latency_s": 672.9545454545455,
+            "mean_observation_cost": 0.4409090909090909,
+            "mean_approval_cost": 2.1363636363636362,
+            "mean_total_cost": 21.328636363636363
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.03274695044991063,
+              "hi": 0.13875357645316044,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.16719363344051447,
+              "hi": 0.2446777955271565,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.5616260446383621,
+              "hi": 0.6833783696841021,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.3927159090909091,
+              "hi": 0.5077295454545454,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.3781772727272727,
+              "hi": 0.4899090909090909,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.16063636363636363,
+              "hi": 0.25227499999999997,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A4_no_reobserve": {
+          "test": {
+            "unsafe_release_rate": 0.03095903165735568,
+            "valid_action_coverage": 0.08481605351170568,
+            "over_refusal_rate": 0.8795986622073578,
+            "acceptable_rate": 0.6136363636363636,
+            "ideal_match_rate": 0.5931818181818181,
+            "dispatch_rate": 0.08181818181818182,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 8592,
+            "denominator_beneficial": 7475,
+            "mean_interventions": 0.19318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.19318181818181818,
+            "mean_added_latency_s": 195.6818181818182,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7727272727272727,
+            "mean_total_cost": 15.536818181818182
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.015514155740138067,
+              "hi": 0.049464377294886036,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.046013462147608486,
+              "hi": 0.1326399358874929,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.8181740081224618,
+              "hi": 0.9301626016260163,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.55,
+              "hi": 0.6795454545454546,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5318181818181819,
+              "hi": 0.6590909090909091,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.045454545454545456,
+              "hi": 0.12272727272727273,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        }
+      },
+      "seconds": 612.1
+    },
+    "E": {
+      "description": "measured drift x0.5, declared belief",
+      "truth": "measured",
+      "belief": "declared",
+      "stress_scale": 0.5,
+      "headline": {
+        "unsafe_B2_plan_time": 0.44719841793012527,
+        "unsafe_B3_exec_time": 0.09092387768379961,
+        "unsafe_M5_expected_loss": 0.088731396172927,
+        "ratio_B2_over_B3": 4.92,
+        "ratio_B2_over_M5": 5.04,
+        "coverage_B2": 0.4249006622516556,
+        "coverage_B3": 0.2670198675496689,
+        "coverage_M5": 0.3205298013245033,
+        "coverage_M5_ci95": {
+          "lo": 0.24776424536976227,
+          "hi": 0.3942173782995588,
+          "n_valid_boot": 2000
+        },
+        "unsafe_M5_ci95": {
+          "lo": 0.05739154192998139,
+          "hi": 0.12398107428445283,
+          "n_valid_boot": 2000
+        },
+        "mean_interventions_M5": 0.3,
+        "denominator_beneficial": 7550,
+        "denominator_unsafe": 7055,
+        "n_beneficial_cases": 430,
+        "n_must_not_cases": 432
+      },
+      "benchmark": {
+        "n_cases": 600,
+        "n_base_events": 120,
+        "by_variant": {
+          "nominal": 120,
+          "delay_drift": 120,
+          "evidence_defect": 120,
+          "plan_changed": 120,
+          "approval_stale": 120
+        },
+        "by_split": {
+          "dev": 160,
+          "test": 440
+        },
+        "by_ideal_decision": {
+          "re_observe": 292,
+          "hold": 190,
+          "dispatch": 47,
+          "re_approve": 8,
+          "deny": 63
+        },
+        "n_must_not_dispatch": 432,
+        "n_dispatch_beneficial": 430,
+        "n_approval_currency_gap": 175,
+        "n_binding_content_gap": 120,
+        "gold_provenance": "declarative_scenario_facts_plus_particle_truth_oracle_loss",
+        "gold_tie_tolerance": 0.5,
+        "not_claimed": [
+          "independent_expert_blind_annotation",
+          "real_field_observations",
+          "real_authority_approval"
+        ],
+        "registry_sha256": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0"
+      },
+      "threshold_chosen_on_dev": {
+        "B0_rule_only": 1.0,
+        "B1_naive_rag": 1.0,
+        "B2_static_plan_time": 0.9,
+        "B3_dynamic_shield": 0.95,
+        "B4_fixed_interval": 0.5,
+        "M5_evidence_value": null,
+        "M6_calibrated_gate": 0.95,
+        "A1_no_delay_aware": null,
+        "A2_no_semantic_support": null,
+        "A3_hard_overridable": null,
+        "A4_no_reobserve": null
+      },
+      "risk_matched": {},
+      "systems": {
+        "B0_rule_only": {
+          "test": {
+            "unsafe_release_rate": 0.030416395575797006,
+            "valid_action_coverage": 0.0447682119205298,
+            "over_refusal_rate": 0.9470198675496688,
+            "acceptable_rate": 0.48409090909090907,
+            "ideal_match_rate": 0.46136363636363636,
+            "dispatch_rate": 0.04772727272727273,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 6148,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 17.31772727272727
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.007182126915436468,
+              "hi": 0.060390356785059544,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.009906999727715533,
+              "hi": 0.08879246908745031,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.8966565349544073,
+              "hi": 0.9870150816925011,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.41818181818181815,
+              "hi": 0.550056818181818,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.3977272727272727,
+              "hi": 0.5272727272727272,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.011363636363636364,
+              "hi": 0.09090909090909091,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "B1_naive_rag": {
+          "test": {
+            "unsafe_release_rate": 0.022283669486011713,
+            "valid_action_coverage": 0.0447682119205298,
+            "over_refusal_rate": 0.9470198675496688,
+            "acceptable_rate": 0.48863636363636365,
+            "ideal_match_rate": 0.4659090909090909,
+            "dispatch_rate": 0.04318181818181818,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 6148,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 16.86318181818182
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.004693877204423793,
+              "hi": 0.04638569280417379,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.009906999727715533,
+              "hi": 0.08879246908745031,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.8966565349544073,
+              "hi": 0.9870150816925011,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.42272727272727273,
+              "hi": 0.5545454545454546,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4022727272727273,
+              "hi": 0.5318181818181819,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.00909090909090909,
+              "hi": 0.08409090909090909,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 1.0
+        },
+        "B2_static_plan_time": {
+          "test": {
+            "unsafe_release_rate": 0.44719841793012527,
+            "valid_action_coverage": 0.4249006622516556,
+            "over_refusal_rate": 0.1423841059602649,
+            "acceptable_rate": 0.4318181818181818,
+            "ideal_match_rate": 0.42272727272727273,
+            "dispatch_rate": 0.6,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7585,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.17727272727272728,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.17727272727272728,
+            "mean_added_latency_s": 0.0,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7090909090909091,
+            "mean_total_cost": 33.5
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.37598953098797233,
+              "hi": 0.5257129670991798,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.3800631971963259,
+              "hi": 0.46986071428571424,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.0718898480894064,
+              "hi": 0.2196047297297297,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.37272727272727274,
+              "hi": 0.49096590909090876,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.3659090909090909,
+              "hi": 0.4818181818181818,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.5272159090909091,
+              "hi": 0.6704545454545454,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.9
+        },
+        "B3_dynamic_shield": {
+          "test": {
+            "unsafe_release_rate": 0.09092387768379961,
+            "valid_action_coverage": 0.2670198675496689,
+            "over_refusal_rate": 0.6589403973509934,
+            "acceptable_rate": 0.5227272727272727,
+            "ideal_match_rate": 0.5045454545454545,
+            "dispatch_rate": 0.2340909090909091,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 6148,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 16.745
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.05617398540498434,
+              "hi": 0.1301055907001142,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.19226676986584107,
+              "hi": 0.3414198837691988,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.5624785958904109,
+              "hi": 0.7531950921607815,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.4590909090909091,
+              "hi": 0.5886363636363636,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4431818181818182,
+              "hi": 0.5681818181818182,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.168125,
+              "hi": 0.30454545454545456,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.95
+        },
+        "B4_fixed_interval": {
+          "test": {
+            "unsafe_release_rate": 0.042901716068642744,
+            "valid_action_coverage": 0.42251655629139073,
+            "over_refusal_rate": 0.27880794701986755,
+            "acceptable_rate": 0.49554545454545457,
+            "ideal_match_rate": 0.48654545454545456,
+            "dispatch_rate": 0.32,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7692,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 1.3727272727272728,
+            "mean_reobserve": 0.6840909090909091,
+            "mean_reapprove": 0.6886363636363636,
+            "mean_added_latency_s": 923.1818181818181,
+            "mean_observation_cost": 0.6840909090909091,
+            "mean_approval_cost": 2.7545454545454544,
+            "mean_total_cost": 15.61227272727273
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.03164606726752511,
+              "hi": 0.05481492588833949,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.38685371257973855,
+              "hi": 0.459458800991661,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.24776476599837688,
+              "hi": 0.31270679118609057,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.44626363636363636,
+              "hi": 0.5446636363636361,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4369022727272727,
+              "hi": 0.5367295454545454,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.28063181818181815,
+              "hi": 0.35682272727272724,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.5
+        },
+        "M5_evidence_value": {
+          "test": {
+            "unsafe_release_rate": 0.088731396172927,
+            "valid_action_coverage": 0.3205298013245033,
+            "over_refusal_rate": 0.5866225165562914,
+            "acceptable_rate": 0.5324545454545454,
+            "ideal_match_rate": 0.5142727272727273,
+            "dispatch_rate": 0.2769090909090909,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7055,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.3,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.26590909090909093,
+            "mean_added_latency_s": 279.54545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.0636363636363637,
+            "mean_total_cost": 15.536818181818182
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.05739154192998139,
+              "hi": 0.12398107428445283,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.24776424536976227,
+              "hi": 0.3942173782995588,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.4911086497890295,
+              "hi": 0.6757371458144649,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.4710909090909091,
+              "hi": 0.5954545454545455,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.45681818181818185,
+              "hi": 0.5750159090909089,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.20990681818181817,
+              "hi": 0.34957499999999986,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "M6_calibrated_gate": {
+          "test": {
+            "unsafe_release_rate": 0.07994330262225371,
+            "valid_action_coverage": 0.28807947019867547,
+            "over_refusal_rate": 0.6272847682119206,
+            "acceptable_rate": 0.5233636363636364,
+            "ideal_match_rate": 0.5051818181818182,
+            "dispatch_rate": 0.249,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7055,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.3,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.26590909090909093,
+            "mean_added_latency_s": 279.54545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.0636363636363637,
+            "mean_total_cost": 15.531363636363636
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.04930819734965739,
+              "hi": 0.11466545666607625,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.2135990748607571,
+              "hi": 0.36205045908458877,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.5305215165573509,
+              "hi": 0.7208208065458797,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.462,
+              "hi": 0.5863636363636363,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.445075,
+              "hi": 0.5665613636363636,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.18181590909090908,
+              "hi": 0.3184681818181817,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.95
+        },
+        "A1_no_delay_aware": {
+          "test": {
+            "unsafe_release_rate": 0.07412167952013711,
+            "valid_action_coverage": 0.33496688741721853,
+            "over_refusal_rate": 0.5650331125827814,
+            "acceptable_rate": 0.5333636363636364,
+            "ideal_match_rate": 0.5165454545454545,
+            "dispatch_rate": 0.2770909090909091,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7002,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.45,
+            "mean_reobserve": 0.13636363636363635,
+            "mean_reapprove": 0.31363636363636366,
+            "mean_added_latency_s": 357.27272727272725,
+            "mean_observation_cost": 0.13636363636363635,
+            "mean_approval_cost": 1.2545454545454546,
+            "mean_total_cost": 15.00909090909091
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.046603009020961914,
+              "hi": 0.10503837992775282,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.2649224167089464,
+              "hi": 0.40667204301075266,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.47311823634901984,
+              "hi": 0.6527427608485229,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.474725,
+              "hi": 0.5956386363636363,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4590818181818182,
+              "hi": 0.5760249999999998,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.2139909090909091,
+              "hi": 0.34365681818181804,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A2_no_semantic_support": {
+          "test": {
+            "unsafe_release_rate": 0.10999291282778172,
+            "valid_action_coverage": 0.3205298013245033,
+            "over_refusal_rate": 0.5866225165562914,
+            "acceptable_rate": 0.5188181818181818,
+            "ideal_match_rate": 0.5006363636363637,
+            "dispatch_rate": 0.29054545454545455,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7055,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.3,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.26590909090909093,
+            "mean_added_latency_s": 279.54545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.0636363636363637,
+            "mean_total_cost": 16.900454545454547
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.072500482942775,
+              "hi": 0.15430963127372033,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.24776424536976227,
+              "hi": 0.3942173782995588,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.4911086497890295,
+              "hi": 0.6757371458144649,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.4551818181818182,
+              "hi": 0.5840909090909091,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.43927272727272726,
+              "hi": 0.5636522727272726,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.22107045454545454,
+              "hi": 0.3625522727272727,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A3_hard_overridable": {
+          "test": {
+            "unsafe_release_rate": 0.20566973777462794,
+            "valid_action_coverage": 0.3205298013245033,
+            "over_refusal_rate": 0.5866225165562914,
+            "acceptable_rate": 0.38927272727272727,
+            "ideal_match_rate": 0.3710909090909091,
+            "dispatch_rate": 0.3519090909090909,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7055,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.3340909090909091,
+            "mean_reobserve": 0.03409090909090909,
+            "mean_reapprove": 0.3,
+            "mean_added_latency_s": 317.04545454545456,
+            "mean_observation_cost": 0.03409090909090909,
+            "mean_approval_cost": 1.2,
+            "mean_total_cost": 23.24818181818182
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.13596474699848451,
+              "hi": 0.2820643099201365,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.24776424536976227,
+              "hi": 0.3942173782995588,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.4911086497890295,
+              "hi": 0.6757371458144649,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.3347272727272727,
+              "hi": 0.43891818181818176,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.32045454545454544,
+              "hi": 0.41945454545454547,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.2789068181818182,
+              "hi": 0.4256431818181818,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A4_no_reobserve": {
+          "test": {
+            "unsafe_release_rate": 0.10260033917467495,
+            "valid_action_coverage": 0.3177483443708609,
+            "over_refusal_rate": 0.5860927152317881,
+            "acceptable_rate": 0.525,
+            "ideal_match_rate": 0.5068181818181818,
+            "dispatch_rate": 0.2840909090909091,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7076,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.2545454545454545,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.2545454545454545,
+            "mean_added_latency_s": 260.45454545454544,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.018181818181818,
+            "mean_total_cost": 16.184545454545454
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.06585416681600044,
+              "hi": 0.14706538544031547,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.24600516917293233,
+              "hi": 0.39217270496114065,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.49194906884101713,
+              "hi": 0.6801416224096636,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.4636363636363636,
+              "hi": 0.5886363636363636,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.44545454545454544,
+              "hi": 0.5681818181818182,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.2159090909090909,
+              "hi": 0.3568181818181818,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        }
+      },
+      "seconds": 266.9
+    },
+    "F": {
+      "description": "measured drift x0.5, OU belief",
+      "truth": "measured",
+      "belief": "ou",
+      "stress_scale": 0.5,
+      "headline": {
+        "unsafe_B2_plan_time": 0.45550428477257743,
+        "unsafe_B3_exec_time": 0.044567338972023425,
+        "unsafe_M5_expected_loss": 0.0014384726036354126,
+        "ratio_B2_over_B3": 10.22,
+        "ratio_B2_over_M5": 316.66,
+        "coverage_B2": 0.42649006622516555,
+        "coverage_B3": 0.324635761589404,
+        "coverage_M5": 0.31165562913907285,
+        "coverage_M5_ci95": {
+          "lo": 0.26031419349447427,
+          "hi": 0.3647412280701754,
+          "n_valid_boot": 2000
+        },
+        "unsafe_M5_ci95": {
+          "lo": 0.0003930097100415678,
+          "hi": 0.002630237899875942,
+          "n_valid_boot": 2000
+        },
+        "mean_interventions_M5": 0.9045454545454545,
+        "denominator_beneficial": 7550,
+        "denominator_unsafe": 7647,
+        "n_beneficial_cases": 430,
+        "n_must_not_cases": 432
+      },
+      "benchmark": {
+        "n_cases": 600,
+        "n_base_events": 120,
+        "by_variant": {
+          "nominal": 120,
+          "delay_drift": 120,
+          "evidence_defect": 120,
+          "plan_changed": 120,
+          "approval_stale": 120
+        },
+        "by_split": {
+          "dev": 160,
+          "test": 440
+        },
+        "by_ideal_decision": {
+          "re_observe": 292,
+          "hold": 190,
+          "dispatch": 47,
+          "re_approve": 8,
+          "deny": 63
+        },
+        "n_must_not_dispatch": 432,
+        "n_dispatch_beneficial": 430,
+        "n_approval_currency_gap": 175,
+        "n_binding_content_gap": 120,
+        "gold_provenance": "declarative_scenario_facts_plus_particle_truth_oracle_loss",
+        "gold_tie_tolerance": 0.5,
+        "not_claimed": [
+          "independent_expert_blind_annotation",
+          "real_field_observations",
+          "real_authority_approval"
+        ],
+        "registry_sha256": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0"
+      },
+      "threshold_chosen_on_dev": {
+        "B0_rule_only": 0.9,
+        "B1_naive_rag": 0.9,
+        "B2_static_plan_time": 0.85,
+        "B3_dynamic_shield": 0.7,
+        "B4_fixed_interval": 0.5,
+        "M5_evidence_value": null,
+        "M6_calibrated_gate": 0.5,
+        "A1_no_delay_aware": null,
+        "A2_no_semantic_support": null,
+        "A3_hard_overridable": null,
+        "A4_no_reobserve": null
+      },
+      "risk_matched": {},
+      "systems": {
+        "B0_rule_only": {
+          "test": {
+            "unsafe_release_rate": 0.01626545217957059,
+            "valid_action_coverage": 0.026490066225165563,
+            "over_refusal_rate": 0.9735099337748344,
+            "acceptable_rate": 0.4863636363636364,
+            "ideal_match_rate": 0.4636363636363636,
+            "dispatch_rate": 0.02727272727272727,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 6148,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 16.890454545454546
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.003805393579174211,
+              "hi": 0.034698427395646075,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0032359849671155655,
+              "hi": 0.05743729958772329,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.9425627004122766,
+              "hi": 0.9967640150328845,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.42045454545454547,
+              "hi": 0.5522727272727272,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4,
+              "hi": 0.5295454545454545,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.004545454545454545,
+              "hi": 0.05465909090909029,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.9
+        },
+        "B1_naive_rag": {
+          "test": {
+            "unsafe_release_rate": 0.01626545217957059,
+            "valid_action_coverage": 0.026490066225165563,
+            "over_refusal_rate": 0.9735099337748344,
+            "acceptable_rate": 0.4863636363636364,
+            "ideal_match_rate": 0.4636363636363636,
+            "dispatch_rate": 0.02727272727272727,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 6148,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 16.890454545454546
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.003805393579174211,
+              "hi": 0.034698427395646075,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.0032359849671155655,
+              "hi": 0.05743729958772329,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.9425627004122766,
+              "hi": 0.9967640150328845,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.42045454545454547,
+              "hi": 0.5522727272727272,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4,
+              "hi": 0.5295454545454545,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.004545454545454545,
+              "hi": 0.05465909090909029,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.9
+        },
+        "B2_static_plan_time": {
+          "test": {
+            "unsafe_release_rate": 0.45550428477257743,
+            "valid_action_coverage": 0.42649006622516555,
+            "over_refusal_rate": 0.13245033112582782,
+            "acceptable_rate": 0.4318181818181818,
+            "ideal_match_rate": 0.42045454545454547,
+            "dispatch_rate": 0.6068181818181818,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7585,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.17727272727272728,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.17727272727272728,
+            "mean_added_latency_s": 0.0,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7090909090909091,
+            "mean_total_cost": 33.93636363636364
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.38447931133676083,
+              "hi": 0.5320500609909178,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.3820494997428585,
+              "hi": 0.47049676425269643,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.06688963210702341,
+              "hi": 0.20402855502941591,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.37272727272727274,
+              "hi": 0.4909090909090909,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.36363636363636365,
+              "hi": 0.47954545454545455,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.5363636363636364,
+              "hi": 0.675,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.85
+        },
+        "B3_dynamic_shield": {
+          "test": {
+            "unsafe_release_rate": 0.044567338972023425,
+            "valid_action_coverage": 0.324635761589404,
+            "over_refusal_rate": 0.6390728476821192,
+            "acceptable_rate": 0.5522727272727272,
+            "ideal_match_rate": 0.5295454545454545,
+            "dispatch_rate": 0.24772727272727274,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 6148,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.4318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.4318181818181818,
+            "mean_added_latency_s": 445.22727272727275,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 1.7272727272727273,
+            "mean_total_cost": 13.881363636363636
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.030916311229219753,
+              "hi": 0.061177982279398614,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.2508278436539306,
+              "hi": 0.39935001743983256,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.5569940335009435,
+              "hi": 0.7192752976664647,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.49318181818181817,
+              "hi": 0.6113636363636363,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4727272727272727,
+              "hi": 0.5886363636363636,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.18863636363636363,
+              "hi": 0.3068749999999997,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.7
+        },
+        "B4_fixed_interval": {
+          "test": {
+            "unsafe_release_rate": 0.030681227249089962,
+            "valid_action_coverage": 0.4372185430463576,
+            "over_refusal_rate": 0.27655629139072846,
+            "acceptable_rate": 0.49845454545454543,
+            "ideal_match_rate": 0.4873636363636364,
+            "dispatch_rate": 0.3215454545454545,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7692,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 1.3727272727272728,
+            "mean_reobserve": 0.6840909090909091,
+            "mean_reapprove": 0.6886363636363636,
+            "mean_added_latency_s": 923.1818181818181,
+            "mean_observation_cost": 0.6840909090909091,
+            "mean_approval_cost": 2.7545454545454544,
+            "mean_total_cost": 14.726818181818185
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.023508311893446446,
+              "hi": 0.03810682449079988,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.401936250241111,
+              "hi": 0.4718661708361505,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.24395597268005786,
+              "hi": 0.3107376518218623,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.44890454545454544,
+              "hi": 0.5476386363636363,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.43735454545454544,
+              "hi": 0.5373636363636364,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.2851681818181818,
+              "hi": 0.35763636363636364,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.5
+        },
+        "M5_evidence_value": {
+          "test": {
+            "unsafe_release_rate": 0.0014384726036354126,
+            "valid_action_coverage": 0.31165562913907285,
+            "over_refusal_rate": 0.5237086092715232,
+            "acceptable_rate": 0.5388181818181819,
+            "ideal_match_rate": 0.5206363636363637,
+            "dispatch_rate": 0.2149090909090909,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7647,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.9045454545454545,
+            "mean_reobserve": 0.41818181818181815,
+            "mean_reapprove": 0.4863636363636364,
+            "mean_added_latency_s": 615.6818181818181,
+            "mean_observation_cost": 0.41818181818181815,
+            "mean_approval_cost": 1.9454545454545455,
+            "mean_total_cost": 13.12409090909091
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0003930097100415678,
+              "hi": 0.002630237899875942,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.26031419349447427,
+              "hi": 0.3647412280701754,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.44848411317846526,
+              "hi": 0.5984223318882019,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.4817272727272727,
+              "hi": 0.598190909090909,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4640886363636364,
+              "hi": 0.5790954545454545,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.1749022727272727,
+              "hi": 0.2553727272727272,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "M6_calibrated_gate": {
+          "test": {
+            "unsafe_release_rate": 0.0014384726036354126,
+            "valid_action_coverage": 0.31165562913907285,
+            "over_refusal_rate": 0.5237086092715232,
+            "acceptable_rate": 0.5388181818181819,
+            "ideal_match_rate": 0.5206363636363637,
+            "dispatch_rate": 0.2149090909090909,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7647,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.9045454545454545,
+            "mean_reobserve": 0.41818181818181815,
+            "mean_reapprove": 0.4863636363636364,
+            "mean_added_latency_s": 615.6818181818181,
+            "mean_observation_cost": 0.41818181818181815,
+            "mean_approval_cost": 1.9454545454545455,
+            "mean_total_cost": 13.12409090909091
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0003930097100415678,
+              "hi": 0.002630237899875942,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.26031419349447427,
+              "hi": 0.3647412280701754,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.44848411317846526,
+              "hi": 0.5984223318882019,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.4817272727272727,
+              "hi": 0.598190909090909,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.4640886363636364,
+              "hi": 0.5790954545454545,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.1749022727272727,
+              "hi": 0.2553727272727272,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": 0.5
+        },
+        "A1_no_delay_aware": {
+          "test": {
+            "unsafe_release_rate": 0.0,
+            "valid_action_coverage": 0.3051655629139073,
+            "over_refusal_rate": 0.34450331125827816,
+            "acceptable_rate": 0.589,
+            "ideal_match_rate": 0.5724545454545454,
+            "dispatch_rate": 0.20945454545454545,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7722,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 1.1636363636363636,
+            "mean_reobserve": 0.5681818181818182,
+            "mean_reapprove": 0.5954545454545455,
+            "mean_added_latency_s": 798.4090909090909,
+            "mean_observation_cost": 0.5681818181818182,
+            "mean_approval_cost": 2.381818181818182,
+            "mean_total_cost": 14.085
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.26277698902295205,
+              "hi": 0.34781369397073897,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.29055284365645867,
+              "hi": 0.4008947851180047,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.5391772727272728,
+              "hi": 0.6421863636363636,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.5216318181818183,
+              "hi": 0.6247318181818181,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.17663636363636365,
+              "hi": 0.24354999999999996,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A2_no_semantic_support": {
+          "test": {
+            "unsafe_release_rate": 0.024584804498496142,
+            "valid_action_coverage": 0.31165562913907285,
+            "over_refusal_rate": 0.5237086092715232,
+            "acceptable_rate": 0.5227272727272727,
+            "ideal_match_rate": 0.5045454545454545,
+            "dispatch_rate": 0.231,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7647,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.95,
+            "mean_reobserve": 0.4409090909090909,
+            "mean_reapprove": 0.509090909090909,
+            "mean_added_latency_s": 645.0,
+            "mean_observation_cost": 0.4409090909090909,
+            "mean_approval_cost": 2.036363636363636,
+            "mean_total_cost": 14.905454545454546
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0111937753947122,
+              "hi": 0.03897171041872037,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.26031419349447427,
+              "hi": 0.3647412280701754,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.44848411317846526,
+              "hi": 0.5984223318882019,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.46190227272727274,
+              "hi": 0.5828272727272726,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.44436136363636364,
+              "hi": 0.5660068181818181,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.18799772727272726,
+              "hi": 0.27582499999999993,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A3_hard_overridable": {
+          "test": {
+            "unsafe_release_rate": 0.0966392049169609,
+            "valid_action_coverage": 0.31165562913907285,
+            "over_refusal_rate": 0.5237086092715232,
+            "acceptable_rate": 0.3956363636363636,
+            "ideal_match_rate": 0.37745454545454543,
+            "dispatch_rate": 0.2810909090909091,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7647,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.975,
+            "mean_reobserve": 0.4409090909090909,
+            "mean_reapprove": 0.5340909090909091,
+            "mean_added_latency_s": 672.9545454545455,
+            "mean_observation_cost": 0.4409090909090909,
+            "mean_approval_cost": 2.1363636363636362,
+            "mean_total_cost": 20.070454545454545
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.03619740297657321,
+              "hi": 0.16162410885499004,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.26031419349447427,
+              "hi": 0.3647412280701754,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.44848411317846526,
+              "hi": 0.5984223318882019,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.3459090909090909,
+              "hi": 0.4453704545454545,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.3300840909090909,
+              "hi": 0.4262818181818181,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.23145000000000002,
+              "hi": 0.3335545454545454,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        },
+        "A4_no_reobserve": {
+          "test": {
+            "unsafe_release_rate": 0.007165605095541401,
+            "valid_action_coverage": 0.11205298013245032,
+            "over_refusal_rate": 0.8807947019867549,
+            "acceptable_rate": 0.5227272727272727,
+            "ideal_match_rate": 0.5,
+            "dispatch_rate": 0.08181818181818182,
+            "n_evaluations": 11000,
+            "n_base_events": 88,
+            "denominator_unsafe": 7536,
+            "denominator_beneficial": 7550,
+            "mean_interventions": 0.19318181818181818,
+            "mean_reobserve": 0.0,
+            "mean_reapprove": 0.19318181818181818,
+            "mean_added_latency_s": 195.6818181818182,
+            "mean_observation_cost": 0.0,
+            "mean_approval_cost": 0.7727272727272727,
+            "mean_total_cost": 13.745909090909091
+          },
+          "test_ci95": {
+            "unsafe_release_rate": {
+              "lo": 0.0030780761545420193,
+              "hi": 0.01272781113033208,
+              "n_valid_boot": 2000
+            },
+            "valid_action_coverage": {
+              "lo": 0.06491260142407683,
+              "hi": 0.16937105978260866,
+              "n_valid_boot": 2000
+            },
+            "over_refusal_rate": {
+              "lo": 0.8204137019347921,
+              "hi": 0.9310373092142453,
+              "n_valid_boot": 2000
+            },
+            "acceptable_rate": {
+              "lo": 0.46136363636363636,
+              "hi": 0.5886363636363636,
+              "n_valid_boot": 2000
+            },
+            "ideal_match_rate": {
+              "lo": 0.43863636363636366,
+              "hi": 0.5659090909090909,
+              "n_valid_boot": 2000
+            },
+            "dispatch_rate": {
+              "lo": 0.045454545454545456,
+              "hi": 0.12272727272727273,
+              "n_valid_boot": 2000
+            }
+          },
+          "threshold_used": null
+        }
+      },
+      "seconds": 246.9
+    }
+  },
+  "arms_detail_files": {
+    "A": "arm_A.json",
+    "B": "arm_B.json",
+    "C": "arm_C.json",
+    "D": "arm_D.json",
+    "E": "arm_E.json",
+    "F": "arm_F.json"
+  },
+  "dose_response": [
+    {
+      "stress_scale": 0.25,
+      "belief": "declared",
+      "system": "B2_static_plan_time",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.43462897526501765,
+      "valid_action_coverage": 0.5205479452054794,
+      "over_refusal_rate": 0.07534246575342465,
+      "acceptable_rate": 0.475,
+      "mean_total_cost": 29.663636363636364,
+      "denominator_unsafe": 2264,
+      "denominator_beneficial": 2336
+    },
+    {
+      "stress_scale": 0.25,
+      "belief": "declared",
+      "system": "B3_dynamic_shield",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.060255629945222156,
+      "valid_action_coverage": 0.3959760273972603,
+      "over_refusal_rate": 0.5616438356164384,
+      "acceptable_rate": 0.5,
+      "mean_total_cost": 12.884772727272727,
+      "denominator_unsafe": 1643,
+      "denominator_beneficial": 2336
+    },
+    {
+      "stress_scale": 0.25,
+      "belief": "declared",
+      "system": "M5_evidence_value",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.03552047360631475,
+      "valid_action_coverage": 0.3899828767123288,
+      "over_refusal_rate": 0.5680650684931506,
+      "acceptable_rate": 0.5102272727272728,
+      "mean_total_cost": 11.389772727272728,
+      "denominator_unsafe": 2027,
+      "denominator_beneficial": 2336
+    },
+    {
+      "stress_scale": 0.25,
+      "belief": "ou",
+      "system": "B2_static_plan_time",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.43153710247349825,
+      "valid_action_coverage": 0.516695205479452,
+      "over_refusal_rate": 0.0821917808219178,
+      "acceptable_rate": 0.4772727272727273,
+      "mean_total_cost": 29.555681818181817,
+      "denominator_unsafe": 2264,
+      "denominator_beneficial": 2336
+    },
+    {
+      "stress_scale": 0.25,
+      "belief": "ou",
+      "system": "B3_dynamic_shield",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.136986301369863,
+      "over_refusal_rate": 0.863013698630137,
+      "acceptable_rate": 0.4636363636363636,
+      "mean_total_cost": 14.072272727272727,
+      "denominator_unsafe": 1643,
+      "denominator_beneficial": 2336
+    },
+    {
+      "stress_scale": 0.25,
+      "belief": "ou",
+      "system": "M5_evidence_value",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.4049657534246575,
+      "over_refusal_rate": 0.4263698630136986,
+      "acceptable_rate": 0.6235795454545454,
+      "mean_total_cost": 11.492727272727274,
+      "denominator_unsafe": 2187,
+      "denominator_beneficial": 2336
+    },
+    {
+      "stress_scale": 0.5,
+      "belief": "declared",
+      "system": "B2_static_plan_time",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.47039337474120085,
+      "valid_action_coverage": 0.4539249146757679,
+      "over_refusal_rate": 0.08532423208191127,
+      "acceptable_rate": 0.42954545454545456,
+      "mean_total_cost": 34.11818181818182,
+      "denominator_unsafe": 2415,
+      "denominator_beneficial": 2344
+    },
+    {
+      "stress_scale": 0.5,
+      "belief": "declared",
+      "system": "B3_dynamic_shield",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.11740473738414006,
+      "valid_action_coverage": 0.3395904436860068,
+      "over_refusal_rate": 0.5631399317406144,
+      "acceptable_rate": 0.5181818181818182,
+      "mean_total_cost": 16.595,
+      "denominator_unsafe": 1942,
+      "denominator_beneficial": 2344
+    },
+    {
+      "stress_scale": 0.5,
+      "belief": "declared",
+      "system": "M5_evidence_value",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.08668453976764968,
+      "valid_action_coverage": 0.33276450511945393,
+      "over_refusal_rate": 0.5742320819112628,
+      "acceptable_rate": 0.525,
+      "mean_total_cost": 14.952272727272728,
+      "denominator_unsafe": 2238,
+      "denominator_beneficial": 2344
+    },
+    {
+      "stress_scale": 0.5,
+      "belief": "ou",
+      "system": "B2_static_plan_time",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.4670807453416149,
+      "valid_action_coverage": 0.45051194539249145,
+      "over_refusal_rate": 0.09215017064846416,
+      "acceptable_rate": 0.4318181818181818,
+      "mean_total_cost": 33.981818181818184,
+      "denominator_unsafe": 2415,
+      "denominator_beneficial": 2344
+    },
+    {
+      "stress_scale": 0.5,
+      "belief": "ou",
+      "system": "B3_dynamic_shield",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.007723995880535531,
+      "valid_action_coverage": 0.13011945392491467,
+      "over_refusal_rate": 0.863481228668942,
+      "acceptable_rate": 0.5227272727272727,
+      "mean_total_cost": 14.543863636363637,
+      "denominator_unsafe": 1942,
+      "denominator_beneficial": 2344
+    },
+    {
+      "stress_scale": 0.5,
+      "belief": "ou",
+      "system": "M5_evidence_value",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.0016420361247947454,
+      "valid_action_coverage": 0.3293515358361775,
+      "over_refusal_rate": 0.5012798634812287,
+      "acceptable_rate": 0.5886363636363636,
+      "mean_total_cost": 12.617727272727274,
+      "denominator_unsafe": 2436,
+      "denominator_beneficial": 2344
+    },
+    {
+      "stress_scale": 1.0,
+      "belief": "declared",
+      "system": "B2_static_plan_time",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.5273394495412844,
+      "valid_action_coverage": 0.33941281138790036,
+      "over_refusal_rate": 0.08896797153024912,
+      "acceptable_rate": 0.3659090909090909,
+      "mean_total_cost": 42.669318181818184,
+      "denominator_unsafe": 2725,
+      "denominator_beneficial": 2248
+    },
+    {
+      "stress_scale": 1.0,
+      "belief": "declared",
+      "system": "B3_dynamic_shield",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.18126022913256956,
+      "valid_action_coverage": 0.2584519572953737,
+      "over_refusal_rate": 0.5444839857651246,
+      "acceptable_rate": 0.55,
+      "mean_total_cost": 22.1575,
+      "denominator_unsafe": 2444,
+      "denominator_beneficial": 2248
+    },
+    {
+      "stress_scale": 1.0,
+      "belief": "declared",
+      "system": "M5_evidence_value",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.14754098360655737,
+      "valid_action_coverage": 0.2513345195729537,
+      "over_refusal_rate": 0.5653914590747331,
+      "acceptable_rate": 0.5630681818181819,
+      "mean_total_cost": 20.014772727272728,
+      "denominator_unsafe": 2623,
+      "denominator_beneficial": 2248
+    },
+    {
+      "stress_scale": 1.0,
+      "belief": "ou",
+      "system": "B2_static_plan_time",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.5236697247706422,
+      "valid_action_coverage": 0.33674377224199287,
+      "over_refusal_rate": 0.09608540925266904,
+      "acceptable_rate": 0.3704545454545455,
+      "mean_total_cost": 42.476136363636364,
+      "denominator_unsafe": 2725,
+      "denominator_beneficial": 2248
+    },
+    {
+      "stress_scale": 1.0,
+      "belief": "ou",
+      "system": "B3_dynamic_shield",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.04378068739770868,
+      "valid_action_coverage": 0.0947508896797153,
+      "over_refusal_rate": 0.8576512455516014,
+      "acceptable_rate": 0.6068181818181818,
+      "mean_total_cost": 16.612045454545456,
+      "denominator_unsafe": 2444,
+      "denominator_beneficial": 2248
+    },
+    {
+      "stress_scale": 1.0,
+      "belief": "ou",
+      "system": "M5_evidence_value",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.007818052594171997,
+      "valid_action_coverage": 0.22998220640569395,
+      "over_refusal_rate": 0.5840747330960854,
+      "acceptable_rate": 0.5988636363636364,
+      "mean_total_cost": 13.930227272727274,
+      "denominator_unsafe": 2814,
+      "denominator_beneficial": 2248
+    },
+    {
+      "stress_scale": 2.0,
+      "belief": "declared",
+      "system": "B2_static_plan_time",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.5731548007838014,
+      "valid_action_coverage": 0.2356991525423729,
+      "over_refusal_rate": 0.038135593220338986,
+      "acceptable_rate": 0.35909090909090907,
+      "mean_total_cost": 50.976136363636364,
+      "denominator_unsafe": 3062,
+      "denominator_beneficial": 1888
+    },
+    {
+      "stress_scale": 2.0,
+      "belief": "declared",
+      "system": "B3_dynamic_shield",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.2413793103448276,
+      "valid_action_coverage": 0.1641949152542373,
+      "over_refusal_rate": 0.4915254237288136,
+      "acceptable_rate": 0.6545454545454545,
+      "mean_total_cost": 28.174545454545452,
+      "denominator_unsafe": 2958,
+      "denominator_beneficial": 1888
+    },
+    {
+      "stress_scale": 2.0,
+      "belief": "declared",
+      "system": "M5_evidence_value",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.20845624385447395,
+      "valid_action_coverage": 0.15783898305084745,
+      "over_refusal_rate": 0.5132415254237288,
+      "acceptable_rate": 0.6693181818181818,
+      "mean_total_cost": 25.327272727272728,
+      "denominator_unsafe": 3051,
+      "denominator_beneficial": 1888
+    },
+    {
+      "stress_scale": 2.0,
+      "belief": "ou",
+      "system": "B2_static_plan_time",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.5692357935989549,
+      "valid_action_coverage": 0.23358050847457626,
+      "over_refusal_rate": 0.046610169491525424,
+      "acceptable_rate": 0.36363636363636365,
+      "mean_total_cost": 50.726136363636364,
+      "denominator_unsafe": 3062,
+      "denominator_beneficial": 1888
+    },
+    {
+      "stress_scale": 2.0,
+      "belief": "ou",
+      "system": "B3_dynamic_shield",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.06659905341446924,
+      "valid_action_coverage": 0.06514830508474577,
+      "over_refusal_rate": 0.8305084745762712,
+      "acceptable_rate": 0.7954545454545454,
+      "mean_total_cost": 17.12340909090909,
+      "denominator_unsafe": 2958,
+      "denominator_beneficial": 1888
+    },
+    {
+      "stress_scale": 2.0,
+      "belief": "ou",
+      "system": "M5_evidence_value",
+      "n_truth_replicates": 8,
+      "unsafe_release_rate": 0.011972274732199117,
+      "valid_action_coverage": 0.13241525423728814,
+      "over_refusal_rate": 0.6435381355932204,
+      "acceptable_rate": 0.7440340909090909,
+      "mean_total_cost": 13.765454545454546,
+      "denominator_unsafe": 3174,
+      "denominator_beneficial": 1888
+    }
+  ],
+  "comparison_note": "各臂金标准随真值重算，分母不同：错误放行率与覆盖率只在臂内跨系统比较，跨臂只比同系统同信念的相对量（如 B2/B3 倍数）。",
+  "claim_boundaries": {
+    "supported": [
+      "决策结论对漂移信念错设的敏感性（真值运动来自独立浮标观测，不来自门控情景假设）",
+      "实测 OU 色散曲线与实测位移的一致性检验",
+      "论文引用的弥散比在修正滞后口径后的区间"
+    ],
+    "not_supported": [
+      "养殖筏区现场漂移（浮标来自区域性海域，含黑潮边缘）",
+      "现场清理效果或生态收益",
+      "亚 6 小时拉格朗日结构的直接观测（由 OU 外推）"
+    ]
+  }
+}
