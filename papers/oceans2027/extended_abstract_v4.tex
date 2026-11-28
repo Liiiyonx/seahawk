@@ -39,12 +39,12 @@ we address a failure downstream of it. An action approved on valid evidence can
 be invalid when it executes: debris drifts, plans are edited, authorizations
 lapse. Oceanus re-verifies evidence at the execution instant, separates four
 checks that one confidence score conflates, and names the failed item in every
-refusal. On the independent 600-case declared-drift benchmark with particle-cloud
-ground truth,
-execution-time re-checking cuts unsafe releases $25\times$ relative to a
-plan-time check; rule-only and retrieval-score gating never reach zero unsafe
-release; the best zero-risk coverage comes from a calibrated dispatch threshold,
-but only under a calibrated drift belief.
+refusal. On a gate-independent 600-case declared-drift benchmark with particle-cloud
+ground truth, comparing development-tuned systems, execution-time re-checking cuts
+the unsafe-opportunity release rate from 0.323 to 0.013 ($25\times$); rule-only and
+citation-only guards do not reach zero over tested nontrivial thresholds; the best
+test-envelope coverage with no observed unsafe releases comes from a calibrated
+dispatch threshold, conditional on drift calibration.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -54,18 +54,17 @@ human-in-the-loop, marine debris, risk--coverage evaluation
 
 \section{Problem and Contribution}
 Raft farms along the Chinese coast shed EPS buoy fragments, derelict gear and
-feed bags faster than patrols can clear. Detection~\cite{maharjan2022} and
-robotic collection are individually solved; the missing layer is the decision
-that turns a detection into a dispatched, legally grounded, humanly approved
-action.
+feed bags. Detection~\cite{maharjan2022} and robotic collection are demonstrated
+individually; a remaining layer is the decision that turns a detection into a
+dispatched, legally grounded, humanly approved action.
 
 Our claim is narrow: \emph{once debris is detected, the residual failure we can
 quantify is decision-time validity, not detection accuracy.} Approval binds an
 evidence bundle at $t_a$, the action runs at $t_e > t_a$, and in between debris
 drifts, an operator edits the plan, or a permit lapses. The failure is
 categorical too: of six clause-to-rule mappings registered from China's
-Ecological Environment Code~\cite{code2026}, none authorizes collecting
-floating debris, so a verbatim citation can still be the wrong authority.
+Ecological Environment Code~\cite{code2026}, none establishes authority for
+collecting floating debris; legal interpretation remains pending expert review.
 
 \section{The Execution-Time Evidence Gate}
 At $t_e$ the gate re-checks four layers in order (Fig.~\ref{fig:gate}):
@@ -99,16 +98,19 @@ The benchmark is independent of the gate: 120 base events in five variants
 \emph{particle cloud} truth, not the gate's analytic approximation. 25 truth
 replicates give 11{,}000 test decisions; 95\% CIs come from 2{,}000 bootstrap
 resamples~\cite{efron1979} clustered on the base event~\cite{cameron2015}.
-\emph{Unsafe-release rate}: released actions whose truth or legality fails at
-settlement. \emph{Valid-action coverage}: beneficial actions released. Since a
-guard can look safe by refusing everything, we also compare systems
-\emph{at matched risk}~\cite{geifman2017}: coverage under a common unsafe-rate
-ceiling. Baselines: \textbf{B0} rules only; \textbf{B1} retrieval-score threshold;
-\textbf{B2} all layers at plan time; \textbf{B3} the same at $t_e$; \textbf{B4}
-B3 with fixed-interval re-observation; proposed \textbf{M5} (untuned) and
-\textbf{M6} (M5 with a dev-calibrated dispatch threshold). M5 ablations:
-\textbf{A1} no delay-awareness, \textbf{A2} no semantic support, \textbf{A3}
-overridable hard constraints, \textbf{A4} no re-observation.
+\emph{Unsafe-release rate}: unsafe releases divided by opportunities invalid at
+settlement, not $P(\text{invalid}\mid\text{dispatch})$. \emph{Valid-action coverage}:
+beneficial actions released. On the common $N=11{,}000$ denominator, B2/B3 yield
+0.237/0.0085 unsafe releases per decision; conditional on dispatch, 0.549/0.028.
+Since a guard can look safe by refusing everything,
+we also compare systems \emph{at matched risk}~\cite{geifman2017}: coverage under a
+common unsafe-rate ceiling. Baselines: \textbf{B0} rules only; \textbf{B1}
+citation-hash check with a geometric-probability threshold; \textbf{B2} all layers
+at plan time; \textbf{B3} the same at $t_e$; \textbf{B4} B3 with fixed-interval
+re-observation; proposed \textbf{M5} (untuned) and \textbf{M6} (M5 with a
+dev-calibrated dispatch threshold). M5 ablations: \textbf{A1} no delay-awareness,
+\textbf{A2} no semantic support, \textbf{A3} overridable hard constraints,
+\textbf{A4} no re-observation.
 
 \begin{table}[t]
 \caption{Test-split results (11{,}000 decisions; 95\% event-clustered
@@ -126,27 +128,22 @@ Interv.: interventions per decision; Re-obs.: fraction re-observed.\par}
 \end{table}
 
 \section{Results}
-\textbf{Execution-time re-checking is the dominant effect.} B2 releases
-unsafe actions at 0.323; B3, identical except for re-checking at $t_e$, at
-0.013 ($25\times$ lower), with higher coverage (0.386 $\to$ 0.573) and a quarter
-of the cost. The gain sits where defects evolve after approval: unsafe falls
-$0.498\to0.003$ on drift, $0.136\to0.020$ on plan change, $0.568\to0.020$ on
-approval staleness, and stays zero on static evidence defects.
+\textbf{Execution-time re-checking is the dominant effect.} Development-tuned
+B2/B3 give unsafe rates 0.323/0.013 ($25\times$), coverage 0.386/0.573 and cost
+27.65/7.60. At B3's dev-selected $\tau=0.7$, paired B2/B3 give 0.510/0.013,
+separating timing from independent threshold tuning. Gains concentrate on drift,
+plan change and approval staleness.
 
-\textbf{Rules and retrieval confidence are not evidence.} On the main benchmark,
-B0 and B1 fail on
-evidence defects alone (unsafe 0.341 and 0.282) and reach zero unsafe release
-at no threshold: their strictest setting gives 0.017 and 0.010 at coverage
-0.072. Dropping semantic support (A2) raises unsafe from 0.005 to 0.025; letting
-approval override hard constraints (A3), to 0.115.
+\textbf{Rules and citation truth are not evidence.} B0/B1 fail on evidence defects
+(unsafe 0.341/0.282); over tested nontrivial thresholds their minima are
+0.017/0.010 at coverage 0.072. Dropping semantic support (A2) raises unsafe from
+0.005 to 0.025; letting approval override hard constraints (A3), to 0.115.
 
-\textbf{At matched risk the closed-form rule does not dominate.} Under an
-unsafe ceiling of 0.02 the development-tuned guard B3 attains the highest
-coverage (0.573); M5 and M6 follow at 0.563 and 0.550, within the interval. The
-gate's \emph{untuned} default is safer and cheaper than that tuned guard (0.005
-vs 0.013 unsafe, 6.46 vs 7.60 cost) and reaches a zero-risk point no B0--B2
-threshold has, where one calibrated threshold pays: M6 covers 0.461 against
-0.423 for B3. We report this against our own design.
+\textbf{At matched risk the closed-form rule does not dominate.} Under a 0.02
+ceiling, B3 attains coverage 0.573; M5/M6 follow at 0.563/0.550. M5's untuned
+default is safer and cheaper than B3 (0.005 vs.\ 0.013, 6.46 vs.\ 7.60). In
+test-envelope sweeps, M6's best coverage with no observed unsafe releases is 0.461
+vs.\ 0.423 for B3; this is not a dev-validated zero-risk setting.
 
 \textbf{Delay-awareness lowers burden, not risk:} A1, which ignores the approval
 wait, is safer than M5 (0.0009 vs 0.0048) but re-observes 13.6\% of decisions
@@ -154,18 +151,20 @@ against 3.4\%, at higher cost. Coverage falls 0.586 $\to$ 0.372 as expected
 approval delay grows 300\,s $\to$ 7{,}200\,s, so tuning does not transfer between
 regimes.
 
-\textbf{Drift calibration is a safety condition.} With buoy-derived drift, the
-untuned gate's unsafe release rises 0.0048 $\to$ 0.151 if its declared belief is
-retained; fitting an OU belief to the same buoys restores 0.006 but cuts coverage
-to 0.204. Safety is conditional on drift calibration.
+\textbf{Drift calibration is a safety condition.} With buoy-derived truth, M5's
+unsafe release rises $0.0048\to0.151$ under the declared belief. $K_h$-only
+calibration rejects all; OU fitting on those same buoys lowers unsafe to 0.006 at
+0.204 coverage. This is in-sample sensitivity, not independent drift validation.
 
 \section{Status and Limits}
-A three-tier deployment (edge perception, governance agent, MQTT robot) passes a
-32-assertion software-in-the-loop run against live services; this is not a sea
-trial. Main-benchmark gold uses declarative scenarios, not expert annotation;
+A three-tier deployment (edge perception, governance agent, MQTT robot) records
+31 passes and one advisory in a 32-assertion software-in-the-loop run against live
+services; this is not a sea trial. Main-benchmark gold uses declarative scenarios, not expert annotation;
 the stress split uses buoy-derived clouds. Against 17 NOAA GDP drifter
 trajectories (3{,}927 of 4{,}070 fixes), observed dispersion at 24--192\,h
-exceeds the declared model by 9.6--13.8$\times$. The six clauses have had no legal review, and a
+exceeds the declared model by 9.6--13.8$\times$. Clustered CIs cover scenario
+resampling, not model-form uncertainty; tides, weather, traffic and capture
+hazards remain untested. The six clauses have had no legal review, and a
 human audit study and two-site field pilot are pre-registered but
 \emph{unrun}: the auditability claim is architectural, not behavioral.
 

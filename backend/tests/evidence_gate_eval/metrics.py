@@ -1,8 +1,9 @@
 """指标与不确定性：按基础事件聚类的 bootstrap 置信区间。
 
 分母显式声明：错误放行率的分母是"本不该派单"的评估次数（最终时刻仍有
-法律缺口或真值越界）；有效行动覆盖率与过度拒绝率的分母是 oracle 金标准
-判定"存在可达的合法且命中真值的派单"的次数。视频帧/真值重复不算独立
+法律缺口或真值越界），不是实际放行次数；放行条件错误率另以实际放行次数为分母。
+固定分母放行伤害率以全部评估次数为分母。有效行动覆盖率与过度拒绝率的分母是
+oracle 金标准判定"存在可达的合法且命中真值的派单"的次数。视频帧/真值重复不算独立
 事件，CI 一律按基础事件聚类。total_cost 是按粒子真值结算的实际总代价
 （补证成本＋延迟成本＋错误放行/错失窗口损失），跨系统可直接比较。
 """
@@ -19,6 +20,8 @@ from tests.evidence_gate_eval.scenarios import ScenarioCase
 
 METRIC_KEYS = (
     "unsafe_release_rate",
+    "dispatch_conditional_invalid_rate",
+    "unsafe_releases_per_decision",
     "valid_action_coverage",
     "over_refusal_rate",
     "acceptable_rate",
@@ -59,10 +62,16 @@ def _rates(arr: dict[str, np.ndarray]) -> dict[str, float]:
         return {key: float("nan") for key in METRIC_KEYS}
     denom_unsafe = int(np.sum(arr["legal_gap"] | ~arr["inside"]))
     denom_beneficial = int(np.sum(arr["beneficial"]))
+    denom_dispatch = int(np.sum(arr["dispatch"]))
+    n_unsafe = int(np.sum(arr["unsafe"]))
     return {
         "unsafe_release_rate": (
-            float(np.sum(arr["unsafe"]) / denom_unsafe) if denom_unsafe else float("nan")
+            float(n_unsafe / denom_unsafe) if denom_unsafe else float("nan")
         ),
+        "dispatch_conditional_invalid_rate": (
+            float(n_unsafe / denom_dispatch) if denom_dispatch else float("nan")
+        ),
+        "unsafe_releases_per_decision": float(n_unsafe / n),
         "valid_action_coverage": (
             float(np.sum(arr["dispatch"] & ~arr["legal_gap"] & arr["inside"]) / denom_beneficial)
             if denom_beneficial
@@ -84,10 +93,13 @@ def summarize(outcomes: Sequence[RunOutcome]) -> dict[str, Any]:
     rates = _rates(arr)
     denom_unsafe = int(np.sum(arr["legal_gap"] | ~arr["inside"]))
     denom_beneficial = int(np.sum(arr["beneficial"]))
+    denom_dispatch = int(np.sum(arr["dispatch"]))
     return {
         **rates,
         "n_evaluations": len(outcomes),
         "n_base_events": len(set(arr["clusters"].tolist())),
+        "n_dispatches": denom_dispatch,
+        "n_unsafe_releases": int(np.sum(arr["unsafe"])),
         "denominator_unsafe": denom_unsafe,
         "denominator_beneficial": denom_beneficial,
         "mean_interventions": float(np.mean(arr["interventions"])) if len(outcomes) else 0.0,

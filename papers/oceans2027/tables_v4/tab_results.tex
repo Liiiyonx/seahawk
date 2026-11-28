@@ -4,7 +4,7 @@ System & $\tau$ & Unsafe & Coverage & Cost & Interv. & Re-obs. \\
 \midrule
 \multicolumn{7}{@{}l}{\textit{Baselines (dev-tuned)}}\\[1pt]
 B0 rule-only & 0.99 & \shortstack[r]{0.100\\{\tiny [.066, .145]}} & \shortstack[r]{0.423\\{\tiny [.315, .525]}} & 15.03 & 0.432 & 0.000\\
-B1 naive RAG & 0.99 & \shortstack[r]{0.083\\{\tiny [.052, .123]}} & \shortstack[r]{0.423\\{\tiny [.315, .525]}} & 13.89 & 0.432 & 0.000\\
+B1 citation-hash guard & 0.99 & \shortstack[r]{0.083\\{\tiny [.052, .123]}} & \shortstack[r]{0.423\\{\tiny [.315, .525]}} & 13.89 & 0.432 & 0.000\\
 B2 plan-time check & 1.0 & \shortstack[r]{0.323\\{\tiny [.250, .399]}} & \shortstack[r]{0.386\\{\tiny [.310, .456]}} & 27.65 & 0.177 & 0.000\\
 B3 execution re-check & 0.70 & \shortstack[r]{0.013\\{\tiny [.007, .021]}} & \shortstack[r]{0.573\\{\tiny [.469, .668]}} & 7.60 & 0.432 & 0.000\\
 B4 fixed-interval & 0.60 & \shortstack[r]{0.003\\{\tiny [.001, .006]}} & \shortstack[r]{0.419\\{\tiny [.343, .487]}} & 11.35 & 1.373 & 0.684\\

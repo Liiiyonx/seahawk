@@ -69,16 +69,18 @@ evidence supports the action, whether hard constraints hold, and whether the
 evidence is still current. Every refusal names the failed item. The gate is
 evaluated on an independent benchmark of 600 declarative cases with
 particle-cloud ground truth (120 base events, 25 truth replicates, 11{,}000
-test decisions). Checking every layer once at plan time releases unsafe
-actions at rate 0.323; re-checking at execution time lowers this to 0.013
-($25\times$), concentrated where defects evolve between approval and
-execution. Rule-only and retrieval-score gating reach zero unsafe release at
-no threshold. The delay-aware expected-loss gate, untuned, is safer and
-cheaper than the development-tuned guard, but does \emph{not} maximize
-coverage at matched risk: a calibrated dispatch threshold does, and it
-reaches zero unsafe release at coverage 0.46. Delay-awareness cuts re-observation four-fold, not risk; measured-drift safety
-requires a calibrated belief. A human audit and a field pilot are pre-registered,
-not yet conducted.
+test decisions). Comparing development-tuned systems, plan-time checking gives an
+unsafe-opportunity release rate of 0.323 and execution-time re-checking 0.013
+($25\times$ lower); at B3's development-selected $\tau=0.7$, the paired rates are
+0.510 and 0.013. Rule-only and citation-hash guards do not reach zero over tested
+nontrivial thresholds. The delay-aware expected-loss gate, untuned, is safer and
+cheaper than the development-tuned guard, but does \emph{not} maximize coverage at
+matched risk: a calibrated dispatch threshold does. Its best point with no
+observed unsafe releases is a test-envelope optimum (coverage 0.46), not a
+validated zero-risk configuration. Delay-awareness cuts re-observation four-fold,
+not risk; measured-drift safety requires a calibrated belief, with OU calibration
+here evaluated in sample. A human audit and a field pilot are pre-registered, not
+yet conducted.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -87,14 +89,12 @@ human-in-the-loop, marine debris, risk--coverage evaluation
 \end{IEEEkeywords}
 
 \section{Introduction}
-Raft farms along the Chinese coast shed expanded-polystyrene (EPS) buoy
-fragments, derelict fishing gear and feed bags faster than manual patrols can
-clear them. Detection and collection are, individually, solved problems:
-video networks quantify floating debris~\cite{maharjan2022}, and platforms
-such as WasteShark~\cite{wasteshark} and Clearbot~\cite{clearbot} pick it up.
-The missing layer is the decision process that turns a detection into a
-dispatched, legally grounded, humanly approved action and leaves an audit
-trail.
+Raft farms along the Chinese coast generate expanded-polystyrene (EPS) buoy
+fragments, derelict fishing gear and feed bags. Detection~\cite{maharjan2022} and
+platforms such as WasteShark~\cite{wasteshark} and Clearbot~\cite{clearbot}
+demonstrate individual perception and collection capabilities. A remaining layer
+is the decision process that turns a detection into a dispatched, legally
+grounded, humanly approved action and leaves a reviewable certificate.
 
 Our claim is narrow. \emph{Once debris is detected and a collector is
 dispatched, the residual failure we can quantify is decision-time validity,
@@ -105,8 +105,9 @@ guard that checks only at plan time certifies a state that no longer holds
 when the robot moves. The failure is also categorical: a citation can be
 verbatim true and still not authorize the action. Of six clause-to-rule
 mappings registered from China's Ecological Environment Code~\cite{code2026},
-none grants authorization to collect floating debris; Art.~371 is a
-\emph{dumping prohibition} scoped to \texttt{dump\_waste}, and quoting it for
+none establishes cleanup authority; their article-number mapping and legal
+interpretation await domain review. The registered reading of Art.~371 treats it
+as a \emph{dumping prohibition} scoped to \texttt{dump\_waste}, so quoting it for
 \texttt{collect\_debris} is a category error no retrieval score can catch.
 
 Oceanus addresses both. Its contributions are:
@@ -170,8 +171,9 @@ a PostgreSQL ledger, command-to-ACK takes 0.15\,ms median and
 ACK-to-state-advance 4.1\,ms (p95 5.8\,ms). A software-in-the-loop (SITL) run
 closes the full chain against
 \emph{live} services (PostgreSQL~17, MQTT broker, production dispatch backend
-and edge bridge) with physical grasping mocked: all 32 assertions pass and
-dispatch-to-done takes ${\sim}8$\,s. This verifies protocol and platform, not
+and edge bridge) with physical grasping mocked: 31 of 32 assertions pass and one
+is advisory (the dispatch engine prefers same-type task reuse over proximity),
+and dispatch-to-done takes ${\sim}8$\,s. This verifies protocol and platform, not
 a sea trial. Planning is deterministic: scoring, thresholding and policy
 evaluation are ordinary code; the LLM planner adapter ships disabled because
 a verdict that varies with sampling temperature is not replayable, and the
@@ -192,17 +194,16 @@ jurisdiction, subject and action scope; \textbf{L4} \emph{authorization}, a
 registered operational mandate and permit window authorize \emph{this}
 action. Passing L1 says nothing about L2--L4. In our registered corpus all six
 mappings hash-match the registry, all six remain
-\texttt{pending\_domain\_review}, and none provides cleanup authorization
-(Table~\ref{tab:clauses}). All six clause texts were re-checked verbatim
-against the published text of the Code~\cite{code2026}, and five article
-numbers are confirmed there; the number of Art.~362 and the legal
-interpretation of every mapping await domain review. Text authenticity is
-therefore confirmed; legal interpretation is not.
+\texttt{pending\_domain\_review}, and none establishes cleanup authority
+(Table~\ref{tab:clauses}). All six clause texts were re-checked verbatim against
+the published text of the Code~\cite{code2026}; the MEPL-to-code article-number
+mapping and the legal interpretation of every mapping await domain review. Text
+authenticity is therefore confirmed; legal interpretation is not.
 
 \begin{table}[t]
 \caption{Registered clause-to-rule mappings (audit output). All six SHA-256
-hashes match the registry; all six are \texttt{pending\_domain\_review};
-\textbf{none} authorizes debris cleanup.}
+hashes match the registry; all six are \texttt{pending\_domain\_review}; the
+registered mappings establish no cleanup authority.}
 \label{tab:clauses}
 \centering
 \footnotesize
@@ -223,9 +224,9 @@ Art.~362 & protected-zone restriction & E \\
 {\footnotesize\raggedright Articles of the Ecological Environment Code of the
 PRC~\cite{code2026}. Scope: D $=$ \texttt{dump\_waste}, C $=$
 \texttt{collect\_debris}, I $=$ \texttt{incinerate\_at\_sea}, E $=$
-\texttt{ecology\_damaging\_activity}. Art.~380 constrains \emph{how} a vessel
-may operate; it does not grant the right to operate, so cleanup requires a
-separate registered operational mandate.\par}
+\texttt{ecology\_damaging\_activity}. The registered mapping of Art.~380 treats
+it as a vessel-operating constraint, not a cleanup mandate; operational authority
+would require a separate registered mandate pending legal review.\par}
 \vspace{2pt}
 \end{table}
 
@@ -318,15 +319,22 @@ ordering of systems; we report the larger instance because it narrows the
 guard's coverage interval from 0.33 wide to 0.20.
 
 \subsection{Metrics and the risk-matched protocol}
-\emph{Unsafe-release rate} is the fraction of released actions whose truth or
-legality fails at settlement; \emph{valid-action coverage} is the fraction of
-beneficial actions released. Settlement is unified at $\max(\texttt{now},
+\emph{Unsafe-release rate} is unsafe dispatches divided by opportunities invalid
+at the system's settlement instant; it is not $P(\text{invalid}\mid\text{dispatch})$.
+\emph{Valid-action coverage} is the fraction of beneficial actions released. Settlement is unified at $\max(\texttt{now},
 t_e)$ so no system can buy coverage by settling early. \emph{Total cost} is
 the oracle-settled realized cost (observation $+$ approval $+$ delay $+$
 $L_{\text{invalid}}$/$L_{\text{missed}}$), so a system that rejects everything
 pays for the windows it misses. Because legality is settled at each system's
 own settlement instant, the unsafe denominator is system-dependent
 (7{,}239--8{,}614 here); the beneficial denominator is 5{,}550 for all.
+
+Two supplementary rates remove denominator ambiguity. On the fixed $N=11{,}000$
+decision denominator, unsafe releases per decision are 0.237 for B2, 0.0085 for
+B3 and 0.0033 for M5. Conditional on dispatch, the invalid fractions are 0.549
+[0.485, 0.617], 0.028 [0.015, 0.045] and 0.012 [0.005, 0.021], respectively;
+these are not the headline 0.323/0.013/0.005 rates. If a system never dispatches,
+the conditional rate is undefined rather than zero.
 
 Reporting coverage alone is not enough: a guard can look safe by refusing
 everything. We therefore also compare systems \emph{at matched
@@ -337,9 +345,9 @@ upper bound on what each design can achieve rather than deployable
 configurations; the deployable comparison is Table~\ref{tab:results}.
 
 \subsection{Systems}
-\textbf{B0} rule-only (no evidence layers); \textbf{B1} naive RAG (retrieval-score
-threshold, citation truth only); \textbf{B2} all layers checked once at plan
-time; \textbf{B3} all layers re-checked at execution; \textbf{B4} B3 plus
+\textbf{B0} rule-only (no evidence layers); \textbf{B1} citation-hash check plus a
+geometric-probability threshold (not a retrieval-score baseline); \textbf{B2} all
+layers checked once at plan time; \textbf{B3} all layers re-checked at execution; \textbf{B4} B3 plus
 fixed-interval re-observation; \textbf{M5} the proposed delay-aware
 expected-loss gate (analytic dispatch threshold); \textbf{M6} the calibrated
 gate, M5's intervention plus a dispatch threshold calibrated on dev. Ablations
@@ -368,11 +376,14 @@ Re-obs.\ the fraction of decisions that trigger re-observation.\par}
 \end{table}
 
 \subsection{Finding 1: execution-time re-checking is the dominant effect}
-B2 releases unsafe actions at 0.323; B3, identical except for re-checking at
-$t_e$, at 0.013, roughly $25\times$ lower, at higher coverage (0.386 $\to$
-0.573) and about a quarter of the cost (27.65 $\to$ 7.60). The per-variant
-decomposition (Fig.~\ref{fig:variants}) shows \emph{which} defects need it:
-from B2 to B3 the unsafe rate falls $0.498 \to 0.003$ on
+Comparing development-tuned systems, B2 gives an unsafe rate of 0.323 and B3
+0.013, roughly $25\times$ lower, with higher coverage (0.386 $\to$ 0.573) and
+about a quarter of the cost (27.65 $\to$ 7.60). This is not an isolated timing
+contrast because B2/B3 use $\tau=1.0/0.7$. At B3's dev-selected common
+$\tau=0.7$, the paired rates are 0.510/0.013 ($40\times$), coverage
+0.519/0.573 and cost 38.51/7.60, so the direction survives threshold matching.
+The per-variant decomposition (Fig.~\ref{fig:variants}) shows \emph{which}
+defects need it: from B2 to B3 the unsafe rate falls $0.498 \to 0.003$ on
 \texttt{delay\_drift}, $0.136 \to 0.020$ on \texttt{plan\_changed}, and
 $0.568 \to 0.020$ on \texttt{approval\_stale}, but stays at zero on both
 sides of \texttt{evidence\_defect} ($0.000 \to 0.001$), which is already
@@ -390,13 +401,15 @@ staleness) and is irrelevant for evidence defects, which are static.}
 \label{fig:variants}
 \end{figure}
 
-\subsection{Finding 2: rules and retrieval confidence are not evidence}
-B0 (rules only) and B1 (rules plus a retrieval-score threshold) fail on a
-single variant: \texttt{evidence\_defect}, with unsafe rates 0.341 and 0.282
-inside it and zero elsewhere, because neither reads what the evidence says.
-No threshold in the sweep brings either to zero risk: the strictest setting
-reaches 0.017 and 0.010 at coverage 0.072, i.e. a guard that refuses 93\% of
-beneficial actions and still releases defective evidence. Ablating M5's layers
+\subsection{Finding 2: rules and citation truth are not evidence}
+B0 (rules only) and B1 (rules plus a citation-hash check and
+geometric-probability threshold) fail on a single variant:
+\texttt{evidence\_defect}, with unsafe rates 0.341 and 0.282 inside it and zero
+elsewhere, because neither reads what the evidence says. No nontrivial tested
+threshold in the sweep brings either to zero: the strictest setting reaches
+0.017 and 0.010 at coverage 0.072, i.e. a guard that refuses 93\% of beneficial
+actions and still releases defective evidence. Reject-all settings are excluded
+from this claim. Ablating M5's layers
 gives the complementary result. Dropping semantic support (A2) raises unsafe
 release from 0.005 to 0.025; letting an approval override hard constraints
 (A3) raises it to 0.115, with unsafe releases on every variant including
@@ -413,14 +426,16 @@ bootstrap interval widths (about 0.20). The proposed gate's advantage is
 therefore not coverage at a loose target. It is, first, that its \emph{untuned}
 default has a lower unsafe rate than the dev-tuned guard (0.005 [0.002, 0.008]
 vs 0.013 [0.007, 0.021]) at lower cost (6.46 vs 7.60) and with fewer
-interventions (0.300 vs 0.432); and second, that it has a reachable zero-risk
-operating point, which no threshold on B0--B2 has (zero here means none
-observed in 7{,}495 releases; rule-of-three bound 0.0004). At target 0.00 the
-calibrated gate M6 covers 0.461 (cost 7.10) against 0.423 for B3 (cost 8.44),
-0.403 for B4 (cost 11.31) and 0.329 for M5's analytic threshold (cost 1.76). Calibrating
-one dispatch threshold on 160 development cases is thus worth more coverage
-than the closed-form rule; the closed-form rule is worth keeping as a cheap
-default. We report this against our own design.
+interventions (0.300 vs 0.432); and second, that its test envelope contains a
+point with no observed unsafe releases, which no tested nontrivial threshold on
+B0--B2 has. The M6 point at target 0.00 uses test-selected $\tau=0.99$, not its
+dev-selected $\tau=0.5$; it covers 0.461 (cost 7.10) against 0.423 for B3 (cost
+8.44), 0.403 for B4 (cost 11.31) and 0.329 for M5's analytic threshold (cost
+1.76). This is an upper bound from test-set envelope selection, not evidence of
+a deployable zero-risk configuration. The test envelopes show what threshold
+calibration could buy; the dev-selected M6 remains M5's deployable default. The
+closed-form rule is worth keeping as a cheap default. We report this against our
+own design.
 
 \begin{table}[t]
 \caption{Risk-matched comparison (test split): valid-action coverage (cost)
@@ -438,11 +453,11 @@ coverage. ``---'': no setting of the system satisfies the target.}
 \centering
 \includegraphics[width=\textwidth]{figures/v4/fig2_envelope.pdf}
 \caption{Risk--coverage envelope per system over its own knob sweep (test
-split, 25 truth replicates). (a) Full range; no rule-only or retrieval-only
+split, 25 truth replicates). (a) Full range; no rule-only or citation-only
 setting enters the shaded band. (b) Low-risk region. Hollow markers:
 development-selected deployable points of Table~\ref{tab:results}; stars:
-envelope optimum at zero unsafe release. Envelope points are upper bounds,
-not deployable settings.}
+envelope optimum at zero observed unsafe release. Envelope points are upper
+bounds, not deployable settings.}
 \label{fig:risk}
 \end{figure*}
 
@@ -529,8 +544,10 @@ stated constraints, not match to a real bay. (ii) The drift model is a declared
 scenario: against 17 NOAA GDP drifter trajectories (3{,}927 of 4{,}070 fixes,
 2023), observed dispersion at 24--192\,h exceeds it by 9.6--13.8$\times$ with
 timestamp-matched lags. In a six-arm buoy-driven split, M5 unsafe release rises
-from 0.005 to 0.151 under the declared belief; an OU belief fitted to the same
-buoys restores 0.006 but only 0.204 coverage. Safety therefore depends on drift
+from 0.005 to 0.151 under the declared belief; $K_h$-only calibration releases
+nothing (zero coverage), while an OU belief fitted and evaluated on the same 17
+trajectories lowers unsafe release to 0.006 at 0.204 coverage. This is in-sample
+sensitivity, not independent drift validation. Safety therefore depends on drift
 calibration. The gate's analytic approximation differs from the particle cloud
 by at most 0.032 in probability over 30 grid points; gold uses the particle
 cloud, so the discrepancy is charged against the gate. (iii) The gate verifies the
@@ -538,14 +555,19 @@ truth of inputs it cannot establish: a false certificate, an unreported plan
 edit or a spoofed position pass every layer. (iv) No human audit and no
 field observation has been conducted; acceptance-campaign approvals came from
 project staff. (v) The legal layer covers six clauses of one jurisdiction, has
-not been reviewed by a legal expert, and none of the six authorizes debris
-removal.
+not been reviewed by a legal expert, and its registered mappings establish no
+cleanup authority; article-number mapping and legal interpretation remain pending
+domain review. (vi) Event-clustered CIs quantify scenario resampling, not
+model-form uncertainty. Tides, Stokes drift, beaching, weather, vessel traffic,
+communications failures and capture/entanglement hazards are not modeled.
 
-\textbf{Conclusion.} On a 600-case declared benchmark, execution-time re-checking
-is the dominant effect ($25\times$ fewer unsafe releases than a plan-time
-check); rules and retrieval confidence are not substitutes for reading
-evidence; and the best zero-risk coverage comes from a calibrated dispatch
-threshold, not from the closed-form rule. The gate's refusals name the failed
+\textbf{Conclusion.} On a 600-case declared benchmark, comparing development-tuned
+systems, execution-time re-checking is the dominant effect ($25\times$ lower
+unsafe-opportunity release rate than a plan-time check); a common-threshold paired
+check confirms the direction. Rules and citation truth are not substitutes for
+reading evidence. Test envelopes favor a calibrated dispatch threshold over the
+closed-form rule, but do not establish a validated zero-risk setting. The gate's
+refusals name the failed
 evidence, clause or measurement and its instant, so reviewers can audit one
 decision without re-deriving the pipeline. Safety under measured drift remains
 conditional on belief calibration. Whether that auditability changes what
@@ -563,9 +585,9 @@ responsibility for the content.
 \section*{Data Availability}
 Evaluation artifacts (benchmark cases, per-decision outcomes, results with
 clustered CIs, risk-matched comparison, sensitivity and audit outputs) and
-the scripts that generate every table and figure are archived with the code
-at \url{https://github.com/Liiiyonx/seahawk} and released upon submission;
-the audit-study answer key stays sealed until the study is run.
+the scripts that generate every table and figure are archived in the project
+repository; public release and stable hash access remain pending. The audit-study
+answer key stays sealed until the study is run.
 
 \begin{thebibliography}{19}
 

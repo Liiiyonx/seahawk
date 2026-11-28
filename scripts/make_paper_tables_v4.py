@@ -18,7 +18,7 @@ from pathlib import Path
 ROWS = [
     ("baselines", "Baselines (dev-tuned)"),
     ("B0_rule_only", "B0 rule-only"),
-    ("B1_naive_rag", "B1 naive RAG"),
+    ("B1_naive_rag", "B1 citation-hash guard"),
     ("B2_static_plan_time", "B2 plan-time check"),
     ("B3_dynamic_shield", "B3 execution re-check"),
     ("B4_fixed_interval", "B4 fixed-interval"),
@@ -33,7 +33,7 @@ ROWS = [
 ]
 RISK_ORDER = [
     ("B0_rule_only", "B0 rule-only"),
-    ("B1_naive_rag", "B1 naive RAG"),
+    ("B1_naive_rag", "B1 citation-hash guard"),
     ("B2_static_plan_time", "B2 plan-time check"),
     ("B3_dynamic_shield", "B3 execution re-check"),
     ("B4_fixed_interval", "B4 fixed-interval"),

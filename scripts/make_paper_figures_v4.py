@@ -36,7 +36,7 @@ OI = {
 }
 SYS = {
     "B0_rule_only": ("B0 rule-only", OI["orange"], "s"),
-    "B1_naive_rag": ("B1 naive RAG", OI["purple"], "D"),
+    "B1_naive_rag": ("B1 citation-hash", OI["purple"], "D"),
     "B2_static_plan_time": ("B2 plan-time check", OI["vermillion"], "v"),
     "B3_dynamic_shield": ("B3 execution re-check", OI["blue"], "o"),
     "B4_fixed_interval": ("B4 fixed-interval re-obs.", OI["sky"], "^"),
@@ -278,7 +278,7 @@ def fig_envelope(art: dict, out: Path, preview_dpi: int) -> None:
 
     floor = min(min(p["unsafe_release_rate"] for p in rc[s]) for s in ("B0_rule_only", "B1_naive_rag"))
     ax.axhspan(0, floor, color="#DCDCDC", lw=0, zorder=0)
-    ax.annotate("no rule-only or retrieval-only setting\nreaches this band",
+    ax.annotate("no rule-only or citation-only setting\nreaches this band",
                 xy=(0.335, floor), xytext=(0.40, 0.235), fontsize=5.6, color=GREY, ha="center", va="bottom",
                 linespacing=1.25, arrowprops=dict(arrowstyle="-|>", color=GREY, lw=0.5, mutation_scale=5,
                                                   shrinkA=0, shrinkB=0))
@@ -364,7 +364,7 @@ def fig_envelope(art: dict, out: Path, preview_dpi: int) -> None:
     bx.set_ylabel("unsafe-release rate")
     handles, labels = bx.get_legend_handles_labels()
     bx.legend(handles + [ring, star],
-              labels + ["dev-selected point", "zero-risk optimum"],
+              labels + ["dev-selected point", "zero-observed unsafe"],
               loc="upper left", bbox_to_anchor=(0.0, 1.005), ncol=2, handlelength=1.3, handletextpad=0.35,
               labelspacing=0.25, columnspacing=1.0, borderaxespad=0.0)
     ax.text(-0.085, 1.035, "(a)", transform=ax.transAxes, fontsize=7.5, fontweight="bold", ha="left", va="bottom")
