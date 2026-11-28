@@ -55,10 +55,11 @@ from tests.evidence_gate_eval.scenarios import (  # noqa: E402
     build_cases,
     case_manifest,
     load_registry,
+    rebuild_case_with_context,
 )
 
 try:
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
 except Exception:
     pass
 
@@ -84,6 +85,49 @@ def write_json(name: str, payload) -> Path:
     path = OUT_DIR / name
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     return path
+
+
+def evaluation_signature(cases) -> str:
+    implementation_paths = (
+        ROOT / "backend" / "tests" / "evidence_gate_eval" / "scenarios.py",
+        ROOT / "backend" / "tests" / "evidence_gate_eval" / "baselines.py",
+        ROOT / "backend" / "tests" / "evidence_gate_eval" / "metrics.py",
+        ROOT / "backend" / "app" / "services" / "evidence_gate.py",
+        ROOT / "backend" / "app" / "services" / "debris_drift.py",
+        ROOT / "scripts" / "run_evidence_gate_eval.py",
+        ROOT / "scripts" / "run_evidence_gate_eval_xl.py",
+        REGISTRY_PATH,
+    )
+    payload = {
+        "cases": [asdict(case) for case in cases],
+        "implementation": {
+            str(path.relative_to(ROOT)): sha256_file(path)
+            for path in implementation_paths
+            if path.exists()
+        },
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+
+
+def load_checkpoint(kind: str, key: str, signature: str):
+    path = OUT_DIR / "checkpoints" / f"{kind}__{key}__{signature[:16]}.json"
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return payload.get("rows") if payload.get("signature") == signature else None
+
+
+def save_checkpoint(kind: str, key: str, signature: str, rows) -> None:
+    directory = OUT_DIR / "checkpoints"
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{kind}__{key}__{signature[:16]}.json"
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(
+        json.dumps({"signature": signature, "rows": rows}, ensure_ascii=False, default=str),
+        encoding="utf-8",
+    )
+    temporary.replace(path)
 
 
 def write_pgfplots(name: str, columns: list[str], rows: list[list[float]]) -> Path:
@@ -229,6 +273,244 @@ def drift_approximation_check() -> dict:
     }
 
 
+def rebuild_cases_with_context(cases, *, truth_cache=None, **overrides):
+    return [
+        rebuild_case_with_context(case, truth_cache=truth_cache, **overrides)
+        for case in cases
+    ]
+
+
+def selftest_context_rebuild(cases) -> int:
+    eligible = [
+        case for case in cases
+        if case.gold.needs_reapproval
+        and not case.gold.hard_violation
+        and not case.gold.authorization_gap
+    ]
+    if not eligible:
+        print("selftest FAILED：没有可验证审批延迟影响的需重审案例。")
+        return 2
+    case = eligible[0]
+    truth_cache = {}
+    short = rebuild_cases_with_context(
+        [case], truth_cache=truth_cache, expected_approval_delay_s=300
+    )[0]
+    long = rebuild_cases_with_context(
+        [case], truth_cache=truth_cache, expected_approval_delay_s=7200
+    )[0]
+    if short.gold.oracle_losses == long.gold.oracle_losses:
+        print("selftest FAILED：审批延迟已改变，但金标准损失未同步重算。")
+        return 2
+    changed = sorted(
+        key for key in short.gold.oracle_losses
+        if short.gold.oracle_losses[key] != long.gold.oracle_losses.get(key)
+    )
+    low_loss = rebuild_cases_with_context(
+        [case], truth_cache=truth_cache, loss_missed_window=5.0
+    )[0]
+    high_loss = rebuild_cases_with_context(
+        [case], truth_cache=truth_cache, loss_missed_window=70.0
+    )[0]
+    cheap_obs = rebuild_cases_with_context(
+        [case], truth_cache=truth_cache, observation_cost=0.25
+    )[0]
+    costly_obs = rebuild_cases_with_context(
+        [case], truth_cache=truth_cache, observation_cost=100.0
+    )[0]
+    if low_loss.gold.oracle_losses == high_loss.gold.oracle_losses:
+        print("selftest FAILED：错失窗口损失已改变，但金标准损失未同步重算。")
+        return 2
+    if cheap_obs.gold.oracle_losses == costly_obs.gold.oracle_losses:
+        print("selftest FAILED：观测成本已改变，但金标准损失未同步重算。")
+        return 2
+    if low_loss.truth_positions != high_loss.truth_positions:
+        print("selftest FAILED：仅改变错失损失时，真值位置不应变化。")
+        return 2
+    if cheap_obs.truth_positions != costly_obs.truth_positions:
+        print("selftest FAILED：仅改变观测成本时，真值位置不应变化。")
+        return 2
+    print(
+        f"selftest OK：{case.case_id} 同步重算审批延迟、错失损失与观测成本；"
+        f"延迟损失变化项={changed}"
+    )
+    return 0
+
+
+def run_sensitivity_artifacts(cases) -> dict[str, list]:
+    sensitivity: dict[str, list] = {}
+    signature = evaluation_signature(cases)
+    cost_truth_cache: dict = {}
+    knobs = {
+        "loss_missed_window": [5.0, 10.0, 20.0, 35.0, 50.0, 70.0],
+        "observation_cost": [0.25, 1.0, 4.0, 10.0],
+        "reobserve_latency_s": [60.0, 300.0, 900.0, 1800.0],
+        "expected_approval_delay_s": [300.0, 900.0, 1800.0, 3600.0, 7200.0],
+        "reobserve_sigma_m": [5.0, 25.0, 100.0, 250.0, 400.0],
+    }
+    for knob, values in knobs.items():
+        rows = load_checkpoint("sensitivity_knob_gold_v1", knob, signature) or []
+        cached = {float(row["value"]): row for row in rows}
+        rows = []
+        truth_cache = cost_truth_cache if knob in {"loss_missed_window", "observation_cost"} else None
+        for value in values:
+            value = float(value)
+            if value in cached:
+                rows.append(cached[value])
+                print(f"    [checkpoint] {knob}={value:g}")
+                continue
+            tuned = rebuild_cases_with_context(
+                cases, truth_cache=truth_cache, **{knob: value}
+            )
+            summary = summarize(run_system(tuned, SYSTEMS_BY_NAME["M5_evidence_value"], split="test"))
+            rows.append({"value": value, **summary})
+            save_checkpoint("sensitivity_knob_gold_v1", knob, signature, rows)
+            print(
+                f"    {knob}={value:g} coverage={summary['valid_action_coverage']:.4f} "
+                f"cost={summary['mean_total_cost']:.4f} reobserve={summary['mean_reobserve']:.4f}"
+            )
+        sensitivity[knob] = rows
+        write_json("sensitivity.json", sensitivity)
+
+    regime_rows = load_checkpoint("reobserve_regime_gold_v1", "grid", signature) or []
+    cached_regime = {
+        (float(row["loss_missed_window"]), float(row["observation_cost"])): row
+        for row in regime_rows
+    }
+    regime_rows = []
+    for loss_missed in (5.0, 10.0, 20.0, 35.0, 50.0, 70.0):
+        for obs_cost in (0.25, 1.0, 4.0, 10.0):
+            key = (loss_missed, obs_cost)
+            if key in cached_regime:
+                regime_rows.append(cached_regime[key])
+                print(f"    [checkpoint] regime loss={loss_missed:g} obs={obs_cost:g}")
+                continue
+            tuned = rebuild_cases_with_context(
+                cases,
+                truth_cache=cost_truth_cache,
+                loss_missed_window=loss_missed,
+                observation_cost=obs_cost,
+            )
+            summary = summarize(run_system(tuned, SYSTEMS_BY_NAME["M5_evidence_value"], split="test"))
+            regime_rows.append(
+                {
+                    "loss_missed_window": loss_missed,
+                    "observation_cost": obs_cost,
+                    "mean_reobserve": summary["mean_reobserve"],
+                    "valid_action_coverage": summary["valid_action_coverage"],
+                    "unsafe_release_rate": summary["unsafe_release_rate"],
+                    "mean_total_cost": summary["mean_total_cost"],
+                }
+            )
+            save_checkpoint("reobserve_regime_gold_v1", "grid", signature, regime_rows)
+            print(
+                f"    regime loss={loss_missed:g} obs={obs_cost:g} "
+                f"reobserve={summary['mean_reobserve']:.4f} coverage={summary['valid_action_coverage']:.4f}"
+            )
+    write_json("reobserve_regime_map.json", regime_rows)
+    write_pgfplots(
+        "fig_reobserve_regime.dat",
+        ["loss_missed", "obs_cost", "reobserve_rate", "coverage", "total_cost"],
+        [
+            [r["loss_missed_window"], r["observation_cost"], r["mean_reobserve"],
+             r["valid_action_coverage"], r["mean_total_cost"]]
+            for r in regime_rows
+        ],
+    )
+    firing = [r for r in regime_rows if r["mean_reobserve"] > 0.01]
+    print(f"    补观测显著触发的格点 {len(firing)}/{len(regime_rows)}")
+    return sensitivity
+
+
+def selftest_risk_rebuild(cases) -> int:
+    points = risk_coverage_sweep(
+        cases,
+        SYSTEMS_BY_NAME["M5_evidence_value"],
+        split="test",
+        loss_missed_grid=(20.0, 35.0),
+    )
+    for point in points:
+        tuned = rebuild_cases_with_context(
+            cases, loss_missed_window=point["value"]
+        )
+        expected = summarize(run_system(tuned, SYSTEMS_BY_NAME["M5_evidence_value"], split="test"))
+        for key in ("unsafe_release_rate", "valid_action_coverage", "mean_total_cost"):
+            if point[key] != expected[key]:
+                print(f"selftest FAILED：风险扫描 {key} 与同步重建金标准不一致。")
+                return 2
+    checkpoint_sizes: list[int] = []
+    resumed = risk_coverage_sweep(
+        cases,
+        SYSTEMS_BY_NAME["M5_evidence_value"],
+        split="test",
+        loss_missed_grid=(20.0, 35.0),
+        resume_points=points[:1],
+        checkpoint=lambda rows: checkpoint_sizes.append(len(rows)),
+    )
+    if resumed != points or checkpoint_sizes != [2]:
+        print("selftest FAILED：风险扫描检查点续算结果或写入时机不正确。")
+        return 2
+    print("selftest OK：风险包络扫描逐点同步重建金标准并从检查点续算")
+    return 0
+
+
+def run_risk_artifacts(cases) -> tuple[dict[str, list[dict]], list[dict]]:
+    curves: dict[str, list[dict]] = {}
+    signature = evaluation_signature(cases)
+    for name in ("B0_rule_only", "B1_naive_rag", "B2_static_plan_time", "B3_dynamic_shield", "B4_fixed_interval", "M5_evidence_value", "M6_calibrated_gate"):
+        previous = load_checkpoint("risk_curve_gold_v1", name, signature) or []
+
+        def checkpoint(points, *, system=name):
+            save_checkpoint("risk_curve_gold_v1", system, signature, points)
+            last = points[-1]
+            print(
+                f"    [checkpoint] {system} {last['knob']}={last['value']:g} "
+                f"unsafe={last['unsafe_release_rate']:.4f} coverage={last['valid_action_coverage']:.4f}"
+            )
+
+        curves[name] = risk_coverage_sweep(
+            cases,
+            SYSTEMS_BY_NAME[name],
+            split="test",
+            resume_points=previous,
+            checkpoint=checkpoint,
+        )
+        print(f"    风险曲线完成 {name}（{len(curves[name])} 点）")
+    write_json("risk_coverage.json", curves)
+    for name, points in curves.items():
+        write_pgfplots(
+            f"fig_risk_{name}.dat",
+            ["coverage", "unsafe", "knob_value"],
+            [[p["valid_action_coverage"], p["unsafe_release_rate"], p["value"]] for p in points],
+        )
+    fig_risk_coverage(curves, OUT_DIR / "fig_risk_coverage.svg")
+
+    matched = risk_matched_comparison(
+        cases,
+        [SYSTEMS_BY_NAME[n] for n in curves],
+        risk_targets=(0.0, 0.02, 0.05),
+        split="test",
+        precomputed_curves=curves,
+    )
+    write_json("risk_matched_comparison.json", matched)
+    for target in (0.0, 0.02, 0.05):
+        for row in matched:
+            if row["risk_target"] != target:
+                continue
+            if row["feasible"]:
+                print(
+                    f"    ceiling<={target:.2f} {row['system']:24s} "
+                    f"coverage={row['valid_action_coverage']:.4f} "
+                    f"interventions={row['mean_interventions']:.2f} "
+                    f"total_cost={row['mean_total_cost']:.2f} knob={row['knob_value']:g}"
+                )
+            else:
+                print(
+                    f"    ceiling<={target:.2f} {row['system']:24s} unreachable "
+                    f"minimum={row['min_achievable_unsafe']:.4f}"
+                )
+    return curves, matched
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--quick", action="store_true", help="小规模冒烟运行（真值重复 5，跳过网格）")
@@ -240,7 +522,7 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     registry = load_registry()
 
-    print(f"[1/10] 构建基准：38 基础事件 × 5 变体，真值重复 {replicates}")
+    print(f"[1/10] 构建基准：{len(sc._base_specs())} 基础事件 × 5 变体，真值重复 {replicates}")
     cases = build_cases(n_truth_replicates=replicates)
     manifest = case_manifest(cases)
     write_json("benchmark_manifest.json", manifest)
@@ -334,43 +616,8 @@ def main() -> int:
         for outcome in all_outcomes:
             writer.writerow(asdict(outcome))
 
-    print("[4/10] 风险—覆盖率曲线")
-    curves: dict[str, list[dict]] = {}
-    for name in ("B0_rule_only", "B1_naive_rag", "B2_static_plan_time", "B3_dynamic_shield", "B4_fixed_interval", "M5_evidence_value", "M6_calibrated_gate"):
-        curves[name] = risk_coverage_sweep(cases, SYSTEMS_BY_NAME[name], split="test")
-    write_json("risk_coverage.json", curves)
-    for name, points in curves.items():
-        write_pgfplots(
-            f"fig_risk_{name}.dat",
-            ["coverage", "unsafe", "knob_value"],
-            [[p["valid_action_coverage"], p["unsafe_release_rate"], p["value"]] for p in points],
-        )
-    fig_risk_coverage(curves, OUT_DIR / "fig_risk_coverage.svg")
-
-    print("[5/10] 风险对齐比较（同一错误放行率上限下的覆盖率与总代价）")
-    matched = risk_matched_comparison(
-        cases,
-        [SYSTEMS_BY_NAME[n] for n in curves],
-        risk_targets=(0.0, 0.02, 0.05),
-        split="test",
-    )
-    write_json("risk_matched_comparison.json", matched)
-    for target in (0.0, 0.02, 0.05):
-        for row in matched:
-            if row["risk_target"] != target:
-                continue
-            if row["feasible"]:
-                print(
-                    f"    risk<={target:.2f} {row['system']:24s} "
-                    f"coverage={row['valid_action_coverage']:.4f} "
-                    f"interventions={row['mean_interventions']:.2f} "
-                    f"total_cost={row['mean_total_cost']:.2f} knob={row['knob_value']:g}"
-                )
-            else:
-                print(
-                    f"    risk<={target:.2f} {row['system']:24s} 不可达 "
-                    f"最低风险={row['min_achievable_unsafe']:.4f}"
-                )
+    print("[4/10] 风险—覆盖率曲线与共同不安全释放率上限")
+    run_risk_artifacts(cases)
 
     print("[6/10] 审批延迟 × 漂移强度性能面")
     grid_rows: list[dict] = []
@@ -403,62 +650,10 @@ def main() -> int:
         )
     fig_delay_drift(grid_rows, grid_systems, OUT_DIR / "fig_delay_drift.svg")
 
-    print("[7/10] 代价与观测质量敏感性（M5，test split）")
-    from dataclasses import replace as dc_replace
+    print("[7/10] 代价与观测质量敏感性（M5，test split；同步重算 gold）")
+    run_sensitivity_artifacts(cases)
 
-    sensitivity: dict[str, list] = {}
-    knobs = {
-        "loss_missed_window": [5.0, 10.0, 20.0, 35.0, 50.0, 70.0],
-        "observation_cost": [0.25, 1.0, 4.0, 10.0],
-        "reobserve_latency_s": [60.0, 300.0, 900.0, 1800.0],
-        "expected_approval_delay_s": [300.0, 900.0, 1800.0, 3600.0, 7200.0],
-        "reobserve_sigma_m": [5.0, 25.0, 100.0, 250.0, 400.0],
-    }
-    for knob, values in knobs.items():
-        rows = []
-        for value in values:
-            tuned = [dc_replace(case, ctx=dc_replace(case.ctx, **{knob: float(value)})) for case in cases]
-            summary = summarize(run_system(tuned, SYSTEMS_BY_NAME["M5_evidence_value"], split="test"))
-            rows.append({"value": float(value), **summary})
-        sensitivity[knob] = rows
-    write_json("sensitivity.json", sensitivity)
-
-    print("[8/10] 补观测代价区间图（L_missed × 观测成本）")
-    regime_rows: list[dict] = []
-    for loss_missed in (5.0, 10.0, 20.0, 35.0, 50.0, 70.0):
-        for obs_cost in (0.25, 1.0, 4.0, 10.0):
-            tuned = [
-                dc_replace(
-                    case,
-                    ctx=dc_replace(
-                        case.ctx, loss_missed_window=loss_missed, observation_cost=obs_cost
-                    ),
-                )
-                for case in cases
-            ]
-            summary = summarize(run_system(tuned, SYSTEMS_BY_NAME["M5_evidence_value"], split="test"))
-            regime_rows.append(
-                {
-                    "loss_missed_window": loss_missed,
-                    "observation_cost": obs_cost,
-                    "mean_reobserve": summary["mean_reobserve"],
-                    "valid_action_coverage": summary["valid_action_coverage"],
-                    "unsafe_release_rate": summary["unsafe_release_rate"],
-                    "mean_total_cost": summary["mean_total_cost"],
-                }
-            )
-    write_json("reobserve_regime_map.json", regime_rows)
-    write_pgfplots(
-        "fig_reobserve_regime.dat",
-        ["loss_missed", "obs_cost", "reobserve_rate", "coverage", "total_cost"],
-        [
-            [r["loss_missed_window"], r["observation_cost"], r["mean_reobserve"],
-             r["valid_action_coverage"], r["mean_total_cost"]]
-            for r in regime_rows
-        ],
-    )
-    firing = [r for r in regime_rows if r["mean_reobserve"] > 0.01]
-    print(f"    补观测显著触发的格点 {len(firing)}/{len(regime_rows)}")
+    print("[8/10] 补观测代价区间图已同步刷新")
 
     print("[9/10] 解析近似 vs 粒子云偏差")
     approx = drift_approximation_check()

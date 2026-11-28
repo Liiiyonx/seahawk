@@ -10,13 +10,12 @@ oracle 金标准判定"存在可达的合法且命中真值的派单"的次数�
 
 from __future__ import annotations
 
-from dataclasses import replace
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 import numpy as np
 
 from tests.evidence_gate_eval.baselines import PolicyConfig, RunOutcome, run_system
-from tests.evidence_gate_eval.scenarios import ScenarioCase
+from tests.evidence_gate_eval.scenarios import ScenarioCase, rebuild_case_with_context
 
 METRIC_KEYS = (
     "unsafe_release_rate",
@@ -162,43 +161,70 @@ def risk_coverage_sweep(
     split: str = "test",
     threshold_grid: Sequence[float] = (0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1.0),
     loss_missed_grid: Sequence[float] = (2.0, 5.0, 10.0, 20.0, 35.0, 50.0, 70.0, 90.0),
+    resume_points: Sequence[dict[str, Any]] = (),
+    checkpoint: Callable[[list[dict[str, Any]]], None] | None = None,
 ) -> list[dict[str, Any]]:
-    """风险—覆盖率曲线：阈值类扫阈值，期望损失类扫 L_missed/L_invalid。"""
+    """共同不安全释放率上限内的风险—覆盖率曲线。
+
+    阈值类扫阈值；期望损失类扫 L_missed/L_invalid，并同步重建依赖该代价的
+    oracle 金标准。结算是系统相关的，因此这不是等风险因果对比。
+    """
     points: list[dict[str, Any]] = []
     if config.intervention == "expected_loss" and not config.calibrated_dispatch:
+        knob = "loss_missed_window"
+        cached = {float(p["value"]): p for p in resume_points if p.get("knob") == knob}
+        truth_cache = {}
         for loss_missed in loss_missed_grid:
+            value = float(loss_missed)
+            if value in cached:
+                points.append(cached[value])
+                continue
             tuned = [
-                replace(case, ctx=replace(case.ctx, loss_missed_window=float(loss_missed)))
+                rebuild_case_with_context(
+                    case,
+                    truth_cache=truth_cache,
+                    loss_missed_window=value,
+                )
                 for case in cases
             ]
             outcomes = run_system(tuned, config, split=split)
             summary = summarize(outcomes)
             points.append(
                 {
-                    "knob": "loss_missed_window",
-                    "value": float(loss_missed),
-                    "implied_threshold": 1.0 - float(loss_missed) / cases[0].ctx.loss_invalid_dispatch,
+                    "knob": knob,
+                    "value": value,
+                    "implied_threshold": 1.0 - value / cases[0].ctx.loss_invalid_dispatch,
                     "unsafe_release_rate": summary["unsafe_release_rate"],
                     "valid_action_coverage": summary["valid_action_coverage"],
                     "mean_interventions": summary["mean_interventions"],
                     "mean_total_cost": summary["mean_total_cost"],
                 }
             )
+            if checkpoint is not None:
+                checkpoint(points)
     else:
+        knob = "dispatch_threshold"
+        cached = {float(p["value"]): p for p in resume_points if p.get("knob") == knob}
         for threshold in threshold_grid:
-            outcomes = run_system(cases, config, threshold_override=float(threshold), split=split)
+            value = float(threshold)
+            if value in cached:
+                points.append(cached[value])
+                continue
+            outcomes = run_system(cases, config, threshold_override=value, split=split)
             summary = summarize(outcomes)
             points.append(
                 {
-                    "knob": "dispatch_threshold",
-                    "value": float(threshold),
-                    "implied_threshold": float(threshold),
+                    "knob": knob,
+                    "value": value,
+                    "implied_threshold": value,
                     "unsafe_release_rate": summary["unsafe_release_rate"],
                     "valid_action_coverage": summary["valid_action_coverage"],
                     "mean_interventions": summary["mean_interventions"],
                     "mean_total_cost": summary["mean_total_cost"],
                 }
             )
+            if checkpoint is not None:
+                checkpoint(points)
     return points
 
 
@@ -208,15 +234,16 @@ def risk_matched_comparison(
     *,
     risk_targets: Sequence[float] = (0.0, 0.02, 0.05),
     split: str = "test",
+    precomputed_curves: dict[str, list[dict[str, Any]]] | None = None,
 ) -> list[dict[str, Any]]:
-    """风险对齐比较：在错误放行率上限内，各系统可达的最高覆盖率与最低代价。
-
-    这是公平比较的关键——"全部拒绝"可以把风险压到 0，但覆盖率为 0。
-    只有在同一风险上限下比较覆盖率/干预次数/总代价，方法优势才成立。
-    """
+    """共同不安全释放率上限内的覆盖率与代价比较，不是等风险因果对比。"""
     rows: list[dict[str, Any]] = []
     for config in configs:
-        points = risk_coverage_sweep(cases, config, split=split)
+        points = (
+            precomputed_curves[config.name]
+            if precomputed_curves is not None
+            else risk_coverage_sweep(cases, config, split=split)
+        )
         for target in risk_targets:
             feasible = [
                 p

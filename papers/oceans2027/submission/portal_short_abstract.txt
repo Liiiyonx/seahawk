@@ -1,7 +1,8 @@
 OCEANS 2027 Aberdeen — 门户提交字段草稿
 状态：草稿，已回填实测漂流压力分裂（A–F 六臂完成；另含四档剂量—响应网格）。
-字符闸门：门户短摘要不超过 2250 字符（OCEANS 2026 Monterey 口径）。本文件里只有
-Abstract 段计入字符数；Title / Keywords / 主分组建议是独立字段，不计入。
+字符闸门：本文件采用不超过 2250 字符的内部保守门（沿用 OCEANS 2026 Monterey 口径）；
+Aberdeen 2027 登录门户的实际限制尚未核实。本文件里只有 Abstract 段计入字符数；
+Title / Keywords / 主分组建议是独立字段，不计入。
 
 === Title（门户标题字段） ===
 Oceanus: Execution-Time Evidence Gating for Auditable Marine Debris Response in Aquaculture Zones
@@ -10,13 +11,13 @@ Oceanus: Execution-Time Evidence Gating for Auditable Marine Debris Response in 
 marine debris; aquaculture; execution-time verification; decision gating; auditability; human-in-the-loop
 
 === Abstract（门户短摘要字段，≤2250 字符） ===
-Detection is not the whole problem in marine debris response for aquaculture zones: an action approved on valid evidence can be invalid when it executes. Approval binds evidence at t_a, the action runs at t_e > t_a, and meanwhile debris drifts, plans are edited, or permits lapse. None of six registered clause-to-rule mappings from China's Ecological Environment Code establishes cleanup authority; article mapping and legal interpretation await domain review.
+Detection alone cannot ensure safe marine debris response in aquaculture zones: an action approved on valid evidence can be invalid at execution. Approval binds evidence at t_a and the action runs at t_e > t_a; meanwhile debris drifts, plans change, or permits lapse. None of six registered clause-to-rule mappings from China's Ecological Environment Code grants cleanup authority; mapping and legal interpretation await review.
 
-Oceanus re-verifies at t_e, separating citation truth, semantic support, applicability (version, jurisdiction, scope) and authorization (mandate, permit window). Outlets: deny for hard violations; evidence insufficient, where content gaps force re-approval and currency gaps allow re-observation, re-approval or hold via a one-step expected-loss lookahead; and human review for lawful discretion. Refusals identify the failed item.
+Oceanus re-verifies at t_e, separating citation truth, semantic support, applicability (version, jurisdiction, scope) and authorization (mandate, permit window). Outputs: deny for hard violations; evidence insufficient, where content gaps force re-approval and currency gaps allow re-observation, re-approval or hold via one-step expected-loss lookahead; human review for lawful discretion. Refusals identify failures.
 
-On a gate-independent 600-case declarative benchmark (11,000 decisions), for dev-tuned systems, execution-time re-checking lowers the unsafe-opportunity release rate from 0.323 to 0.013 (25x) and raises coverage 0.386 to 0.573. At B3's dev-selected common threshold 0.7, paired plan/execution rates are 0.510/0.013. This rate is not P(invalid|dispatch), which is 0.549/0.028 for plan/execution checking. Rule-only and citation-hash guards do not reach zero over tested nontrivial thresholds. At matched risk 0.02, the tuned execution-time guard leads test-envelope coverage (0.573 vs 0.563 and 0.550). The calibrated gate's best point with no observed unsafe releases covers 0.461 vs 0.423, but is a test-envelope optimum, not a validated zero-risk configuration.
+On a gate-independent 600-case benchmark (11,000 test decisions), dev-tuned execution-time re-checking lowers unsafe-opportunity release from 0.323 to 0.013 (25x) and raises coverage 0.386 to 0.573. At B3's dev-selected common threshold 0.7, paired plan/execution rates are 0.510/0.013. For those dev-tuned systems, P(invalid|dispatch) is 0.549/0.028, a different denominator. Rule-only and citation-hash guards do not reach zero over tested nontrivial thresholds. Under a common 0.02 unsafe-release ceiling (system-dependent denominators), the tuned execution-time guard leads test-envelope coverage (0.573 vs 0.563 and 0.550). The calibrated gate's best point with no observed unsafe releases covers 0.461 vs 0.423, but is a test-envelope optimum, not a validated zero-risk configuration.
 
-The three-tier system (edge, agent, robot) records 31 passes and one advisory in a 32-assertion software-in-the-loop run against live services. This is not a sea trial. Under buoy-derived truth, retaining the declared belief raises the untuned gate's unsafe release to 0.151; K_h-only calibration releases nothing, while OU calibration fitted and evaluated on the same buoys lowers unsafe release to 0.006 at 0.204 coverage. This is in-sample sensitivity, not independent drift validation. The audit study and field pilot are pre-registered but unrun; auditability remains architectural.
+The three-tier software architecture records 31 passes and one advisory in a 32-assertion software-in-the-loop run against live services, not a sea trial. Under buoy-derived truth, retaining the declared belief raises the untuned gate's unsafe release to 0.151; K_h-only calibration releases nothing, while OU calibration fitted and evaluated on the same buoys lowers unsafe release to 0.006 at 0.204 coverage. This is in-sample sensitivity, not independent drift validation. The audit study and field pilot are pre-registered but unrun; auditability remains architectural.
 
 === 主题方向（提交时选择） ===
 首选：海洋垃圾与海洋环境保护 / 水产养殖工程；备选：自主系统与人工智能安全。

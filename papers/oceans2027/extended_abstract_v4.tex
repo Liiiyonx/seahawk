@@ -34,17 +34,15 @@ Liiiyonx@163.com}}
 \thispagestyle{plain}
 
 \begin{abstract}
-Marine debris response in aquaculture zones is framed as a detection problem;
-we address a failure downstream of it. An action approved on valid evidence can
-be invalid when it executes: debris drifts, plans are edited, authorizations
-lapse. Oceanus re-verifies evidence at the execution instant, separates four
-checks that one confidence score conflates, and names the failed item in every
-refusal. On a gate-independent 600-case declared-drift benchmark with particle-cloud
-ground truth, comparing development-tuned systems, execution-time re-checking cuts
-the unsafe-opportunity release rate from 0.323 to 0.013 ($25\times$); rule-only and
-citation-only guards do not reach zero over tested nontrivial thresholds; the best
-test-envelope coverage with no observed unsafe releases comes from a calibrated
-dispatch threshold, conditional on drift calibration.
+Marine debris response in aquaculture zones is often framed as detection; we
+address a downstream failure. An action approved on valid evidence can be invalid
+at execution as debris drifts, plans change, or authorizations lapse. Oceanus
+re-verifies at execution, separates four checks conflated by one confidence score,
+and names each refusal's failed item. On a gate-independent 600-case benchmark,
+development-tuned execution-time re-checking cuts the unsafe-opportunity release
+rate from 0.323 to 0.013 ($25\times$). Rule-only and citation-only guards do not
+reach zero over tested nontrivial thresholds. Calibrated thresholds yield the
+best zero-observed-release test envelope, conditional on drift calibration.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -53,18 +51,17 @@ human-in-the-loop, marine debris, risk--coverage evaluation
 \end{IEEEkeywords}
 
 \section{Problem and Contribution}
-Raft farms along the Chinese coast shed EPS buoy fragments, derelict gear and
-feed bags. Detection~\cite{maharjan2022} and robotic collection are demonstrated
-individually; a remaining layer is the decision that turns a detection into a
-dispatched, legally grounded, humanly approved action.
+Chinese raft farms shed EPS buoy fragments, derelict gear and feed bags.
+Detection~\cite{maharjan2022} and robotic collection are demonstrated individually;
+the remaining layer turns a detection into a dispatched, legally grounded,
+humanly approved action.
 
-Our claim is narrow: \emph{once debris is detected, the residual failure we can
-quantify is decision-time validity, not detection accuracy.} Approval binds an
-evidence bundle at $t_a$, the action runs at $t_e > t_a$, and in between debris
-drifts, an operator edits the plan, or a permit lapses. The failure is
-categorical too: of six clause-to-rule mappings registered from China's
-Ecological Environment Code~\cite{code2026}, none establishes authority for
-collecting floating debris; legal interpretation remains pending expert review.
+Our claim is narrow: \emph{once debris is detected, we quantify decision-time
+validity, not detection accuracy.} Approval binds evidence at $t_a$ and execution
+follows at $t_e > t_a$; debris may drift, plans change, or permits lapse. Of six
+registered clause-to-rule mappings from China's Ecological Environment
+Code~\cite{code2026}, none establishes authority for collecting floating debris;
+legal interpretation awaits expert review.
 
 \section{The Execution-Time Evidence Gate}
 At $t_e$ the gate re-checks four layers in order (Fig.~\ref{fig:gate}):
@@ -77,9 +74,9 @@ an earlier layer says nothing about later ones. The gate emits three states:
 override; \textsc{evidence insufficient}, where a content gap requires
 re-approval while a currency gap (a lapsed authorization) leaves
 re-observation, re-approval or hold; and \textsc{human}, for lawful discretion
-under proper authority. Re-observation invalidates the approval binding, so that
-choice uses a one-step expected-loss lookahead over the delay. Every refusal
-names the evidence, clause or measurement that failed, and when.
+under proper authority. Re-observation invalidates approval binding and invokes a one-step
+expected-loss lookahead. Refusals name the failed evidence, clause or measurement
+and time.
 
 \begin{figure*}[t]
 \centering
@@ -91,7 +88,7 @@ Table~\ref{tab:results}).}
 \label{fig:gate}
 \end{figure*}
 
-\section{Benchmark and Risk-Matched Protocol}
+\section{Benchmark and Risk-Ceiling Protocol}
 The benchmark is independent of the gate: 120 base events in five variants
 (nominal, drift, evidence defect, plan change, approval staleness), 600 cases,
 160 development and 440 test. Gold decisions minimize expected loss under a
@@ -101,10 +98,12 @@ resamples~\cite{efron1979} clustered on the base event~\cite{cameron2015}.
 \emph{Unsafe-release rate}: unsafe releases divided by opportunities invalid at
 settlement, not $P(\text{invalid}\mid\text{dispatch})$. \emph{Valid-action coverage}:
 beneficial actions released. On the common $N=11{,}000$ denominator, B2/B3 yield
-0.237/0.0085 unsafe releases per decision; conditional on dispatch, 0.549/0.028.
-Since a guard can look safe by refusing everything,
-we also compare systems \emph{at matched risk}~\cite{geifman2017}: coverage under a
-common unsafe-rate ceiling. Baselines: \textbf{B0} rules only; \textbf{B1}
+0.237/0.0085 unsafe releases per decision; for these dev-tuned systems,
+conditional on dispatch, 0.549/0.028.
+Since a guard can look safe by refusing everything, we also compare coverage
+under a common unsafe-release ceiling, maximizing over each system's own knob
+sweep~\cite{geifman2017}. This is not a matched-risk contrast: settlement is
+system-dependent and the unsafe denominators can differ. Baselines: \textbf{B0} rules only; \textbf{B1}
 citation-hash check with a geometric-probability threshold; \textbf{B2} all layers
 at plan time; \textbf{B3} the same at $t_e$; \textbf{B4} B3 with fixed-interval
 re-observation; proposed \textbf{M5} (untuned) and \textbf{M6} (M5 with a
@@ -114,8 +113,8 @@ dev-calibrated dispatch threshold). M5 ablations: \textbf{A1} no delay-awareness
 
 \begin{table}[t]
 \caption{Test-split results (11{,}000 decisions; 95\% event-clustered
-bootstrap CIs). Bold: best among systems whose unsafe-rate upper bound is at
-or below 0.02.}
+bootstrap CIs). Among systems whose unsafe-rate upper bound is at or below 0.02,
+bold marks the lowest cost and, separately, the fewest interventions.}
 \label{tab:results}
 \centering
 \footnotesize
@@ -139,8 +138,8 @@ plan change and approval staleness.
 0.017/0.010 at coverage 0.072. Dropping semantic support (A2) raises unsafe from
 0.005 to 0.025; letting approval override hard constraints (A3), to 0.115.
 
-\textbf{At matched risk the closed-form rule does not dominate.} Under a 0.02
-ceiling, B3 attains coverage 0.573; M5/M6 follow at 0.563/0.550. M5's untuned
+\textbf{At a common unsafe-release ceiling the closed-form rule does not dominate.}
+Under a 0.02 ceiling, B3 attains coverage 0.573; M5/M6 follow at 0.563/0.550. M5's untuned
 default is safer and cheaper than B3 (0.005 vs.\ 0.013, 6.46 vs.\ 7.60). In
 test-envelope sweeps, M6's best coverage with no observed unsafe releases is 0.461
 vs.\ 0.423 for B3; this is not a dev-validated zero-risk setting.
@@ -157,21 +156,24 @@ calibration rejects all; OU fitting on those same buoys lowers unsafe to 0.006 a
 0.204 coverage. This is in-sample sensitivity, not independent drift validation.
 
 \section{Status and Limits}
-A three-tier deployment (edge perception, governance agent, MQTT robot) records
-31 passes and one advisory in a 32-assertion software-in-the-loop run against live
-services; this is not a sea trial. Main-benchmark gold uses declarative scenarios, not expert annotation;
-the stress split uses buoy-derived clouds. Against 17 NOAA GDP drifter
-trajectories (3{,}927 of 4{,}070 fixes), observed dispersion at 24--192\,h
-exceeds the declared model by 9.6--13.8$\times$. Clustered CIs cover scenario
-resampling, not model-form uncertainty; tides, weather, traffic and capture
+A three-tier software architecture (edge perception, governance agent, MQTT
+robot) records 31 passes and one advisory in a 32-assertion software-in-the-loop
+run against live services; this is not a sea trial or a collection trial.
+Main-benchmark gold is declarative, not expert-annotated; the stress split uses
+buoy-derived clouds. Of 22 NOAA GDP drifter trajectories in 2023, 17 with at
+least 60 fixes were analyzed (3{,}927 of 4{,}070 fixes in the full file);
+observed dispersion at 24--192\,h exceeds the declared model by
+9.6--13.8$\times$. Clustered CIs cover scenario
+resampling, not model-form uncertainty; tides, weather, traffic, farm
+infrastructure, nets/cables, cultured biomass, propeller disturbance and capture
 hazards remain untested. The six clauses have had no legal review, and a
 human audit study and two-site field pilot are pre-registered but
 \emph{unrun}: the auditability claim is architectural, not behavioral.
 
 \section{Relevance to OCEANS}
-For slow, supervised intervention, re-verifying at execution with one reviewable
-certificate per decision is a small stack addition with a large effect on
-wrongly released actions.
+For slow, supervised intervention, execution-time re-verification with one
+reviewable certificate per decision is a small stack addition that reduces
+wrongful releases.
 
 \input{extended_abstract_v4_refs.tex}
 

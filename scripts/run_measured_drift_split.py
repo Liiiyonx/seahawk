@@ -61,6 +61,7 @@ from tests.evidence_gate_eval.metrics import (  # noqa: E402
     grouped_summary,
     summarize,
 )
+from tests.evidence_gate_eval.scenarios import rebuild_case_with_context  # noqa: E402
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -87,6 +88,7 @@ SWEEP_SYSTEMS = (
     "M6_calibrated_gate",
 )
 RISK_TARGETS = (0.0, 0.02, 0.05)
+CACHE_SIGNATURE: str | None = None
 ARM_SYSTEMS = tuple(c.name for c in bl.SYSTEMS)
 XL_HEADLINE = {"B2_static_plan_time": 0.3229, "B3_dynamic_shield": 0.0128, "M5_evidence_value": 0.0048}
 OUTCOME_COLUMNS = (
@@ -110,28 +112,72 @@ def git_commit() -> str:
         return "unknown"
 
 
+def write_text_atomic(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(text, encoding="utf-8")
+    temporary.replace(path)
+
+
 def write_json(name: str, payload: Any, directory: Path | None = None) -> Path:
     directory = directory or OUT_DIR
-    directory.mkdir(parents=True, exist_ok=True)
     path = directory / name
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    write_text_atomic(path, json.dumps(payload, ensure_ascii=False, indent=2, default=str))
     return path
 
 
 def load_cache(kind: str, *tags: str) -> Any | None:
+    if CACHE_SIGNATURE is None:
+        return None
     path = CACHE / f"{kind}_{'__'.join(tags)}.json"
     if not path.exists():
         return None
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(path.read_text(encoding="utf-8"))
     except Exception:
         return None
+    return payload if payload.get("signature") == CACHE_SIGNATURE else None
 
 
 def save_cache(payload: Any, kind: str, *tags: str) -> None:
-    CACHE.mkdir(parents=True, exist_ok=True)
-    (CACHE / f"{kind}_{'__'.join(tags)}.json").write_text(
-        json.dumps(payload, ensure_ascii=False, default=str), encoding="utf-8")
+    cached = dict(payload)
+    cached["signature"] = CACHE_SIGNATURE
+    write_text_atomic(
+        CACHE / f"{kind}_{'__'.join(tags)}.json",
+        json.dumps(cached, ensure_ascii=False, default=str),
+    )
+
+
+def build_cache_signature(params: md.MeasuredDrift, *, replicates: int, bootstrap: int) -> str:
+    implementation_paths = (
+        Path(__file__),
+        ROOT / "scripts" / "run_evidence_gate_eval_xl.py",
+        ROOT / "backend" / "tests" / "evidence_gate_eval" / "measured_drift.py",
+        ROOT / "backend" / "tests" / "evidence_gate_eval" / "scenarios.py",
+        ROOT / "backend" / "tests" / "evidence_gate_eval" / "baselines.py",
+        ROOT / "backend" / "tests" / "evidence_gate_eval" / "metrics.py",
+        ROOT / "backend" / "app" / "services" / "evidence_gate.py",
+        ROOT / "backend" / "app" / "services" / "debris_drift.py",
+        sc.REGISTRY_PATH,
+    )
+    payload = {
+        "replicates": replicates,
+        "bootstrap": bootstrap,
+        "base_specs": xl_base_specs(),
+        "measured_drift": asdict(params),
+        "drifter_csv_sha256": sha256_file(CSV_PATH),
+        "xl_arm_inputs": {
+            name: sha256_file(XL_DIR / name)
+            for name in ("results.json", "threshold_sweep_dev.json", "risk_coverage.json")
+            if (XL_DIR / name).exists()
+        },
+        "implementation": {
+            str(path.relative_to(ROOT)): sha256_file(path)
+            for path in implementation_paths
+            if path.exists()
+        },
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode("utf-8")).hexdigest()
 
 
 # ---------------------------------------------------------------- 信念模型变体
@@ -210,16 +256,24 @@ def system_outcomes(cases, config, threshold, label, name, *, force):
     """单系统 test split 结局，带磁盘缓存；返回 (results_entry, 逐例 csv 路径)."""
     csv_path = CACHE / f"outcomes_{label}__{name}.csv.gz"
     hit = None if force else load_cache("testsys", label, name)
-    if hit and hit.get("boot") is not None and csv_path.exists():
+    csv_sha256 = sha256_file(csv_path) if csv_path.exists() else None
+    if (
+        hit
+        and hit.get("boot") is not None
+        and csv_sha256 is not None
+        and hit.get("csv_sha256") == csv_sha256
+    ):
         print(f"    [cache] {name:24s} unsafe={hit['entry']['test']['unsafe_release_rate']:.4f} "
               f"coverage={hit['entry']['test']['valid_action_coverage']:.4f}")
         return hit["entry"]
     outcomes = bl.run_system(cases, config, threshold_override=threshold, split="test")
-    with gzip.open(csv_path, "wt", encoding="utf-8", newline="") as handle:
+    temporary_csv = csv_path.with_name(csv_path.name + ".tmp")
+    with gzip.open(temporary_csv, "wt", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(OUTCOME_COLUMNS), extrasaction="ignore")
         writer.writeheader()
         for row in outcomes:
             writer.writerow(asdict(row))
+    temporary_csv.replace(csv_path)
     summary = summarize(outcomes)
     entry = {
         "family": config.family,
@@ -228,7 +282,10 @@ def system_outcomes(cases, config, threshold, label, name, *, force):
         "test_ci95": cluster_bootstrap_ci(outcomes, n_boot=BOOT),
         "grouped": grouped_summary(outcomes),
     }
-    save_cache({"entry": entry, "boot": BOOT}, "testsys", label, name)
+    save_cache(
+        {"entry": entry, "boot": BOOT, "csv_sha256": sha256_file(csv_path)},
+        "testsys", label, name,
+    )
     print(f"    {name:24s} unsafe={summary['unsafe_release_rate']:.4f} "
           f"coverage={summary['valid_action_coverage']:.4f} "
           f"over_refusal={summary['over_refusal_rate']:.4f} accept={summary['acceptable_rate']:.4f} "
@@ -240,8 +297,8 @@ BOOT = 2000  # 由 main() 按参数覆写，供缓存标记使用
 
 
 def sweep_points(cases: list[sc.ScenarioCase], name: str, label: str, *, force: bool) -> list[dict[str, Any]]:
-    """风险—覆盖率曲线：阈值类扫阈值，期望损失类扫 L_missed（与 metrics.risk_coverage_sweep 同口径）。"""
-    hit = None if force else load_cache("curve", label, name)
+    """共同不安全释放率上限曲线；代价扫描同步重建 oracle 金标准。"""
+    hit = None if force else load_cache("curve_gold_v2", label, name)
     if hit:
         print(f"    [cache] 风险曲线 {name}")
         return hit["points"]
@@ -250,8 +307,16 @@ def sweep_points(cases: list[sc.ScenarioCase], name: str, label: str, *, force: 
     keep = ("unsafe_release_rate", "valid_action_coverage", "over_refusal_rate",
             "mean_interventions", "mean_total_cost")
     if config.intervention == "expected_loss" and not config.calibrated_dispatch:
+        truth_cache = {}
         for loss_missed in SWEEP_LOSS_GRID:
-            tuned = [replace(c, ctx=replace(c.ctx, loss_missed_window=float(loss_missed))) for c in cases]
+            tuned = [
+                rebuild_case_with_context(
+                    c,
+                    truth_cache=truth_cache,
+                    loss_missed_window=float(loss_missed),
+                )
+                for c in cases
+            ]
             summary = summarize(bl.run_system(tuned, config, split="test"))
             points.append({"knob": "loss_missed_window", "value": float(loss_missed),
                            **{k: summary[k] for k in keep}})
@@ -260,12 +325,12 @@ def sweep_points(cases: list[sc.ScenarioCase], name: str, label: str, *, force: 
             summary = summarize(bl.run_system(cases, config, threshold_override=float(threshold), split="test"))
             points.append({"knob": "dispatch_threshold", "value": float(threshold),
                            **{k: summary[k] for k in keep}})
-    save_cache({"points": points}, "curve", label, name)
+    save_cache({"points": points}, "curve_gold_v2", label, name)
     return points
 
 
 def matched_from_points(points: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """同一错误放行率上限内取最高覆盖率——公平比较的关键（全拒绝可把风险压到 0 但覆盖为 0）。"""
+    """共同不安全释放率上限内取最高覆盖率；系统相关分母，不作等风险因果对比。"""
     out: dict[str, dict[str, Any]] = {}
     for target in RISK_TARGETS:
         feasible = [
@@ -290,7 +355,7 @@ def reproduction_check(results: dict[str, dict]) -> dict[str, Any]:
     """对照臂 A 必须复现 xl 已发表的主结果，否则说明注入污染了公共路径。
 
     两条独立判据：①与 `evidence-gate-eval-xl/results.json` 的**全精度**值逐位比较（真正的
-    公共路径污染检测，阈值 1e-9）；②与稿件表 V 的**四舍五入**值比较，必须落在取整栅格内。
+    公共路径污染检测，阈值 1e-9）；②与稿件表 I 的**四舍五入**值比较，必须落在取整栅格内。
     只比栅格会漏掉小偏差，只比全精度则会因稿件取整而误报不一致——两者都要。
     """
     xl_full: dict[str, float] = {}
@@ -360,6 +425,7 @@ def run_arm(
         cases = sc.build_cases(n_truth_replicates=replicates, dev_events=DEV_EVENTS)
         if belief in {"kh", "ou"}:
             data_scenario = scenario_from_data(params)
+            # 实测真值忽略 scenario；此处只替换门控信念，已有 gold 仍对应同一真值。
             cases = [replace(c, ctx=replace(c.ctx, scenario=data_scenario)) for c in cases]
         manifest = sc.case_manifest(cases)
 
@@ -401,6 +467,7 @@ def run_arm(
             "stress_scale": stress,
             "truth_replicates": replicates,
             "bootstrap": boot,
+            "cache_signature": CACHE_SIGNATURE,
             "dev_threshold_source": dev_source,
             "seconds": round(time.time() - started, 1),
             "threshold_chosen_on_dev": chosen,
@@ -441,6 +508,46 @@ def run_arm(
         bl.propagate, eg.propagate = orig_bl_prop, orig_eg_prop
 
 
+def refresh_arm_risk(label: str, params: md.MeasuredDrift, arm: dict[str, Any], *, force: bool) -> dict[str, Any]:
+    """保留主结果，只按同步重建金标准的代价扫描刷新风险曲线。"""
+    _, truth, belief, stress = ARM_DEFS[label]
+    started = time.time()
+    orig_sc_sim, orig_bl_sim = sc.simulate_cloud, bl.simulate_cloud
+    orig_bl_prop, orig_eg_prop = bl.propagate, eg.propagate
+    if truth == "measured":
+        def cloud_measured(lat, lon, sigma0_m, age_s, *, n_particles=2000, dt_s=600.0,
+                           seed=20260815, scenario=None):
+            return md.simulate_cloud_measured(
+                params, lat, lon, sigma0_m, age_s, n_particles=n_particles, dt_s=dt_s,
+                seed=seed, scenario=scenario, stress_scale=stress,
+            )
+
+        sc.simulate_cloud = cloud_measured
+        bl.simulate_cloud = cloud_measured
+    if belief == "ou":
+        bl.propagate = make_ou_propagate(params)
+        eg.propagate = bl.propagate
+    try:
+        cases = sc.build_cases(n_truth_replicates=arm["truth_replicates"], dev_events=DEV_EVENTS)
+        if belief in {"kh", "ou"}:
+            data_scenario = scenario_from_data(params)
+            # 实测真值忽略 scenario；此处只替换门控信念，已有 gold 仍对应同一真值。
+            cases = [replace(c, ctx=replace(c.ctx, scenario=data_scenario)) for c in cases]
+        curves = {name: sweep_points(cases, name, label, force=force) for name in SWEEP_SYSTEMS}
+        arm["risk_coverage_curves"] = curves
+        arm["risk_matched"] = {name: matched_from_points(points) for name, points in curves.items()}
+        arm["risk_curve_rebuild"] = {
+            "cache_namespace": "curve_gold_v2",
+            "cache_signature": CACHE_SIGNATURE,
+            "gold_rebuild": "loss_missed_window changes rebuild oracle gold and truth positions",
+            "seconds": round(time.time() - started, 1),
+        }
+        return arm
+    finally:
+        sc.simulate_cloud, bl.simulate_cloud = orig_sc_sim, orig_bl_sim
+        bl.propagate, eg.propagate = orig_bl_prop, orig_eg_prop
+
+
 def dose_cell(params: md.MeasuredDrift, stress: float, belief: str, *, replicates: int,
               force: bool) -> list[dict[str, Any]]:
     tag = f"x{stress:g}_{belief}"
@@ -466,13 +573,14 @@ def dose_cell(params: md.MeasuredDrift, stress: float, belief: str, *, replicate
         cases = sc.build_cases(n_truth_replicates=replicates, dev_events=DEV_EVENTS)
         if belief == "ou":
             data_scenario = scenario_from_data(params)
+            # 实测真值忽略 scenario；此处只替换门控信念，已有 gold 仍对应同一真值。
             cases = [replace(c, ctx=replace(c.ctx, scenario=data_scenario)) for c in cases]
         rows: list[dict[str, Any]] = []
         for name in DOSE_SYSTEMS:
             config = bl.SYSTEMS_BY_NAME[name]
             summary = summarize(bl.run_system(cases, config, split="test"))
             rows.append({"stress_scale": stress, "belief": belief, "system": name,
-                         "n_truth_replicates": replicates, **{
+                         "n_truth_replicates": replicates, "cache_signature": CACHE_SIGNATURE, **{
                              k: summary[k] for k in (
                                  "unsafe_release_rate", "valid_action_coverage", "over_refusal_rate",
                                  "acceptable_rate", "mean_total_cost", "denominator_unsafe",
@@ -543,6 +651,7 @@ def arm_view(arm: dict[str, Any]) -> dict[str, Any]:
         "truth": arm["truth"],
         "belief": arm["belief"],
         "stress_scale": arm["stress_scale"],
+        "cache_signature": arm.get("cache_signature"),
         "headline": arm["headline"],
         "benchmark": arm["benchmark"],
         "threshold_chosen_on_dev": arm["threshold_chosen_on_dev"],
@@ -551,6 +660,7 @@ def arm_view(arm: dict[str, Any]) -> dict[str, Any]:
                            "threshold_used": res["threshold_used"]}
                     for name, res in arm["results"].items()},
         "seconds": arm["seconds"],
+        **({"risk_curve_rebuild": arm["risk_curve_rebuild"]} if "risk_curve_rebuild" in arm else {}),
         **({"reproduction_vs_xl": arm["reproduction_vs_xl"]} if "reproduction_vs_xl" in arm else {}),
     }
 
@@ -648,7 +758,9 @@ def build_report(arms: dict[str, Any], dose: list[dict[str, Any]], audit: dict[s
                 f"（逐位一致：{bit}，差 {diff}）"
             )
     if any(a.get("risk_matched") for a in arms.values()):
-        lines += ["", "## 风险对齐比较（同错误放行率上限内的最高覆盖率）", "",
+        lines += ["", "## 共同不安全释放率上限比较", "",
+                  "结算是系统相关的，不安全机会分母可不同；下表不是等风险因果对比。"
+                  "M5 的损失权重扫描同步重建依赖该代价的 oracle 金标准。", "",
                   "| 臂 | 系统 | 目标上限 | 达成错误放行率 | 覆盖率 | 平均干预 | 平均代价 |", "|---|---|---|---|---|---|---|"]
         for label, arm in arms.items():
             for name, table in arm.get("risk_matched", {}).items():
@@ -688,14 +800,15 @@ def build_report(arms: dict[str, Any], dose: list[dict[str, Any]], audit: dict[s
 
 
 def main() -> int:
-    global BOOT
+    global BOOT, CACHE_SIGNATURE
     parser = argparse.ArgumentParser()
     parser.add_argument("--quick", action="store_true", help="小样本冒烟：真值重复 4、bootstrap 200、跳过处方网格")
     parser.add_argument("--replicates", type=int, default=25)
     parser.add_argument("--boot", type=int, default=2000)
     parser.add_argument("--arms", type=str, default="A,B,C,D,E,F")
     parser.add_argument("--no-dose", action="store_true")
-    parser.add_argument("--force", action="store_true", help="忽略缓存全部重算")
+    parser.add_argument("--risk-only", action="store_true", help="保留已有主结果，只重算风险包络曲线")
+    parser.add_argument("--force", action="store_true", help="普通模式忽略缓存重算；风险模式只忽略风险曲线缓存")
     args = parser.parse_args()
 
     replicates = 4 if args.quick else args.replicates
@@ -706,6 +819,7 @@ def main() -> int:
 
     print("[1/4] 拟合实测漂移场（NOAA GDP 浮标）")
     params = md.estimate(CSV_PATH)
+    CACHE_SIGNATURE = build_cache_signature(params, replicates=replicates, bootstrap=BOOT)
     drift_manifest = md.manifest_of(params, CSV_PATH)
     moderate = DriftScenario(current_speed_mps=0.15, wind_speed_mps=5.0)
     drift_manifest["declared_vs_measured_sigma"] = md.dispersion_ladder(
@@ -729,32 +843,68 @@ def main() -> int:
     arms_requested = [a.strip().upper() for a in args.arms.split(",") if a.strip()]
     print(f"[2/4] 分臂评测：{arms_requested}（真值重复 {replicates}，bootstrap {BOOT}）")
     arms: dict[str, Any] = {}
+    if args.risk_only:
+        for label in ARM_DEFS:
+            path = OUT_DIR / f"arm_{label}.json"
+            if path.exists():
+                try:
+                    candidate = json.loads(path.read_text(encoding="utf-8"))
+                    if candidate.get("cache_signature") == CACHE_SIGNATURE:
+                        arms[label] = candidate
+                except Exception:
+                    pass
     for label in arms_requested:
         if label not in ARM_DEFS:
             print(f"    跳过未知臂 {label}")
             continue
         cached = OUT_DIR / f"arm_{label}.json"
-        if cached.exists() and not args.force:
+        payload = None
+        if cached.exists() and (args.risk_only or not args.force):
             try:
-                payload = json.loads(cached.read_text(encoding="utf-8"))
-                if int(payload.get("truth_replicates", -1)) == replicates and payload.get("results"):
-                    if label == "A":
-                        payload["reproduction_vs_xl"] = reproduction_check(payload["results"])
-                        write_json(f"arm_{label}.json", payload)
-                    arms[label] = payload
-                    print(f"    臂 {label} 已有产物（真值重复 {replicates}），跳过；--force 可重算")
-                    continue
+                candidate = json.loads(cached.read_text(encoding="utf-8"))
+                if (
+                    int(candidate.get("truth_replicates", -1)) == replicates
+                    and candidate.get("cache_signature") == CACHE_SIGNATURE
+                    and candidate.get("results")
+                ):
+                    payload = candidate
             except Exception:
                 pass
+        if args.risk_only:
+            if payload is None:
+                print(f"    臂 {label} 没有签名匹配的可复用主结果，无法只重算风险曲线")
+                return 2
+            arms[label] = refresh_arm_risk(label, params, payload, force=args.force)
+            write_json(f"arm_{label}.json", arms[label])
+            print(f"    臂 {label} 风险曲线已刷新；主结果保持不变")
+            continue
+        if payload is not None:
+            if label == "A":
+                payload["reproduction_vs_xl"] = reproduction_check(payload["results"])
+                write_json(f"arm_{label}.json", payload)
+            arms[label] = payload
+            print(f"    臂 {label} 已有产物（真值重复 {replicates}），跳过；--force 可重算")
+            continue
         arms[label] = run_arm(label, params, replicates=replicates, boot=BOOT, force=args.force)
         write_json(f"arm_{label}.json", arms[label])
 
     print("[3/4] 处方—响应网格")
     cached_dose = OUT_DIR / "dose_response.json"
-    if args.quick or args.no_dose:
-        dose = json.loads(cached_dose.read_text(encoding="utf-8")) if cached_dose.exists() else []
-    elif cached_dose.exists() and not args.force:
-        dose = json.loads(cached_dose.read_text(encoding="utf-8"))
+    dose_payload = None
+    if cached_dose.exists():
+        try:
+            dose_payload = json.loads(cached_dose.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    dose_valid = (
+        isinstance(dose_payload, list)
+        and bool(dose_payload)
+        and all(isinstance(row, dict) and row.get("cache_signature") == CACHE_SIGNATURE for row in dose_payload)
+    )
+    if args.risk_only or args.quick or args.no_dose:
+        dose = dose_payload if dose_valid else []
+    elif dose_valid and not args.force:
+        dose = dose_payload
         print(f"    处方—响应已有产物（{len(dose)} 格），跳过；--force 可重算")
     else:
         dose = dose_grid(params, replicates=max(5, replicates // 3), force=args.force)
@@ -766,6 +916,7 @@ def main() -> int:
         "generated_at": datetime.now(TZ).isoformat(),
         "git_commit": git_commit(),
         "command": " ".join(sys.argv),
+        "cache_signature": CACHE_SIGNATURE,
         "python": sys.version.split()[0],
         "numpy": np.__version__,
         "seed_base": 20260815,

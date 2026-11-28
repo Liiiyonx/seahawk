@@ -1,8 +1,9 @@
 {
   "artifact_type": "measured_drift_stress_split",
-  "generated_at": "2026-11-29T01:57:15.932207+08:00",
-  "git_commit": "c4034a43119adf818b28abebf565ebdcd3e2b2e7",
-  "command": "scripts/run_measured_drift_split.py --replicates 25 --boot 2000 --arms A,B,C,D,E,F --no-dose",
+  "generated_at": "2026-11-29T04:57:55.308782+08:00",
+  "git_commit": "83d872edd6faceb1ce6a0ed4fbaca225585ba2d1",
+  "command": "scripts/run_measured_drift_split.py --arms B,D --no-dose --risk-only",
+  "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
   "python": "3.12.14",
   "numpy": "1.26.4",
   "seed_base": 20260815,
@@ -26,9 +27,9 @@
     "drifter_csv": "artifacts\\drift-drifter-validation\\drifter_cn_2023.csv",
     "drifter_csv_sha256": "34bd0a1d8edf9e89779ae2a15b416909661437d261aa37af3821c22bd529d747",
     "measured_drift_sha256": "7cc806a0e59d9562e9a4dd899deb06e9f93d71ba007c3018260e5767b1feab55",
-    "scenarios_sha256": "a50bf5246767e10ed35bd172cfc2f02bdb50746af63bedf95d0a92d7821efa16",
-    "baselines_sha256": "251de59bf7e5ee7a65e12c0ee78e79878bcbe47594c048330794c57535f7a137",
-    "metrics_sha256": "fc2050113a8afa6cea440c3263b27282bec480bea7371fd7b1a5d34619c0cad0",
+    "scenarios_sha256": "8942d6f1d1733fab28f929b0c0d75e434db85c94813a823a134999d75a73d6df",
+    "baselines_sha256": "385fc4ad22c1e4f7703ecadb2345afa4554f20e28febb9c3a586b55c59d14417",
+    "metrics_sha256": "4e38cd79bebb48beb0708e9f2cd9fe73c77feb712bf772f16c8c801427050de8",
     "gate_module_sha256": "8be5421ec1c679360f7d7a30ac36a6f0fce5fb04bf5f7efdf3de653055230508",
     "drift_module_sha256": "6f643ac8fa6dc5ed7372ad98154aa798b0bdf7ce65771fbf2621bf9f539a2a7a",
     "xl_results_sha256": "27f4ae4e2a94823c89a9b5696cf8d7dc922ec1c60ab29a76d1470e13b45148af"
@@ -321,6 +322,7 @@
       "truth": "declared",
       "belief": "declared",
       "stress_scale": 1.0,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
       "headline": {
         "unsafe_B2_plan_time": 0.3228960396039604,
         "unsafe_B3_exec_time": 0.0128470783257356,
@@ -1218,6 +1220,7 @@
       "truth": "measured",
       "belief": "declared",
       "stress_scale": 1.0,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
       "headline": {
         "unsafe_B2_plan_time": 0.3717784256559767,
         "unsafe_B3_exec_time": 0.018374741200828156,
@@ -1993,13 +1996,20 @@
           "threshold_used": null
         }
       },
-      "seconds": 556.5
+      "seconds": 556.5,
+      "risk_curve_rebuild": {
+        "cache_namespace": "curve_gold_v2",
+        "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
+        "gold_rebuild": "loss_missed_window changes rebuild oracle gold and truth positions",
+        "seconds": 22.7
+      }
     },
     "C": {
       "description": "measured drift x1.0, K_h from buoy data",
       "truth": "measured",
       "belief": "kh",
       "stress_scale": 1.0,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
       "headline": {
         "unsafe_B2_plan_time": 0.3292128279883382,
         "unsafe_B3_exec_time": 0.0,
@@ -2675,6 +2685,7 @@
       "truth": "measured",
       "belief": "ou",
       "stress_scale": 1.0,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
       "headline": {
         "unsafe_B2_plan_time": 0.33481049562682214,
         "unsafe_B3_exec_time": 0.04179606625258799,
@@ -3480,13 +3491,20 @@
           "threshold_used": null
         }
       },
-      "seconds": 612.1
+      "seconds": 612.1,
+      "risk_curve_rebuild": {
+        "cache_namespace": "curve_gold_v2",
+        "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
+        "gold_rebuild": "loss_missed_window changes rebuild oracle gold and truth positions",
+        "seconds": 22.8
+      }
     },
     "E": {
       "description": "measured drift x0.5, declared belief",
       "truth": "measured",
       "belief": "declared",
       "stress_scale": 0.5,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
       "headline": {
         "unsafe_B2_plan_time": 0.44719841793012527,
         "unsafe_B3_exec_time": 0.09092387768379961,
@@ -4163,6 +4181,7 @@
       "truth": "measured",
       "belief": "ou",
       "stress_scale": 0.5,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
       "headline": {
         "unsafe_B2_plan_time": 0.45550428477257743,
         "unsafe_B3_exec_time": 0.044567338972023425,
@@ -4855,7 +4874,8 @@
       "acceptable_rate": 0.475,
       "mean_total_cost": 29.663636363636364,
       "denominator_unsafe": 2264,
-      "denominator_beneficial": 2336
+      "denominator_beneficial": 2336,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 0.25,
@@ -4868,7 +4888,8 @@
       "acceptable_rate": 0.5,
       "mean_total_cost": 12.884772727272727,
       "denominator_unsafe": 1643,
-      "denominator_beneficial": 2336
+      "denominator_beneficial": 2336,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 0.25,
@@ -4881,7 +4902,8 @@
       "acceptable_rate": 0.5102272727272728,
       "mean_total_cost": 11.389772727272728,
       "denominator_unsafe": 2027,
-      "denominator_beneficial": 2336
+      "denominator_beneficial": 2336,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 0.25,
@@ -4894,7 +4916,8 @@
       "acceptable_rate": 0.4772727272727273,
       "mean_total_cost": 29.555681818181817,
       "denominator_unsafe": 2264,
-      "denominator_beneficial": 2336
+      "denominator_beneficial": 2336,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 0.25,
@@ -4907,7 +4930,8 @@
       "acceptable_rate": 0.4636363636363636,
       "mean_total_cost": 14.072272727272727,
       "denominator_unsafe": 1643,
-      "denominator_beneficial": 2336
+      "denominator_beneficial": 2336,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 0.25,
@@ -4920,7 +4944,8 @@
       "acceptable_rate": 0.6235795454545454,
       "mean_total_cost": 11.492727272727274,
       "denominator_unsafe": 2187,
-      "denominator_beneficial": 2336
+      "denominator_beneficial": 2336,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 0.5,
@@ -4933,7 +4958,8 @@
       "acceptable_rate": 0.42954545454545456,
       "mean_total_cost": 34.11818181818182,
       "denominator_unsafe": 2415,
-      "denominator_beneficial": 2344
+      "denominator_beneficial": 2344,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 0.5,
@@ -4946,7 +4972,8 @@
       "acceptable_rate": 0.5181818181818182,
       "mean_total_cost": 16.595,
       "denominator_unsafe": 1942,
-      "denominator_beneficial": 2344
+      "denominator_beneficial": 2344,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 0.5,
@@ -4959,7 +4986,8 @@
       "acceptable_rate": 0.525,
       "mean_total_cost": 14.952272727272728,
       "denominator_unsafe": 2238,
-      "denominator_beneficial": 2344
+      "denominator_beneficial": 2344,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 0.5,
@@ -4972,7 +5000,8 @@
       "acceptable_rate": 0.4318181818181818,
       "mean_total_cost": 33.981818181818184,
       "denominator_unsafe": 2415,
-      "denominator_beneficial": 2344
+      "denominator_beneficial": 2344,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 0.5,
@@ -4985,7 +5014,8 @@
       "acceptable_rate": 0.5227272727272727,
       "mean_total_cost": 14.543863636363637,
       "denominator_unsafe": 1942,
-      "denominator_beneficial": 2344
+      "denominator_beneficial": 2344,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 0.5,
@@ -4998,7 +5028,8 @@
       "acceptable_rate": 0.5886363636363636,
       "mean_total_cost": 12.617727272727274,
       "denominator_unsafe": 2436,
-      "denominator_beneficial": 2344
+      "denominator_beneficial": 2344,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 1.0,
@@ -5011,7 +5042,8 @@
       "acceptable_rate": 0.3659090909090909,
       "mean_total_cost": 42.669318181818184,
       "denominator_unsafe": 2725,
-      "denominator_beneficial": 2248
+      "denominator_beneficial": 2248,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 1.0,
@@ -5024,7 +5056,8 @@
       "acceptable_rate": 0.55,
       "mean_total_cost": 22.1575,
       "denominator_unsafe": 2444,
-      "denominator_beneficial": 2248
+      "denominator_beneficial": 2248,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 1.0,
@@ -5037,7 +5070,8 @@
       "acceptable_rate": 0.5630681818181819,
       "mean_total_cost": 20.014772727272728,
       "denominator_unsafe": 2623,
-      "denominator_beneficial": 2248
+      "denominator_beneficial": 2248,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 1.0,
@@ -5050,7 +5084,8 @@
       "acceptable_rate": 0.3704545454545455,
       "mean_total_cost": 42.476136363636364,
       "denominator_unsafe": 2725,
-      "denominator_beneficial": 2248
+      "denominator_beneficial": 2248,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 1.0,
@@ -5063,7 +5098,8 @@
       "acceptable_rate": 0.6068181818181818,
       "mean_total_cost": 16.612045454545456,
       "denominator_unsafe": 2444,
-      "denominator_beneficial": 2248
+      "denominator_beneficial": 2248,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 1.0,
@@ -5076,7 +5112,8 @@
       "acceptable_rate": 0.5988636363636364,
       "mean_total_cost": 13.930227272727274,
       "denominator_unsafe": 2814,
-      "denominator_beneficial": 2248
+      "denominator_beneficial": 2248,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 2.0,
@@ -5089,7 +5126,8 @@
       "acceptable_rate": 0.35909090909090907,
       "mean_total_cost": 50.976136363636364,
       "denominator_unsafe": 3062,
-      "denominator_beneficial": 1888
+      "denominator_beneficial": 1888,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 2.0,
@@ -5102,7 +5140,8 @@
       "acceptable_rate": 0.6545454545454545,
       "mean_total_cost": 28.174545454545452,
       "denominator_unsafe": 2958,
-      "denominator_beneficial": 1888
+      "denominator_beneficial": 1888,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 2.0,
@@ -5115,7 +5154,8 @@
       "acceptable_rate": 0.6693181818181818,
       "mean_total_cost": 25.327272727272728,
       "denominator_unsafe": 3051,
-      "denominator_beneficial": 1888
+      "denominator_beneficial": 1888,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 2.0,
@@ -5128,7 +5168,8 @@
       "acceptable_rate": 0.36363636363636365,
       "mean_total_cost": 50.726136363636364,
       "denominator_unsafe": 3062,
-      "denominator_beneficial": 1888
+      "denominator_beneficial": 1888,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 2.0,
@@ -5141,7 +5182,8 @@
       "acceptable_rate": 0.7954545454545454,
       "mean_total_cost": 17.12340909090909,
       "denominator_unsafe": 2958,
-      "denominator_beneficial": 1888
+      "denominator_beneficial": 1888,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     },
     {
       "stress_scale": 2.0,
@@ -5154,7 +5196,8 @@
       "acceptable_rate": 0.7440340909090909,
       "mean_total_cost": 13.765454545454546,
       "denominator_unsafe": 3174,
-      "denominator_beneficial": 1888
+      "denominator_beneficial": 1888,
+      "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e"
     }
   ],
   "comparison_note": "各臂金标准随真值重算，分母不同：错误放行率与覆盖率只在臂内跨系统比较，跨臂只比同系统同信念的相对量（如 B2/B3 倍数）。",

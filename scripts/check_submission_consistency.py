@@ -78,8 +78,8 @@ def portal_abstract() -> str:
     return "\n".join(body).strip()
 
 
-def report() -> int:
-    abstract = portal_abstract()
+def report(abstract: str | None = None) -> int:
+    abstract = portal_abstract() if abstract is None else abstract
     chars = len(abstract)
     pool = numbers(allowed_pool())
     used = numbers(abstract)
@@ -92,9 +92,9 @@ def report() -> int:
         print("门户摘要中出现、但两页摘要与其表格/结果文件里找不到的数字：")
         for m in missing:
             print(f"  - {m}")
-        return 1
-    print("全部数字可在两页摘要（含表 V）或结果文件中找到出处。")
-    return 0
+    else:
+        print("全部数字可在两页摘要（含表 I）或结果文件中找到出处。")
+    return 1 if missing or chars > CHAR_LIMIT else 0
 
 
 def selftest() -> int:
@@ -107,14 +107,18 @@ def selftest() -> int:
     patched = abstract + f" Spurious {fake} for selftest."
     used = numbers(patched)
     pool = numbers(allowed_pool())
-    if fake in used - pool:
-        print(f"selftest OK：注入的 {fake} 被检出为无出处数字。")
-        return 0
-    print("selftest FAILED：检查器无法发现凭空数字，比较逻辑失效，结论不可信。")
-    return 2
+    if fake not in used - pool:
+        print("selftest FAILED：检查器无法发现凭空数字，比较逻辑失效，结论不可信。")
+        return 2
+    print(f"数字自证 OK：注入的 {fake} 被检出为无出处数字。")
+    if report("x" * (CHAR_LIMIT + 1)) != 1:
+        print(f"selftest FAILED：{CHAR_LIMIT + 1} 字符未被拒绝，字符闸门失效。")
+        return 2
+    print(f"字符自证 OK：{CHAR_LIMIT + 1} 字符被非零码拒绝。")
+    return 0
 
 
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
-        raise SystemExit(selftest())
+        raise SystemExit(selftest() or report())
     raise SystemExit(report())

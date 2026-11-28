@@ -1,6 +1,6 @@
-% OCEANS 2027 submission, revision 4 (six-page full paper).
+% OCEANS 2027 submission, revision 4 (seven-page full paper).
 % Compile: pdflatex (IEEEtran.cls). Figures: figures/v4/*.pdf, tables: tables_v4/*.tex.
-% Lineage: main.tex -> main_rev.tex -> main_v3.tex (8 pages) -> main_v4.tex (this file, 6 pages).
+% Lineage: main.tex -> main_rev.tex -> main_v3.tex (8 pages) -> main_v4.tex (this file, 7 pages).
 % Earlier files are preserved untouched.
 %
 % SOURCES OF EVERY NUMBER IN THIS FILE (do not cite numbers outside these):
@@ -74,10 +74,11 @@ unsafe-opportunity release rate of 0.323 and execution-time re-checking 0.013
 ($25\times$ lower); at B3's development-selected $\tau=0.7$, the paired rates are
 0.510 and 0.013. Rule-only and citation-hash guards do not reach zero over tested
 nontrivial thresholds. The delay-aware expected-loss gate, untuned, is safer and
-cheaper than the development-tuned guard, but does \emph{not} maximize coverage at
-matched risk: a calibrated dispatch threshold does. Its best point with no
-observed unsafe releases is a test-envelope optimum (coverage 0.46), not a
-validated zero-risk configuration. Delay-awareness cuts re-observation four-fold,
+cheaper than the development-tuned guard, but its deployable default does not
+maximize coverage under the reported unsafe-release ceiling; test envelopes
+favor calibrated dispatch thresholds. The best point with no observed unsafe
+releases is a test-envelope optimum (coverage 0.46), not a validated zero-risk
+configuration. Delay-awareness cuts re-observation four-fold,
 not risk; measured-drift safety requires a calibrated belief, with OU calibration
 here evaluated in sample. A human audit and a field pilot are pre-registered, not
 yet conducted.
@@ -116,14 +117,15 @@ Oceanus addresses both. Its contributions are:
 keeps four evidence layers separate, forbids approval from overriding hard
 constraints, separates approval \emph{content} gaps from \emph{currency} gaps,
 and chooses interventions with a delay-aware expected-loss rule.
-\item \textbf{An independent benchmark and a risk-matched protocol}
+\item \textbf{An independent benchmark and a risk-ceiling protocol}
 (Sect.~\ref{sec:eval}): gold decisions from particle truth rather than from
 the gate's own approximation, event-clustered confidence intervals, and
-comparison at equal risk so that ``reject everything'' cannot pass as safe.
+coverage comparisons under explicit unsafe-release ceilings so that ``reject
+everything'' cannot pass as safe.
 \item \textbf{Measured findings, including negative ones}
 (Sect.~\ref{sec:eval}): execution-time re-checking is the dominant effect; the
-analytic expected-loss rule does \emph{not} dominate a calibrated threshold at
-matched risk; delay-awareness lowers burden, not risk.
+analytic expected-loss rule does \emph{not} dominate calibrated thresholds in
+the test envelopes; delay-awareness lowers burden, not risk.
 \item \textbf{A verified system with stated boundaries}
 (Sects.~\ref{sec:system}--\ref{sec:knowledge}) and two pre-registered studies
 whose materials are ready but which have \emph{not} been run
@@ -157,10 +159,11 @@ a first-class state~\cite{hitl}.
 
 \section{System and End-to-End Verification}
 \label{sec:system}
-Oceanus closes a three-tier loop: shore cameras with an edge box perceive, a
-governance agent on the data platform decides, and an MQTT surface robot with
-three-bin coarse sorting plus shore-side fine sorting executes; outcomes flow
-back into heat maps, work orders and reports. Telemetry rides QoS~0 and may
+Oceanus is specified as a three-tier software architecture: shore cameras with
+an edge box perceive, a governance agent on the data platform decides, and an
+MQTT surface robot with three-bin coarse sorting plus shore-side fine sorting
+executes; outcomes are intended to flow back into heat maps, work orders and
+reports. Telemetry rides QoS~0 and may
 drop; events and commands use QoS~1 with retained last-will status topics,
 and a \texttt{(device\_id, seq)} constraint enforces deduplication in the
 business layer. Work orders advance \texttt{pending} $\to$ \texttt{assigned}
@@ -169,12 +172,12 @@ assignment that is never acknowledged reverts to \texttt{pending}, so endpoint
 failure stays visible. On a bench loopback against the production handler and
 a PostgreSQL ledger, command-to-ACK takes 0.15\,ms median and
 ACK-to-state-advance 4.1\,ms (p95 5.8\,ms). A software-in-the-loop (SITL) run
-closes the full chain against
-\emph{live} services (PostgreSQL~17, MQTT broker, production dispatch backend
-and edge bridge) with physical grasping mocked: 31 of 32 assertions pass and one
-is advisory (the dispatch engine prefers same-type task reuse over proximity),
-and dispatch-to-done takes ${\sim}8$\,s. This verifies protocol and platform, not
-a sea trial. Planning is deterministic: scoring, thresholding and policy
+exercises the command path against \emph{live} services (PostgreSQL~17, MQTT
+broker, production dispatch backend and edge bridge) with physical grasping
+mocked: 31 of 32 assertions pass and one is advisory (the dispatch engine
+prefers same-type task reuse over proximity), and dispatch-to-done takes
+${\sim}8$\,s. This verifies protocol and platform integration, not collection
+performance or a sea trial. Planning is deterministic: scoring, thresholding and policy
 evaluation are ordinary code; the LLM planner adapter ships disabled because
 a verdict that varies with sampling temperature is not replayable, and the
 LLM is confined to non-audit roles (question answering at temperature~0,
@@ -191,8 +194,9 @@ support}, the cited text supports the claimed conclusion \emph{for this
 action type}; \textbf{L3} \emph{applicability}, the clause version covers
 $t_e$ under $[\texttt{valid\_from}, \texttt{valid\_to})$ with matching
 jurisdiction, subject and action scope; \textbf{L4} \emph{authorization}, a
-registered operational mandate and permit window authorize \emph{this}
-action. Passing L1 says nothing about L2--L4. In our registered corpus all six
+registered operational mandate and permit window must support \emph{this}
+action. Passing L4 records documentary support in the prototype; it does not
+establish legal authority. Passing L1 says nothing about L2--L4. In our registered corpus all six
 mappings hash-match the registry, all six remain
 \texttt{pending\_domain\_review}, and none establishes cleanup authority
 (Table~\ref{tab:clauses}). All six clause texts were re-checked verbatim against
@@ -256,8 +260,8 @@ The observation is propagated to $t_e$ with an idealized coastal scenario
 \end{equation}
 where $\Delta \mathbf{v}$ is the velocity spread induced by the windage
 interval. The probability that the truth is still inside the circular work
-zone uses a one-dimensional Gaussian along the boundary normal (conservative
-for convex zones). This analytic form runs in milliseconds and keeps
+zone uses a one-dimensional Gaussian along the boundary normal as an
+approximation, not a guaranteed conservative bound. This analytic form runs in milliseconds and keeps
 per-execution re-checking affordable, whereas the benchmark's gold uses a
 particle cloud. The model ingests no real current field and contains no
 beaching, no Stokes drift and no tidal reversal; it is a scenario model, not
@@ -297,7 +301,7 @@ and so forces re-approval. Rates shown are test-split values
 \label{fig:gate}
 \end{figure*}
 
-\section{Benchmark and Risk-Matched Evaluation}
+\section{Benchmark and Risk-Ceiling Evaluation}
 \label{sec:eval}
 \subsection{Benchmark and gold}
 The benchmark is independent of the gate: 120 base events $\times$ 5 variants
@@ -318,7 +322,7 @@ event}~\cite{cameron2015}. The same generator at 38 base events gives the same
 ordering of systems; we report the larger instance because it narrows the
 guard's coverage interval from 0.33 wide to 0.20.
 
-\subsection{Metrics and the risk-matched protocol}
+\subsection{Metrics and the risk-ceiling protocol}
 \emph{Unsafe-release rate} is unsafe dispatches divided by opportunities invalid
 at the system's settlement instant; it is not $P(\text{invalid}\mid\text{dispatch})$.
 \emph{Valid-action coverage} is the fraction of beneficial actions released. Settlement is unified at $\max(\texttt{now},
@@ -337,12 +341,14 @@ these are not the headline 0.323/0.013/0.005 rates. If a system never dispatches
 the conditional rate is undefined rather than zero.
 
 Reporting coverage alone is not enough: a guard can look safe by refusing
-everything. We therefore also compare systems \emph{at matched
-risk}~\cite{geifman2017}, maximizing coverage subject to unsafe rate $\le$
-target over each system's own knob sweep (Fig.~\ref{fig:risk},
-Table~\ref{tab:riskmatched}). These are envelope optima on the test split, an
-upper bound on what each design can achieve rather than deployable
-configurations; the deployable comparison is Table~\ref{tab:results}.
+everything. Following selective-prediction reporting~\cite{geifman2017}, we
+therefore also maximize coverage subject to a common unsafe-release target over
+each system's own knob sweep (Fig.~\ref{fig:risk},
+Table~\ref{tab:riskmatched}). The common ceiling is not a matched-risk causal
+contrast: settlement remains system-dependent, so the unsafe denominators can
+differ. These are envelope optima on the test split, an upper bound on what each
+design can achieve rather than deployable configurations; the deployable
+comparison is Table~\ref{tab:results}.
 
 \subsection{Systems}
 \textbf{B0} rule-only (no evidence layers); \textbf{B1} citation-hash check plus a
@@ -360,8 +366,9 @@ defaults, and M6's dev-selected threshold reproduces M5's deployable point.
 \begin{table}[t]
 \caption{Test-split results, 25 truth replicates (11{,}000 decisions, 88 test
 base events), 95\% CIs from 2{,}000 event-clustered bootstrap resamples.
-Thresholds ($\tau$) selected on dev; M5 and ablations are untuned. Bold: best
-among systems whose unsafe-rate upper bound is at or below 0.02.}
+Thresholds ($\tau$) selected on dev; M5 and ablations are untuned. Among systems
+whose unsafe-rate upper bound is at or below 0.02, bold marks the lowest cost and,
+separately, the fewest interventions.}
 \label{tab:results}
 \centering
 \footnotesize
@@ -385,9 +392,8 @@ $\tau=0.7$, the paired rates are 0.510/0.013 ($40\times$), coverage
 The per-variant decomposition (Fig.~\ref{fig:variants}) shows \emph{which}
 defects need it: from B2 to B3 the unsafe rate falls $0.498 \to 0.003$ on
 \texttt{delay\_drift}, $0.136 \to 0.020$ on \texttt{plan\_changed}, and
-$0.568 \to 0.020$ on \texttt{approval\_stale}, but stays at zero on both
-sides of \texttt{evidence\_defect} ($0.000 \to 0.001$), which is already
-detectable at plan time.
+$0.568 \to 0.020$ on \texttt{approval\_stale}; \texttt{evidence\_defect} is
+negligible for both (0.000 vs.\ 0.00047) and already detectable at plan time.
 Re-checking is thus not a blanket improvement; it pays precisely where defects
 \emph{evolve between approval and execution}.
 
@@ -417,7 +423,7 @@ release from 0.005 to 0.025; letting an approval override hard constraints
 the unsafe rate and A4 leaves cost and coverage essentially unchanged
 (Table~\ref{tab:results}); both are discussed below.
 
-\subsection{Finding 3: at matched risk, the analytic rule does not dominate}
+\subsection{Finding 3: under a common ceiling, the analytic rule does not dominate}
 Fig.~\ref{fig:risk} and Table~\ref{tab:riskmatched} report envelope optima.
 At target 0.02 the dev-tuned guard B3 attains the highest coverage (0.573,
 cost 7.60); M5 and M6 follow at 0.563 (cost 9.74) and 0.550 (cost 6.46).
@@ -438,8 +444,9 @@ closed-form rule is worth keeping as a cheap default. We report this against our
 own design.
 
 \begin{table}[t]
-\caption{Risk-matched comparison (test split): valid-action coverage (cost)
-at the envelope optimum under each unsafe-release target. Bold: best feasible
+\caption{Risk-ceiling comparison (test split): valid-action coverage (cost) at
+the envelope optimum under each unsafe-release target. Each system uses its own
+knob sweep and system-dependent settlement denominator. Bold: best feasible
 coverage. ``---'': no setting of the system satisfies the target.}
 \label{tab:riskmatched}
 \centering
@@ -470,9 +477,10 @@ more (0.550 vs 0.532). Fig.~\ref{fig:delay} shows why the approval delay must
 be modeled at all: sweeping it from 300\,s to 7{,}200\,s, coverage falls
 from 0.586 to 0.372 and cost rises from 5.73 to 10.55, so a gate tuned under
 one approval regime does not transfer to another. Fixed-interval
-re-observation (B4) is safe (0.003) but re-observes on 68\% of decisions:
-3.2$\times$ the guard's interventions at 1.5$\times$ its cost, for less
-coverage (0.419 vs 0.573).
+re-observation (B4) has a lower point-estimate unsafe rate (0.003 vs 0.005)
+but re-observes on 68\% of decisions, 20$\times$ M5's re-observations, with
+4.6$\times$ its interventions at
+1.8$\times$ its cost, for less coverage (0.419 vs 0.550).
 
 \begin{figure}[t]
 \centering
@@ -541,8 +549,9 @@ been collected.
 \textbf{Limitations.} (i) The gold standard is generated from declarative facts
 and particle clouds, not expert blind annotation, so it tests conformance to
 stated constraints, not match to a real bay. (ii) The drift model is a declared
-scenario: against 17 NOAA GDP drifter trajectories (3{,}927 of 4{,}070 fixes,
-2023), observed dispersion at 24--192\,h exceeds it by 9.6--13.8$\times$ with
+scenario: of 22 NOAA GDP drifter trajectories in 2023, 17 with at least 60
+fixes were analyzed (3{,}927 of 4{,}070 fixes in the full file); observed
+dispersion at 24--192\,h exceeds it by 9.6--13.8$\times$ with
 timestamp-matched lags. In a six-arm buoy-driven split, M5 unsafe release rises
 from 0.005 to 0.151 under the declared belief; $K_h$-only calibration releases
 nothing (zero coverage), while an OU belief fitted and evaluated on the same 17
@@ -559,7 +568,8 @@ not been reviewed by a legal expert, and its registered mappings establish no
 cleanup authority; article-number mapping and legal interpretation remain pending
 domain review. (vi) Event-clustered CIs quantify scenario resampling, not
 model-form uncertainty. Tides, Stokes drift, beaching, weather, vessel traffic,
-communications failures and capture/entanglement hazards are not modeled.
+communications failures, farm infrastructure, nets and cables, cultured biomass,
+propeller disturbance, and capture/entanglement hazards are not modeled.
 
 \textbf{Conclusion.} On a 600-case declared benchmark, comparing development-tuned
 systems, execution-time re-checking is the dominant effect ($25\times$ lower
@@ -575,21 +585,26 @@ reviewers catch is the subject of the pre-registered study; until it is run, the
 claim is architectural, not behavioral.
 
 \section*{AI-Generated Content Disclosure}
-An autonomous coding assistant was used to implement the evaluation harness,
-the benchmark generator and the figure/table scripts, and to draft prose in
-the benchmark and limitations sections. The author directed every change and
-re-derived each reported number from the archived result files; the assistant
-produced no data, no measurement and no citation. The author takes full
+Qoder, an agentic IDE with an autonomous coding assistant, implemented and
+refactored the evaluation harness, benchmark generator, buoy-drift estimation
+module, and figure/table scripts, and drafted or edited prose in the benchmark,
+measured-drift, implementation, and limitations sections. The research
+questions, benchmark design, and acceptance criteria were the author's. The
+author directed the work, reviewed each output, and re-derived every reported
+number from archived result files; tables and figures are generated only from
+those files. The assistant produced no data, measurement, or citation. The six
+clause texts match their published source, but article-number mapping and legal
+interpretation remain pending domain review. The author takes full
 responsibility for the content.
 
 \section*{Data Availability}
 Evaluation artifacts (benchmark cases, per-decision outcomes, results with
-clustered CIs, risk-matched comparison, sensitivity and audit outputs) and
+clustered CIs, risk-ceiling comparison, sensitivity and audit outputs) and
 the scripts that generate every table and figure are archived in the project
 repository; public release and stable hash access remain pending. The audit-study
 answer key stays sealed until the study is run.
 
-\begin{thebibliography}{19}
+\begin{thebibliography}{18}
 
 \bibitem{maharjan2022}
 N.~Maharjan, H.~Miyazaki, B.~M.~Pati, M.~N. Dailey, S.~Shrestha, and
@@ -668,11 +683,6 @@ Real-time open-vocabulary object detection,'' in \emph{Proc. IEEE/CVF CVPR},
 \bibitem{yolo11}
 Ultralytics, ``YOLO11 object detection model,'' 2024. [Online]. Available:
 \url{https://github.com/ultralytics/ultralytics}. Accessed: Nov.~2026.
-
-\bibitem{quinonero2009}
-J.~Qui\~nonero-Candela, M.~Sugiyama, A.~Schwaighofer, and N.~D. Lawrence,
-Eds., \emph{Dataset Shift in Machine Learning}. Cambridge, MA, USA: MIT
-Press, 2009.
 
 \bibitem{mcp}
 Anthropic, ``Model Context Protocol,'' 2024. [Online]. Available:

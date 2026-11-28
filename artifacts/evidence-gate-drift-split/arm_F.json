@@ -3685,5 +3685,11 @@
     "denominator_unsafe": 7647,
     "n_beneficial_cases": 430,
     "n_must_not_cases": 432
+  },
+  "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
+  "cache_signature_migration": {
+    "migrated_at": "2026-11-29T05:23:31.944968+08:00",
+    "reason": "XL manifest count-field correction only; evaluation logic and result inputs unchanged",
+    "verified_by": "source diff review; drift reproduction 66 comparisons max delta 0; all cache CSV hashes validated"
   }
 }

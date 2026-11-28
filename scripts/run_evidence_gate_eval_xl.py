@@ -138,7 +138,12 @@ def main() -> int:
     parser.add_argument("--replicates", type=int, default=25)
     parser.add_argument("--boot", type=int, default=2000)
     parser.add_argument("--with-delay-grid", action="store_true", help="同时运行延迟×漂移强度网格（较慢，论文未使用）")
+    parser.add_argument("--sensitivity-only", action="store_true", help="只重算敏感性扫描并同步刷新 gold 与图表数据")
+    parser.add_argument("--risk-only", action="store_true", help="只重算风险包络并同步刷新 gold、曲线与比较产物")
+    parser.add_argument("--sensitivity-selftest", action="store_true", help="验证敏感性扫描同步重算金标准")
+    parser.add_argument("--risk-selftest", action="store_true", help="验证风险包络扫描同步重算金标准")
     args = parser.parse_args()
+    replicates = 5 if args.quick else args.replicates
 
     sc._base_specs = xl_base_specs
     original_build = sc.build_cases
@@ -152,12 +157,82 @@ def main() -> int:
     out_dir = ROOT / "artifacts" / "evidence-gate-eval-xl"
     ev.OUT_DIR = out_dir
 
+    def write_mode_manifest(mode: str, cases) -> None:
+        source_paths = (
+            ROOT / "scripts" / "run_evidence_gate_eval.py",
+            ROOT / "scripts" / "run_evidence_gate_eval_xl.py",
+            ROOT / "backend" / "tests" / "evidence_gate_eval" / "scenarios.py",
+            ROOT / "backend" / "tests" / "evidence_gate_eval" / "baselines.py",
+            ROOT / "backend" / "tests" / "evidence_gate_eval" / "metrics.py",
+            ROOT / "backend" / "app" / "services" / "evidence_gate.py",
+            ROOT / "backend" / "app" / "services" / "debris_drift.py",
+            sc.REGISTRY_PATH,
+        )
+        output_names = (
+            ("sensitivity.json", "reobserve_regime_map.json", "fig_reobserve_regime.dat")
+            if mode == "sensitivity"
+            else ("risk_coverage.json", "risk_matched_comparison.json", "fig_risk_coverage.svg")
+        )
+        n_base_events = sum(COUNTS.values())
+        n_variants = len(cases) // (n_base_events * replicates)
+        payload = {
+            "artifact_type": f"evidence_gate_{mode}_rebuild_xl",
+            "generated_at": datetime.now(timezone(timedelta(hours=8))).isoformat(),
+            "mode": mode,
+            "quick_mode": args.quick,
+            "truth_replicates": replicates,
+            "n_base_events": n_base_events,
+            "dev_base_events": DEV_EVENTS,
+            "test_base_events": n_base_events - DEV_EVENTS,
+            "dev_events": DEV_EVENTS * n_variants,
+            "test_events": (n_base_events - DEV_EVENTS) * n_variants,
+            "gold_rebuild": True,
+            "evaluation_signature": ev.evaluation_signature(cases),
+            "git_commit": ev.git_commit(),
+            "command": " ".join(sys.argv),
+            "source_hashes": {
+                str(path.relative_to(ROOT)): ev.sha256_file(path)
+                for path in source_paths
+                if path.exists()
+            },
+            "output_hashes": {
+                name: ev.sha256_file(out_dir / name)
+                for name in output_names
+                if (out_dir / name).exists()
+            },
+        }
+        (out_dir / f"{mode}_rebuild_manifest.json").write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+
+    if args.sensitivity_selftest:
+        cases = build_cases_xl(n_truth_replicates=1)
+        return ev.selftest_context_rebuild(cases)
+
+    if args.risk_selftest:
+        cases = build_cases_xl(n_truth_replicates=1)
+        return ev.selftest_risk_rebuild(cases)
+
+    if args.sensitivity_only:
+        print(f"[sensitivity-only] XL 基准，真值重复 {replicates}，逐格检查点续算")
+        cases = build_cases_xl(n_truth_replicates=replicates)
+        ev.run_sensitivity_artifacts(cases)
+        write_mode_manifest("sensitivity", cases)
+        return 0
+
+    if args.risk_only:
+        print(f"[risk-only] XL 基准，真值重复 {replicates}，逐点检查点续算")
+        cases = build_cases_xl(n_truth_replicates=replicates)
+        ev.run_risk_artifacts(cases)
+        write_mode_manifest("risk", cases)
+        return 0
+
     sys.argv = ["run_evidence_gate_eval_xl.py"] + (["--quick"] if args.quick else []) + [
         "--replicates", str(args.replicates), "--boot", str(args.boot),
     ]
     code = ev.main()
 
-    cases = build_cases_xl(n_truth_replicates=args.replicates)
+    cases = build_cases_xl(n_truth_replicates=replicates)
     manifest = sc.case_manifest(cases)
     ids = [s["event_id"] for s in xl_base_specs()]
     assert len(ids) == len(set(ids)) == sum(COUNTS.values()), "基础事件数或事件 id 不唯一"

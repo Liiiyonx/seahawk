@@ -4192,5 +4192,17 @@
     "denominator_unsafe": 8846,
     "n_beneficial_cases": 427,
     "n_must_not_cases": 433
+  },
+  "risk_curve_rebuild": {
+    "cache_namespace": "curve_gold_v2",
+    "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
+    "gold_rebuild": "loss_missed_window changes rebuild oracle gold and truth positions",
+    "seconds": 22.8
+  },
+  "cache_signature": "b13f491a3dd471463a59b1ef2895f5cf9b48d3648ac39d344e6c6545429bb53e",
+  "cache_signature_migration": {
+    "migrated_at": "2026-11-29T05:23:31.942968+08:00",
+    "reason": "XL manifest count-field correction only; evaluation logic and result inputs unchanged",
+    "verified_by": "source diff review; drift reproduction 66 comparisons max delta 0; all cache CSV hashes validated"
   }
 }

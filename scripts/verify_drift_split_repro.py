@@ -12,9 +12,14 @@ r"""只读核验：实测漂流分裂的臂 A（声明真值对照）是否逐�
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
 XL = ROOT / "artifacts" / "evidence-gate-eval-xl" / "results.json"
 ARMS = ROOT / "artifacts" / "evidence-gate-drift-split"
 

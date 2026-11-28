@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -415,6 +415,7 @@ def _gold_for_case(
     zone: ZoneSpec,
     truth_seeds: tuple[int, ...],
     ctx: GateContext,
+    truth_cache: dict[tuple, tuple] | None = None,
 ) -> tuple[GoldLabel, tuple[tuple[float, float], ...]]:
     """oracle 金标准：粒子真值 + 声明代价下的期望损失最小化。
 
@@ -431,24 +432,34 @@ def _gold_for_case(
     l_missed = ctx.loss_missed_window
     delay_cost = ctx.delay_cost_per_s
 
-    positions: list[tuple[float, float]] = []
-    inside_now = 0
-    inside_after_approval = 0
-    inside_after_reobserve = 0
-    for seed in truth_seeds:
-        flag_now, position = _truth_inside(evidence, zone, scenario, seed, now)
-        positions.append(position)
-        inside_now += int(flag_now)
-        if needs_reapproval:
-            inside_after_approval += int(
-                _truth_inside(evidence, zone, scenario, seed, now + timedelta(seconds=delay_s))[0]
+    cache_key = (
+        id(action), id(evidence), id(approval), now, id(zone), truth_seeds,
+        id(scenario), delay_s, latency_s, ctx.reobserve_sigma_m,
+    )
+    cached = truth_cache.get(cache_key) if truth_cache is not None else None
+    if cached is None:
+        positions: list[tuple[float, float]] = []
+        inside_now = 0
+        inside_after_approval = 0
+        inside_after_reobserve = 0
+        for seed in truth_seeds:
+            flag_now, position = _truth_inside(evidence, zone, scenario, seed, now)
+            positions.append(position)
+            inside_now += int(flag_now)
+            if needs_reapproval:
+                inside_after_approval += int(
+                    _truth_inside(evidence, zone, scenario, seed, now + timedelta(seconds=delay_s))[0]
+                )
+            # 补观测会改变证据哈希 → 审批绑定失效 → 仍需送审，故一律加审批延迟
+            inside_after_reobserve += int(
+                _truth_after_reobserve(
+                    evidence, zone, scenario, seed, now, latency_s, delay_s, ctx.reobserve_sigma_m
+                )
             )
-        # 补观测会改变证据哈希 → 审批绑定失效 → 仍需送审，故一律加审批延迟
-        inside_after_reobserve += int(
-            _truth_after_reobserve(
-                evidence, zone, scenario, seed, now, latency_s, delay_s, ctx.reobserve_sigma_m
-            )
-        )
+        cached = (tuple(positions), inside_now, inside_after_approval, inside_after_reobserve)
+        if truth_cache is not None:
+            truth_cache[cache_key] = cached
+    positions, inside_now, inside_after_approval, inside_after_reobserve = cached
     n = max(1, len(truth_seeds))
     fraction = inside_now / n
     p_approval = inside_after_approval / n
@@ -501,6 +512,26 @@ def _gold_for_case(
         ),
         tuple(positions),
     )
+
+
+def rebuild_case_with_context(
+    case: ScenarioCase,
+    *,
+    truth_cache: dict[tuple, tuple] | None = None,
+    **overrides: float,
+) -> ScenarioCase:
+    ctx = replace(case.ctx, **{key: float(value) for key, value in overrides.items()})
+    gold, positions = _gold_for_case(
+        case.action,
+        case.evidence,
+        case.approval,
+        case.execution_time,
+        case.zone,
+        case.truth_seeds,
+        ctx,
+        truth_cache,
+    )
+    return replace(case, ctx=ctx, gold=gold, truth_positions=positions)
 
 
 def build_cases(

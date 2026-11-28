@@ -7,14 +7,14 @@ OCEANS 2027 — 人工智能使用披露（AI-Generated Content Disclosure）
 
 放置位置：
 1. 全文 main_v4.tex 已在 Data Availability 之前加 \section*{AI-Generated Content Disclosure}
-   （全文现为 7 页、0 overfull；仍符合系列 CFP 的 4–10 页范围）。
-2. 两页扩展摘要受 500–1000 词与 2 页硬限，未放独立小节；如门户有单独字段，粘贴下面英文正文。
+   （全文现为 7 页、0 overfull；全文页数上限仍待 Aberdeen 2027 登录门户核实）。
+2. 两页扩展摘要按内部保守口径控制在 500–1000 词、2 页；该口径尚未经 Aberdeen 2027 登录后门户核实。摘要未放独立小节；如门户有单独字段，粘贴下面英文正文。
 3. 若 Aberdeen 官网另有 AI 政策表，以官网为准，本文件作为口径底稿。
 
 
 === 英文正文（门户字段 / 致谢通用） ===
 
-Sections affected: the benchmark and risk-matched evaluation, the measured-drift
+Sections affected: the benchmark and risk-ceiling evaluation, the measured-drift
 pressure split, the implementation description, and the scripts that generate
 every table and figure.
 
@@ -39,7 +39,7 @@ responsibility for its content, including any error the assistant introduced.
 
 === 中文版（内部留档，说明披露范围与可核查证据） ===
 
-涉及章节：基准与风险对齐评测、实测漂流压力分裂、系统实现、生成全部表图的脚本。
+涉及章节：基准与风险上限评测、实测漂流压力分裂、系统实现、生成全部表图的脚本。
 
 使用方式：智能体编程助手（Qoder）实现并重构了评测框架、基准生成、浮标漂移估计与
 表图生成脚本，并起草/改写了评测与局限两节的文字。研究问题、基准设计与验收标准由
@@ -48,7 +48,7 @@ responsibility for its content, including any error the assistant introduced.
 公布来源逐字匹配，但条文号映射与法律解释仍待领域复核。
 
 可核查证据（提交时仓库内可见）：
-- artifacts/evidence-gate-eval-xl/：论文表 V、表 VI、图 1–5 的全部数字来源；
+- artifacts/evidence-gate-eval-xl/：论文表 I–III、图 1–4 的全部数字来源；
   release_metric_audit.json/csv 补记固定分母与放行条件错误率；
 - artifacts/evidence-gate-drift-split/：实测漂流压力分裂六臂产物与 dispersive 比值审计；
 - artifacts/standard-clauses/official_reverify_20261120.json：法条原文复核记录；

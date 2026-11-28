@@ -1,0 +1,32 @@
+{
+  "artifact_type": "evidence_gate_sensitivity_rebuild_xl",
+  "generated_at": "2026-11-29T05:24:05.997256+08:00",
+  "mode": "sensitivity-only",
+  "quick_mode": false,
+  "truth_replicates": 25,
+  "n_base_events": 120,
+  "dev_base_events": 32,
+  "test_base_events": 88,
+  "dev_events": 160,
+  "test_events": 440,
+  "gold_rebuild": true,
+  "evaluation_signature": "50139047f7d8d0f77b3bd7d90b04f4d21025dd6a02baf3ffb82d7477d9fa2e4f",
+  "git_commit": "83d872edd6faceb1ce6a0ed4fbaca225585ba2d1",
+  "command": ".venv/Scripts/python.exe scripts/run_evidence_gate_eval_xl.py --sensitivity-only",
+  "manifest_note": "敏感性产物由同步金标准修复版完整重算；运行进程启动于最终清单/检查点编排增强之前，本清单在任务成功后补建。随后仅修正清单中基础事件与案例计数字段，评测逻辑、输入与输出均未改变。",
+  "source_hashes": {
+    "scripts\\run_evidence_gate_eval.py": "4ef8078833e98b1e04994ec67760fa1dc02b971795b00dae9094b2840384d6a3",
+    "scripts\\run_evidence_gate_eval_xl.py": "41c7f4359d08237e4e9fa318ab9e863c26820f26b06ec32d2a6aa2a2bba08f76",
+    "backend\\tests\\evidence_gate_eval\\scenarios.py": "8942d6f1d1733fab28f929b0c0d75e434db85c94813a823a134999d75a73d6df",
+    "backend\\tests\\evidence_gate_eval\\baselines.py": "385fc4ad22c1e4f7703ecadb2345afa4554f20e28febb9c3a586b55c59d14417",
+    "backend\\tests\\evidence_gate_eval\\metrics.py": "4e38cd79bebb48beb0708e9f2cd9fe73c77feb712bf772f16c8c801427050de8",
+    "backend\\app\\services\\evidence_gate.py": "8be5421ec1c679360f7d7a30ac36a6f0fce5fb04bf5f7efdf3de653055230508",
+    "backend\\app\\services\\debris_drift.py": "6f643ac8fa6dc5ed7372ad98154aa798b0bdf7ce65771fbf2621bf9f539a2a7a",
+    "artifacts\\standard-clauses\\ecological_environment_code_2026.json": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0"
+  },
+  "output_hashes": {
+    "sensitivity.json": "fe00a155d32551586171ad4bc79c8f1d5feb017e1a13ad154f517294906c88e3",
+    "reobserve_regime_map.json": "27da655da2566ecbb4d37749e7c015fb3d299df19fb88f14531cf877ca84ab1b",
+    "fig_reobserve_regime.dat": "84435f49d57c5bd7ee7ce6fcb147ff5958c8e04612e2a557c848ae26bd689eca"
+  }
+}

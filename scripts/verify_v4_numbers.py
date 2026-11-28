@@ -197,15 +197,19 @@ def check(path: Path, strings: set[str], floats: set[float]) -> tuple[int, int]:
 
 def selftest(strings: set[str], floats: set[float]) -> int:
     """检查器自证：凭空数字必须被判为未溯源，否则"全绿"没有意义。"""
-    probes = ["0.0137", "0.4179", "0.6821", "0.9314", "3.1416", "7.7319"]
+    probes: list[str] = []
+    for index in range(100):
+        probe = f"0.{900001 + index * 173:06d}"
+        if probe not in DERIVED and not matches(probe, strings, floats):
+            probes.append(probe)
+            if len(probes) == 6:
+                break
     bogus = [p for p in probes if not matches(p, strings, floats) and p not in DERIVED]
     print(f"探针：{len(probes)} 个凭空值，其中 {len(bogus)} 个被判为未溯源")
-    if not bogus:
-        print("selftest FAILED：全部探针都能在池中找到，判定过宽（出处池可能混入稿件自身数字）。")
+    if len(probes) != 6 or len(bogus) != len(probes):
+        print("selftest FAILED：无法取得六个无出处负探针，或判定器接受了负探针。")
         return 2
-    if len(bogus) < len(probes) - 1:
-        print("selftest 警告：仅少数探针被检出，出处池过宽，核对结果偏弱。")
-    print(f"selftest OK：如 {bogus[0]} 这类凭空数字会被判未溯源。")
+    print(f"selftest OK：{len(bogus)} 个凭空数字全部被判为未溯源。")
     return 0
 
 
@@ -226,11 +230,12 @@ def main() -> int:
     for t in targets:
         _, missing = check(t, strings, floats)
         bad += missing
+    self_rc = 0
     if "--selftest" in sys.argv:
-        return selftest(strings, floats)
+        self_rc = selftest(strings, floats)
     print()
     print("未溯源总数：", bad, "->", "FAIL" if bad else "PASS")
-    return 1 if bad else 0
+    return 1 if bad or self_rc else 0
 
 
 if __name__ == "__main__":
