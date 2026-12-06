@@ -1021,10 +1021,10 @@
    {
     "value": 400.0,
     "unsafe_release_rate": 0.008001066808907855,
-    "valid_action_coverage": 0.5522522522522523,
+    "valid_action_coverage": 0.5497757847533632,
     "mean_interventions": 0.2545454545454545,
     "mean_reobserve": 0.0,
-    "mean_total_cost": 6.493636363636363
+    "mean_total_cost": 6.539090909090909
    }
   ]
  },
