@@ -15,11 +15,11 @@
 | 文件 | 作用 |
 | --- | --- |
 | `main_v4.tex` / `main_v4.pdf` | 英文全文；最近一次本地编译为 7 页、US Letter、PDF 1.5 |
-| `extended_abstract_v4.tex` / `extended_abstract_v4.pdf` | 两页扩展摘要；最近一次为 974 词、2 页 |
+| `extended_abstract_v4.tex` / `extended_abstract_v4.pdf` | 两页扩展摘要；最近一次为 965 词、2 页 |
 | `submission/portal_short_abstract.txt` | 门户短摘要与独立标题、关键词字段 |
 | `submission/ai_use_disclosure.txt` | 中英文 AI 使用披露及证据索引 |
 | `submission/OCEANS2027_sprint_plan_status_20261129.docx` | 冲刺计划状态副本；首页状态优先，原始桌面计划书未改 |
-| `tables_v4/`、`figures/v4/` | 从归档结果生成的表格与矢量图 |
+| `tables_v4/`、`figures/v4/` | 从归档结果生成的表格与矢量图；`tab_results_ea.tex` 为两页摘要的表格子集，A1–A4 消融在摘要正文报告 |
 | `../artifacts/evidence-gate-eval-xl/` | 600 案例主基准、风险上限扫描、敏感性与审计产物 |
 | `../artifacts/evidence-gate-drift-split/` | 实测漂流 A–F 六臂与复现审计 |
 
@@ -77,7 +77,7 @@ pdflatex -interaction=nonstopmode extended_abstract_v4.tex
 
 ## 提交阻塞与口径红线
 
-- [ ] 补真实第二、第三作者姓名、单位、顺序与邮箱；当前 `\todo` 是硬阻塞。
+- [ ] 确认署名方案：当前 PDF 为单作者 **Yongxiang Li**（School of Computing and Information Science, Fuzhou Institute of Technology；Liiiyonx@163.com）。如需加入导师或合作者，请提供真实姓名、单位、顺序与邮箱后重编译；作者占位已移除，未虚构任何合著者。
 - [ ] 登录门户核对上列字段、模板与截止时区。
 - [ ] E1 招募被试并完成 432 个判断；当前仅材料齐备。
 - [ ] E3 独立专家盲标、E4 养殖区踏勘、E5 法律/领域复核、E6/E7 现场感知与硬件研究均未执行。

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROWS = [
@@ -42,18 +43,25 @@ RISK_ORDER = [
 ]
 
 
+def fixed(x: float, places: int) -> str:
+    quantum = Decimal(1).scaleb(-places)
+    return format(Decimal(str(x)).quantize(quantum, rounding=ROUND_HALF_UP), f".{places}f")
+
+
 def f3(x: float) -> str:
-    return f"{x:.3f}"
+    return fixed(x, 3)
 
 
 def ci(lo: float, hi: float) -> str:
     """IEEE-style interval: leading zeros dropped inside brackets."""
-    a, b = f"{max(lo, 0.0):.3f}", f"{hi:.3f}"
+    a, b = f3(max(lo, 0.0)), f3(hi)
     return "[" + a.lstrip("0") + ", " + b.lstrip("0") + "]"
 
 
 def stack(value: str, interval: str) -> str:
-    return f"\\shortstack[r]{{{value}\\\\{{\\tiny {interval}}}}}"
+    # Top-align the point estimate with the row label; a centered \shortstack
+    # leaves the point estimate floating between rows and the CI below it.
+    return f"\\begin{{tabular}}[t]{{@{{}}r@{{}}}}{value}\\\\{{\\tiny {interval}}}\\end{{tabular}}"
 
 
 def main() -> None:
@@ -101,34 +109,42 @@ def main() -> None:
             "cost": t["mean_total_cost"],
             "interv": t["mean_interventions"],
             "reobs": t["mean_reobserve"],
-            "thr": "---" if thr is None else f"{thr:.2f}".rstrip("0") + ("0" if f"{thr:.2f}".endswith("0") else ""),
+            "thr": "---" if thr is None else fixed(thr, 2).rstrip("0") + ("0" if fixed(thr, 2).endswith("0") else ""),
         }
-    # bold only among rows whose unsafe-rate upper CI bound is at or below the 0.02 risk target
-    safe = [k for k in cells if cells[k]["unsafe"][2] <= 0.02]
-    best_cost = min(cells[k]["cost"] for k in safe)
-    best_interv = min(cells[k]["interv"] for k in safe)
-    lines = []
-    for key, label in ROWS:
-        if key in ("baselines", "proposed", "ablations"):
-            lines.append(f"\\multicolumn{{7}}{{@{{}}l}}{{\\textit{{{label}}}}}\\\\[1pt]")
-            continue
-        c = cells[key]
-        cost = ("\\textbf{" if abs(c["cost"] - best_cost) < 1e-12 else "") + f"{c['cost']:.2f}" + (
-            "}" if abs(c["cost"] - best_cost) < 1e-12 else "")
-        interv = ("\\textbf{" if abs(c["interv"] - best_interv) < 1e-12 else "") + f"{c['interv']:.3f}" + (
-            "}" if abs(c["interv"] - best_interv) < 1e-12 else "")
-        lines.append(
-            f"{label} & {c['thr']} & {stack(f3(c['unsafe'][0]), ci(*c['unsafe'][1:]))} & "
-            f"{stack(f3(c['cov'][0]), ci(*c['cov'][1:]))} & {cost} & {interv} & {c['reobs']:.3f}\\\\"
+    def build_table(rows) -> list[str]:
+        # bold only among rows whose unsafe-rate upper CI bound is at or below the 0.02 risk target
+        safe = [k for k, _ in rows if k in cells and cells[k]["unsafe"][2] <= 0.02]
+        best_cost = min(cells[k]["cost"] for k in safe)
+        best_interv = min(cells[k]["interv"] for k in safe)
+        lines = []
+        for key, label in rows:
+            if key in ("baselines", "proposed", "ablations"):
+                lines.append(f"\\multicolumn{{7}}{{@{{}}l}}{{\\textit{{{label}}}}}\\\\[1pt]")
+                continue
+            c = cells[key]
+            cost = ("\\textbf{" if abs(c["cost"] - best_cost) < 1e-12 else "") + fixed(c["cost"], 2) + (
+                "}" if abs(c["cost"] - best_cost) < 1e-12 else "")
+            interv = ("\\textbf{" if abs(c["interv"] - best_interv) < 1e-12 else "") + fixed(c["interv"], 3) + (
+                "}" if abs(c["interv"] - best_interv) < 1e-12 else "")
+            lines.append(
+                f"{label} & {c['thr']} & {stack(f3(c['unsafe'][0]), ci(*c['unsafe'][1:]))} & "
+                f"{stack(f3(c['cov'][0]), ci(*c['cov'][1:]))} & {cost} & {interv} & {fixed(c['reobs'], 3)}\\\\"
+            )
+        # A whole tabular is written (not just the body): a bare \input cannot open the first cell of a
+        # table row, because the alignment template is inserted before \multicolumn's \omit.
+        return (
+            ["\\begin{tabular}{@{}lcccccc@{}}", "\\toprule",
+             "System & $\\tau$ & Unsafe & Coverage & Cost & Interv. & Re-obs. \\\\", "\\midrule"]
+            + lines + ["\\bottomrule", "\\end{tabular}"]
         )
-    # A whole tabular is written (not just the body): a bare \input cannot open the first cell of a
-    # table row, because the alignment template is inserted before \multicolumn's \omit.
-    tab = (
-        ["\\begin{tabular}{@{}lcccccc@{}}", "\\toprule",
-         "System & $\\tau$ & Unsafe & Coverage & Cost & Interv. & Re-obs. \\\\", "\\midrule"]
-        + lines + ["\\bottomrule", "\\end{tabular}"]
-    )
-    (out / "tab_results.tex").write_text("\n".join(tab) + "\n", encoding="utf-8")
+
+    (out / "tab_results.tex").write_text("\n".join(build_table(ROWS)) + "\n", encoding="utf-8")
+    # The two-page extended abstract drops the ablation block (A1--A4 are reported in
+    # its prose) so the table and all five references fit on page two.
+    rows_ea = [r for r in ROWS if r[0] not in
+               ("ablations", "A1_no_delay_aware", "A2_no_semantic_support",
+                "A3_hard_overridable", "A4_no_reobserve")]
+    (out / "tab_results_ea.tex").write_text("\n".join(build_table(rows_ea)) + "\n", encoding="utf-8")
 
     # --------------------------------------------------------------- Table III
     # cell = coverage (cost); one column per risk target; bold = best feasible coverage
@@ -146,7 +162,7 @@ def main() -> None:
             return "---"
         cov = f3(r["valid_action_coverage"])
         cost = r.get("mean_total_cost", r.get("total_cost"))
-        txt = f"{cov}{{\\scriptsize({cost:.2f})}}" if isinstance(cost, (int, float)) else cov
+        txt = f"{cov}{{\\scriptsize({fixed(cost, 2)})}}" if isinstance(cost, (int, float)) else cov
         return f"\\textbf{{{txt}}}" if cov == best.get(target) and txt.startswith(cov) else txt
 
     lines = []

@@ -295,3 +295,17 @@ docker exec -i seasight-postgres psql -U seasight -d seasight -f - \
 **最终门禁与交付物**：数字溯源 0 个未解析 token；门户一致性 2215/2250 字符、295 词；两页扩展摘要 974 词；风险/敏感性自测、反证注入、缓存与原子写入探针通过；证据门控单元测试 34 项全绿。`main_v4.pdf` 7 页、`extended_abstract_v4.pdf` 2 页，均为 US Letter、PDF 1.5、字体全嵌入、无 Type 3、0 overfull、0 undefined，并已逐页渲染检查。状态 DOCX 保存后 `dirty=false`，SHA-256 `ebf217738fe2804bcd350618d20465fe287d9c224c121975bc584cc1720a8977`；38 个 TOC 页码域仍待 Word 打开计算，本环境未做 Word 版面目视验收。
 
 **边界保持不变**：六条款原文匹配不等于法律解释或清理权限；OU 仅为同轨迹样本内敏感性；C 臂零覆盖不是有效恢复；SITL 为 31 通过、1 项建议性提示，不是海试。真实作者信息、E1/E3/E4/E5/E6/E7 与公开仓库审计仍属外部阻塞。本轮只做本地提交，不推送、不上传、不代填作者或外部研究。
+
+## 十七、格式与图表终轮打磨、单作者定稿（第十四轮，2026-12-07）
+
+**这一轮只动排版、图注、表格子集与署名占位，不改任何实测数字或结论。** 此前各节关于“第二/第三作者占位”的描述由本节取代。
+
+**表格对齐与 EA 版面**：`make_paper_tables_v4.py` 的 `stack()` 从垂直居中的 `\shortstack[r]` 改为顶对齐的嵌套 `tabular[t]`，Table II 与 EA Table I 的点估计现在与行标签同基线、CI 在下方；数值逐项未变，生成文件与旧表 diff 仅单元格宏不同。EA 表格新增 `tab_results_ea.tex` 子集（B0–B4、M5、M6），A1–A4 消融改由正文报告，表格与五条参考文献因此收回第 2 页；EA 的 59 个数值 token 均为完整表 token 的子集。主论文 Table II 保持完整消融。
+
+**图件可读性**：Fig. 1（主稿）删除与 DENY 框重复的 “hard violation” 箭头标签，把 “discretion” 左移避开绿色虚线，Fig. 3 的 (a)/(b) 面板标号移入画布、不再裁切，Fig. 4 的 `0.555`/`0.526` 等标注重新排位；Fig. 2 目标标签加白底、星标标签错位排布。主稿图内文字由约 4.3–5.6 pt 提升到约 6.2–8 pt；EA 改用新的简化三联图（`fig1_gate_ea.pdf`，6.0×2.55 in），并把中间出口统一为 “INSUFFICIENT”，与正文三状态一致。
+
+**署名与披露**：两稿移除 `\todo` 与合作者占位，当前均为单作者 **Yongxiang Li**（School of Computing and Information Science, Fuzhou Institute of Technology；Liiiyonx@163.com）；未虚构任何合著者、单位或邮箱。主稿保留完整 AI 披露；EA 增加紧凑的 `AI use.` 段（Qoder 协助代码、图件与文字，未产生数据、测量或引文，作者逐项复算）。EA 现为 **965 词**（内部目标 ≤1000），仍为 2 页。
+
+**最终门禁**：`verify_v4_numbers.py` 0 个未溯源 token；`check_submission_consistency.py` 门户短摘要 **2215/2250 字符、295 词**；`selftest_evidence_gate.py` PASS（越级宣称被捕获、带来源宣称豁免、退出码语义正确）；`verify_drift_split_repro.py` 臂 A 逐位复现、最大残差 0。两份 PDF 均 US Letter 612×792、PDF 1.5、字体全部嵌入、无 Type 3、0 overfull、0 undefined、0 raster image；主稿 7 页、EA 2 页，已逐页渲染目检。旧主稿 PDF 因被查看器占用，先保留为 `main_v4_prev_20261207.pdf`，再写入新 `main_v4.pdf`。
+
+**边界不变**：真实合作者信息、E1/E3/E4/E5/E6/E7、门户字段与 2027 官方规则仍属外部阻塞；六条款仅原文匹配，法律解释与清理权限仍待领域复核；OU 为同轨迹样本内敏感性；C 臂零覆盖不是有效恢复；SITL 31 通过 + 1 建议，不是海试。本轮只做本地生成与本地提交，未 push、未上传、未提交门户。

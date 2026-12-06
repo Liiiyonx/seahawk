@@ -36,8 +36,6 @@
             pdfsubject={Execution-time evidence validity for marine debris response},
             pdfkeywords={marine debris, execution-time verification, auditability, decision gating, risk-coverage evaluation, human-in-the-loop, aquaculture}]{hyperref}
 
-% TODO before submission: complete the co-author list and the funding note.
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 % Allow line breaks after underscores in code identifiers without inserting a hyphen.
 \let\origunderscore\_
 \renewcommand{\_}{\origunderscore\allowbreak}
@@ -49,7 +47,7 @@
 Auditable Marine Debris Response\\
 in Aquaculture Zones}
 
-\author{\IEEEauthorblockN{Yongxiang Li, \todo{second and third authors}}
+\author{\IEEEauthorblockN{Yongxiang Li}
 \IEEEauthorblockA{School of Computing and Information Science, Fuzhou
 Institute of Technology, Fuzhou, China\\
 Liiiyonx@163.com}}
@@ -200,8 +198,8 @@ establish legal authority. Passing L1 says nothing about L2--L4. In our register
 mappings hash-match the registry, all six remain
 \texttt{pending\_domain\_review}, and none establishes cleanup authority
 (Table~\ref{tab:clauses}). All six clause texts were re-checked verbatim against
-the published text of the Code~\cite{code2026}; the MEPL-to-code article-number
-mapping and the legal interpretation of every mapping await domain review. Text
+the published text of the Code~\cite{code2026}; the law-to-Code article-number mapping
+and the legal interpretation of each mapping await domain review. Text
 authenticity is therefore confirmed; legal interpretation is not.
 
 \begin{table}[t]
@@ -373,7 +371,7 @@ separately, the fewest interventions.}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.6pt}
-\renewcommand{\arraystretch}{1.02}
+\renewcommand{\arraystretch}{0.96}
 \input{tables_v4/tab_results.tex}
 \par\vspace{3pt}
 {\footnotesize\raggedright Intervals in square brackets. Cost is oracle-settled
@@ -461,7 +459,7 @@ coverage. ``---'': no setting of the system satisfies the target.}
 \includegraphics[width=\textwidth]{figures/v4/fig2_envelope.pdf}
 \caption{Risk--coverage envelope per system over its own knob sweep (test
 split, 25 truth replicates). (a) Full range; no rule-only or citation-only
-setting enters the shaded band. (b) Low-risk region. Hollow markers:
+setting falls below 0.010 (shaded). (b) Low-risk region. Hollow markers:
 development-selected deployable points of Table~\ref{tab:results}; stars:
 envelope optimum at zero observed unsafe release. Envelope points are upper
 bounds, not deployable settings.}
@@ -486,7 +484,7 @@ but re-observes on 68\% of decisions, 20$\times$ M5's re-observations, with
 \centering
 \includegraphics[width=\columnwidth]{figures/v4/fig5_delay.pdf}
 \caption{M5 versus the expected approval delay (test split). Shaded band: the
-benchmark's declared default.}
+benchmark's declared default range (600--1500\,s).}
 \label{fig:delay}
 \end{figure}
 

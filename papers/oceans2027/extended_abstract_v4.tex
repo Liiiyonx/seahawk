@@ -16,7 +16,6 @@
   pdfauthor={Yongxiang Li},pdfsubject={Execution-time evidence validity for marine debris response},
   pdfkeywords={auditability, aquaculture, decision gating, execution-time verification, marine debris}}
 \usepackage{xcolor}
-\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
 \emergencystretch=1.5em
 
 \begin{document}
@@ -25,7 +24,7 @@
 Auditable Marine Debris Response\\
 in Aquaculture Zones}
 
-\author{\IEEEauthorblockN{Yongxiang Li, \todo{second and third authors}}
+\author{\IEEEauthorblockN{Yongxiang Li}
 \IEEEauthorblockA{School of Computing and Information Science, Fuzhou
 Institute of Technology, Fuzhou, China\\
 Liiiyonx@163.com}}
@@ -46,15 +45,15 @@ best zero-observed-release test envelope, conditional on drift calibration.
 \end{abstract}
 
 \begin{IEEEkeywords}
-auditability, aquaculture, decision gating, execution-time verification,
+aquaculture, auditability, decision gating, execution-time verification,
 human-in-the-loop, marine debris, risk--coverage evaluation
 \end{IEEEkeywords}
 
 \section{Problem and Contribution}
 Chinese raft farms shed EPS buoy fragments, derelict gear and feed bags.
-Detection~\cite{maharjan2022} and robotic collection are demonstrated individually;
-the remaining layer turns a detection into a dispatched, legally grounded,
-humanly approved action.
+Detection~\cite{maharjan2022} and robotic collection are demonstrated; the
+remaining layer turns detection into a dispatched, legally grounded, approved
+action.
 
 Our claim is narrow: \emph{once debris is detected, we quantify decision-time
 validity, not detection accuracy.} Approval binds evidence at $t_a$ and execution
@@ -66,32 +65,31 @@ legal interpretation awaits expert review.
 \section{The Execution-Time Evidence Gate}
 At $t_e$ the gate re-checks four layers in order (Fig.~\ref{fig:gate}):
 \textbf{L1} citation truth (snippet hash matches the registered asset),
-\textbf{L2} semantic support (the text supports this action type),
-\textbf{L3} applicability (clause version, jurisdiction and scope cover $t_e$),
+\textbf{L2} semantic support (text supports the action),
+\textbf{L3} applicability (version, jurisdiction, scope cover $t_e$),
 and \textbf{L4} authorization (a registered mandate and permit window); passing
 an earlier layer says nothing about later ones. The gate emits three states:
 \textsc{deny} on a hard-constraint violation, which approval \emph{cannot}
 override; \textsc{evidence insufficient}, where a content gap requires
 re-approval while a currency gap (a lapsed authorization) leaves
 re-observation, re-approval or hold; and \textsc{human}, for lawful discretion
-under proper authority. Re-observation invalidates approval binding and invokes a one-step
-expected-loss lookahead. Refusals name the failed evidence, clause or measurement
-and time.
+under proper authority. Re-observation invalidates approval binding and triggers
+a one-step expected-loss lookahead; refusals name the failed item and time.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.84\textwidth]{figures/v4/fig1_gate.pdf}
-\caption{The gate re-verifies at the execution instant, not at approval time.
-(a)~Evidence bound at $t_a$ ages until $t_e$. (b)~Four layers re-checked at
-$t_e$. (c)~Three outlets: deny, intervene, or defer to a human (rates:
-Table~\ref{tab:results}).}
+\includegraphics[width=0.84\textwidth]{figures/v4/fig1_gate_ea.pdf}
+\caption{Simplified execution-time gate. (a)~Evidence bound at $t_a$ ages until
+$t_e$. (b)~Four layers re-checked at $t_e$. (c)~Three outcomes: deny,
+insufficient, or human. Test-split unsafe release: B2 0.323, B3 0.013
+(Table~\ref{tab:results}).}
 \label{fig:gate}
 \end{figure*}
 
 \section{Benchmark and Risk-Ceiling Protocol}
 The benchmark is independent of the gate: 120 base events in five variants
 (nominal, drift, evidence defect, plan change, approval staleness), 600 cases,
-160 development and 440 test. Gold decisions minimize expected loss under a
+160 dev and 440 test. Gold decisions minimize expected loss under a
 \emph{particle cloud} truth, not the gate's analytic approximation. 25 truth
 replicates give 11{,}000 test decisions; 95\% CIs come from 2{,}000 bootstrap
 resamples~\cite{efron1979} clustered on the base event~\cite{cameron2015}.
@@ -100,10 +98,10 @@ settlement, not $P(\text{invalid}\mid\text{dispatch})$. \emph{Valid-action cover
 beneficial actions released. On the common $N=11{,}000$ denominator, B2/B3 yield
 0.237/0.0085 unsafe releases per decision; for these dev-tuned systems,
 conditional on dispatch, 0.549/0.028.
-Since a guard can look safe by refusing everything, we also compare coverage
-under a common unsafe-release ceiling, maximizing over each system's own knob
-sweep~\cite{geifman2017}. This is not a matched-risk contrast: settlement is
-system-dependent and the unsafe denominators can differ. Baselines: \textbf{B0} rules only; \textbf{B1}
+A guard can look safe by refusing everything, so coverage is compared under a
+common unsafe-release ceiling, maximizing over each system's knob
+sweep~\cite{geifman2017}; this is not a matched-risk contrast because unsafe
+denominators differ. Baselines: \textbf{B0} rules only; \textbf{B1}
 citation-hash check with a geometric-probability threshold; \textbf{B2} all layers
 at plan time; \textbf{B3} the same at $t_e$; \textbf{B4} B3 with fixed-interval
 re-observation; proposed \textbf{M5} (untuned) and \textbf{M6} (M5 with a
@@ -113,14 +111,15 @@ dev-calibrated dispatch threshold). M5 ablations: \textbf{A1} no delay-awareness
 
 \begin{table}[t]
 \caption{Test-split results (11{,}000 decisions; 95\% event-clustered
-bootstrap CIs). Among systems whose unsafe-rate upper bound is at or below 0.02,
-bold marks the lowest cost and, separately, the fewest interventions.}
+bootstrap CIs). For tabulated systems with unsafe-rate upper bound at or below
+0.02, bold marks lowest cost and, separately, fewest interventions; A1--A4 are
+defined in the text.}
 \label{tab:results}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.6pt}
-\renewcommand{\arraystretch}{1.02}
-\input{tables_v4/tab_results.tex}
+\renewcommand{\arraystretch}{0.96}
+\input{tables_v4/tab_results_ea.tex}
 \par\vspace{2pt}
 {\footnotesize\raggedright $\tau$: dev-selected threshold. Cost: oracle-settled;
 Interv.: interventions per decision; Re-obs.: fraction re-observed.\par}
@@ -139,14 +138,14 @@ plan change and approval staleness.
 0.005 to 0.025; letting approval override hard constraints (A3), to 0.115.
 
 \textbf{At a common unsafe-release ceiling the closed-form rule does not dominate.}
-Under a 0.02 ceiling, B3 attains coverage 0.573; M5/M6 follow at 0.563/0.550. M5's untuned
-default is safer and cheaper than B3 (0.005 vs.\ 0.013, 6.46 vs.\ 7.60). In
-test-envelope sweeps, M6's best coverage with no observed unsafe releases is 0.461
-vs.\ 0.423 for B3; this is not a dev-validated zero-risk setting.
+Under a 0.02 ceiling, B3 attains 0.573; M5's envelope optimum is 0.563 (cost
+9.74); its untuned default, 0.550 (cost 6.46), is safer and cheaper than B3
+(0.005 vs.\ 0.013). M6's zero-observed envelope is 0.461 vs.\ 0.423 for B3; not
+a dev-validated zero-risk setting.
 
 \textbf{Delay-awareness lowers burden, not risk:} A1, which ignores the approval
 wait, is safer than M5 (0.0009 vs 0.0048) but re-observes 13.6\% of decisions
-against 3.4\%, at higher cost. Coverage falls 0.586 $\to$ 0.372 as expected
+against 3.4\%. Coverage falls 0.586 $\to$ 0.372 as expected
 approval delay grows 300\,s $\to$ 7{,}200\,s, so tuning does not transfer between
 regimes.
 
@@ -156,19 +155,22 @@ calibration rejects all; OU fitting on those same buoys lowers unsafe to 0.006 a
 0.204 coverage. This is in-sample sensitivity, not independent drift validation.
 
 \section{Status and Limits}
-A three-tier software architecture (edge perception, governance agent, MQTT
-robot) records 31 passes and one advisory in a 32-assertion software-in-the-loop
-run against live services; this is not a sea trial or a collection trial.
+A three-tier architecture (edge perception, governance agent, MQTT robot)
+records 31 passes and one advisory in 32 software-in-the-loop assertions against
+live services; this is neither a sea trial nor a collection trial.
 Main-benchmark gold is declarative, not expert-annotated; the stress split uses
-buoy-derived clouds. Of 22 NOAA GDP drifter trajectories in 2023, 17 with at
-least 60 fixes were analyzed (3{,}927 of 4{,}070 fixes in the full file);
-observed dispersion at 24--192\,h exceeds the declared model by
-9.6--13.8$\times$. Clustered CIs cover scenario
-resampling, not model-form uncertainty; tides, weather, traffic, farm
-infrastructure, nets/cables, cultured biomass, propeller disturbance and capture
-hazards remain untested. The six clauses have had no legal review, and a
+buoy-derived clouds. Of 22 NOAA GDP trajectories in 2023, 17 with 60+ fixes were analyzed (3{,}927
+of 4{,}070 fixes in the full file); observed dispersion at 24--192\,h exceeds
+the declared model by 9.6--13.8$\times$. Clustered CIs cover scenario
+resampling, not model form; tides, weather, traffic, farm infrastructure,
+nets/cables, biomass, propellers and capture hazards remain untested. The six clauses have had no legal review, and a
 human audit study and two-site field pilot are pre-registered but
 \emph{unrun}: the auditability claim is architectural, not behavioral.
+
+\par\vspace{2pt}
+{\footnotesize\textbf{AI use.} Qoder assisted with code, figures, and prose; it
+produced no data, measurements, or citations. The author re-derived every
+number.}
 
 \section{Relevance to OCEANS}
 For slow, supervised intervention, execution-time re-verification with one

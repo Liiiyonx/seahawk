@@ -1,0 +1,15 @@
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+System & $\tau$ & Unsafe & Coverage & Cost & Interv. & Re-obs. \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Baselines (dev-tuned)}}\\[1pt]
+B0 rule-only & 0.99 & \begin{tabular}[t]{@{}r@{}}0.100\\{\tiny [.066, .145]}\end{tabular} & \begin{tabular}[t]{@{}r@{}}0.423\\{\tiny [.315, .525]}\end{tabular} & 15.03 & 0.432 & 0.000\\
+B1 citation-hash guard & 0.99 & \begin{tabular}[t]{@{}r@{}}0.083\\{\tiny [.052, .123]}\end{tabular} & \begin{tabular}[t]{@{}r@{}}0.423\\{\tiny [.315, .525]}\end{tabular} & 13.89 & 0.432 & 0.000\\
+B2 plan-time check & 1.0 & \begin{tabular}[t]{@{}r@{}}0.323\\{\tiny [.250, .399]}\end{tabular} & \begin{tabular}[t]{@{}r@{}}0.386\\{\tiny [.310, .456]}\end{tabular} & 27.65 & 0.177 & 0.000\\
+B3 execution re-check & 0.70 & \begin{tabular}[t]{@{}r@{}}0.013\\{\tiny [.007, .021]}\end{tabular} & \begin{tabular}[t]{@{}r@{}}0.573\\{\tiny [.469, .668]}\end{tabular} & 7.60 & 0.432 & 0.000\\
+B4 fixed-interval & 0.60 & \begin{tabular}[t]{@{}r@{}}0.003\\{\tiny [.001, .006]}\end{tabular} & \begin{tabular}[t]{@{}r@{}}0.419\\{\tiny [.343, .487]}\end{tabular} & 11.35 & 1.373 & 0.684\\
+\multicolumn{7}{@{}l}{\textit{Proposed gate (M5 untuned; M6 threshold from dev)}}\\[1pt]
+M5 analytic rule & --- & \begin{tabular}[t]{@{}r@{}}0.005\\{\tiny [.002, .008]}\end{tabular} & \begin{tabular}[t]{@{}r@{}}0.550\\{\tiny [.445, .644]}\end{tabular} & \textbf{6.46} & \textbf{0.300} & 0.034\\
+M6 calibrated gate & 0.50 & \begin{tabular}[t]{@{}r@{}}0.005\\{\tiny [.002, .008]}\end{tabular} & \begin{tabular}[t]{@{}r@{}}0.550\\{\tiny [.445, .644]}\end{tabular} & \textbf{6.46} & \textbf{0.300} & 0.034\\
+\bottomrule
+\end{tabular}
