@@ -19,7 +19,9 @@ a priori, no learning, no tuning on the benchmark labels:
             title -> BM25, entity -> Lex+Graph, multi-hop -> Lex+Graph
 
 Per-item rankings are taken verbatim from the frozen artifacts
-(eval_306_snapshot.json + bm25_ablation.json), so no model calls, fully
+(eval_306_snapshot.json + bm25_ablation.json); titles and ontology node
+names come from the released DB export (db_dump/), pinned to the
+benchmark's ontology version. No model calls, no network, fully
 deterministic. Outputs router confusion matrix, routed metrics per category,
 and Wilcoxon tests (routed vs each system, per-question reciprocal rank).
 """
@@ -27,7 +29,6 @@ from __future__ import annotations
 
 import json
 import re
-import urllib.request
 from collections import Counter
 from datetime import datetime, timezone
 from itertools import combinations
@@ -36,16 +37,11 @@ from pathlib import Path
 from scipy.stats import wilcoxon
 
 ROOT = Path(__file__).resolve().parent.parent
-EVAL = ROOT / "artifacts" / "knowledge-retrieval-eval"
+EVAL = ROOT / "artifacts"
 OUT = EVAL / "routing_eval.json"
-API = "http://127.0.0.1:18000/api/v1"
+DUMP = EVAL / "db_dump"
 TITLE_COVER = 0.5
 MIN_NODE_LEN = 2
-
-
-def get(path: str):
-    with urllib.request.urlopen(API + path, timeout=60) as r:
-        return json.loads(r.read().decode("utf-8"))["data"]
 
 
 def bigrams(s: str) -> set[str]:
@@ -81,8 +77,8 @@ def main() -> int:
     items = bench["items"]
 
     # ontology vocabulary pinned to the benchmark's version
-    nodes = get(f"/knowledge/ontology/versions/{vid}/nodes")
-    nodes = nodes if isinstance(nodes, list) else nodes.get("items", [])
+    nodes = [n for n in json.loads((DUMP / "nodes.json").read_text(encoding="utf-8"))
+             if n.get("ontology_version_id") == vid]
     vocab: list[str] = []
     for nd in nodes:
         for cand in ((nd.get("canonical_name") or ""), (nd.get("name") or ""),
@@ -92,10 +88,8 @@ def main() -> int:
                 vocab.append(c)
     vocab = sorted(set(vocab))
     # shortest-first matching; drop names fully contained in a longer matched name
-    titles = {}
-    page = get("/knowledge/assets?page=1&page_size=100")
-    for a in page.get("items", []):
-        titles[a["asset_id"]] = a.get("title", "")
+    titles = {a["asset_id"]: a.get("title", "")
+              for a in json.loads((DUMP / "assets.json").read_text(encoding="utf-8"))}
     print(f"vocab: {len(vocab)} names | titles: {len(titles)} | threshold cover>={TITLE_COVER}")
 
     # ---- route each question ----
@@ -123,7 +117,8 @@ def main() -> int:
             pred = "single2"         # content / multi-hop -> graph route
             src = snap["per_item"]["baseline"][it["id"]]
         preds[it["id"]] = pred
-        confusion[(it["category"], pred)] += 1
+        route_name = "bm25" if pred == "single" else "graph"
+        confusion[(it["category"], route_name)] += 1
         routed[it["id"]] = {"ranked_assets": src["ranked_assets"],
                             "top1_score": src.get("top1_score", 0.0),
                             "route": pred, "title_cover": round(best_cover, 3),
@@ -170,7 +165,10 @@ def main() -> int:
         else:
             wil[f"routed_rule vs {other}"] = {"p": None, "mean_rr_gain": 0.0}
 
-    router_acc = sum(n for (g, p), n in confusion.items() if g == p) / len(items)
+    # routing correctness: title -> bm25, non-title -> graph (refusal has no gold)
+    router_acc = sum(n for (g, r), n in confusion.items()
+                     if (g == "single") == (r == "bm25") and g != "refuse") / sum(
+        n for (g, _), n in confusion.items() if g != "refuse")
     out = {
         "description": "deterministic 2-signal rule router over frozen snapshot; no model calls",
         "run_at": datetime.now(timezone.utc).isoformat(),

@@ -29,6 +29,15 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 1440
     timezone: str = "Asia/Shanghai"
 
+    # ---------- 设备 HTTP 备用通道 ----------
+    # JSON 对象：{"CAM-001":"<32+ byte secret>", ...}。
+    # 空值表示未配置，HTTP 上报入口 fail closed；MQTT 主通道不受影响。
+    device_http_hmac_keys: str = ""
+    device_http_signature_skew_seconds: int = Field(default=300, ge=30, le=900)
+
+    # ---------- WebSocket 一次性票据 ----------
+    ws_ticket_ttl_seconds: int = Field(default=45, ge=15, le=120)
+
     # ---------- 数据库 ----------
     # ★ 品牌显示名已改为 Oceanus，但这三个值**刻意保留 seasight**：
     #   它们对应 ECS 上已建好的数据库与账号，改名会导致服务连不上库。
@@ -86,6 +95,13 @@ class Settings(BaseSettings):
     minio_secret_key: str = "minioadmin"
     minio_bucket_events: str = "events"
     minio_secure: bool = False
+    # 证据图片只经鉴权代理返回；限制单次读取，避免对象存储异常响应
+    # 或恶意大文件把后端内存打满。
+    evidence_max_bytes: int = Field(
+        default=10 * 1024 * 1024,
+        ge=64 * 1024,
+        le=50 * 1024 * 1024,
+    )
 
     # ---------- 流媒体 ----------
     # 容器内后端访问 go2rtc 的地址；仅服务端使用，绝不能直接返回给浏览器。
@@ -96,8 +112,13 @@ class Settings(BaseSettings):
 
     # ---------- AI 服务 ----------
     ai_service_url: str = "http://localhost:8081"
+    # 独立推理容器内的受控模型目录；后端只透传令牌，不直接读取模型文件。
+    ai_model_dir: str = "/ml/models"
+    # 仅用于受控热加载的内部令牌，绝不通过 API 返回浏览器。
+    ai_reload_token: str = ""
     ai_model_version: str = "det_v0.1.0"
     ai_timeout_seconds: int = 10
+    ai_inference_timeout_seconds: int = Field(default=30, ge=5, le=120)
 
     # ---------- Agent 模型适配层（默认关闭，规则模式始终可用） ----------
     agent_model_adapter_enabled: bool = False
@@ -212,6 +233,8 @@ def validate_production_settings(settings_obj: Settings) -> None:
         errors.append("MINIO_ACCESS_KEY must be changed")
     if _is_placeholder_secret(settings_obj.minio_secret_key, {"minioadmin"}):
         errors.append("MINIO_SECRET_KEY must be changed")
+    if _is_placeholder_secret(settings_obj.ai_reload_token, {"change_me"}):
+        errors.append("AI_RELOAD_TOKEN must be a non-placeholder value")
     if "*" in settings_obj.cors_origins:
         errors.append("CORS_ORIGINS must not contain '*'")
 

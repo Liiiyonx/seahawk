@@ -1,0 +1,3468 @@
+{
+  "schema_version": "1.0",
+  "status": "evaluated",
+  "not_evaluated_reasons": [],
+  "command": "python ml/scripts/evaluate_public_litter.py --manifest-dir C:/Users/Liii/Desktop/seahawk/ml/datasets/manifests_public --split test --channel yolo11 --weights C:/Users/Liii/Desktop/seahawk/ml/models/best.onnx --imgsz 640 --device cpu --label-space litter --conf .001 --max-det 300 --output C:/Users/Liii/Desktop/seahawk/artifacts/metrics/onnx_recheck_20261124.json --predictions-out C:/Users/Liii/Desktop/seahawk/artifacts/metrics/onnx_recheck_20261124.predictions.json.gz",
+  "date": "2026-11-25T00:19:38+08:00",
+  "label_space": "litter",
+  "iou_thresholds": [
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "metrics": {
+    "per_class": {
+      "litter": {
+        "status": "evaluated",
+        "gt_boxes": 1490,
+        "detections": 33841,
+        "mAP50": 0.4782,
+        "mAP50_95": 0.2995,
+        "ap_by_iou": {
+          "0.5": 0.4782,
+          "0.55": 0.4632,
+          "0.6": 0.4347,
+          "0.65": 0.395,
+          "0.7": 0.3597,
+          "0.75": 0.3194,
+          "0.8": 0.2631,
+          "0.85": 0.1923,
+          "0.9": 0.0875,
+          "0.95": 0.0021
+        },
+        "best_f1": {
+          "confidence_threshold": 0.4486,
+          "precision": 0.5778,
+          "recall": 0.4685,
+          "f1": 0.5174,
+          "tp": 698,
+          "fp": 510,
+          "fn": 792,
+          "status": "evaluated",
+          "selection_basis": "test-set oracle; not a validated deployment threshold"
+        },
+        "at_conf_0.25": {
+          "status": "evaluated",
+          "confidence_threshold": 0.25,
+          "precision": 0.4065,
+          "recall": 0.5752,
+          "f1": 0.4764,
+          "tp": 857,
+          "fp": 1251,
+          "fn": 633
+        },
+        "at_conf_0.10": {
+          "status": "evaluated",
+          "confidence_threshold": 0.1,
+          "precision": 0.2796,
+          "recall": 0.6544,
+          "f1": 0.3918,
+          "tp": 975,
+          "fp": 2512,
+          "fn": 515
+        },
+        "at_conf_0.05": {
+          "status": "evaluated",
+          "confidence_threshold": 0.05,
+          "precision": 0.2156,
+          "recall": 0.7067,
+          "f1": 0.3304,
+          "tp": 1053,
+          "fp": 3832,
+          "fn": 437
+        }
+      }
+    },
+    "by_region": {
+      "Hobart": {
+        "images": 146,
+        "gt_boxes": 436,
+        "detections": 15745,
+        "litter": {
+          "status": "evaluated",
+          "mAP50": 0.5515,
+          "gt_boxes": 436,
+          "detections": 15745,
+          "best_f1": {
+            "confidence_threshold": 0.5415,
+            "precision": 0.6257,
+            "recall": 0.5023,
+            "f1": 0.5573,
+            "tp": 219,
+            "fp": 131,
+            "fn": 217,
+            "status": "evaluated",
+            "selection_basis": "test-set oracle; not a validated deployment threshold"
+          }
+        }
+      },
+      "Indonesia": {
+        "images": 90,
+        "gt_boxes": 850,
+        "detections": 4861,
+        "litter": {
+          "status": "evaluated",
+          "mAP50": 0.5803,
+          "gt_boxes": 850,
+          "detections": 4861,
+          "best_f1": {
+            "confidence_threshold": 0.1739,
+            "precision": 0.6584,
+            "recall": 0.56,
+            "f1": 0.6052,
+            "tp": 476,
+            "fp": 247,
+            "fn": 374,
+            "status": "evaluated",
+            "selection_basis": "test-set oracle; not a validated deployment threshold"
+          }
+        }
+      },
+      "NSW": {
+        "images": 164,
+        "gt_boxes": 204,
+        "detections": 13235,
+        "litter": {
+          "status": "evaluated",
+          "mAP50": 0.3264,
+          "gt_boxes": 204,
+          "detections": 13235,
+          "best_f1": {
+            "confidence_threshold": 0.5986,
+            "precision": 0.4734,
+            "recall": 0.4804,
+            "f1": 0.4769,
+            "tp": 98,
+            "fp": 109,
+            "fn": 106,
+            "status": "evaluated",
+            "selection_basis": "test-set oracle; not a validated deployment threshold"
+          }
+        }
+      }
+    },
+    "headline": {
+      "mAP50": 0.4782,
+      "mAP50_95": 0.2995
+    }
+  },
+  "dataset": {
+    "manifest_dir": "C:\\Users\\Liii\\Desktop\\seahawk\\ml\\datasets\\manifests_public",
+    "manifest_path": "C:\\Users\\Liii\\Desktop\\seahawk\\ml\\datasets\\manifests_public\\test_floatwaste_2024.yaml",
+    "manifest_name": "test_2024_floatwaste_val_subset",
+    "split": "test",
+    "status": "ready",
+    "data_type": "real",
+    "source_data_evidence_level": "E3",
+    "evaluation_evidence_level": "E2",
+    "isolation": {
+      "method": "physical",
+      "physical_note": "独立目录树 ml/datasets/public_floatwaste/images/test（与 images/train、 images/val 物理分离）；且按数据集官方划分隔离：test 全部来自官方 val， train/val 全部来自官方 train。评测脚本只读本目录。",
+      "logical_rule": "官方 train/val 与 test 不相交；region 取自文件名前缀 <region>__<stem>。 本 test 曾参与历史研发评测，不属于 sealed independent test。"
+    },
+    "source": {
+      "device": "第三方公开数据集 SC-FloatWaste（HuggingFace OliviaWuYJ/sc-floatwaste； Zenodo DOI 10.5281/zenodo.21934286；CC BY 4.0）—— 现场摄像头与视频抽帧",
+      "region": "Indonesia（Citarum 流域）/ Australia NSW / Australia Tasmania Hobart",
+      "date_range": [
+        "2021-10-01",
+        "2024-11-01"
+      ],
+      "license": "CC BY 4.0；引用 Wu, Yujiao et al. FloatWaste benchmark"
+    },
+    "description": "SC-FloatWaste 官方 val 划分子集 400 张（Indonesia 90 / NSW 164 / Hobart 146）， 1,490 个真值框。用于固定权重的公开基准复评；曾参与历史研发评测， 因此不是密封独立测试，也不构成本项目现场验证。",
+    "development_exposure": "known_historical_review",
+    "sealed_independent_test": false,
+    "sample_size": 400,
+    "images_root": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\ml\\datasets\\public_floatwaste\\images\\test",
+    "labels_root": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\ml\\datasets\\public_floatwaste\\labels\\test"
+  },
+  "metric_protocol": {
+    "matching": "per-image greedy IoU matching in descending confidence order",
+    "ap": "all-point precision-envelope integration (VOC-style), not official COCO AP",
+    "best_f1": "oracle maximum on this evaluation set; descriptive only, not a deployment threshold",
+    "fixed_confidence_metrics": [
+      0.25,
+      0.1,
+      0.05
+    ],
+    "iou_evaluation_thresholds": [
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ]
+  },
+  "environment": {
+    "python": "3.10.11",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "packages": {
+      "ultralytics": "8.4.115",
+      "torch": "2.9.1+cu128",
+      "onnxruntime": "1.23.2",
+      "opencv-python": "4.11.0.86",
+      "numpy": "2.2.6",
+      "pyyaml": "6.0.3"
+    },
+    "determinism": "fixed weights, manifest, CPU device and thresholds; runtime floating-point variation remains possible"
+  },
+  "integrity": {
+    "manifest_sha256": "7d26fd26f85e8a7b22e211e6d99fffba54b6dc116eb3f49f7fd38d1df5715f37",
+    "images": {
+      "file_count": 400,
+      "tree_sha256": "f479f1fb7b759512a25f2299b1db74bb0c369f6ba868cef67530654d118da6d6",
+      "files": [
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h19m38s893.png",
+          "sha256": "a214c229730f725b90fb9734530ac81a2fd800d4a4a6d90b1b7256d32692f9a8"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h22m15s399.png",
+          "sha256": "1b313bceb00b385538e8452092a74e6f65252cb42669d46466410984ed4667a3"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h22m28s605.png",
+          "sha256": "4ccf82846e157311c0341fe11687476f7f0c0721e07379fffe551e91ae26282c"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h22m36s402.png",
+          "sha256": "9c4c4b4a1085d0ce26c31f2484a9151f83b5a838f946cfdc7f39c15479051f46"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h25m26s088.png",
+          "sha256": "b293b6d36ec73b2c1c1ec9e3f3d3459cbf09d224a8349acdc67fd61c16caf240"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h25m46s887.png",
+          "sha256": "2a2211208adebab702a8d30a64e802ee83a10dad62975faf3f5a1f5a2e6092f9"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h25m48s076.png",
+          "sha256": "35e6dde6a2727afc0baa3c745d0b2938e7eb7da5af02b4fb4b0b36c48fe1ded1"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h26m32s544.png",
+          "sha256": "634289a138f98ef679a7f4f0d7fbabe41488f1c82fba3df83d3993693f7e679e"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h26m54s624.png",
+          "sha256": "d56d21686faaace8e9cc17e4f43806f732a3c713d76aa71825ab02bcc10f5fd7"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h28m56s761.png",
+          "sha256": "9ad5b555ae165227b3dd021aee157210d9d97e1273cc4fe341c391939ced33a8"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h29m45s760.png",
+          "sha256": "c41ddd54d3dc7206d91fd7652f69cbdf9a456e22f9ff5b7f411e603c129b578e"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h33m21s899.png",
+          "sha256": "03b2ad7f8bc1e88e682b22b32d59411927c82cb1bf23a45c09802fea5ea38ca3"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h33m51s906.png",
+          "sha256": "302f76f471d302e3acfad6ccafe2d13a3571b89e83f43d6b582ffada8f466b11"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h33m59s331.png",
+          "sha256": "5f394e6f966e8e51b7f023e0e10d06226f211cf33dce044d81f215dc21335215"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h34m27s806.png",
+          "sha256": "93a22dd99ea56552321f8272b73089d7ccda721d604cb64874893b604a51b997"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h37m55s494.png",
+          "sha256": "57c55a5810f46fb66101fcb8c9f2b6762895c29e64ecddc88fa7bb4367066677"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h38m22s855.png",
+          "sha256": "c6dff627bf2d8301bfa520b59423b79524882350e0381dab963afdc232f007b7"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h38m40s916.png",
+          "sha256": "eb98bddcfb13e8cc1659f155e31f9fd0874d79c3a309d6c5bc5e37cc47e31e11"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h38m47s429.png",
+          "sha256": "ed988675ee8fc3369a97790a01923b000996dbb0745064207fc84de7cef7055f"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h38m53s699.png",
+          "sha256": "a86913e179fabe24539a6878b0d09f1a4565cfd5f3e03c2778ea8dbcb82b6970"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h41m28s725.png",
+          "sha256": "1ce6961d9153369299c16e61de374a271cfc38b607ad6c540c0af3c9f21ac733"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h42m25s793.png",
+          "sha256": "4c4031a90dda3418bb0c0462d97a24b2d03263fd99a2a88c150a9568f53fa846"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h43m02s400.png",
+          "sha256": "a716619d0caa9025f9977875d81bffe4a0852cd472401e8a63e307583d990f84"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h45m40s314.png",
+          "sha256": "bb22e9ad655c6edbb78e42f9bc48a2daae7e4e292e322c6437c5f19c8724e1b9"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m03s923.png",
+          "sha256": "ad2e1ec2821488068a45117e27420909b657a0217962da18436b31a63359a990"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m15s674.png",
+          "sha256": "272225bdda14fffd6374faf615aaf49ec12119e0eefd4d4bf13e1ce2884e9f7f"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m17s420.png",
+          "sha256": "1bc9171e768b9c417b0f9e76f6c3f418dc4ad3f8bb0003f14b8cbca22caa05af"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m34s407.png",
+          "sha256": "b3f7e2cfbef27611e63caa60e822b7aa62be5b69e2648c60bfe969ce79c4eb77"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m35s525.png",
+          "sha256": "9bdadc852da3c5fe0f6685b243036140f13eb226b3d9871020968ec46304002a"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m36s802.png",
+          "sha256": "a6ffcea10bb2685e34dbc8cb2f3f7b0682c72ba9c7377ffd10f9b5219ce7651b"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m38s131.png",
+          "sha256": "77fd6d098d2de9084dcb48824a65807f059193158e129aa6ffb60164f9bf4502"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m38s636.png",
+          "sha256": "b95e8ee7c7a9d10ecf5a6c4326dfc453a67ed898ca44ca6bdcc8c5ab4777d539"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m53s014.png",
+          "sha256": "ea51013a5d03a12f12445dcf7cf5e268d9029fa79a0ca50a1e2a60ce361743dc"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h47m09s713.png",
+          "sha256": "809861370564d4a500b0b132fed869951e868daf70d50002547361f5a5d4765b"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h47m36s590.png",
+          "sha256": "b11766a2ea74566f13a55ec46e80779bd12d95003cb7d1816c430c867c407aa2"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h47m39s117.png",
+          "sha256": "bbc550759d9932a2873ac67fb06338edc7fb402bee8d743f85fcf1285dc49e79"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h48m34s583.png",
+          "sha256": "7d69a11898a199d132a7a907bab81740d22f080b615d931df00f962bea7b64de"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h48m41s430.png",
+          "sha256": "d979678ad9a09832bece872b9a6b5cc0f1449e517c4c124c0b89dd675ee62497"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h48m48s086.png",
+          "sha256": "9b814df7ae71fd43ebf4659d255d0639912bcda38ed01128f7d29a1a856ea3da"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h48m54s342.png",
+          "sha256": "eef2f55a37fceb91a7c3e1ca66c6ebb79b7472ee5387eb1e4d2c9f4c3c26ae01"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h49m07s255.png",
+          "sha256": "17998e994e43ce0dd7a14876187cbc779289858dedbb0bcd58e15729304b505c"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h49m13s960.png",
+          "sha256": "36a60698511ad274e3ffbcad408f33b6506c27d249013927800a9e2325652a15"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h49m17s388.png",
+          "sha256": "a7748820c34aa84a9c49722e5378231000bb77196c00de6197e2e6a60f9f3de4"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h49m47s819.png",
+          "sha256": "68953864b43e8e0db0c1df733b329a86b5f2d85915d30c32962a3239fe354c12"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h49m53s616.png",
+          "sha256": "d8ed793de10d8d64721149e6954fba9e1d10ec28a46c9261ad7191db68a27aa7"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h51m28s170.png",
+          "sha256": "413a2c833424aebcfa70209b02ec3afb2f9252f6e8c722ce7fd29e23f63dda46"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h51m35s060.png",
+          "sha256": "e604c02a968c2c72cd445a332de34a14f26dcb79d1756257bc5827430646b655"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h52m01s727.png",
+          "sha256": "c77967db3704dd32347c87d879d8cb9ceb76bfe3c5a1dd77954ead40817308d4"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h52m05s070.png",
+          "sha256": "5ce53f01ce4b1edce14cbe0c3e4e310993f6d13bd7ca87ecb0a2edd75eba3acd"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h52m06s121.png",
+          "sha256": "4642c11816bbe78fba50e91e010217ca865603a187279ef5bf1690ed58b7bca0"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h52m20s814.png",
+          "sha256": "3468f70460c18ea77a252f635e159eb4f7a724e70e44a77c7709c45f70d1e392"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h52m39s425.png",
+          "sha256": "ecc8052de8b79198c95427dd10251392bedbc4e16016fd915a73e610cf87a591"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h55m24s480.png",
+          "sha256": "419171650bb9637588072b643cbdec16b2e3b2dfba194eed006b5f4419b1e6af"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h58m32s681.png",
+          "sha256": "fd8e048542b1b4f82170fefcec7cc625269a46cc119393ef7d4105b6143a5708"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h00m28s314.png",
+          "sha256": "82e88140448463dbf58e228cb6e3e26f0ba4b614defb1a62c02b238bcec2733f"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h00m29s896.png",
+          "sha256": "fa35d8a903f5c6e44ab699d226236c19365349c47350c905e89393c44f3334c0"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h00m50s241.png",
+          "sha256": "6c9579f96e71de67fd0469beded45331beee979dc1892021881f714cea78383d"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h00m55s176.png",
+          "sha256": "0feba6c327c284445efe29c1cbca6578ed2e8fe113176b393cd9d633fa4758ee"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h00m59s047.png",
+          "sha256": "11ea68307550fb628d7bad0fe7022efca30b3b494bc881812168eacd03ca3f77"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h01m40s824.png",
+          "sha256": "505085851f19c2f5e01c098809261aec78134a3d8c2db0e38eafafb4ffacdde2"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h03m13s173.png",
+          "sha256": "9760b2541d5b82ccc9a26b45b75b8fe8b67392aaf211440e7edb05bb595cebb4"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h03m25s238.png",
+          "sha256": "bc509b0102f3144197a3119674f456be4d1a37eb3f2e62ab1d2eda3ba9d1c6be"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h04m03s162.png",
+          "sha256": "2f1a897a917eced811e60c1f0c377feb467ee001b1a24eb463948c8abca8a930"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h04m14s463.png",
+          "sha256": "ffe20022abf01b4722023ba6f13518325847d7b224432823b0ba47a1e345e6d0"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h04m24s090.png",
+          "sha256": "fffae0efa15242521e0d8c45279bbc11eccf7dd9918a2b1d5656d65f3697af87"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h04m38s559.png",
+          "sha256": "940607f7cefbd7e4ac4a2f13d298aaf87e492021b10aca5cf844f7252859e868"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h04m44s658.png",
+          "sha256": "6c3fdcc5e76b1b9fee79a987e8c4afd3ed929a63240de6fc736f261184eeceb5"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h08m01s672.png",
+          "sha256": "5d9c9e82a6c7e1de45cd4f6f8d222f75744517314f09e200eb8b4b81c9147c60"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h08m08s711.png",
+          "sha256": "5f5421ccac57cefa13b446566cb0d537f243d6db5e555bd19fd1b21443f8a2f7"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h08m15s226.png",
+          "sha256": "60aaa9528f8b0e58d0e71f34be3cea52d02b3f88cd7937fa5ce2b174b0a15c37"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h08m54s584.png",
+          "sha256": "e6911b99f663120d84e3d8695906bdfecabad3819b51d80ff03db3b99acaaf36"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h08m57s832.png",
+          "sha256": "21622815ab7596984f2b16ffa5050219f4867b850e8edd3984a859de92edf1a5"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h09m01s856.png",
+          "sha256": "35184a49465eccc9894390d94b025dcca76501a8e0247e8ba05453f214ffcc13"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h09m07s014.png",
+          "sha256": "f5c4378589c93757bbc385a4e68c22bf35b52e1cbb1224b3b517ae3b5c18a2e0"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h09m12s218.png",
+          "sha256": "12657ada5b35d7eef5091d3346a3c985a636b317bcf8b2f925439c559fe1c46d"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h09m34s869.png",
+          "sha256": "dea27ce60facbf5af61db750d163a098c3e296aa98da620f17b33ba17c587e53"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h09m50s626.png",
+          "sha256": "94691380ee0464de9c412e24bc7c0fb32e699f2cde66cce55598b29cb8655bef"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h10m00s537.png",
+          "sha256": "c7eff538d039b44da6d4badc2beb8e852bc55cd746ebd2d202103279a838cefc"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h10m20s344.png",
+          "sha256": "d73b7f59bb5cd7cb7cffaba42f9bb93d6abfb7b7430f8a617e5daf1cbff57051"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h10m27s128.png",
+          "sha256": "6ac25246ca6124edde7828cbcf65ebc278365398d2021dc64b9c68958b7bffb4"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h11m57s904.png",
+          "sha256": "92dd30ff826c460b03162ecc8020004e05a5ddd63828adabdb112397369cd22a"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h12m00s687.png",
+          "sha256": "7299699e6d2e43859e478d4e763356fde64cba9b3e83b2dd79a5f0864b536973"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h12m28s652.png",
+          "sha256": "12f423986122e83d8726b6d1dda754ff1eeea07f74f80c24ffa661531e4ac342"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h36m41s894.png",
+          "sha256": "f900813d3dced4ee2d739d97fa07670da6eb962e20fbc0e5d9e25e9248ce9aa3"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110453.jpg",
+          "sha256": "0ba23cde3f92651cedf1612173bbe95561fbc530c09e39018e3abef2e660b00a"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110500.jpg",
+          "sha256": "033f7a2c654bcd051dcbabb36cfb6d6860e17bbda31e35aec18cde29d8ebd1f3"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110504.jpg",
+          "sha256": "a69950abf3d438be8c4664323809e96600a87453f2a89e0fd58410050510f99f"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110533.jpg",
+          "sha256": "0037f8f019110d389a1ab5a5eb16330339d995f8382961e266f42f64ba8b946f"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110554.jpg",
+          "sha256": "f116ce70cc3440e786a9ea4ee1567e9d74df6e3f7d8a1ba99661ed8aff26bada"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110604.jpg",
+          "sha256": "62fdedd1ea6b56a2aec36154cd0f2206a5ff5d705d892abb3728f0ee57e87cfd"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110702.jpg",
+          "sha256": "be697901060cb89726fb579d7ca1e4ba2780f27569c979b89b796b7961e9eea2"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110716.jpg",
+          "sha256": "25d106fceec2a482a3320f5145df834274b3318fac136d0281f884b16a7e485e"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_111011.jpg",
+          "sha256": "252d00f281400d60f222a9188347893edec7bab1d02082333ac38b1a26c63caf"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_111037.jpg",
+          "sha256": "1dd17d2882c9f37787539b0c3df3def346accd3d7ba5a5c1fcabc4188e8bb687"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h39m27s460.png",
+          "sha256": "b5d0e74ec856572f55557278dd05c17c811be7f047be4df4842ee7befa4e8268"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h39m29s095.png",
+          "sha256": "bed765bfe61a27ae9711cd49ca5155f460accb66c5b1328d01fa228db833fae9"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h39m40s190.png",
+          "sha256": "9e097d281f7435bdf97f2e94ff1e1271bf8db77c4b315b56078035e2709e8dad"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h44m19s579.png",
+          "sha256": "6a3d84815baf382f66dded85d42c8aaf64ae34f9a119f77f1e241303275bc846"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h44m53s632.png",
+          "sha256": "c62d8282f7687e3078004e0fae23da6d9612aa26d6e3d67c338ba9e0e88c9e03"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h46m19s483.png",
+          "sha256": "dc78d3169c9d111c4e4081d9ab1f8d6ce6a002e52006be517a4ca68910dddc20"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h48m31s127.png",
+          "sha256": "88ffe7658c3915a6868ecc58275b000305a42cef478767a6fc16798a3afbf979"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h48m39s453.png",
+          "sha256": "cd9a9e26b2feb56fb5eae23faab9fc13a27431f574efb13386bf6a04d6c486b1"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h48m42s383.png",
+          "sha256": "fb92600290a5c4664b2536409bbb4cc43cbdfec94ef3d1ba895fa1830fa99b87"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h48m48s549.png",
+          "sha256": "32781733b9b38a0717cd290a9adfc87e6c58c001dd07595be7541fb830b12d7b"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h49m21s348.png",
+          "sha256": "b14ca592bc65838e738215b41365b6e1c4642ff960591d7797a33d31d8a5a8be"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h49m39s142.png",
+          "sha256": "d0e42f627213b7a39f6d8b1590970bf8f690877691a363d7ebce650e84c90ea8"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h49m44s776.png",
+          "sha256": "efdcfaf4b695bccd4416eaf9ba42ce0a0a6b8b7200e83f936c6c39ac7b62685b"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h50m02s287.png",
+          "sha256": "dc628036d2caa806d5fb733ca8a54944722329581eb9527dfa243d1a7845964c"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h50m07s511.png",
+          "sha256": "d6c40df02eecf5df7632279a9a84c7478e22b4ebc3719a836d34258802751e05"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h51m30s232.png",
+          "sha256": "2ae1b3576b5377c37ee5f90cbe2bf60123343b322c99535629372cb065875283"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h51m37s990.png",
+          "sha256": "d8ec51bcb317a60819f0b265f19da886343a29749181fd50fcd7df7cee9b00f3"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h53m15s368.png",
+          "sha256": "cad41ad807e3a66c5745982cdf476040bf5731a75e5508b6516f6a0cd4d5aec3"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h53m17s919.png",
+          "sha256": "6dc80551c25e65589a50e153d89286b6146cd4a666a89bace0350245b734c600"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h53m51s124.png",
+          "sha256": "189fb79d545a441d2d21d1629bf6cf59b5889921c3372eb98874ab07310a8235"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h55m29s923.png",
+          "sha256": "78086d5c86260d38586181823001bf1fba794c663cc98e0268b28adc6badde32"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h56m41s020.png",
+          "sha256": "18c9946ea455fe2db41d7aa7a3721d7bdbc058252d5e67e17e50a3c709441870"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h56m57s911.png",
+          "sha256": "67f392f2b2d0d4f6330587bed4a5412a290d24945c627b7cea676cad32f78ddf"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h57m02s369.png",
+          "sha256": "067de776d12006d477dee213523d06b1263a18b46ae90eb98cef4698c5eb99ae"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h57m06s891.png",
+          "sha256": "7c6d653ecf03f88d17d6e4d9b875a6aabfb8c8063272e4ef7a267f876410ddc6"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h57m30s277.png",
+          "sha256": "680a597e7ae76bf319c82e506593fae9fc815fce07caff94bc207f4d4d5b140e"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h58m18s345.png",
+          "sha256": "e63adc66eae007f8a4c46d1c372622549fb11f817967b4ab58ec379870638ac8"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h58m26s909.png",
+          "sha256": "fb4baa5c12a89699aec3619c61f14a58a8085b0dccfb6272099c4510baf56c4d"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h59m04s346.png",
+          "sha256": "e79e676464e4608647e4f6633c3852c2ddc7af99a5dd16612971d74a07e8ede9"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h59m07s874.png",
+          "sha256": "864b819fa37f1857fa5b171eaa3cd108b393189e87b8c1d70515dfc355a18178"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h59m26s245.png",
+          "sha256": "350adc12e4a3ad1798e610361c8c0aea0f7614d73166e9682aa8fb1f2fbcbc36"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h59m43s400.png",
+          "sha256": "c5efb0855ef16f03b4a2dfa5aba1193b98e6a8b919e0636b81bb7601d06e3d3c"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h59m46s187.png",
+          "sha256": "02b10bc337cc1dc17f86a9309b141b29f2f012599765e58bb1da6b009ed92adf"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h02m45s912.png",
+          "sha256": "52764def355ca5483129c5076f3d8a1682fd634de5187b7b2c15add7929d3642"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h03m07s919.png",
+          "sha256": "96296655526c8506d30278155c136a2c3615ca0042a46ba1ac1e5027df084d76"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h03m10s710.png",
+          "sha256": "731d6c468ad48387b68417e370a54eafec1c7aecaea6bd5e3d1f9e51fe96a8d7"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h03m13s370.png",
+          "sha256": "95cf1fffc83593f594511612203c922740b4b8f51ab7cf7afefa85df3d7e179c"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h04m44s514.png",
+          "sha256": "e119d6dd55ec42666b5d2fa4f1555d1b57f1171ec6e8d91e86df4d56421e54a0"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h05m22s064.png",
+          "sha256": "39bd013523a944e7cf68c3409a298f1cf3653f3b13cc640b98107951837b1d1d"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h05m34s623.png",
+          "sha256": "e7e8852424a6c8bc1e471c89f451676a79c46641faf84f66e9b335418a6e1a90"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h05m42s352.png",
+          "sha256": "070dcc51c53c08841b08c5303741c7856f76dc0cddb414f912555c30ab64e57c"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h05m58s016.png",
+          "sha256": "1abdb9b3071fa02422aacef2b70dd8b5010d947129328e71240ac8688f671df6"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h05m59s630.png",
+          "sha256": "2c3f0e2f38817ec4c4b6da837d31be9fa82de70c4bda518714f2625428677322"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h06m49s554.png",
+          "sha256": "373dc8a2c805d965a37a7324a6521f2a988122af6ad1a389acf3c9c4ed2cd9c3"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h08m27s401.png",
+          "sha256": "99a146cb518b3ce4872de94c87b74f854cac87c19e385229facfa1d93af561e2"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h08m50s022.png",
+          "sha256": "0a13ff13762e20e2dd61b42186b8c08f431fa4d71730d36f877666abf8d26916"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h09m02s645.png",
+          "sha256": "055f978c46974d44e3a269fd7744f18afe32d85918239fa60d6bcd41f65f0e62"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h09m36s975.png",
+          "sha256": "48b284918cc4bcba104c689e4d54549f79f2704766ae31d47b281927ca2316e0"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h10m36s505.png",
+          "sha256": "f671abb037bc44f2807bf7268ae357893b2bb1cbd76dd44b68be60c0097099b2"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h10m38s498.png",
+          "sha256": "0e90574c4f44f31cd8065426ecab3b9cd120652d8b9acf18ec80f4d4bb40d50a"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h12m05s662.png",
+          "sha256": "1ade84e6f7020626e40c148d2b0a6cbdbb54c588372b6d4d4548f9efb9d0addf"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h12m20s367.png",
+          "sha256": "2142119dd782b94a1ce42090b916d31e5fb4795b899bf8381e16ea14b9a81c5f"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_10_1_frame_0019.jpg",
+          "sha256": "d65fb201ca2c07c2b0756a25e747940adc3ad13977c5b21af3a2edd0a2cca8d4"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_23_2_frame_0000.jpg",
+          "sha256": "4e3e5e14bbf9b30da89614015b5f1d97d52eb05c9de9ea0cde5d115ba4a83d29"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_24_1_frame_0058.jpg",
+          "sha256": "e6a693b3c90fa6334b75525773b4f42b725c5b750a01cc7f0b48c8f02950857e"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_25_2_frame_0007.jpg",
+          "sha256": "516ca0bae3a7ad341dce47975bebf0c9a3ec7ff8b1f7228a73e4b84ad8486ec0"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_27_1_frame_0026.jpg",
+          "sha256": "5f971d3ac8722b5cdb6ecf8d5918ecc6fc11ae0c391ec81db8901cb207bdfcd1"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_27_2_frame_0001.jpg",
+          "sha256": "56870960efbb0c2e5a1fbf9a23685c10e6c201d90aa48d7307e410f4b536214f"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_7_3_frame_0017.jpg",
+          "sha256": "7bd06df7f10a4efae0c1172f76529cbe9337bf728850ddea9e306cb7b140c8a7"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_8_2_frame_0011.jpg",
+          "sha256": "d38ca421b5d110f0b2c967e49b7085efb256f4c8fd7c0135b8a5c74849b40d7a"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_8_2_frame_0037.jpg",
+          "sha256": "294c32bbb74a5325f8e4ce773f4d8ea967745a9a34b008173a82e528e9ffa33e"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_8_3_frame_0029.jpg",
+          "sha256": "8ae00d9f9eb73715e46242ab7915f3f3cbfb5e9cda314fa918af90672b0a2f2f"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_9_1_frame_0044.jpg",
+          "sha256": "dbce06844da8702addee5a08897b375fdefc6af07ab4e024d1779310f4aed2df"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_9_2_frame_0006.jpg",
+          "sha256": "22c8dcb58dbd113724ee57dba4c6af21f667217c2d2cdd3cb5d3930e006849b7"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_25_1_frame_0044.jpg",
+          "sha256": "239ba8600a7070ff93647e65497dea234b11feca500a219a4a16eea875ab2323"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_25_2_frame_0002.jpg",
+          "sha256": "5d12b2fa524008bc9281e3eea1177207304a82f457119a65fa552d51cc29d29c"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_26_4_frame_0005.jpg",
+          "sha256": "3a46c6c6019bc3a4344867bf14c0ec517681e0849076f320f3fea53ebd7eade3"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_27_3_frame_0011.jpg",
+          "sha256": "38607662cf08aa6d390065f09b85f38e2a9ac0ec4d210acad21236c6c63d86a5"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_8_1_frame_0039.jpg",
+          "sha256": "45491d0b857a4c16fe5d8b55e82639edb568812dada2ab6914f9da67c6d111ea"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_8_4_frame_0026.jpg",
+          "sha256": "f31791ca754fb1750b59bf8f8486cafea9f9ded0b40ef7364b40ddef588145ca"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_9_3_frame_0005.jpg",
+          "sha256": "403cb50013db4b3f262a14f688245fba4cc07030654e592d90ef3ced2d30f726"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_9_3_frame_0012.jpg",
+          "sha256": "7a3c45721d2d1047eee32c8faeb8cf820ca21466a57edc843989fad7e79091d3"
+        },
+        {
+          "path": "Indonesia__bandung_cimande_2024_october_10_2_frame_0058.jpg",
+          "sha256": "8447f6e4c40a8471f79801038f1a19abf9169e8903251395aae6c4e3e24179fb"
+        },
+        {
+          "path": "Indonesia__bandung_cimande_2024_october_9_2_frame_0052.jpg",
+          "sha256": "8f046aad7b45cda709d31624d6bb7ab696a605249bb52ec822d16d9af7d98f1b"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_10_7_frame_0002.jpg",
+          "sha256": "0171980cba9d446d1532d5de285b4cb549fadae7c51c17e15996fb9a10f02fab"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_21_6_frame_0004.jpg",
+          "sha256": "908e4da97fed7931a7b004311fe2304b748e3288938046a461466d3b96ed7885"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_22_10_frame_0002.jpg",
+          "sha256": "0fcbf8ed01896455be91cf73ee56e225c970cf3f071616d12b0a3f230cb0e318"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_22_3_frame_0000.jpg",
+          "sha256": "ea2112536434b07d0fda2f7d72d1e99ad3661c1a0fa94da93e086d4af2408818"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_1_frame_0045.jpg",
+          "sha256": "f2ee8682a6350a13e74f36f7bdf42d1e2da792bf7ee4cb5e1f752a2c1aba2c69"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_2_frame_0006.jpg",
+          "sha256": "3acd2d19893dc109ba214b4882215c905269b4d9474e0dd89467dd6000455218"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_2_frame_0014.jpg",
+          "sha256": "647c641b07d0b97928cb40c71b69da56fb0226ec325d563141f9dfcac61e6ccb"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_2_frame_0021.jpg",
+          "sha256": "c1a33394138f80d9191bb00374a9a63f219c1f612e83a2397e9e8c91d7cf92cd"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_4_frame_0013.jpg",
+          "sha256": "97b7814d53cd772a8598dd3678e56b0e965a242d84b71471c06c4d94f5af284d"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_5_frame_0015.jpg",
+          "sha256": "1ab17b3dfba464fd6dde6438b41b622421c544d54d5373e66f6c78bf1499140e"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_24_3_frame_0030.jpg",
+          "sha256": "1e7064b4d470c4b65f010f2b14c03f51b570d6994c92bdf8d16296d84c09e6f8"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_25_4_frame_0015.jpg",
+          "sha256": "81f1ee26b30534689c6ffbef2ef0dd7168809c128a2bb352f3881d8434440a8f"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_3_1_frame_0021.jpg",
+          "sha256": "1b11f2b969f87f87c01b6826039ffcfc6a87117a351b739671684dcd7c3c5ddf"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_7_5_frame_0004.jpg",
+          "sha256": "53e3a0e64c9e0faf8dba85cb1c38c5c27b471fc6625f4c4ba9140d0c2ed413e2"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_7_5_frame_0028.jpg",
+          "sha256": "95422b8d5150dfa7dea9864508889cf7a0f3970a949f823aed44d1901b42bfb6"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_8_5_frame_0007.jpg",
+          "sha256": "58c38b4d088aa5352e8a50474a7afec1dff47a638c02700ae36bd6839af68b03"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_8_5_frame_0019.jpg",
+          "sha256": "b29a67bb981f990a1090ea0d6476bfc643118b0a06c8ba1d32fd5e5d32f5d0e0"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_8_6_frame_0004.jpg",
+          "sha256": "03648eca907667d77fe31e34a58b1fcf8bed2b65a7be44f98af847d22f8d5b3b"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_8_8_frame_0003.jpg",
+          "sha256": "78f21238c0de6b4dcfbbfd5006520d6a4078993b64f79175a672e3ef1868a098"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_9_1_frame_0026.jpg",
+          "sha256": "b55312f1358b2d2d58651ef42f505ae050f57f1192bf8bacef8609765221bf56"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_9_1_frame_0041.jpg",
+          "sha256": "72e826f6d57ae25b7dd1a3a591125d489952dc8379c886d4c8196815911e0f1d"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_9_2_frame_0003.jpg",
+          "sha256": "b6a6f77c466714cbea066bc4b97cdea73925e1a55414c2bb7efbbbbde888da66"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_9_5_frame_0008.jpg",
+          "sha256": "32d7da11a787f63cda1df4ebd578b8c649275ac7d12659d2c7d4b873831ee8f0"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_9_8_frame_0013.jpg",
+          "sha256": "91501b2c896526f2ef615a305b00f02d3ece8021599e81ac93277647b4261966"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_11_3_frame_0008.jpg",
+          "sha256": "38242762adab96b7a41c45bf7f62ac82de103bb1153f270821a099acb3457e3b"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_11_3_frame_0039.jpg",
+          "sha256": "3fad59dc7dbf61c25db39a7468cc3a68ccdb0582871d6750dd564d89a0e6e1aa"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_13_2_frame_0052.jpg",
+          "sha256": "41bd65a876d42540831d56b1710d3446e0a9b4422d91941542bc9f5be92654ba"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_24_2_frame_0044.jpg",
+          "sha256": "f400d1f9129e17f6e7652a90edc75fca71c62fd807f41cc321639b90757e8ca4"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_25_2_frame_0034.jpg",
+          "sha256": "da78a4ed2f5a40625ef40dd89f34b94815f33fa5de0a2f39edcdee2f2d0a5219"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_25_2_frame_0036.jpg",
+          "sha256": "2a9b03fc1246453a42b2eb6bbf8e7cb35bbac4dec7adb17c24c6175e61bfd680"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_7_3_frame_0047.jpg",
+          "sha256": "ed5e76e548fe32fd0e52a3106c6ad0c8ad44d4b894bae6911ae62b38632e511e"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_8_4_frame_0004.jpg",
+          "sha256": "4248b48b62ce58f4f8417efe9555b13a1664d609606712a7ae74976f982e26da"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_11_2_frame_0013.jpg",
+          "sha256": "0b131d89ddb5f02232660af50fcd356348dc7cab00811a0f94435e0207fd658d"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_11_2_frame_0027.jpg",
+          "sha256": "67253950f9319ef2a351cc36ea45c2ceeb104244af554cdf1ccd52c3e8c330f2"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_11_2_frame_0039.jpg",
+          "sha256": "c3f08fdca01f44f0f3bca3a57ea3ae0cdf4b8417960f65e3fead85c9869bad43"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_11_3_frame_0032.jpg",
+          "sha256": "a3175d5f623653d507754c5d01e9a652ce95a434387d1afbc570dbfc47a24358"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_11_3_frame_0037.jpg",
+          "sha256": "84e8162e4c868fe177ba72807df25963528de5ff26f903836f358531c7bcdb2c"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_22_2_frame_0004.jpg",
+          "sha256": "03b18d833f11214aed6636f58ed70917628f7b2b552305acae47e4ddd933a1c8"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_22_2_frame_0010.jpg",
+          "sha256": "182ff97b67265caa6258543b56e4eede0d7f6c0c132b993529bc508d9d52c6f5"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_22_2_frame_0011.jpg",
+          "sha256": "d8f94642cfe25a52b7e29079fe8ab61a813b761842d25f49087b326a8d680886"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_9_4_frame_0000.jpg",
+          "sha256": "4a3654b5bdee9fa9a28edb7cf82119561db75a3bfbffb3d1836da16e1006a92d"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_10_1_frame_0013.jpg",
+          "sha256": "89f1fea9e77783810a2f972f09e736e24ffb88cd1a0f7ba4f3a8ea35d27c0225"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_10_1_frame_0043.jpg",
+          "sha256": "354a9c6bcd0d003a5d60997d74986959ebf3aa5a537228c6d90c09e64b2661cc"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_10_2_frame_0029.jpg",
+          "sha256": "1601491d23c8280b291662af633b760887ad9dab596ef7bebf94decc5aea036c"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_23_1_frame_0054.jpg",
+          "sha256": "211abb0204038dce1e7eda831dd2b4063b7bae4561dc3a18255246ac1a608de1"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_23_2_frame_0005.jpg",
+          "sha256": "bb227e2e0db356cc94d273bad67ddb6088fc9a48c7d88d909bfc82668ed0724c"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_24_2_frame_0051.jpg",
+          "sha256": "8946a84de9657aa6225da7537dd12f2f4a5f4473ffe220c3297a659cf92fbe2f"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_26_2_frame_0013.jpg",
+          "sha256": "181c9ded7ad021607929e8eca1854da1b7c2dbf1e6783638be0d7ec6eabf7ad9"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_27_2_frame_0006.jpg",
+          "sha256": "4ab1746766df15d6ae04cab17ab67d137467999d0018ebf20b939a40170e7045"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_27_4_frame_0001.jpg",
+          "sha256": "8c5a7716b6400bb26b925d6c35af6a7c9f0e69a0664a4a9f0f1e07461bf3635b"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_4_2_frame_0052.jpg",
+          "sha256": "d41252231f160f4fb978028268a5c8926934b81210892c3db5729198efca9981"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_6_4_frame_0002.jpg",
+          "sha256": "e1e76850b3c76e2c6990518552849ac1ca275734133ce58c89db959e305988a4"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_1_frame_0025.jpg",
+          "sha256": "dae03fa1405b5a4e18148fdae14d7841e60a4afb17ebdd927a1108cfee149fe5"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_1_frame_0039.jpg",
+          "sha256": "55eba3f17789fa96d0fe7f49b6eee302892cc5f94203bce9125af5f3fefa2b7a"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_2_frame_0027.jpg",
+          "sha256": "76b965dfe208babaac901117d03c8ca4cd28c3fc62c16ca6de3551761b2e9217"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_2_frame_0040.jpg",
+          "sha256": "965ee838060b2aa0a6f62c8b4a81452dfda8f849d62dab98d858d3d4b6afb6e3"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_2_frame_0043.jpg",
+          "sha256": "83c5de1405c35fe2a81fce87207376ece2e3f9677453ebbf2d49de44e50fdc23"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_4_frame_0020.jpg",
+          "sha256": "f04ab31d454efd85277d031dc5fe389fad57ca63eea38b75849eca141e1727f0"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_8_1_frame_0012.jpg",
+          "sha256": "668c9480bdd985d2a39e463e1e863ac14bce9a74c74ab661b52f35b7d3c2cb92"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_10_3_frame_0035.jpg",
+          "sha256": "cb29281fd33f2ed6fd88e11368a6174269bebda8b6a92278df8c6fe2ee9325ba"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_21_1_frame_0030.jpg",
+          "sha256": "11a2f5247498f4976865401d4462bc8af10ef0d919fcdd5d8db14d8201cc4931"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_22_1_frame_0018.jpg",
+          "sha256": "89f1a773d94371825f5f650895a263aa0f2fda208e6a4705a037b16fefc297ab"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_23_2_frame_0015.jpg",
+          "sha256": "556e699f52caccc81852dda4f9c67c425c77ea834e5bdd0589f49ec908b3f480"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_25_2_frame_0001.jpg",
+          "sha256": "5c3a43bfbbacbb85cdf3dcbf9287e1f8d9597819b74fba983ae1dae244085056"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_26_2_frame_0017.jpg",
+          "sha256": "c972a9584f7fdcfe78570f83a2c8178990a811f5542998e2f5ef39a44ce12575"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_27_4_frame_0026.jpg",
+          "sha256": "4c96e3ab5275b6d7df5b1a64224e6f048a1cfbb222427095fb64f818d0c2a2ce"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_5_3_frame_0030.jpg",
+          "sha256": "31993f42fd23efa155a43d3ecbaca86e53d92c49f63de6933c19bc4205490b37"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_5_4_frame_0028.jpg",
+          "sha256": "3414ae24c824042d7e74b49666966863424780d3b0ae7974469b75415e2a22e7"
+        },
+        {
+          "path": "NSW__abeckettcreek-TIMEL0001_1383-572.jpg",
+          "sha256": "a5d95711185aa29c0385d92ae04c20d50a0e36c90869f02fc612bce69d838310"
+        },
+        {
+          "path": "NSW__abeckettcreek-TIMEL0002_1389-345.jpg",
+          "sha256": "313f5e09368d6bee2213be1a90894acd2953a97afe896b21c8a2de26a1b62ea4"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0007_118-1259.jpg",
+          "sha256": "342621497270b7d33f511eb07192cec94f2c87dacf4432f1f6f10ad9dcf595fc"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0009_13-904.jpg",
+          "sha256": "0ba318e480b52d3215653dc52bbaab2d8ebdcbe277d6c63bc3f46bc3b9abe3e0"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0017_21-473.jpg",
+          "sha256": "f7aab17e47e4ed7d10b30ea70a6ca5101ad6e01f81748929a15356ebe7f6232e"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0018_129-488.jpg",
+          "sha256": "ef695cd9f64306dbdd961955d6a4c82fdb07beea7da429805c0bcffd78632bb0"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0024_67-1368.jpg",
+          "sha256": "d13bd71814af7b9d6d3d8a7edb5d7433cf29ea80709366735677179a75df5983"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0036_40-194.jpg",
+          "sha256": "f16a9ef5963139bcbcd3804f41f7ce752dee92666c775af03c0398620f9634b3"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0036_40-224.jpg",
+          "sha256": "e32e0cbf1952007293a20f29c323b2f7025448da0f0eb4bfba6482d04bf4bd2f"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0036_40-230.jpg",
+          "sha256": "c6c6419132c1bb18e9e3949548f9ea4c7081809d6477807801820841fc8960fc"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0009_445-950.jpg",
+          "sha256": "0d89e3c5acaa864321865b250e8ab61933cd3695ca1f5e2d323b9f3980f47f59"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0010_446-1881.jpg",
+          "sha256": "9beb049dc7a1c5181590320efc93c574ea9eff0e2ffa7d7f34416475eb33dfae"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0011_447-1017.jpg",
+          "sha256": "05f0383cb8ab34040c1cd20571a862bacd67958679cf422f2647418d792741a7"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0011_447-1261.jpg",
+          "sha256": "dd1a8f89567366b76e63d45c2a655d3d510af4e58b482e020870ec0869ce05ca"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0011_447-1994.jpg",
+          "sha256": "d30579805f0e690287b1b629fec206c443fee56213135dadfcf9dec68300ca6c"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0011_447-657.jpg",
+          "sha256": "7114de93a309f35f3f33a319c3ce152a08013fb686f4509f37edaaf2fbdec94b"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0011_447-801.jpg",
+          "sha256": "d0d683e133385030aa2ea2d85e3915744ebc28cc4d7027a45a18c5505dbaaa70"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0012_448-641.jpg",
+          "sha256": "5504ce8b367bc1467c997086d763fa61bf4c09cf771292542b897d604cca789c"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0012_448-804.jpg",
+          "sha256": "21c5d9d9f59f827f954400261cb6226f55adfc019dc0661f144801a560747efd"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0016_415-1281.jpg",
+          "sha256": "b35f8036d36bdfb6a56d4b5c6a25c80f0b2d8384e7cf9a659275036f7b1ec1eb"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0019_455-1790.jpg",
+          "sha256": "aa337748691cd5639e314488f58bd548289fd5a4da3b49cfebc039c28e6faec4"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0028_241-729.jpg",
+          "sha256": "0a8abcf691bdcf8f99183f8b5063869f13df66d9a6907e2912d5351aff2a3336"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0028_241-753.jpg",
+          "sha256": "81f8a0e65f8479d8f5f02a36a1f896532f4accaeb411b94347c2d00f944aa2bd"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-505.jpg",
+          "sha256": "4679144b11ee560667aa9a629abb971ad5d1514467aa685bf834baad1aebc250"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-644.jpg",
+          "sha256": "f8d67705ceaf084bec3666674a9f27c427c4f4b73ad77f26f03fc9420e150ce5"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-705.jpg",
+          "sha256": "c2e0f0547572bad10e0a104dfe1aef088868a4693e60e22b68ccea22b6642336"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-709.jpg",
+          "sha256": "9c69834310135cc184d191380974f92d9ffc6c454e0c24a70ba2f7466dcf5852"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-716.jpg",
+          "sha256": "392253ad09025b569c438d2b48b074df584f8314e80f8289ae4ba1dafc0195ec"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-905.jpg",
+          "sha256": "b4e2eee91daaf6697bfb2aa0c6dcc63ab1b8d7bcc68296e359e696573291a239"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-911.jpg",
+          "sha256": "1b7f61b337419b2a6be0597a1cf0fdcd0865b234007d77fa83210f7afd17d2a8"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-498.jpg",
+          "sha256": "fac5f3584e0c52b8250decd0da8dd81fd6d30400e30988f1e9468ba1364d2ecf"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-530.jpg",
+          "sha256": "ecb5ea40620dd363a3287e13b63b38a443e92639426717691319c2ff7d3ce822"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-533.jpg",
+          "sha256": "ed93a458c87dcf87fcc6fe2fd050bd2aa49deff7e38ba10c158248c15847f505"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-643.jpg",
+          "sha256": "acbe1e79b7a3e64873ae0c95095f943ec7495bf385c941ae89a6038f9c04e8dd"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-681.jpg",
+          "sha256": "6c9e1dd15edf6d16ac51943a1fc3a09555bf19f848a7ad53e360a446a21cf8e4"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-694.jpg",
+          "sha256": "b3b4b180e437ea2e24e9f20f9c16cb01fc1103487495d8fc4c656e401b4be36e"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-786.jpg",
+          "sha256": "718d61b58a2131292de4b7c604a77231bbd0226aa0b70f68571a21bfdf05b5f7"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-120.jpg",
+          "sha256": "329144730f5bf455b5ff6eaedee0a7945d85d681f17a3a8080c934273af9dcca"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-169.jpg",
+          "sha256": "a48d77e7ece37c1bf815c2ff5445cf4cb42bbaf3c59b2fc901faa774ac8f42d6"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-214.jpg",
+          "sha256": "4164b14ed6135ed369b606481ae685980bfa62eaa4a796bfc34b43327d120788"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-255.jpg",
+          "sha256": "fc29fd912da4752d1bc3590a3bcfc0dfd1f8dd33e216d6ff8523666b252169c2"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-296.jpg",
+          "sha256": "b19187e215ab7aa6a4cef736b13475ae2712a6f52c9eb981fa2142d111045961"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-385.jpg",
+          "sha256": "8fafe4dbb5f1bbd86d6e13a0f5d27371de64212cf9c3377537a179bb66e25fe6"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-389.jpg",
+          "sha256": "3f5232fbfa84d2b9ce579f82530b39cab03e1866a0ebd6962b253fc32607dbec"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-410.jpg",
+          "sha256": "1b3523252884562338d66138aaa2c29f4855a00bc05a2e4809e1cb9d79694df8"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-413.jpg",
+          "sha256": "0f9ce507ec9ea6cb579572c99cdccc7d6bd42857dd89ee3351fc2914cd27bc12"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-436.jpg",
+          "sha256": "69bd0f8f9175f1b3fcfd90475683e1897e34643264967f6f1911ed1b12cc6987"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-66.jpg",
+          "sha256": "3c2e0961d5159527039096317683b0bd162a6b71fe4a12c3e97ce81723fafb04"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-91.jpg",
+          "sha256": "32faaa73296522db0329f793738f5a578218ad1bff3579a99933b1f1694656d5"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-926.jpg",
+          "sha256": "d66e1ab65f3a63b18952ba69c2db5aa4680ec587ad38292ca6e75539e7e4db63"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-95.jpg",
+          "sha256": "066c252c88c5fb5b8e5c6ffb6754a3824ac992e5eb3ed3bccf6209b72840c6ff"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0058_265-345.jpg",
+          "sha256": "d050ab11605e73ce83143b91fa3a1f13c1a6c0bfea499d6b5781fbd496887203"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0058_265-568.jpg",
+          "sha256": "ac4c580f34abfb7ced4dbd3e1053c41a862a49d58a68bb0bb248a56b9f5e4f9a"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0058_265-580.jpg",
+          "sha256": "ab724d41d7d5626013b4b929771a7affc2da7edff90be96fec1aed7835e317c9"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0059_197-796.jpg",
+          "sha256": "7b9d2ac877ba7528ffa2e07b9ac30fe01c9eb3a4534e6f797d667cd81c3016f7"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0059_197-923.jpg",
+          "sha256": "7b1f0345c0f52182145843009053a842879a557136c059792e564ad422898e04"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0059_266-245.jpg",
+          "sha256": "948cd5ab01ec394c42a8c83d1ca463d46a6fd108d346637daf9b9289b252bde3"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0059_266-43.jpg",
+          "sha256": "94208f1cdc687f793f52aabded6ca39f466924318af7755f1186fa6b0bed4577"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0060_198-65.jpg",
+          "sha256": "56db6660d1896a66236423699cf1915721f50f6077129d64541a01f00df036ea"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0060_198-766.jpg",
+          "sha256": "e764320925a3ebe6a40e77b9c6b6fd16d61d05b92f2bb61114a050d8442c9963"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0060_198-914.jpg",
+          "sha256": "dfeedbbcc5460bbad6bed01605ad06e759a8614b6840cd4bf719b5b62d2cbeec"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0060_198-938.jpg",
+          "sha256": "669ca7242c267f060cee3dd2ef543d899913d01a1ee94a1a033c9c3dd5ccac75"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-108.jpg",
+          "sha256": "36d766c8c59685fef61a2c34c2a211950d64035f1b0469d36ab99eb25f8ed96a"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-348.jpg",
+          "sha256": "f7f12784736bed9409bd5232c90e8e8112e286231137d3acd76cf52ac583f246"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-492.jpg",
+          "sha256": "70edff95cc04a76b1ff5ec065b93e6eab3b93fcc425766ff858ed83b9c66e787"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-652.jpg",
+          "sha256": "a301973b071dec168efbe475de1a87b57cbb750abba3543083e1ba2e12b53cc1"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-656.jpg",
+          "sha256": "ba8cdd8ca47954ebc5742843db8e0ca6317a135dc690ab9807765031377bd9f6"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-676.jpg",
+          "sha256": "82acc705722d1266a273baf2cb0e507f25dac7126c17663ae9bf9083034fdbe4"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-677.jpg",
+          "sha256": "f9451fe6ad7ea24b71987ec046a664b27af1487d0de67f7d2455e55bce8d0f0a"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-779.jpg",
+          "sha256": "b9358e9a78091db0d516a9b3fc0f03ae2b3ae5f2b5de4a18cdec034be0d437d4"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-79.jpg",
+          "sha256": "924ad85ab7ed810f5fa39e7e413ba6aad1115a1a97f2cd7201cc5bd884dfb4b5"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-909.jpg",
+          "sha256": "30cd92c010745cd9d858ed6212fd3f9a9ec0bc30a1000d3eb168f5ace9ff328b"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-1.jpg",
+          "sha256": "0b240c1f1f0609c72b56f4dc5e59abe9ee6ae272e256d92980d2742c2c7bcb3b"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-11.jpg",
+          "sha256": "460309a8aee402a3b241372fc1b692869e70624229932a4a867d9a99718d1bcd"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-113.jpg",
+          "sha256": "efd661e9e4e5969afc5fa7f35c1837704c3b083ea26da763376187594dc2ef6e"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-125.jpg",
+          "sha256": "3083c981d40078278ec3e9f14d3aa449343810c70a8899cfaf154fe87f6c92a1"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-159.jpg",
+          "sha256": "e33b073035705e748cf2976131b0c2a927d79e4823086a7f9b554121a56edd78"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-214.jpg",
+          "sha256": "2b47c7c1ce85718d8cc3988b7b64f4d1d30d6d88eb3ac093d6b1cfc8b901e969"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-378.jpg",
+          "sha256": "d9c3b96e28647ea279b2252b654069e120927e93c8f0335927530499ae8d294a"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-379.jpg",
+          "sha256": "5739aefd3e0ce31aa7f94b993a8fd6f21fb418843f9aca5dde805369d7bca99f"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-419.jpg",
+          "sha256": "d4ff3d7c1e3c949901fd8692d9ce1c409219d4fe34c3219fb753620a66099ad3"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-427.jpg",
+          "sha256": "33f26c957301d6cd25ce3fad3d6a2c8f4972cea77adada52c97419629e423473"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-473.jpg",
+          "sha256": "110557331b55231f3d7e8e4aac92740189bcb54e76b5d561cca85afe797e39cc"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-515.jpg",
+          "sha256": "f42676f6c9ccdb975835b08388dc65430a8e5e7b08f1b47070d32fc63a3a9b43"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-555.jpg",
+          "sha256": "2dcf01f1a3990dadfeccd48e70eb0b150a1d19ee283060f505132f80920354d4"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-587.jpg",
+          "sha256": "1f1eb9073128799d66104cce2abc9a01176691567e01a910f837cadbefc7e9be"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-668.jpg",
+          "sha256": "806eecb8f2523dee5d86e4eab625772b6fb2da5f4424ca3fe3fff653b05927f9"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-724.jpg",
+          "sha256": "ebefa1f5c3787f3337ec5b5047ead89ef42daea1988571cfb72957da8a603b26"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-738.jpg",
+          "sha256": "8e675911ccaf37bb3a0abfda02cef939524ba0d9f608369781226debf1bf3db5"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-742.jpg",
+          "sha256": "eed0ceacd5b0bee1c29890e85d76290ee4ad58e28a350fcb5cf5fee773c5cf28"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-743.jpg",
+          "sha256": "a65e99dd59cd7504ec08718150ad44a3089fba61b81a6b3a6d4d2a9ce188764c"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-745.jpg",
+          "sha256": "79ba1376f0779f9d80dc0ba2485498829c6f04097e00ffd2260670f6c01cacd0"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0064_202-844.jpg",
+          "sha256": "bfaca130f8ceda65a1db3688c81f3b48008424307a80314339cc3edd9aa1fe17"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0065_203-240.jpg",
+          "sha256": "97b70acbfab1f92b134c0b06b67fb619fa881ac5832c1ff05efc645b02a9a357"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0065_203-39.jpg",
+          "sha256": "d84d4de70724d743c7c12cbdfeda97809ac80e5f4d1bdfd0c7d60c82255fcae9"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0066_204-93.jpg",
+          "sha256": "be7d24fdd71e18d091ac7c186d991c11bee822bb8af86ba7816fc8a81dd76d2b"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0068_206-514.jpg",
+          "sha256": "6d2073907fd6c793361ffb50a1879f9547b4d3a7d2f726c4c94e8b09c02fc62e"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0068_206-575.jpg",
+          "sha256": "4a2aabc0de67621dcc35c266b4dc84139ff5df3a3b8f2cef82f08b2dc773d4af"
+        },
+        {
+          "path": "NSW__drain-TIMEL0006_2035-120.jpg",
+          "sha256": "a4fbde7b3db86c7c389d963717115b503a38ee2f3a96b94a69c1ac0c385ba1d5"
+        },
+        {
+          "path": "NSW__drain-TIMEL0009_1997-39.jpg",
+          "sha256": "3f8cb1dc29b4750c4a3fca15073f88d95fd8ffca3a6940898a7c61ebb2b46d23"
+        },
+        {
+          "path": "NSW__drain-TIMEL0009_1997-418.jpg",
+          "sha256": "2a36d71de6d5152daab155dd024bd406344e3122f94385b0803eb2dcd90dcc91"
+        },
+        {
+          "path": "NSW__drain-TIMEL0009_1997-584.jpg",
+          "sha256": "a86b1fff37225aa64b724fe3d3b62fc4f3132591aa28be8ae97efbdce1a729f9"
+        },
+        {
+          "path": "NSW__drain-TIMEL0010_1969-203.jpg",
+          "sha256": "a50c1740da67564c8267f36c5e9b4d6641aa68d6b680f99a502e01aea5863399"
+        },
+        {
+          "path": "NSW__drain-TIMEL0012_1971-709.jpg",
+          "sha256": "6973b90ef5a478c4f5985dea18f5d4187e114ee3b275937b6d393e286a404cb7"
+        },
+        {
+          "path": "NSW__drain-TIMEL0014_1973-810.jpg",
+          "sha256": "32f7b97373e3c8d7a96a991190b4d4b718188810e9b60ba48acac6b77da863f0"
+        },
+        {
+          "path": "NSW__drain-TIMEL0016_1975-13.jpg",
+          "sha256": "ba793d371b66cfc76a2ed89f1266f2ee095d8861564507e56c2f3b59df414619"
+        },
+        {
+          "path": "NSW__drain-TIMEL0016_1975-99.jpg",
+          "sha256": "755e8b0ca1f2afb65488006e3eedc195d559d8354a3744c733c2676d50d191b4"
+        },
+        {
+          "path": "NSW__drain-TIMEL0020_1864-1432.jpg",
+          "sha256": "ecd4f4d2a7be1222d82f1d721e94aca887b29c41ffb7e506052b16b30a21a041"
+        },
+        {
+          "path": "NSW__drain-TIMEL0026_2149-1361.jpg",
+          "sha256": "f2b54c2666a1773e8df0ac52c95a3b6fc7d88e630e32ba9b3883d26133c4beda"
+        },
+        {
+          "path": "NSW__drain-TIMEL0026_2149-597.jpg",
+          "sha256": "834d596dc0d2bdcf84d88b80c2eb34dd71eaa040c786b4f151d345145cbd5f8c"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0002_279-324.jpg",
+          "sha256": "a7b4b0326baa65e8165afdb474ef19dbf4023bdac052df8011b8514a2d9dcbfc"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0002_279-337.jpg",
+          "sha256": "fbe0924eef42245f675fd9d28581e3000b8cfee84c10ca03a8c0fd65bf3d3228"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0022_299-71.jpg",
+          "sha256": "f5e766d196698482ccf4f59026dd47d1f39f3aafb9dde8fb13d4069f5e0a86e0"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0026_309-565.jpg",
+          "sha256": "0a0c9cfa445fcc3a9007f7453d8eb74d19ac841c53473aab8035bbff562d0173"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0036_319-82.jpg",
+          "sha256": "9c73abd71daf0d09dd2029693d8daa80588bb7f75c81f5951eeaa397996418cd"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0048_325-227.jpg",
+          "sha256": "7197aba425fde221f9b2429b2e733275ec6a0ab8c95c571f41ca4df0cb27a562"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0048_325-436.jpg",
+          "sha256": "4fe96d16130a277884341d30e19a9d6ac334bc3d691767bd2d6b333e2716abc9"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0048_325-579.jpg",
+          "sha256": "0d1635d4c9b6b81a7b8bc61009c744b393c03256b35453d3cf599a2e58d798ee"
+        },
+        {
+          "path": "NSW__greendalecreek-timel0013_821-110.jpg",
+          "sha256": "0f6d658ea99e20b7cabc51845b41b84e9e94fb7c9fce61b1bc7801312b91267e"
+        },
+        {
+          "path": "NSW__manlycreek-timel0007_1217-176.jpg",
+          "sha256": "b28f0012d6ef8262f9b8f2bca06779d55ce311d87c9d86dcef912d4427b9e4b7"
+        },
+        {
+          "path": "NSW__manlycreek-timel0025_1156-65.jpg",
+          "sha256": "ad2a9c52f42301bca0b5b09c8c8d796202e17738be82099c61ce4f060a21fad9"
+        },
+        {
+          "path": "NSW__parramattariver-TIMEL0018_1633-2456.jpg",
+          "sha256": "e6df0d73f0c03394b147d135b8531da88efadbf6aa23df3586bf44366b662df6"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0002_1717-380.jpg",
+          "sha256": "128b09b78ecf56e562e1678767a3c6e8c537e62fc405f249de01bd9d2228098f"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0002_1717-399.jpg",
+          "sha256": "2786002c265ec98a7c0c767d2c7663c9cdc42b772c2d4e5edca66fcb13384711"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0013_1728-187.jpg",
+          "sha256": "8b5f619b67fc9c67053b5b9c0e6994b1cb3ffae27d94c151c181930a13364738"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0013_1728-247.jpg",
+          "sha256": "644c009d9a6c0bcc1192a3d7e1f03d6448c8744e72ac80a2d7d8e3cf6e1b21a0"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0013_1728-316.jpg",
+          "sha256": "5c429fed26320c936b5f8d26f40835836b9a1a4ee990d28bfdc0d469683f75f4"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0013_1728-320.jpg",
+          "sha256": "21cba2f26aedcd4c55c0dec608fcd3eb9d3047917d087ec625fdc2dc7eea2ae8"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0013_1728-943.jpg",
+          "sha256": "bf7aa2d6321d9793d8fbb8c096ae1a6c7780f3d4cf6da4e536e3ec94ec31043f"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0014_1729-468.jpg",
+          "sha256": "df7e9a2f131bec7d3714dd476ee9f941a6fd532c5db0830a865c02adc6cb78f0"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0014_1729-553.jpg",
+          "sha256": "89b4c944ac23e2638312dd8767441dbc98ecac148ffeba5b0bc19e2ab0dcf10e"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0015_1730-143.jpg",
+          "sha256": "0438779997fc20402390c4e740241b815f69c463d154ffe300af21eda99e59d0"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0015_1730-228.jpg",
+          "sha256": "91a92c58c97950e046f9c08493d71ed81107fb762a3d3e8ada7973a6630ba693"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0015_1730-705.jpg",
+          "sha256": "c32fa9b2990e2842ea4f8fed809bb5599cc634a23bdfb2cdbc7bcac52faa7fd6"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0015_1730-793.jpg",
+          "sha256": "c3a21625540eb99f2d2194a2974c664f19ce5f323a19e7d0f14c7ef19df7e814"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0015_1730-858.jpg",
+          "sha256": "728203f13a0fb0c1f0aa83c1a202f771b395233905f57114857e35d0e2c3242b"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0016_1731-125.jpg",
+          "sha256": "1a82e9d727ae0a1c201f300770273aa6ba8e5598d38ed0ab220a7cf04584f2b8"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0016_1731-67.jpg",
+          "sha256": "90caa506b43552edf4ffff8008e88cb55dc84a1fdbba2ba697c5d5c5803c6252"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0022_1736-587.jpg",
+          "sha256": "160804f9269fed7063f2b5760420eb5783d3e4a874173d434e2f6e1550cdd222"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0023_1737-194.jpg",
+          "sha256": "7aca9318cb628302b92be077dddbd29fa12653e1865b438f29ab79b2e8f30bf8"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0023_1737-47.jpg",
+          "sha256": "314d1082450e35f5b84054570729d9dfcca2ae000f6f6d540c4d0fe5e2c2568a"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0024_1703-1050.jpg",
+          "sha256": "9c384ad3e28e9b2b34fa10dee8d28d78a783f4fb9a8eb0265f2ce4894ceaf244"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0024_1738-320.jpg",
+          "sha256": "c09e3ed39a49e81b750948ca22a054ed1062786310ab6ef782e5336ccde12fc9"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0027_1706-1095.jpg",
+          "sha256": "bbce85abf4f1f141eb51e1973f7978980e7c755dbf178b8ee66037d02b3c7e51"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0027_1706-1225.jpg",
+          "sha256": "b3dd1defdb961bc9e3249c21e8725e7bc81450bbfd3c206143bafa30b56a85a8"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0027_1706-739.jpg",
+          "sha256": "5b6c98438d7011fb168e082e436db8a1767379ab5c62062b8ee444667bd8c2e1"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0027_1706-751.jpg",
+          "sha256": "8da38ff340cdc093467ce4cf9b775431b9c6fa7685fc4d55d5983e6973097a37"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0030_1762-657.jpg",
+          "sha256": "fd3f68b662e69f792b57bfd1c1ee2e71b199ccea7f93842e52b194ea812dbee9"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0030_1762-749.jpg",
+          "sha256": "c3c308990f06f70bbb04111b4798eb2df87c8dded06cab2c426d13ba8ca4efd3"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0030_1762-981.jpg",
+          "sha256": "4c1acd35640d6683df48b24680f0b80a92e8632b8874b64354ba5f776a6adc65"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-155.jpg",
+          "sha256": "5e06e5449386857b739cd85979cc243f442a64447680958d6d547f258cc69900"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-195.jpg",
+          "sha256": "a323ebc2b619bd876a42cd41a47361fab3832326fb0c0fe6ae87f7672afb60bb"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-197.jpg",
+          "sha256": "1bb2b67daed79f924df3c80f67a00c8db1a38e299bc51e39eb033fb7278eadf3"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-201.jpg",
+          "sha256": "161a5972ea69b6ba1f22faa9be560cf6d36ef27b19bb5585c2e46e9b6ace38d6"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-271.jpg",
+          "sha256": "ba3fbd7d2bbfc7b9f99240e83a59edb01b29c82cffe6078aa29004f1a184b872"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-274.jpg",
+          "sha256": "b5d352947513467992cb712739dbcbfd44dae7cf7abdf07e688b27000a8067b2"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-476.jpg",
+          "sha256": "a9742500e4279d9f8104b285aea70d1b8b9fabc3f533b2dcf3d4e781554d54ac"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-5.jpg",
+          "sha256": "fd64d299d274f027b5eb30cb0daffba91a7247efea41191022ad151effe32c45"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0032_1711-948.jpg",
+          "sha256": "92e6c4535a0a9369d0904caf326e0359754f100fc296217f99237d6045847c62"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0032_1764-352.jpg",
+          "sha256": "32cd2bcfad924ecff0b24b2476691679a904b6d1b507357883f5b1ee1a2e766b"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0032_1764-767.jpg",
+          "sha256": "424816be00431e42b14b27b5ed89216e353b266334562151d6b8c135a55558bc"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0032_1764-849.jpg",
+          "sha256": "3cb8be16f2157de9a7bfc5c2b8fd76fabd9cc941d31428825dad0a6ed3079fdc"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0032_1764-94.jpg",
+          "sha256": "9f37b44733f0709c4c18bf7348786047280e14a275a127b5b81f6233a2077014"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0035_1714-131.jpg",
+          "sha256": "d8eb84ef53f795b46d2fbcf93af8976592c188e8a3b5abec6422ba9e1c453994"
+        }
+      ]
+    },
+    "labels": {
+      "file_count": 400,
+      "tree_sha256": "6689a93bea4f22bb9c65bd610348e6dbb387b0297749e1bf59d504b2169d60aa",
+      "files": [
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h19m38s893.txt",
+          "sha256": "adf917ac78cee0b9c92dff975b0f88b051febeb6d5f58164ae95b573b285dcd2"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h22m15s399.txt",
+          "sha256": "577c20ec4ed75aa802a92040b88e7c752a74a452e7c952db3318597e7141ad16"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h22m28s605.txt",
+          "sha256": "8707258d21824ad252f8f293db0ff864f8d9872d1c8789dd75d190d8644cef9c"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h22m36s402.txt",
+          "sha256": "ae1b816969c172490d5ec5dfd09678b8f083e535cf71bbddcb7414e8d0a5bcec"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h25m26s088.txt",
+          "sha256": "3ad34400f38d35dae21b4c46f6d8ffd403a072ce96e9f1dde06364704326a6e1"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h25m46s887.txt",
+          "sha256": "e3119a68c4d77ae9bfc9c75cd8cfeb4f820ac327fbd29f5a82ba99138b2cf8cd"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h25m48s076.txt",
+          "sha256": "3c95b479da70aeef1ab3e0c13f0aa8dfa05514266f2a733e029c16fca5334c28"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h26m32s544.txt",
+          "sha256": "cc3c4bc14a71eeb02961789d528dd2f3a12366202ba2adcf268a91ffe192b496"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h26m54s624.txt",
+          "sha256": "21f152af42aa1aa36e79ffeafa551cc79b4def26a4f145a3a8d5ecc2e3efbba8"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h28m56s761.txt",
+          "sha256": "1d56df9ca6a8af406ba3751be0e7acb60acdae45326428e16aec83e6aa33f722"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h29m45s760.txt",
+          "sha256": "cc116b7e4a2a146c1d9eb682660acef9338a08443b69a937940b02cd33e923da"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h33m21s899.txt",
+          "sha256": "4d714c1f94427295001ce4c0edf3bda60677b4c57cefbae9fc7b3ebfc7879816"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h33m51s906.txt",
+          "sha256": "495fdfadf1e3db39d2251d07e0c5ecd69dd0103e0033f262dd4309230b76a717"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h33m59s331.txt",
+          "sha256": "5941775fbca2a317a7c382f00d8c32f51397ba589a988228ace17384fdb2b067"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h34m27s806.txt",
+          "sha256": "22df84fc06090252e9b5b20745fa0b0ee6e17d3c333f8f2479d83627fe67aba0"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h37m55s494.txt",
+          "sha256": "f22ccb1ac6b745b91bbc8f829d0dd7bdb44f070f7efa7e0014a8c3e93a741244"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h38m22s855.txt",
+          "sha256": "9d6de87ce2b698184bda09f875ec2c2ac2d70ebe06f75a584e8d1e0866ebde43"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h38m40s916.txt",
+          "sha256": "de41e94b9343c94600d60b776c5009f1a12002c56bd630ea22c28a5039fc4098"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h38m47s429.txt",
+          "sha256": "7fa86499d09c53764fcde5c62707cf31e3a60dc5088a33c3e5ad846e0a10e444"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h38m53s699.txt",
+          "sha256": "49542c01d64f297cc39a9601b753cbf74866be2bdb33ab7d8de81094f58c3ac3"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h41m28s725.txt",
+          "sha256": "cd08b3391112708ad02db8b79867828efb22155a8648170270ed4621c8767afb"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h42m25s793.txt",
+          "sha256": "75923c041596dabd8e2741fa3dcf0e07a8c399e5d158686ada8b026d3f3f50d0"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h43m02s400.txt",
+          "sha256": "267fa3140ce1083c8855bc9fb59deb6302a3fac4df5b6ac6a00cb5df42b77f97"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h45m40s314.txt",
+          "sha256": "381de7bb2e2f6ee4d47643e8486add636a907b2b2aeb4963906c1f22e42f3006"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m03s923.txt",
+          "sha256": "254dc242c1937f55c1e95a0f84718d1ba7785a925c9a8394861b4c3491eb3667"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m15s674.txt",
+          "sha256": "6cfca4049f22e97cdd6c0a0734dfc64203478863c92a5ec97902c6f10514038c"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m17s420.txt",
+          "sha256": "aae300f719d37830c71dc3255d5aa505e799f322610dede2efb7cc90040c4fbd"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m34s407.txt",
+          "sha256": "f1ef04fce531fcc1365be1fe539696cae034259d93450cff08c5f65c986ebfd8"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m35s525.txt",
+          "sha256": "8a01b2ae5297535969307b272821d25e8e0f96b817f97e0536e4a4c230baeda8"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m36s802.txt",
+          "sha256": "b77a52c36bbb00317b6c76d7b68e224f102e6a02620f8414eeb5fbc994992622"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m38s131.txt",
+          "sha256": "73608db97d3c9450f9fe13b3934f1a93e6fabf37f18f02dc58ee8c007cccd8c5"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m38s636.txt",
+          "sha256": "07f77777f7aa16bc5ef815542e66744eda4e76ade3d13c6976e5b1f2e55247c4"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h46m53s014.txt",
+          "sha256": "9d1c429d528348ed0660098ebfed212d8251fed21282ae7a7a052195da117d77"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h47m09s713.txt",
+          "sha256": "4da1dc0c7b9009064942631433fbeac3af191ea1473f08547d1fa1ab21b3c741"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h47m36s590.txt",
+          "sha256": "d82565db63e52236e21bcab3f9bac0c3ed05c427f2e89be8c70db02c21b1d647"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h47m39s117.txt",
+          "sha256": "9b8892405911ed32a4fc24649c78d78583e021220e57ba1fe3f78c145a5e7208"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h48m34s583.txt",
+          "sha256": "61cd05f49fe80da53f9e541778772ba67f72d40f0eb3468ca1994defcb130f5d"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h48m41s430.txt",
+          "sha256": "1d2d682bbf77c24a78bbad7e13abadce5504cca6d13fd8cf6bfe90193e6611de"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h48m48s086.txt",
+          "sha256": "a9c6ae4769c9aa3b42fe61f3746502149b62f2ce2ce4609924ffc83455d7dbbf"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h48m54s342.txt",
+          "sha256": "fc66a9a53626b9a3b82da474546812d093f8b5604c577c056838bc0962dfba94"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h49m07s255.txt",
+          "sha256": "0634f5258a26422b6cdfa3fbf85eab11d7a07b83d431df165fb9a9c0f08d1807"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h49m13s960.txt",
+          "sha256": "d4080fd428a1cda737cf7835a351e8c43e75b96006eeddeabcc512e2a54ff593"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h49m17s388.txt",
+          "sha256": "47beb1458d3a77ec4c459ab624757457ed2ee88e49104a7e47faf7f5fe80e23a"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h49m47s819.txt",
+          "sha256": "74041843be5b73771a1af3e5d9c4c87025fc89cc234b85441c015781cd967982"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h49m53s616.txt",
+          "sha256": "eea3bc11fe57d6375e2642afc5883dba0b5ba3d4e31a0ce04d19b2c66a99eeef"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h51m28s170.txt",
+          "sha256": "5e882300854af7405a76f8567bcd18a2ec0517bfa4596b285dfd804dfae233f5"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h51m35s060.txt",
+          "sha256": "b874c0b091cc5d2fd437188bf7173a0b458b22e8ae593c7577473fc0dcd68fb7"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h52m01s727.txt",
+          "sha256": "51b36793f090d6590595c550496e923cc76c1fb337037ef837c1dcb3835b3294"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h52m05s070.txt",
+          "sha256": "95840e8d90910bdfab4045c9c01e24e99fe338a2ff29d61f231803136fa7857b"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h52m06s121.txt",
+          "sha256": "ce9c68accf968c39444b8efd1c6f6b18c7727cebea61b874c51b1774f61c1a21"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h52m20s814.txt",
+          "sha256": "b6c7a597d21a8b4873c6c7873e2d3cf8056e70d1890c42d3a9ef9590a097c962"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h52m39s425.txt",
+          "sha256": "ec258d851fd75e94000dbb9533ebccb0ae9090845c9da03712a1a08df745a4ae"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h55m24s480.txt",
+          "sha256": "ea72167243e8ea95326f95e51e3fd325f66272eaad3fe77851fc65ad2456b950"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-13h58m32s681.txt",
+          "sha256": "3f96f1b77139aa052d8ac7d7b05c8a276d65afaa2512a71562d1ee9e1bf11243"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h00m28s314.txt",
+          "sha256": "9d7e2ee2c7774163b709d3543a40193f9f8edb3e86954f9057c47ebbf88cd045"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h00m29s896.txt",
+          "sha256": "770f7c61e240a779dc8097d3d7cb4ff7600db730182d4382ac52e54340d50009"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h00m50s241.txt",
+          "sha256": "ed6d367cec185bbdd3801a47bf77ce9a6871099c64503bd2dc5dd579d8f5116c"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h00m55s176.txt",
+          "sha256": "7934a8ab65396b754cd8b1196895b4ccb66ee99c994876d315a534e3023412c8"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h00m59s047.txt",
+          "sha256": "86f64ec0b7f667d0c00d12cb83d96d1554d93991f61af61aaf83a6676e779ffe"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h01m40s824.txt",
+          "sha256": "a85ae66bbbfa7b44700273a348d6beeb160d2204085dc88df885f9e19a7ace44"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h03m13s173.txt",
+          "sha256": "199e49f2116e2d26539b3f19f231748b3620070a96c3c5713b57661bf6ac2d8f"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h03m25s238.txt",
+          "sha256": "4276947d44a549c997b6fdf68ba9e65f1634c9dd17f9230b9eb1d3bd969a7405"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h04m03s162.txt",
+          "sha256": "e2abaeb7325e3d0f2917c4c834a2c685faa5a4f3e4996e1dd38753c65483d7da"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h04m14s463.txt",
+          "sha256": "0aa96f6683d244cc9e2d23c43daaa5ed4fc3c5de42c54b4ccd0c2028ab6f6d57"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h04m24s090.txt",
+          "sha256": "1b01d31bb995dceed07ae240ab0431afa4c79c920d2a64acd3c7754f240c8d04"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h04m38s559.txt",
+          "sha256": "28ef4b7fb648c8ff27cbb47e0c373fb2db8975ebf34adc53de4ea0ba427feca6"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h04m44s658.txt",
+          "sha256": "f4aef7d72bdcdeefa405beff6b6f719ab4d9bde37df3f8b054459db9c957952a"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h08m01s672.txt",
+          "sha256": "9b352f76046752ebbc1a7277e8b71cc15e1c0474f3d9a319e99977395d1459de"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h08m08s711.txt",
+          "sha256": "fa75ee811bb624009b1c0eb6e26626803c3c292c8fbd2498f156f1946f49b73e"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h08m15s226.txt",
+          "sha256": "a20a0929d5a2cd4575259ee17c36a40810c1a8a91200300a3736d5965bdb294c"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h08m54s584.txt",
+          "sha256": "2c8c1f542135b742d614a4d624ee28ffa861bda850b61cac103c2d888584ee7b"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h08m57s832.txt",
+          "sha256": "4492afe7001ad6519818fc9129b7b63630edd37953c08cfe94899fa971ac83b3"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h09m01s856.txt",
+          "sha256": "1f758c2548f7ad264c7f73c865cad4277bb7eeadb22c1e25e8eb0eec03d61d98"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h09m07s014.txt",
+          "sha256": "65bde11bec316aaf3a6d0d573009c4cc7e6c51cf261aa219ae376f8a5a4cd3cb"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h09m12s218.txt",
+          "sha256": "3e3e593e2aec3ea5d2032e124a7b880222a91145c31bedd17c8021d510466d56"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h09m34s869.txt",
+          "sha256": "32f737c26437f9b22b82621ab8cb791e12ac329178cd015a7d7562b2168c49d6"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h09m50s626.txt",
+          "sha256": "e0dedb10eb8677fd18075e080aceaf47328f8821ce96b9806841b7ca3174c5dd"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h10m00s537.txt",
+          "sha256": "e49c239cfeb00bf4b02f475070cc23de0c1267419086cf54949299b5d6361881"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h10m20s344.txt",
+          "sha256": "9d80d05eca5bccb464c0408e97fafd650f975de7ffca3634d946ca9ad12073e3"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h10m27s128.txt",
+          "sha256": "709a6f492ad6658ea2c3fb4438ac6bd58c39e683536e328d84f0b6a0e3057dfd"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h11m57s904.txt",
+          "sha256": "65112548a5bae74be4c13dc9de44ba1246362d0b18d85c13c7ee87f4ab212413"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h12m00s687.txt",
+          "sha256": "f7d925234d8f55bc7a27759a5b83c83ef5d8184cb3ad1f4086f4a7bb52d11e3b"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h12m28s652.txt",
+          "sha256": "cab327d6b807bba02d128404bca6ade7b6cba567981fb62b721ea5a9ea003bc7"
+        },
+        {
+          "path": "Hobart__GlenorchyReviewedImages.vlcsnap-2021-10-13-14h36m41s894.txt",
+          "sha256": "f88b2743dff5d9e08dd3b84f76451b87ba131bfed0c17b3ae5f07c6a8421eeda"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110453.txt",
+          "sha256": "ede43ef09069ed9e9003227c61e8e92e38a7b3874ad97ecd26c20482b2c51986"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110500.txt",
+          "sha256": "10414d376b53927ea593a2308d81d45976fe3c634cc14d90ba72546bdce16266"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110504.txt",
+          "sha256": "73eccb1f60a26173565ea1e23fb81276ba0d96dc29bfdf5a7e9af6b6bf53f8d2"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110533.txt",
+          "sha256": "1e4e044e2ec854091555b1c907d4d96dc56c9bbd9c3685d87f383e3591cf5696"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110554.txt",
+          "sha256": "9823aeb619a41b0416a1cef2b05e91f2fc140f69fb3b9a2392d769e12ad0d8ed"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110604.txt",
+          "sha256": "e8d382f2bb96e9ad0a61a68c9eb8ae8066738e5348b5e7e776820714e0072ea5"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110702.txt",
+          "sha256": "02119e83f76821b54dbf9bb5f86abd6150eaf8592e647311bc60a63a42e42993"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_110716.txt",
+          "sha256": "9ada3620811a17d5daaa21f020e34a540733b0662b7daa30f447c37d9da9eb30"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_111011.txt",
+          "sha256": "d973c4d742eea1094a2d2a06fff5fcf8885fee472077ad7ada2d64052fa9c956"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.20211214_111037.txt",
+          "sha256": "242fcab112b2e3315da347b54a62fe8f7971835deb261157e141ae1e9fbc9f49"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h39m27s460.txt",
+          "sha256": "5bdafde9d4695ca69db1ffdf9dcb5722aa87681de4da3b8a154385da1f3c96f7"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h39m29s095.txt",
+          "sha256": "e397b57eaf0b90d9e4ddf96a13566c7a6d6f08331dc4f122b22fd5ca3001d91c"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h39m40s190.txt",
+          "sha256": "5fa782a96e23caeaf46ff7caf10dae8d15ca2d5b442503abacbf411e78a80a0d"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h44m19s579.txt",
+          "sha256": "759070702a82d4b8d2b7853aae078debcf6ec199ec18b0ad3d2e53dc76e665e2"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h44m53s632.txt",
+          "sha256": "4c3b8d7271d9841b70a032cbb91b2d92e4f34e4314e2b72d4ebe08da2267e1ef"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h46m19s483.txt",
+          "sha256": "65ce97ec1ad0141a0456df87ffe50fc71a08284275746311d67b07b1c6d2a472"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h48m31s127.txt",
+          "sha256": "f0a1ad1654e80ebacadb529c9c64c0eea5f9abf92e56d2a707e8253682f452b4"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h48m39s453.txt",
+          "sha256": "e5d9a569341f6828089bb41659b5ed5ae24b2566d414ab3928f19cee0bb74edf"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h48m42s383.txt",
+          "sha256": "907b9c9de696f83620b2d58fa51f7425a2baa3926acb25ccb708e66700c896bf"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h48m48s549.txt",
+          "sha256": "44ecbe13f8ff62cd8b6a96671a0ffc1fe42a692cf59dea3b84fcda4353a7a39e"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h49m21s348.txt",
+          "sha256": "6bb7c35c1bfafd54b3cc35500a2e11c1c97042e33422f4fc2b861ebbf1cf66f3"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h49m39s142.txt",
+          "sha256": "4fbbb6934a1a77889bea64880e1d9d1d057b1c8a2c6175ff40822a1117ee557a"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h49m44s776.txt",
+          "sha256": "fa249efdc826165eb9e69f6aef0b6ffe11c0d9943a3fd7dff822c6e42e7b7fab"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h50m02s287.txt",
+          "sha256": "99f416ee229d816ad839f86cf54d32a5644ba6b48792c9eaf56ab01acc40c0bc"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h50m07s511.txt",
+          "sha256": "81427b9ebf68fb1edaaf27da823ac7944d6d87175dda8c63737b09ee166ebfe6"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h51m30s232.txt",
+          "sha256": "1c12a0e358d30568aacd7f043d29c38ebecf2abf59ceed42dd3f5405954ace82"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h51m37s990.txt",
+          "sha256": "d5649cee0339791f76a587ae43b608daff5d3f0ee58ac3f496696fad7a86322a"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h53m15s368.txt",
+          "sha256": "c99777ef99b346eb657f04e252bf5227b2cf169a7c7629da782c83b6d8880c3d"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h53m17s919.txt",
+          "sha256": "244d8db5cccb57c6ee10dd6b1d08a92f1da1f159a9b369ea32f88099e1698cea"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h53m51s124.txt",
+          "sha256": "6f9e7c65d968c883181ef09d9eef7e3013833cadb96addbea22c18d7ecd36312"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h55m29s923.txt",
+          "sha256": "3ff9f32b388ef5922f473d8f22b88bf2c168d45bf896ba74e8096722d6280d80"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h56m41s020.txt",
+          "sha256": "87d35b5f51384d8a46fc7ea3489577508e620d20f35e8f0a9b903f9fa88b3d31"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h56m57s911.txt",
+          "sha256": "177f3906669721f0d02dbdbe49e3888624bad9e5b4d04df4fa4b09a804b90bb4"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h57m02s369.txt",
+          "sha256": "1167e335c0b53aa3fa4b7a0eaed2b0f9650713ff87cb6c493bdeec7674364870"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h57m06s891.txt",
+          "sha256": "0d0561d422ee31ce6c7e6f60789218afb3c8df26439fd8c1d9cbd9eae794a883"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h57m30s277.txt",
+          "sha256": "3978a8f016ffa8a2396911cac8a4fa4b078a640f1bc0543f26595031a638e808"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h58m18s345.txt",
+          "sha256": "09a770a529d809f5bb77af22c66471060f5bdb33648326961c48ba925ba0ab18"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h58m26s909.txt",
+          "sha256": "54b7aa016d167d0919c10483f528b49c3b67c0ca28c5e3b72dcb1bf4f15ddcd9"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h59m04s346.txt",
+          "sha256": "5f05c86518a56e24e3c4d0ee66e9f98e59e9fc388b9c73788c97e11dc3b2e445"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h59m07s874.txt",
+          "sha256": "e388dbfc33ab573e31dd95069efd55e19b7bcf53a43ce67ab51d94248ba4432a"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h59m26s245.txt",
+          "sha256": "e667b5171f3d17bcfc49aa9338ac7f432c4de64462ef33c74cbbb0af21c5630d"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h59m43s400.txt",
+          "sha256": "d9eec79ae4ff2e8df981d3832ed79bc1b4eac32f5f42483c91ded8d3e7bd590e"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-10h59m46s187.txt",
+          "sha256": "dc34d4c53107774922fc2e6f02c0d9dcf03059556d7adbf4c067a72d1cb05df4"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h02m45s912.txt",
+          "sha256": "fa0f27416ceec54cc5509709738e651f6d04d0a66b5706bd25c7859f8af3f84e"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h03m07s919.txt",
+          "sha256": "79b375ee0559c3c9ed2f5e8387ee7217515adc30ddc954647cafb9143753a1b7"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h03m10s710.txt",
+          "sha256": "e5e586a9dee879c0fd1eaa444745caddc72e1f2d1ea5e986f1d662664b6a72fa"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h03m13s370.txt",
+          "sha256": "2592329b1599d712e78a7d0d1cfb0b6131159f22707397b4007d4add0b85dbc2"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h04m44s514.txt",
+          "sha256": "e5b101daf374d82c55ea982981896bea966472a42977bff9761f920ac33ca61e"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h05m22s064.txt",
+          "sha256": "e6b203f006e6a6cadb88df7c9d161bf23d10dabb98789e769e8429df28f15481"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h05m34s623.txt",
+          "sha256": "15ce9461a038eea2a89e579de2d3fadeeb0d4b2e778e76800b01a790d9992f9e"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h05m42s352.txt",
+          "sha256": "7fc71655b60002f6dc8396d0235a621bc7dd5e57b420b4da5154d831f8f798a5"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h05m58s016.txt",
+          "sha256": "2a4b35de4c69f8017d2e397b8e1d7f1829f238b50d10c32443b703b18bedee45"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h05m59s630.txt",
+          "sha256": "2a67e596e812ecce09b41741437d0a3db3ca10f86c97c76dd76ca5228f712884"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h06m49s554.txt",
+          "sha256": "7ae6c5d5ed503950669f5ff0d2ac255121a09c77bc4b2ff277d08be346cd24bf"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h08m27s401.txt",
+          "sha256": "def1f12ec9dbed716e63f5af0ec35915e4b8d1df1193cdaf2a36de214bdc2e75"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h08m50s022.txt",
+          "sha256": "887fe1ac76231ff28e645c900d7a2539bcdb92ff364f7124fb4d59d170a03547"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h09m02s645.txt",
+          "sha256": "71c89afc9a27d8c1d59d9cd4553f194f9e9182719c0e17f4b83a2febff6bd272"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h09m36s975.txt",
+          "sha256": "cce1ad51096ee8d1beef6880513eefa939fd2b19aed8e8d968a27279dbdd837c"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h10m36s505.txt",
+          "sha256": "d82dd7309ab3f6d84943a0bec72e9b0e36fa8cf38761bebffad2b31ffd4e759c"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h10m38s498.txt",
+          "sha256": "8561e92dd596829c04591f08b3b832b0d9cead6594803985d4e99b57f30b942d"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h12m05s662.txt",
+          "sha256": "ac0a0d62bfbe8676f83c51bf5f5bc03914f7e69072719a9e0c1b3e723276ffa0"
+        },
+        {
+          "path": "Hobart__Hobart.S1LSB.S1LSB_2022_03_03_2022-03-07-11h12m20s367.txt",
+          "sha256": "8a0acd8ec2ad346df1c92cc2d576f9d25be802ed2cd430c07b62b36bf852df7c"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_10_1_frame_0019.txt",
+          "sha256": "baa433247a0b82696c1434a3358ce5b7761b1fddc2f34700b1b6b2a589ad4b0d"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_23_2_frame_0000.txt",
+          "sha256": "3dbd36d7a076c5affcc2d989b7fc44229842f5b20f58c611b7de1a49ccc9c674"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_24_1_frame_0058.txt",
+          "sha256": "2016a4616a1fb44808ebc53f33e18d7866f2334faa33e5d3b779f03d3a991721"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_25_2_frame_0007.txt",
+          "sha256": "7376422291c3cc283b8ed44222f368f454d7716e97ce52fb67b1f80c4ea8b7d4"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_27_1_frame_0026.txt",
+          "sha256": "d8fa5e9e7448bd320108ca00b547a69be8a918bcc2baada446c299c9ffee6226"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_27_2_frame_0001.txt",
+          "sha256": "035c0443f12f71501c3e38d826cbe8dcdfe489674e4b662ca5165d054eef0298"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_7_3_frame_0017.txt",
+          "sha256": "2dddc94153feddef9190a318813c8595e6627137185fa3afbed434c21274a65c"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_8_2_frame_0011.txt",
+          "sha256": "033284af0824c537b8affe0e1561aac16acf25dee5cbfe112e548a5ae71f6ea0"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_8_2_frame_0037.txt",
+          "sha256": "8a015de5ed13bbe297bfccbb38c66fa60d95145f6908c36ccd69385ead3660eb"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_8_3_frame_0029.txt",
+          "sha256": "4af3ed49b5069de7dc2eca2e6085e019ed39c675d10ed0875521056c290d9c53"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_9_1_frame_0044.txt",
+          "sha256": "9fd45e342e1b54e4b6c0fc4637655496a355c4f855769f9379a16be2fe2c57cc"
+        },
+        {
+          "path": "Indonesia__bandung_cikeruh_2024_october_9_2_frame_0006.txt",
+          "sha256": "c7c5a0426470251a531b47b649c4bb8673bb561fd6073e1fe91f0cac2bdd4720"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_25_1_frame_0044.txt",
+          "sha256": "1ffed7626a7cfa5fbc08dab9dc20c43ad9a9dff4224637fdfe212231392ac4b5"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_25_2_frame_0002.txt",
+          "sha256": "75cac3d4064a77b89987c848048c9ecacc6cee7a7928ba71921ebfaa1a660b4f"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_26_4_frame_0005.txt",
+          "sha256": "9b8fad318ed7b34043d08487f9c5967915c72f7a8718289391149c031a5acc9a"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_27_3_frame_0011.txt",
+          "sha256": "3a7edaf8dcc955d28b3652a4269ad45a3178bc13ab4fe7553a3d5c6d4f43ef29"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_8_1_frame_0039.txt",
+          "sha256": "f65e64024d4cc08c57db72f979719f8f8eaaf11e8c987bf1e9495ee82f8db13b"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_8_4_frame_0026.txt",
+          "sha256": "a29e64a4de9172691f9dd658c61c982772425a461b898a941edf414197dddf8c"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_9_3_frame_0005.txt",
+          "sha256": "187056168d3ef1844293ce05cf131c280e81c0a6fea64d3cfeb259252f5faa6b"
+        },
+        {
+          "path": "Indonesia__bandung_cikijing_2024_october_9_3_frame_0012.txt",
+          "sha256": "d3dce4dd3f8c33735a7e23988ff1152b6153790b6201ba16c24431f6e5a56058"
+        },
+        {
+          "path": "Indonesia__bandung_cimande_2024_october_10_2_frame_0058.txt",
+          "sha256": "8364942f772ff36ee7745129643b43142e623054853646d70ca1a5f9b7850cf0"
+        },
+        {
+          "path": "Indonesia__bandung_cimande_2024_october_9_2_frame_0052.txt",
+          "sha256": "f108e114cd44c510d734c59d8d0617fc57ed3c86dfa999210709b3361d74bcd9"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_10_7_frame_0002.txt",
+          "sha256": "6aa988012ffaa76401e87f586515a5682cb745f1de079fe3787cacee7ab50f27"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_21_6_frame_0004.txt",
+          "sha256": "9d14f2745a12913270da7a8e402495846e0fbd45bae282f129b1edd46fb65b2a"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_22_10_frame_0002.txt",
+          "sha256": "8a939aff9789e1ccd92f5437dc18aacf26e629c8f7b302f814d2ffb7e9b29e4d"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_22_3_frame_0000.txt",
+          "sha256": "158023ed1fad98e1c96298e8cb1afe083495e72aabb528223a5a448cc6f4811a"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_1_frame_0045.txt",
+          "sha256": "7e171a3510d422796fba6401fbeaa55321a16537f9332b1576e4533a2cf80a6a"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_2_frame_0006.txt",
+          "sha256": "ec1b42ae7bd74eeb378edab58cf04cda61e243e1d1b1bb63b2c922c3ddb5af67"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_2_frame_0014.txt",
+          "sha256": "2b3da07fc615ec02bdf19b923a2bc27d649ffc5b4a61d73b921974a40554fdb2"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_2_frame_0021.txt",
+          "sha256": "7d81bfe8920156d0ba67e85245ef90f3792f7103d561c946d0015090da1204f4"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_4_frame_0013.txt",
+          "sha256": "1282c6a6ee7f73f23f1313d6fd1ac1fb73d42c49bbb8abdb357e8941bedf6ed9"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_23_5_frame_0015.txt",
+          "sha256": "b262c8057bb0ac7619355b5b6e3d710754ae04fc3ed6bc0cd08a15abd772ee18"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_24_3_frame_0030.txt",
+          "sha256": "7dee700130c4ac9fc6546754419c321de4cce0e09565e9f369ce850dd96bb419"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_25_4_frame_0015.txt",
+          "sha256": "cb60993ac2ea3eaa7302090e6b7eae1d716d4c68ae187ec9f2285e3ef988a028"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_3_1_frame_0021.txt",
+          "sha256": "4c9c3384af18ca0171ece63beece0489d5461bc6de00d63d3793d766a7ef1285"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_7_5_frame_0004.txt",
+          "sha256": "a09ab709a48ce4d6686bbc19e279e7f4b4a82a1a4aa6c25c0e40f3fad5a3422c"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_7_5_frame_0028.txt",
+          "sha256": "0d338cc1ad9455eac18d5198061fb92920050628782ef03729fd9b7760df1166"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_8_5_frame_0007.txt",
+          "sha256": "f2caa96ffd84d029857e6af3bfed9cb1b8cd3ea2a1f0037660569529ea0abc81"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_8_5_frame_0019.txt",
+          "sha256": "30ba7c65d65d09fd1d4b556b44fca7bda4d79530d9ecb4686fca66b32f7c0f91"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_8_6_frame_0004.txt",
+          "sha256": "618e7cf830499c6640b3b0d24fcc3d096fb5819113126715b02138ff2ae00bf7"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_8_8_frame_0003.txt",
+          "sha256": "84db421ff82da42dad4438bc32f158e5b1615ec45da22b2a6259db2b097b9832"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_9_1_frame_0026.txt",
+          "sha256": "e83cd6364f8610aa4e226a3e25f00ef9d7b58993baef56d8baba2d77edccf159"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_9_1_frame_0041.txt",
+          "sha256": "8bad6a0598bc1aa53d997976641ea5fcb573a50f4d90ba8445657041d16e6c47"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_9_2_frame_0003.txt",
+          "sha256": "9fbf504cb70c24ccfb543510b5b5ee4684a4301e8a30bd5959024bba843f076d"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_9_5_frame_0008.txt",
+          "sha256": "4b971725e4a1d7558c35c64a4c612c24494fab5be451a0d71bac263be71e383c"
+        },
+        {
+          "path": "Indonesia__bandung_citarik5_2024_october_9_8_frame_0013.txt",
+          "sha256": "9b2c55f3416bfa1b630c025e2e1ca185a21bf1dec5c95da5483b7aaddc9298d9"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_11_3_frame_0008.txt",
+          "sha256": "189f8c88594f9a183e328c8d2dfbdb375f189976375acb0f548b212ac551a4cf"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_11_3_frame_0039.txt",
+          "sha256": "4b3a02233241b3c1ae7e7655193de032e7cdb9e47f79a4e5367c47ecb26793d0"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_13_2_frame_0052.txt",
+          "sha256": "6e5d09f96afc896986293847868d102db0a846243a2559bc72c03f721d30cfc3"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_24_2_frame_0044.txt",
+          "sha256": "fa05c3d540ee2baac79ee8e483e63e5cfb9e7f7c59863b35ff258bc7accb813e"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_25_2_frame_0034.txt",
+          "sha256": "695a89203ec5cfd7a21f4ccd8c3dbb46d3d016207114ec69410e18b3277e7641"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_25_2_frame_0036.txt",
+          "sha256": "49bba975e322c7aad6eaef7f25bff856841061ebd0bb3f4fa9cccd9518237616"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_7_3_frame_0047.txt",
+          "sha256": "7cf5ace3fd8f594dd43185f9ee7f11eb96bb1f62d774bf39120d7714dc4b97fb"
+        },
+        {
+          "path": "Indonesia__bandung_citarik6_2024_october_8_4_frame_0004.txt",
+          "sha256": "690ad6bb697c0d4de808a8df5cf549e05fd47ee907276702f53c9a86803de0c4"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_11_2_frame_0013.txt",
+          "sha256": "b274cd6446b6c5f711f7f3a39ad534b078405d5a93763e1d0711bf0d486abeab"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_11_2_frame_0027.txt",
+          "sha256": "823c716a30bc2cf743f360eb81617827f46b2c64a42bb9a0c2908d4cd20c455e"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_11_2_frame_0039.txt",
+          "sha256": "d403ffcfac366354cc1cd59d57029f4961ad96d481a5fff5711d79e510d2368e"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_11_3_frame_0032.txt",
+          "sha256": "addb3359460e55e3c0b09bad281b585d8f8166fab77df319cdfea753dfc16ecf"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_11_3_frame_0037.txt",
+          "sha256": "1fdafa4abe8f366821c47a2d5d52e913100572c980bd47d2e27a54624b027d74"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_22_2_frame_0004.txt",
+          "sha256": "6360f0497df7d92b1f1ad547aff9e70fa64040a3019600672c90251b080af3bf"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_22_2_frame_0010.txt",
+          "sha256": "d549c3c017282a0711d85b4363ec18ec639aafe9b98a886e9e7ca18123545187"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_22_2_frame_0011.txt",
+          "sha256": "58faa21bc53243437dbb52c16610a5f8fcac143a7f92a19f1aff6fb4b77e8186"
+        },
+        {
+          "path": "Indonesia__bandung_citarik7_2024_october_9_4_frame_0000.txt",
+          "sha256": "c21f877ec7940d60a626f46f5d83db47bc8a8c4de1be2fb089927b31de7886aa"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_10_1_frame_0013.txt",
+          "sha256": "367d75b55463207334e5c5c22b4e418e50a59c57ad515fb643258efbe88c8c83"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_10_1_frame_0043.txt",
+          "sha256": "a3ec8d253bd7b7e9269430ab4d78deabc105811460dca93f0767ebccf49540eb"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_10_2_frame_0029.txt",
+          "sha256": "67bd08a8ea0169bcd0d0f4b07187369f93036581de7ab0436aeb0dc6a635e111"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_23_1_frame_0054.txt",
+          "sha256": "89fc06ccdb7889363c47902f6bd977f330635f2072ec0aa3dce58b9e31e78c23"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_23_2_frame_0005.txt",
+          "sha256": "89fc06ccdb7889363c47902f6bd977f330635f2072ec0aa3dce58b9e31e78c23"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_24_2_frame_0051.txt",
+          "sha256": "89fc06ccdb7889363c47902f6bd977f330635f2072ec0aa3dce58b9e31e78c23"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_26_2_frame_0013.txt",
+          "sha256": "2ca87b46e5579fad9dcf00322700107ffe2bcc9697e94624286021c161e0edb7"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_27_2_frame_0006.txt",
+          "sha256": "5cde10c9755940845cf20fcf7a8f831cdc2bd3d32a19349b9cf84decc9a52426"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_27_4_frame_0001.txt",
+          "sha256": "9b18b703fcd064c877c0ba21a76286f17141890306d02778c8b51257b0fc1c2f"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_4_2_frame_0052.txt",
+          "sha256": "f4a205a37818db4add0225c0038052dac1ef26c39d86cc8140b43a04785a0b64"
+        },
+        {
+          "path": "Indonesia__bandung_citarik_2024_october_6_4_frame_0002.txt",
+          "sha256": "6e513ae614979fca01b45d05a833c09bc96ea671fee02e68e0c5561c67ff1272"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_1_frame_0025.txt",
+          "sha256": "ace6564210a599e0108c248efd09f21be558430f9b4fe5bde3058003d7f89cca"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_1_frame_0039.txt",
+          "sha256": "0a7c6e551280de662547a9531cf7e6f2c2a6d390803b731251230c58854b9939"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_2_frame_0027.txt",
+          "sha256": "eaf5cc40a3c1e7fa8c5fd2ddecd5676b7c91f3adb483932592941324b0e8a5a9"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_2_frame_0040.txt",
+          "sha256": "c840f6b075e102116c50f045236cc9f832e03b80d9c4d9d87f5e41dcd079548a"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_2_frame_0043.txt",
+          "sha256": "a1f62f61724421f760e8c64e740787ebe5910f59b1f8ab24d8d63dab2f392784"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_22_4_frame_0020.txt",
+          "sha256": "98ceff81064c3e0dc3c025a3196189e65fbc53e03c76d854a64e843aee026ced"
+        },
+        {
+          "path": "Indonesia__bandung_citarum_2024_october_8_1_frame_0012.txt",
+          "sha256": "5ad6a3e5f58fad3cd7537e32cc9d1b5f2d14b2145c770c0afe236992c06507b4"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_10_3_frame_0035.txt",
+          "sha256": "f3a2623d907d93cf1999a251fb5a4aee845ed5bb4d7fb1225f3968558bb1a0d2"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_21_1_frame_0030.txt",
+          "sha256": "52084879593a44aeb57868da14531063a469753485fbedd508717f10d04fcd86"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_22_1_frame_0018.txt",
+          "sha256": "dd93ad45759bfa93e8e3b7b8685519481b936c24469370ca13eced5cf4eb893a"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_23_2_frame_0015.txt",
+          "sha256": "6f1a016d22c23ae83cb1bc5d036ca828da9aeaaf3721f6269e1f8685161944b2"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_25_2_frame_0001.txt",
+          "sha256": "94abb02c16fd5926127b98efe6c201ea9f4442ac71f36e8661153fc103ddd6e1"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_26_2_frame_0017.txt",
+          "sha256": "b3c340c6478747344e80504d1a984d08f70b04e77899c80e0369dedd655833c6"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_27_4_frame_0026.txt",
+          "sha256": "07ae8098a63d1b321b376e11dc7e6d207828214424b1223940da4e196707e0ce"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_5_3_frame_0030.txt",
+          "sha256": "bdb92aed50ce42b11be83cc2765ab1bb8888d2df34a6ee74f28eaf49d3bdfb64"
+        },
+        {
+          "path": "Indonesia__bandung_confluencecikijingandcimande_2024_october_5_4_frame_0028.txt",
+          "sha256": "f19fae537ab00cca17151ff4c10dadc4b7225afc599f444b7465750f96af7d92"
+        },
+        {
+          "path": "NSW__abeckettcreek-TIMEL0001_1383-572.txt",
+          "sha256": "b565250c5d1953666c255ffd38e6eea31bd2bdc70650987987838b6b07283d2f"
+        },
+        {
+          "path": "NSW__abeckettcreek-TIMEL0002_1389-345.txt",
+          "sha256": "fde7b58df53c831d36e6054bbcf8c5c2f7339571eeb719e7dfb841ccd11afba8"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0007_118-1259.txt",
+          "sha256": "dc01476adfd4a2a052a336ec3f3d598aab1165e28135b567ff8ae8f86dd6a84d"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0009_13-904.txt",
+          "sha256": "e734cef8f00fa964a5e92986964fff48a838bb5fcdddfc70237c11660aeb29a7"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0017_21-473.txt",
+          "sha256": "fe8b51b09327dfab74f427cdcc033f75e22caf56b330cbb43ee3db3bce13c1d8"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0018_129-488.txt",
+          "sha256": "9da2960896038764243c850f35a9d6f7366166d15d1f4c866efad36a914d8ddc"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0024_67-1368.txt",
+          "sha256": "2fb6d9cad43dcf9cad00db01b2029389dbb7e1eadd955793616def3f5a2a3e81"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0036_40-194.txt",
+          "sha256": "333705a9b354a63553105c83a71482b782a6a4face31fbfeeac9fc0c3ec96fd0"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0036_40-224.txt",
+          "sha256": "2bf0f54d8947a3210092d17737672ee90c958908f58343594f028cf35061012b"
+        },
+        {
+          "path": "NSW__blacktowncreek-timel0036_40-230.txt",
+          "sha256": "3a22025726c27c18fed40e1fd7abe8a23863854c15b38b6e579544f55de84dca"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0009_445-950.txt",
+          "sha256": "c8671d328d6b30b29c6c9231a3399b1cecab2b8c231aaa7a9b460989677b98e3"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0010_446-1881.txt",
+          "sha256": "19d331bd0bad21b42695d4f0f9c775e25e51dba18f75e6c7c441bfebbf24db37"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0011_447-1017.txt",
+          "sha256": "6ed3ad395b2d1138ad4816adced3654a5e4d1fa4c8c38f7efe07aa446bd4536b"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0011_447-1261.txt",
+          "sha256": "5839255e154b28e694d0ad66dafae1cf185373f82ca111d92e0c012c96b5e7a4"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0011_447-1994.txt",
+          "sha256": "d04365881624b89eca47504314611d17c3a6a6a858adf65dc7bf8d6bfcba9748"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0011_447-657.txt",
+          "sha256": "1690a800e72b240c8d043bc530d89cde6896a4d43053b0467684a2b160009285"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0011_447-801.txt",
+          "sha256": "c96043c539cbacc17a491658f56db3c858760b7577641060a33e2f8a4940180a"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0012_448-641.txt",
+          "sha256": "39b7d2c79bead52836e29ebef92b492de01cff0c7c4c123831b682ecfd89e213"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0012_448-804.txt",
+          "sha256": "02ab86a1e7659c5b752383a02b4c99f7392e76ac37a99b088f65814f0259a0f0"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0016_415-1281.txt",
+          "sha256": "fd9e4869ccc944b2854a16db46f81f362b46705a70b59a435b1d0242bcf41435"
+        },
+        {
+          "path": "NSW__brookvalecreek-timel0019_455-1790.txt",
+          "sha256": "5d813b2d163f68fff6b5b202d30f1296d60d91ca2c826145e7720be10b3e4bf3"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0028_241-729.txt",
+          "sha256": "e959cf5fc9e0ac62e04aad36aab7e9d9a0f991b988d9c1394e03dbcb0cda690f"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0028_241-753.txt",
+          "sha256": "cd6ee7ab14603a124b4ed55644580280b7b015ac21b9e2f8206865953037cb6e"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-505.txt",
+          "sha256": "533895242b4c7193596f0874077b25ee2d62bbfe4c51a7b372df19e949dcf091"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-644.txt",
+          "sha256": "b3e4dcd9246f0c2f2c036691370216d05bd486408077dfb5ea906e2bfdb937da"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-705.txt",
+          "sha256": "5a6c39e8224a116cf5ad6962b2e696b8f18adda2c98b184a407a3e6580296ed7"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-709.txt",
+          "sha256": "74597f9cbeabd7333311eec758702fa51844b2f94030f49516b7fb4be9838b2f"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-716.txt",
+          "sha256": "2ba2751033302973cbfa061c52bbebc5eb7ee3355834da5dc34a05010e7d6fbc"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-905.txt",
+          "sha256": "c5d2e8f241db8201fce1124a4255a44841a721c21456510012f1495c87cc7c66"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0038_245-911.txt",
+          "sha256": "c5d2e8f241db8201fce1124a4255a44841a721c21456510012f1495c87cc7c66"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-498.txt",
+          "sha256": "cbf4ebcb619a70725e970184f2fc67f142b8f26a4d81d79d8732d8376f4d6a10"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-530.txt",
+          "sha256": "cbf4ebcb619a70725e970184f2fc67f142b8f26a4d81d79d8732d8376f4d6a10"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-533.txt",
+          "sha256": "d340c1eaf8327aee62911cd728bb9dd2c83b1000738b35d9f11aac2a46eb9b62"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-643.txt",
+          "sha256": "9df5bbfff9690ec3a28a7f10f931f15429c0da53b5f75de30120f73e63438f60"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-681.txt",
+          "sha256": "58efa842a59e9c52112cbc3a057eaf3ea608a52cedda555684fed5680dca3a79"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-694.txt",
+          "sha256": "4c2271c7ef63bf0dbdc7d892e950f3906c976e060a5638a06024e5fefb7b51fe"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_177-786.txt",
+          "sha256": "43a31cf2fd65f95714c2e68798cd6aba52e0c18777cd72afef860405b833d11c"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-120.txt",
+          "sha256": "5b5ee4a0e41558e74110a996e5940fc499d0f0216d770c53de29e5203dfe0538"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-169.txt",
+          "sha256": "21269ee91b699905ba727d60fd968b75d852e7abf907676c138aadf810ea9153"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-214.txt",
+          "sha256": "f0dd7290a7237a16b2c844711e217ae987bf11abd243f04bb49e9ff93a702685"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-255.txt",
+          "sha256": "2e76d771d66de3490b1ac0973a039883dfb824a16f4602dcc67f8c76e152cf44"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-296.txt",
+          "sha256": "ad158b488d886e143290fb2c28a5be22404e00af1d0c0d4281a2c6052e9d60f0"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-385.txt",
+          "sha256": "76a153d5519db288ed46ac2b6443a70360e135539ab1aaf5461b1d3528460252"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-389.txt",
+          "sha256": "3d93b6a496b02700deccd7233032c457907f26e4f9dd03f093f8e45fc7be4cf8"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-410.txt",
+          "sha256": "cb56c33ceb6c540f308119d7d7835676a61272c1bda97bcad7448ef635b62c29"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-413.txt",
+          "sha256": "2ff2e72604308476337180967d1cf9f1ba0440a3201f2f41a227955e9b4904ab"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-436.txt",
+          "sha256": "c7c8f5e994d99c8eb5f35446276c68fe3e4143f08f11c2d96cae5c57436441a4"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-66.txt",
+          "sha256": "198dad0d92f1fa1c4648c340e2f8aa754ffeedde982a22e029e12a1d58730d6c"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-91.txt",
+          "sha256": "198dad0d92f1fa1c4648c340e2f8aa754ffeedde982a22e029e12a1d58730d6c"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-926.txt",
+          "sha256": "3f9f9888923b340400fd6dc094ce411fbacab46c7bc3f38b9ec1a4b9fc4ea743"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0039_246-95.txt",
+          "sha256": "b04ccb6e8cd794822337bed34b5069e7a4113989d69f4c5f8c00d26b39be1ee1"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0058_265-345.txt",
+          "sha256": "f9f69a8c148921391bce9eee6af71ef94ba6802c7cecea98851c799b5812fd58"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0058_265-568.txt",
+          "sha256": "f9f69a8c148921391bce9eee6af71ef94ba6802c7cecea98851c799b5812fd58"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0058_265-580.txt",
+          "sha256": "4309b1015df74d8917adf8921343bba2eecd42c65fa51e67cc75defd142fbdf4"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0059_197-796.txt",
+          "sha256": "efdcb641502cb267c80639d4869335f39247ea82feb86d4721d45b0697bfed74"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0059_197-923.txt",
+          "sha256": "f890517daf73182009b697b2cf524d3f3c8e9f08248bb4a5945ce086cd1b02e3"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0059_266-245.txt",
+          "sha256": "24a39039b03d7eb0f396be75db48d933c475880f64c129bb11bd21e3cdec6096"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0059_266-43.txt",
+          "sha256": "338ae632b55a1e7869c2d51d58f9aca523f9d1bb040ef2ec85201cf36f7464cd"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0060_198-65.txt",
+          "sha256": "8615f915e0aa0d51474072dede3f113ce0d2d801e31ee206174d5abcfbc909de"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0060_198-766.txt",
+          "sha256": "2f56c64666959030344af54d490efe8315314360fb3ac911a954a64d12fec6c6"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0060_198-914.txt",
+          "sha256": "9b9a87bab6672e91a7686b0c84985ab2a526799d73e3b5a92572dccc9a0c1f26"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0060_198-938.txt",
+          "sha256": "78e7e698bf25c8d1af90def4bd2a897e1943c84dbb4e754b2bc5ad48d7fb0f63"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-108.txt",
+          "sha256": "305746f4fd79fb9466ba208c82571dedce03b18199ce61c199401338f758f5cd"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-348.txt",
+          "sha256": "e3a460fb2547f56b68aa5c1a7940266184690c11f8bac44744998083b4294f35"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-492.txt",
+          "sha256": "0ace4fec879d385fac0b41221cfa03b4eb4c5947177020924b71678fcd68b512"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-652.txt",
+          "sha256": "fab319d324ad33b1779fafcbbca6233cb6ca791eda96311f6c11e9be5e12b466"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-656.txt",
+          "sha256": "5312f763eb23d0d2aad9aca1f00428946ec5f83c3d183d6266f2dc2aeba38d02"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-676.txt",
+          "sha256": "f70094e89332ee93caecb183bc29dbea8a26716cccbfcdf4b8527ffd171f7668"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-677.txt",
+          "sha256": "7d69de18ddbab2f12dfa56c3714cde1484f74a8a57802e3626d7cb45ce98310d"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-779.txt",
+          "sha256": "58a36dca706a71df002d372e23b3933dd1c26113849e8bb9fdf4d4dc971a7776"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-79.txt",
+          "sha256": "5455cf4dbb52e6a96c7747bcc54464a49d44c26a11fbdf998c4df5985b70b954"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0061_199-909.txt",
+          "sha256": "1dba68979f92c6e929509cc180afbe0e9a522c070f3ed36e05e3f20e0545dd7c"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-1.txt",
+          "sha256": "045efbe7418246fa3cab869959b526f2dafc429ffba66cc8e369aab2d6dde9bc"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-11.txt",
+          "sha256": "c1a5f90676d4b1fae473721b81184c2be809bd60dc7710eda7299c89a63deb99"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-113.txt",
+          "sha256": "6f1faf676a3b440d22b193aa4ea11a3c61c38b6f4e6e314d2d4027267b75fd2b"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-125.txt",
+          "sha256": "2d35fb594cd87991dade868236555ec25e4a077ae28174f6bdd147cb2dbe4469"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-159.txt",
+          "sha256": "31e5dc13af8aa82e88b1c006effec439e8249ccf249ffc2cf2c535f1f97d78e9"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-214.txt",
+          "sha256": "38551d24b9bf1d91a22d51c64d3a02be308c6ad2d79813252c9ad32fb5817738"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-378.txt",
+          "sha256": "6d337b2403800a50ce2ec719917c80de8180dac5032962f0196bcb17b03b18a8"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-379.txt",
+          "sha256": "8daf9b2534227f9c771b2c54237899819e31185f66c425dde1cc289feac72976"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-419.txt",
+          "sha256": "58688bfd990bf4b65561c7dfb9e16528a6eb9241e11672eaf26d0a55c7e1aef5"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-427.txt",
+          "sha256": "0a1f8e5130a164d4fff25c9328cde9101b04907441499b0ac6318930e5d3b6c6"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-473.txt",
+          "sha256": "58c3b94160b58f745753f7f8a5deadb2ed4a5f4560b733ba340ed7ec0da4a3cb"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-515.txt",
+          "sha256": "cb48e813bbb53e2a1280bf0a4628a0ec5d560982affd8ec9380c82f07ee7c2a6"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-555.txt",
+          "sha256": "acdf23bb03d368ff68e55950d3f603fcb3e050895abe5fb37ebf3e9ffcc5b401"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-587.txt",
+          "sha256": "5a5fff32abf7e54eb13c184a49cc5fdd437e12e53ee3ccff264c4bbc0631ce37"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-668.txt",
+          "sha256": "e4e24676f8914715e3e35eb6d983513f4f1f0c75b6a268f15aa9555dd1d8f400"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-724.txt",
+          "sha256": "4a4b9d9de4775cf06b2bb78eb99a436577e8825865c283cf564b236d65e2df89"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-738.txt",
+          "sha256": "e4ca380913fed94d9376f851ef4ab6bfa3956d99a3a9c79555fb6298cf920507"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-742.txt",
+          "sha256": "0c4e12eeb5def890bc1d512bb4a4fab3495866b0bdfa5e0c2b3d7f747a943eb2"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-743.txt",
+          "sha256": "37cb55577f5b0a2bfc1072a75cf9239eca1d4ea7c73f54941379a5d02fb5f70a"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0062_200-745.txt",
+          "sha256": "e48d3db338d58ee3cddd3f9d9287426531963b83cf638295bca5d33a4d72e0de"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0064_202-844.txt",
+          "sha256": "0ec824806471385ea54eb68615f1ba2021d54e728ccfbb61703d8845bd19a37d"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0065_203-240.txt",
+          "sha256": "3f8c7ede5f691f0eb867d733d32e7b7c49a2ccf912362440d8a3dbc84bcf597b"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0065_203-39.txt",
+          "sha256": "3f8c7ede5f691f0eb867d733d32e7b7c49a2ccf912362440d8a3dbc84bcf597b"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0066_204-93.txt",
+          "sha256": "3f8c7ede5f691f0eb867d733d32e7b7c49a2ccf912362440d8a3dbc84bcf597b"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0068_206-514.txt",
+          "sha256": "59055375b38cbf35d3ff9f567f5d030df8e4f0df6f21d3f636172474e69840fb"
+        },
+        {
+          "path": "NSW__coxscreek-TIMEL0068_206-575.txt",
+          "sha256": "dc20a0d2507f4b218386d9bb7605f841ca1f0f897c98c202147ed556c6abbebc"
+        },
+        {
+          "path": "NSW__drain-TIMEL0006_2035-120.txt",
+          "sha256": "3522c38b2ba8d786f09cb356ccc27c78eab84f1f039339cc4b63d0a008551f71"
+        },
+        {
+          "path": "NSW__drain-TIMEL0009_1997-39.txt",
+          "sha256": "5145d65b133df0b34dd5ad691e459d9806e4fbb2733aae0df8aa3ea4c254e91f"
+        },
+        {
+          "path": "NSW__drain-TIMEL0009_1997-418.txt",
+          "sha256": "549d1c9aef8d30be9a4cc312d6346820d0aa64ce3cedc27ee744f7950032a2ab"
+        },
+        {
+          "path": "NSW__drain-TIMEL0009_1997-584.txt",
+          "sha256": "58129ca661710c4f5133326536ad03c3f32e0b6151e3e23e801924f6c5e9f1c5"
+        },
+        {
+          "path": "NSW__drain-TIMEL0010_1969-203.txt",
+          "sha256": "9a11491800141f5e77e7c150365ae61ccefd2a9fdce154130524d50ad8796290"
+        },
+        {
+          "path": "NSW__drain-TIMEL0012_1971-709.txt",
+          "sha256": "8ec0e8ce7d8d0e76788d4156c615359f5bdc085f674e1076afff764b3ecf3c95"
+        },
+        {
+          "path": "NSW__drain-TIMEL0014_1973-810.txt",
+          "sha256": "0af23eb7d60aa237bd5fdb9a6d6a9648d925b2a229550159ea7e6a11657b2813"
+        },
+        {
+          "path": "NSW__drain-TIMEL0016_1975-13.txt",
+          "sha256": "0915000417528038fab8b34a0ce109cb49366416c054532d51ca7064ca676222"
+        },
+        {
+          "path": "NSW__drain-TIMEL0016_1975-99.txt",
+          "sha256": "0915000417528038fab8b34a0ce109cb49366416c054532d51ca7064ca676222"
+        },
+        {
+          "path": "NSW__drain-TIMEL0020_1864-1432.txt",
+          "sha256": "ce7880eba2146e2cb25accd32a4fd87f1bbb6a4d21034724fdf8a767c61c71cf"
+        },
+        {
+          "path": "NSW__drain-TIMEL0026_2149-1361.txt",
+          "sha256": "3271b33b162efb65b5fb387a65582e95f9537be7bdaf8e0ac8999621322fac62"
+        },
+        {
+          "path": "NSW__drain-TIMEL0026_2149-597.txt",
+          "sha256": "a90af1dee609733377e720ffe815470eaa59c16c25254d9fb4969ec475513456"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0002_279-324.txt",
+          "sha256": "6fee8e14655bf4f613c9c34868d232f667a53b5c3301a0d61f8a058476b558b5"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0002_279-337.txt",
+          "sha256": "a6a90be874008d545215a13b8ae3b9e23ddf7bceacbca85ded5ed5264b1dbad0"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0022_299-71.txt",
+          "sha256": "cec082ee693c1618cd2cfdb0e997a4c6caf6069afabedf8339de4503fbebb434"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0026_309-565.txt",
+          "sha256": "40363230f497b23e68b4b3787e3373fc347c67bf07a44d8de6d8fea76815aef7"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0036_319-82.txt",
+          "sha256": "1f996f6f00036eba8697e161a33036fdc8a78b93bc635c5960fa937a21cd9876"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0048_325-227.txt",
+          "sha256": "18ba5a26ca7f258c14ad76f4cbf14ed6807775f4385be26dac54d193a3961941"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0048_325-436.txt",
+          "sha256": "454990d1d8a877f1dca7f970fadc84a94a6e6a534bcc506b88ec061fa027ebc7"
+        },
+        {
+          "path": "NSW__duckriver-TIMEL0048_325-579.txt",
+          "sha256": "bf7473b11e09a38f6497fb88c2c7b2f7e08f1e707a33fe7af5cade486ccb0188"
+        },
+        {
+          "path": "NSW__greendalecreek-timel0013_821-110.txt",
+          "sha256": "9a7996b5a5c6bf32a6ead3b38479c8f10d52c3b30f6853e9a0b5d7666b04a353"
+        },
+        {
+          "path": "NSW__manlycreek-timel0007_1217-176.txt",
+          "sha256": "40024014128df96a43b72509e3bf5c90fa70650f96668f7c760685123d82b981"
+        },
+        {
+          "path": "NSW__manlycreek-timel0025_1156-65.txt",
+          "sha256": "01a1da72a223efc11a78272a0840b8dcfc4ab6d0caa870c06b0cba6134003ad1"
+        },
+        {
+          "path": "NSW__parramattariver-TIMEL0018_1633-2456.txt",
+          "sha256": "663dc50484f31b39b64d808045dd9d048d64e237cb3504e6e120de8ec8a3f2aa"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0002_1717-380.txt",
+          "sha256": "72e6ed84fd4266603227e031542f2e61f01406a3c9edab9c328d156240de9a3a"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0002_1717-399.txt",
+          "sha256": "29dba48bcb328e1d7626c444422c0b810306898b9499c7ba1a1da3308cd61d12"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0013_1728-187.txt",
+          "sha256": "d5ee9305465bdd613467c8677b2532dbcb8effa8c84447ddbc9021226b91fbcc"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0013_1728-247.txt",
+          "sha256": "d5ee9305465bdd613467c8677b2532dbcb8effa8c84447ddbc9021226b91fbcc"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0013_1728-316.txt",
+          "sha256": "6fdaa4c5f77c75b4b73f339ebed3e9cbc2242f2bf5a6c9b22711d586c09c0f17"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0013_1728-320.txt",
+          "sha256": "b550f6d4496c3df9b73953f4084293e14bfb8daa5d43d8c14b2560e17a2eb855"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0013_1728-943.txt",
+          "sha256": "0bc350020f7618397f72b96516145a26e21f624c713410b312f2dac074fa4dc9"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0014_1729-468.txt",
+          "sha256": "a25c498fd28f9ced8342295035c1b3f90e42eb242f1eda8e02494a5c5f39a615"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0014_1729-553.txt",
+          "sha256": "a58808fb4227c445fdfa6c43ba867f84f2971c5bec125039abca53d957ba6fe7"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0015_1730-143.txt",
+          "sha256": "bbe76653d98d877281961248daaa22180b2e3e778ce06e132de032aad5758c68"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0015_1730-228.txt",
+          "sha256": "bbe76653d98d877281961248daaa22180b2e3e778ce06e132de032aad5758c68"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0015_1730-705.txt",
+          "sha256": "bbe76653d98d877281961248daaa22180b2e3e778ce06e132de032aad5758c68"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0015_1730-793.txt",
+          "sha256": "bbe76653d98d877281961248daaa22180b2e3e778ce06e132de032aad5758c68"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0015_1730-858.txt",
+          "sha256": "bbe76653d98d877281961248daaa22180b2e3e778ce06e132de032aad5758c68"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0016_1731-125.txt",
+          "sha256": "bbe76653d98d877281961248daaa22180b2e3e778ce06e132de032aad5758c68"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0016_1731-67.txt",
+          "sha256": "bbe76653d98d877281961248daaa22180b2e3e778ce06e132de032aad5758c68"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0022_1736-587.txt",
+          "sha256": "6cc67cd9a5bb91e7f3419ae2a6e7ac57ec6a22176e88e0d25646e525faba2fde"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0023_1737-194.txt",
+          "sha256": "99d0bbfff5225857f1b1f8505668bff382247c2a888b95c49777a532ca864936"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0023_1737-47.txt",
+          "sha256": "cdf2e99f0751a054efe10cfa5ee2f5fe3ad69865698c0ef672c0d606725a0925"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0024_1703-1050.txt",
+          "sha256": "8ed96c6d809953b23e4f7b32eeac88192a2c03aac7df285e148a13c3ece03c7d"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0024_1738-320.txt",
+          "sha256": "5d4d345e904ae746196408e3c8904380991736fc924bcdb080fa0205229d1c6d"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0027_1706-1095.txt",
+          "sha256": "32f3e4c4a6b347e7eab9d5bdcd857e8c10eabb822562aa799e60c5744beee1b7"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0027_1706-1225.txt",
+          "sha256": "3e1ec75bb856ed7157e0858daf283fd79ab72f9e3f5dbc75062e716e89e21da7"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0027_1706-739.txt",
+          "sha256": "9506f0514310b178fbd80a88c64107983af1468aea09eda112c2d1753192c7f8"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0027_1706-751.txt",
+          "sha256": "9506f0514310b178fbd80a88c64107983af1468aea09eda112c2d1753192c7f8"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0030_1762-657.txt",
+          "sha256": "7bdd98cc879e3980c5dada595642a0fc589831e2cb0beba385b6d1f97e7ae895"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0030_1762-749.txt",
+          "sha256": "7bdd98cc879e3980c5dada595642a0fc589831e2cb0beba385b6d1f97e7ae895"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0030_1762-981.txt",
+          "sha256": "7bdd98cc879e3980c5dada595642a0fc589831e2cb0beba385b6d1f97e7ae895"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-155.txt",
+          "sha256": "0c0cbce806187f41f8e600c5086c833baf2e6450e069c1bb5be9c87f2a2d8688"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-195.txt",
+          "sha256": "0b016b74fe3c149c725974c8d4bace1478702411a5abd9d650065ad240c4ecc5"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-197.txt",
+          "sha256": "cf2ddcc6fa7c9035d5b35f2f4cc6b7363dccc09257e88f097d1d3b16f45282f4"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-201.txt",
+          "sha256": "e72fa73663f87ad32ff2b20dbe5cb6b2ef0bdc69005bf24dd7d3a053714de2a0"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-271.txt",
+          "sha256": "5cbbbb5d4d97b11ed734bc08a2a9ed99ab136fe6402555e9ce9504d6c6ee0111"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-274.txt",
+          "sha256": "bd38d52d37b26c40db4241a311e248c3da0bcdfe83a2ca521fd89769a7e93c8d"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-476.txt",
+          "sha256": "2c922396202a3f84c8c9e0f209ab860c16f2852cfd2cbae5c78702d3c7ea3302"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0031_1763-5.txt",
+          "sha256": "ce3e0059c9c4d9f379c55cab2a4c9760a4dfc453af5e7761f1c380f2f98eb9a9"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0032_1711-948.txt",
+          "sha256": "5e62971d1aefa154645470b166e2ee1f85fcf1e22d846302cf74a2acec2ec98c"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0032_1764-352.txt",
+          "sha256": "9cf9c31e24288321ca75126765ecead65681f175383a661256b4dda020b7008c"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0032_1764-767.txt",
+          "sha256": "26f26bdc32c0240f69476b956a6f0c9e9a1fd2a6a34f64e08bd60ee703af3be4"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0032_1764-849.txt",
+          "sha256": "26f26bdc32c0240f69476b956a6f0c9e9a1fd2a6a34f64e08bd60ee703af3be4"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0032_1764-94.txt",
+          "sha256": "26f26bdc32c0240f69476b956a6f0c9e9a1fd2a6a34f64e08bd60ee703af3be4"
+        },
+        {
+          "path": "NSW__toongabbiecreek-TIMEL0035_1714-131.txt",
+          "sha256": "8c867520944fb460eccf312fd5fc77358c788bb4675172361c6c0e6f7fd28f40"
+        }
+      ]
+    },
+    "missing_labels": []
+  },
+  "channel": {
+    "channel": "yolo11",
+    "kind": "supervised_finetuned",
+    "model": "YOLO11",
+    "weights": "C:\\Users\\Liii\\Desktop\\seahawk\\ml\\models\\best.onnx",
+    "weights_sha256": "1e737054e2208d9999c21ca5411e63f74712f7a10f6388245065ca61f2a9176d",
+    "names": [
+      "litter"
+    ],
+    "imgsz": 640,
+    "conf_floor": 0.001,
+    "device": "cpu",
+    "nms_iou": 0.45,
+    "max_det": 300,
+    "inference_path": "Ultralytics YOLO ONNX predict; not the production PIL/custom-NMS path",
+    "note": "固定有监督微调权重复评；test 是否曾参与历史研发检查见 dataset.development_exposure。"
+  },
+  "denominators": {
+    "images": 400,
+    "gt_boxes": 1490,
+    "detections": 33841,
+    "images_missing": 0
+  },
+  "predictions": {
+    "path": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\metrics\\onnx_recheck_20261124.predictions.json.gz",
+    "sha256": "6b36cc018df9c9d7f489b0c84dc5edda5ede5653bff508afcf57216ec90ba92b",
+    "records": 400,
+    "format": "jsonl.gz"
+  },
+  "elapsed_seconds": 73.8,
+  "claim_boundary": "第三方公开 SC-FloatWaste 数据上的固定权重复评，不是连江现场、本项目设备或组织试点证据。development_exposure=known_historical_review；只有 status=sealed 且 development_exposure=none 才可称密封独立测试。AP 为逐图贪心匹配和 VOC 全点插值，不是官方 COCO AP；best-F1 是 test oracle，不可作部署门限。YOLO11 通道走 Ultralytics ONNX，不代表生产 PIL/自定义 NMS 链路；开放词汇通道为零样本。"
+}

@@ -1,0 +1,270 @@
+{
+  "schema_version": "1.0",
+  "status": "evaluated",
+  "date": "2026-11-05T02:14:15+08:00",
+  "experiment": "detection_redblue",
+  "round": "R0-attack",
+  "channel": {
+    "channel": "yolo11",
+    "kind": "supervised_finetuned",
+    "model": "YOLO11",
+    "weights": "D:\\seahawk-work\\runs\\floatwaste_yolo11s\\weights\\best.pt",
+    "weights_sha256": "e791274ed68680c502dcef66c57356ae2ef9dabe4d55f6cfbaafb6ced5112bc7",
+    "names": [
+      "litter"
+    ],
+    "imgsz": 1280,
+    "conf_floor": 0.001,
+    "device": "0"
+  },
+  "weights": "D:\\seahawk-work\\runs\\floatwaste_yolo11s\\weights\\best.pt",
+  "seed": 20261105,
+  "results": {
+    "clean": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 44061,
+      "mAP50": 0.5135,
+      "mAP50_95": 0.3445,
+      "best_f1": {
+        "confidence_threshold": 0.5276,
+        "precision": 0.5665,
+        "recall": 0.5114,
+        "f1": 0.5376,
+        "tp": 762,
+        "fp": 583,
+        "fn": 728,
+        "status": "evaluated"
+      }
+    },
+    "dark_night": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 38337,
+      "mAP50": 0.4875,
+      "mAP50_95": 0.3261,
+      "best_f1": {
+        "confidence_threshold": 0.4687,
+        "precision": 0.5805,
+        "recall": 0.4718,
+        "f1": 0.5205,
+        "tp": 703,
+        "fp": 508,
+        "fn": 787,
+        "status": "evaluated"
+      },
+      "tier": "common",
+      "breakthrough_rate": 0.0506
+    },
+    "backlight": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 37968,
+      "mAP50": 0.5045,
+      "mAP50_95": 0.3362,
+      "best_f1": {
+        "confidence_threshold": 0.536,
+        "precision": 0.586,
+        "recall": 0.4846,
+        "f1": 0.5305,
+        "tp": 722,
+        "fp": 510,
+        "fn": 768,
+        "status": "evaluated"
+      },
+      "tier": "common",
+      "breakthrough_rate": 0.0175
+    },
+    "haze": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 26360,
+      "mAP50": 0.5293,
+      "mAP50_95": 0.3536,
+      "best_f1": {
+        "confidence_threshold": 0.4886,
+        "precision": 0.6438,
+        "recall": 0.4839,
+        "f1": 0.5525,
+        "tp": 721,
+        "fp": 399,
+        "fn": 769,
+        "status": "evaluated"
+      },
+      "tier": "common",
+      "breakthrough_rate": -0.0308
+    },
+    "rain": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 38839,
+      "mAP50": 0.5278,
+      "mAP50_95": 0.3553,
+      "best_f1": {
+        "confidence_threshold": 0.542,
+        "precision": 0.6186,
+        "recall": 0.4953,
+        "f1": 0.5501,
+        "tp": 738,
+        "fp": 455,
+        "fn": 752,
+        "status": "evaluated"
+      },
+      "tier": "common",
+      "breakthrough_rate": -0.0278
+    },
+    "motion_blur": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 17925,
+      "mAP50": 0.4859,
+      "mAP50_95": 0.308,
+      "best_f1": {
+        "confidence_threshold": 0.3054,
+        "precision": 0.6086,
+        "recall": 0.457,
+        "f1": 0.522,
+        "tp": 681,
+        "fp": 438,
+        "fn": 809,
+        "status": "evaluated"
+      },
+      "tier": "common",
+      "breakthrough_rate": 0.0537
+    },
+    "lowres_jpeg": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 38545,
+      "mAP50": 0.4936,
+      "mAP50_95": 0.3238,
+      "best_f1": {
+        "confidence_threshold": 0.4555,
+        "precision": 0.5851,
+        "recall": 0.496,
+        "f1": 0.5369,
+        "tp": 739,
+        "fp": 524,
+        "fn": 751,
+        "status": "evaluated"
+      },
+      "tier": "common",
+      "breakthrough_rate": 0.0388
+    },
+    "dark_night_x": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 15119,
+      "mAP50": 0.3784,
+      "mAP50_95": 0.2391,
+      "best_f1": {
+        "confidence_threshold": 0.126,
+        "precision": 0.4746,
+        "recall": 0.4013,
+        "f1": 0.4349,
+        "tp": 598,
+        "fp": 662,
+        "fn": 892,
+        "status": "evaluated"
+      },
+      "tier": "extreme",
+      "breakthrough_rate": 0.2631
+    },
+    "backlight_x": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 32815,
+      "mAP50": 0.4855,
+      "mAP50_95": 0.3221,
+      "best_f1": {
+        "confidence_threshold": 0.5117,
+        "precision": 0.5801,
+        "recall": 0.4617,
+        "f1": 0.5142,
+        "tp": 688,
+        "fp": 498,
+        "fn": 802,
+        "status": "evaluated"
+      },
+      "tier": "extreme",
+      "breakthrough_rate": 0.0545
+    },
+    "motion_blur_x": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 8177,
+      "mAP50": 0.2361,
+      "mAP50_95": 0.1173,
+      "best_f1": {
+        "confidence_threshold": 0.1084,
+        "precision": 0.3755,
+        "recall": 0.2866,
+        "f1": 0.3251,
+        "tp": 427,
+        "fp": 710,
+        "fn": 1063,
+        "status": "evaluated"
+      },
+      "tier": "extreme",
+      "breakthrough_rate": 0.5402
+    },
+    "lowres_x": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 57593,
+      "mAP50": 0.2096,
+      "mAP50_95": 0.1307,
+      "best_f1": {
+        "confidence_threshold": 0.6143,
+        "precision": 0.3617,
+        "recall": 0.2651,
+        "f1": 0.306,
+        "tp": 395,
+        "fp": 697,
+        "fn": 1095,
+        "status": "evaluated"
+      },
+      "tier": "extreme",
+      "breakthrough_rate": 0.5918
+    },
+    "night_rain": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 13911,
+      "mAP50": 0.3961,
+      "mAP50_95": 0.2494,
+      "best_f1": {
+        "confidence_threshold": 0.175,
+        "precision": 0.5425,
+        "recall": 0.3899,
+        "f1": 0.4537,
+        "tp": 581,
+        "fp": 490,
+        "fn": 909,
+        "status": "evaluated"
+      },
+      "tier": "extreme",
+      "breakthrough_rate": 0.2286
+    },
+    "haze_motion": {
+      "images": 400,
+      "gt_boxes": 1490,
+      "detections": 5503,
+      "mAP50": 0.195,
+      "mAP50_95": 0.1159,
+      "best_f1": {
+        "confidence_threshold": 0.0343,
+        "precision": 0.375,
+        "recall": 0.2819,
+        "f1": 0.3218,
+        "tp": 420,
+        "fp": 700,
+        "fn": 1070,
+        "status": "evaluated"
+      },
+      "tier": "extreme",
+      "breakthrough_rate": 0.6203
+    }
+  },
+  "claim_boundary": "SC-FloatWaste 公开基准独立测试集及其程序化退化变体上的检测精度；退化矩阵为实验室仿真攻击面（common=常见工况、extreme=极端/组合档），不是真实天气现场采集；第三方公开数据，非连江现场验证。"
+}

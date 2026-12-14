@@ -64,6 +64,27 @@ _LOG = logging.getLogger("oceanus.assistant.engine")
 _DISPATCH_WORDS = ("派单", "处置", "清理", "处理", "派机器人", "打捞")
 _STATS_WORDS = ("多少", "统计", "汇总", "几个", "数量", "总量", "大屏", "指标")
 _QUERY_WORDS = ("事件", "最新", "列表", "最近", "查询", "看看")
+# 知识依据类问题（规则兜底用；模型路径不读词表，直接由工具描述路由）
+_KNOWLEDGE_WORDS = (
+    "知识库",
+    "政策",
+    "法规",
+    "规定",
+    "标准",
+    "规划",
+    "制度",
+    "依据",
+    "文件",
+    "条款",
+    "办法",
+    "条例",
+    "方案",
+    "指南",
+    "巡查",
+    "流程",
+    "规程",
+    "规范",
+)
 
 # 事件编号形如 evt_demo_0001 / EVT-0001；\w 已含下划线与数字
 _EVENT_ID_RE = re.compile(r"(evt[_\-]?\w+)", re.IGNORECASE)
@@ -75,15 +96,22 @@ _EVENT_ID_RE = re.compile(r"(evt[_\-]?\w+)", re.IGNORECASE)
 # ----------------------------------------------------------------------
 _MAX_CHAT_STR_LEN = 2000
 _MAX_CHAT_ITEMS = 50
-_MAX_CHAT_DEPTH = 4
+# payload → tool_results[] → result → results[] → hit → citations[] 已有 6 层；
+# 深度上限过小会把知识/事件卡片的明细整体替换成 <depth>，模型只能看到空壳。
+# 脱敏仍逐层丢弃 SENSITIVE_KEYS 并截断字符串，深度放宽不牺牲密钥防护。
+_MAX_CHAT_DEPTH = 8
 
 # 对话专用 system prompt（与派单规划的 DEFAULT_MODEL_SYSTEM_PROMPT 独立：
 # 那是英文规划器，这里是中文对话助手）
 _CHAT_SYSTEM_PROMPT = (
     "你是「探海灵眸 Oceanus」海漂垃圾监测平台的对话助手。"
-    "能力：查询海漂垃圾事件、查看平台运营统计、对事件给出就近派单建议；"
+    "能力：查询海漂垃圾事件、查看平台运营统计、对事件给出就近派单建议、"
+    "检索知识库中的政策法规/规划/标准/制度/巡查处置规程；"
     "用户上传的图片由系统直接检测并把结果放进对话，你不需请求。"
-    "规则：派单只生成建议，最终确认由用户在前端完成；"
+    "规则：涉及政策依据、规定、标准、流程的问题必须先调用 knowledge.search，"
+    "并只依据返回证据作答，在每个关键论断后用 [c:编号] 标注来源，"
+    "证据不足时如实说明，不得编造条款；"
+    "派单只生成建议，最终确认由用户在前端完成；"
     "不要编造不存在的事件编号或机器人；"
     "回答用简体中文，简洁口语化；不确定就直说不确定。"
     "你只输出一个 JSON 对象，格式见 output_protocol，不要输出其他内容。"
@@ -136,6 +164,7 @@ _CAPABILITY_TEXT = (
     "· 查询海漂垃圾事件（如「最新事件列表」）\n"
     "· 查看平台运营统计（如「今天有多少事件」）\n"
     "· 对事件给出就近派单建议（如「evt_xxx 派单」）\n"
+    "· 检索知识库政策依据（如「巡查处置流程有什么规定」）\n"
     "· 拖入或粘贴图片，自动做海漂垃圾检测"
 )
 
@@ -290,6 +319,8 @@ def _blocks_from_tool_result(name: str, result: Any) -> list[dict[str, Any]]:
         return [{"type": "stats", "data": result}]
     if name == "dispatch.suggest":
         return [{"type": "dispatch_suggest", "data": result}]
+    if name == "knowledge.search":
+        return [{"type": "knowledge_results", "data": result}]
     return []
 
 
@@ -377,6 +408,28 @@ def _event_list_reply_text(result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _knowledge_reply_text(result: dict[str, Any]) -> str:
+    items = result.get("results") or []
+    if not items:
+        return (
+            "知识库暂未检索到与该问题直接相关的依据。"
+            "可以换一个更具体的说法，或先在知识库页面补充相关制度文件。"
+        )
+    lines = [
+        f"知识库检索到 {len(items)} 条相关依据（{result.get('mode', '-')}）："
+    ]
+    for item in items[:5]:
+        snippet = str(item.get("snippet") or "").strip().replace("\n", " ")
+        if len(snippet) > 120:
+            snippet = snippet[:120] + "…"
+        lines.append(
+            f"{item.get('citation')} {item.get('title')}"
+            f"（版本 {item.get('asset_version_id')}）：{snippet}"
+        )
+    lines.append("以上为检索证据，引用编号与来源卡一致。")
+    return "\n".join(lines)
+
+
 def _extract_event_id(text: str) -> str | None:
     match = _EVENT_ID_RE.search(text or "")
     return match.group(1) if match else None
@@ -392,6 +445,8 @@ async def _rule_path(
     has_images: bool,
     det_summaries: list[str],
     blocks: list[dict[str, Any]],
+    actor: str | None = None,
+    township_scope: str | None = None,
 ) -> str:
     # 图片摘要前缀：检测块已在主流程生成，这里只补一句人话
     prefix = ""
@@ -406,25 +461,43 @@ async def _rule_path(
         blocks.extend(_blocks_from_tool_result("dispatch.suggest", result))
         return prefix + _dispatch_reply_text(result)
 
-    # ② 统计词 → 指标卡
+    # ② 知识依据类问题 → 知识库检索（带 [c:n] 引用的证据卡）
+    if any(w in text for w in _KNOWLEDGE_WORDS):
+        try:
+            result = await run_tool(
+                "knowledge.search",
+                session,
+                {"query": text, "limit": 5},
+                actor=actor,
+                township_scope=township_scope,
+            )
+        except AssistantToolError as exc:
+            blocks.append(
+                {"type": "error", "data": {"message": f"知识库检索失败：{exc}"}}
+            )
+            return prefix + "知识库检索暂不可用，请稍后再试。"
+        blocks.extend(_blocks_from_tool_result("knowledge.search", result))
+        return prefix + _knowledge_reply_text(result)
+
+    # ③ 统计词 → 指标卡
     if any(w in text for w in _STATS_WORDS):
         result = await run_tool("stats.overview", session, {})
         blocks.extend(_blocks_from_tool_result("stats.overview", result))
         return prefix + _stats_reply_text(result)
 
-    # ③ 裸 event_id → 单个事件卡（用户只敲了编号，想看这条事件）
+    # ④ 裸 event_id → 单个事件卡（用户只敲了编号，想看这条事件）
     if event_id:
         result = await run_tool("event.get", session, {"event_id": event_id})
         blocks.extend(_blocks_from_tool_result("event.get", result))
         return prefix + _event_get_reply_text(result)
 
-    # ④ 查询词 → 事件列表
+    # ⑤ 查询词 → 事件列表
     if any(w in text for w in _QUERY_WORDS):
         result = await run_tool("event.list", session, {"hours": 24, "limit": 10})
         blocks.extend(_blocks_from_tool_result("event.list", result))
         return prefix + _event_list_reply_text(result)
 
-    # ⑤ 仅图片 → 检测摘要；纯文本未命中 → 能力说明
+    # ⑥ 仅图片 → 检测摘要；纯文本未命中 → 能力说明
     if has_images:
         return prefix + "如需对检测结果派单处置，回复事件编号加「派单」即可。"
     return _CAPABILITY_TEXT
@@ -441,6 +514,8 @@ async def _chat_with_model(
     det_summaries: list[str],
     blocks: list[dict[str, Any]],
     system_prompt: str = _CHAT_SYSTEM_PROMPT,
+    actor: str | None = None,
+    township_scope: str | None = None,
 ) -> tuple[str, str] | None:
     """返回 (reply_text, model_name)；失败返回 None。
 
@@ -511,7 +586,14 @@ async def _chat_with_model(
             return None
 
         try:
-            result = await run_tool(name, session, arguments, via_model=True)
+            result = await run_tool(
+                name,
+                session,
+                arguments,
+                via_model=True,
+                actor=actor,
+                township_scope=township_scope,
+            )
         except AssistantToolError as exc:
             # 工具失败不终止循环：把语义错误回灌给模型，让它自我纠正或改口
             result = {"error": exc.code, "message": str(exc)}
@@ -604,6 +686,8 @@ async def chat(
         det_summaries.append(_detection_summary(idx, result))
 
     # 生成回复：模型路径优先，任何失败回退规则（绝不假装有模型）
+    actor = user.username
+    township_scope = user.township_scope if user.role == "operator" else None
     reply_text: str | None = None
     model_used = "rule-fallback"
     fallback = True
@@ -620,6 +704,8 @@ async def chat(
                 det_summaries=det_summaries,
                 blocks=blocks,
                 system_prompt=system_prompt,
+                actor=actor,
+                township_scope=township_scope,
             )
         except Exception as exc:  # noqa: BLE001 —— 模型路径绝不能打穿对话
             _LOG.warning("assistant model path crashed: %s", type(exc).__name__)
@@ -638,6 +724,8 @@ async def chat(
             has_images=bool(images),
             det_summaries=det_summaries,
             blocks=blocks,
+            actor=actor,
+            township_scope=township_scope,
         )
 
     # 落库 assistant 消息（payload 只存结构化展示块，不含思维链/原始 prompt）

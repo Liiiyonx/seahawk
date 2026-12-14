@@ -1,0 +1,91 @@
+{
+  "registration": "R-KN-07-paraphrase-robustness",
+  "run_at": "2026-11-01T05:52:29.492258+00:00",
+  "n_questions": 81,
+  "paraphrase_models": [
+    null
+  ],
+  "frozen": {
+    "baseline": {
+      "n": 81,
+      "hit@1": 0.5185,
+      "hit@5": 0.8519,
+      "mrr": 0.647
+    },
+    "bm25": {
+      "n": 81,
+      "hit@1": 0.9012,
+      "hit@5": 1.0,
+      "mrr": 0.9434
+    },
+    "twostage": {
+      "n": 81,
+      "hit@1": 0.4815,
+      "hit@5": 0.4815,
+      "mrr": 0.4815
+    },
+    "router": {
+      "n": 81,
+      "hit@1": 0.8395,
+      "hit@5": 1.0,
+      "mrr": 0.9126
+    }
+  },
+  "paraphrase": {
+    "baseline": {
+      "n": 81,
+      "hit@1": 0.7654,
+      "hit@5": 1.0,
+      "mrr": 0.8681
+    },
+    "bm25": {
+      "n": 81,
+      "hit@1": 0.9012,
+      "hit@5": 1.0,
+      "mrr": 0.9444
+    },
+    "twostage": {
+      "n": 81,
+      "hit@1": 0.9259,
+      "hit@5": 1.0,
+      "mrr": 0.9599
+    },
+    "router": {
+      "n": 81,
+      "hit@1": 0.8272,
+      "hit@5": 1.0,
+      "mrr": 0.9041
+    }
+  },
+  "delta_hit1": {
+    "baseline": 0.2469,
+    "bm25": 0.0,
+    "twostage": 0.4444,
+    "router": -0.0123
+  },
+  "coverage_frozen": {
+    "min": 0.406,
+    "median": 0.731,
+    "p75": 0.808,
+    "max": 0.857,
+    "ge_0.5": 73,
+    "n": 81
+  },
+  "coverage_paraphrase": {
+    "min": 0.294,
+    "median": 0.514,
+    "p75": 0.714,
+    "max": 1.0,
+    "ge_0.5": 48,
+    "n": 81
+  },
+  "routes_frozen": {
+    "bm25": 73,
+    "baseline": 8
+  },
+  "routes_paraphrase": {
+    "baseline": 33,
+    "bm25": 48
+  },
+  "note": "hit@5 saturates at 1.0 on both sets: the corpus has 27 assets and lists are 8 long, so only hit@1 and MRR discriminate."
+}

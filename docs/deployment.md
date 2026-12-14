@@ -128,9 +128,15 @@ docker compose -f docker-compose.prod.yml exec backend ls /edge/detector
 （`app/api/v1/ai.py` 已把 ImportError 变成这条可读报错，不再是裸 500）——
 看到 5001 就按上面的顺序查，不要去翻模型权重。
 
-> 注意：**不要把图片分析改道走 ai-service**。ai-service 在模型缺失时会返回
-> 哈希生成的**假检测框**（响应里带 `note: "stub 模式模拟结果"`），
-> 与本项目「识别可以不准，但绝不能假」的口径冲突。
+> 注意：**平台四类图片分析仍走 OpenCV 通道，不是“模型缺失”造成的**。
+> 交付版 `ai-service` 已随包提供 `ml/models/best.onnx`，通过清单、SHA-256、
+> 输入/输出形状和严格单类 `litter` 校验后执行真实 ONNX Runtime 推理。
+> 当前通过版本 `1` 的 `litter_to_other_review_required` 规则把单类 `litter`
+> 映射为平台 `other`，响应与事件强制 `review_required=true`，未知类别失败关闭。
+> 这不等同于四类原生识别能力，`foam/plastic/fishing_gear` 的模型精度和真实视频
+> 链路仍未验收。默认 `AI_ALLOW_STUB=false`；
+> 只有人工显式打开该变量时才允许接口调试用模拟结果，响应会带
+> `simulated=true` 和 `note` 标识。
 
 **② `t_track` 是按日分区表，缺分区遥测整条写不进去**
 
@@ -645,7 +651,7 @@ pip install -r requirements.txt
 | Redis | 派单队列失效，但 `pending_dispatcher` 定时扫表补派 | ✅ 能 |
 | MQTT Broker | 设备上报通道不可用，可用 HTTP `/events` 备用通道 | ✅ 能 |
 | MinIO | 证据帧不上传 | ✅ 能 |
-| 模型文件 | AI 服务进入 **stub 模式**，返回确定性模拟结果 | ✅ 能 |
+| 模型文件 | AI 进程可启动，但状态为 `unavailable`，检测接口拒绝返回结果；不会自动伪造检测框 | ✅ 进程能启动，AI 不可用 |
 | passlib/bcrypt | 登录降级为演示账号比对 | ✅ 能 |
 
 这是刻意的：**任何单一依赖缺失都不应阻断整个系统启动**，否则演示现场一个组件挂掉就全盘皆输。
@@ -709,7 +715,8 @@ cd frontend && npm run build
 cd backend
 pip install -r requirements-ai.txt
 AI_MODEL_PATH=/path/to/best.onnx \
-AI_MODEL_VERSION=det_v0.2.0 \
+AI_MODEL_MANIFEST=/path/to/model_manifest.json \
+AI_ALLOW_STUB=false \
 uvicorn app.services.ai.server:app --host 0.0.0.0 --port 8081
 ```
 
@@ -717,18 +724,24 @@ uvicorn app.services.ai.server:app --host 0.0.0.0 --port 8081
 
 ### 4.2 模型准备
 
-在仓库根目录（`seahawk/`）下执行：
+交付模型已经在 `ml/models/best.onnx`，对应严格清单为
+`ml/models/model_manifest.json`。从训练权重重新导出时，在仓库根目录执行：
 
-```bash
-python ml/scripts/export_onnx.py \
-    --weights ml/runs/detect/train/weights/best.pt \
-    --output  ml/models/best.onnx
+```powershell
+.venv\Scripts\python.exe ml\scripts\export_onnx.py `
+    --weights D:\seahawk-work\runs\floatwaste_seed0\weights\best.pt `
+    --target onnx --imgsz 640 --opset 17 `
+    --manifest ml\models\model_manifest.json
 
-python ml/scripts/export_onnx.py --verify ml/models/best.onnx    # 校验输出通道数
+.venv\Scripts\python.exe ml\scripts\export_onnx.py `
+    --verify ml\models\best.onnx `
+    --manifest ml\models\model_manifest.json
 ```
 
-> 说明路径口径：`ml/` 是仓库根目录下的一级目录（与 `backend/`、`frontend/` 同级）。
-> 导出脚本内部会把 ONNX 写到 `--output` 指定位置；模型权重不入 git
+> Ultralytics 会把 ONNX 写到训练权重旁边；导出后需将生成的 `best.onnx`
+> 放到 `ml/models/best.onnx`，再执行上面的严格验证。验证会核对文件 SHA-256、
+> 类别 `["litter"]`、输入 `images [1,3,640,640]`、输出 `output0 [1,5,8400]`
+> 和 Runtime 推理。模型权重不入 git
 > （见 `.gitignore` 的 `ml/datasets/**` 与 `*.onnx` 规则），
 > 部署时用对象存储或镜像构建阶段灌入。
 
@@ -740,7 +753,9 @@ python ml/scripts/export_onnx.py --verify ml/models/best.onnx    # 校验输出�
 
 服务自动探测：`TensorrtExecutionProvider` → `CUDAExecutionProvider` → `CPUExecutionProvider`。
 
-模型文件不存在时进入 **stub 模式**，返回基于图片字节哈希的确定性模拟结果（同一张图结果一致，便于写断言）。
+模型文件或清单校验失败时进入 **`unavailable`** 并失败关闭，不自动生成模拟框。
+只有显式设置 `AI_ALLOW_STUB=true` 才进入红色标识的 `stub` 调试模式。
+交付验收证据见 `artifacts/model-validation/acceptance-summary.json`。
 
 ---
 

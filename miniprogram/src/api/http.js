@@ -10,15 +10,21 @@
 const TOKEN_KEY = 'seasight_token'
 const USER_KEY = 'seasight_user'
 
-/** API 基址：.env.local 里配 VITE_API_BASE 覆盖（真机需 https 合法域名） */
-export const API_BASE =
-  import.meta.env.VITE_API_BASE || 'http://localhost:8000/api/v1'
+const env = import.meta.env || {}
 
-/** WebSocket 基址（告警实时推送；query 带 token，见 docs/api.md 第十节） */
-export function wsUrl() {
-  const base = import.meta.env.VITE_WS_BASE || API_BASE.replace(/^http/, 'ws')
-  const token = uni.getStorageSync(TOKEN_KEY) || ''
-  return `${base}/ws/alerts?token=${encodeURIComponent(token)}`
+/** API 基址：.env.local 里配 VITE_API_BASE 覆盖（真机需 https 合法域名） */
+export const API_BASE = env.VITE_API_BASE || 'http://localhost:8000/api/v1'
+
+/**
+ * WebSocket 地址只携带一次性 ticket，长期 JWT 留在 HTTP Authorization 头中。
+ * ticket 由 authApi.createWsTicket() 在每次建连前签发，缺失时直接拒绝建连。
+ */
+export function wsUrl(ticket) {
+  if (typeof ticket !== 'string' || !ticket.trim()) {
+    throw new Error('实时连接票据缺失')
+  }
+  const base = env.VITE_WS_BASE || API_BASE.replace(/^http/, 'ws')
+  return `${base.replace(/\/$/, '')}/ws/alerts?ticket=${encodeURIComponent(ticket)}`
 }
 
 export function getToken() {

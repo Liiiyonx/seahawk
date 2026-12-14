@@ -130,7 +130,11 @@ def _event_card(event, lng: float, lat: float) -> dict[str, Any]:
         "main_class_label": WasteClass.LABELS.get(event.main_class),
         "det_count": event.det_count,
         "max_confidence": float(event.max_confidence),
-        "evidence_url": event.evidence_url,
+        "has_evidence": event.has_evidence,
+        "model_class": event.model_class,
+        "review_required": event.review_required,
+        "class_mapping_rule": event.class_mapping_rule,
+        "class_mapping_version": event.class_mapping_version,
         "status": event.status,
         "status_label": _EVENT_STATUS_LABELS.get(event.status),
     }
@@ -213,6 +217,142 @@ async def _stats_overview(session: AsyncSession, args: dict[str, Any]) -> dict[s
         "done_tasks_24h": await task_repo.done_count_since(hours=24),
         "collected_kg_total": round(await task_repo.sum_collected_weight(), 3),
         "devices_by_status": await device_repo.count_by_status(),
+    }
+
+
+async def _knowledge_search(session: AsyncSession, args: dict[str, Any]) -> dict[str, Any]:
+    """检索知识库并返回带版本引用的证据片段（只读，落 search run trace）。
+
+    与 POST /knowledge/search 共用 KnowledgeService 与 RunTraceRecorder：
+    同一问题在助手与知识库页面命中同一批资产，trace 也能用同一套离线回放
+    核验，不会出现「对话框一套、知识库一套」的两套口径。
+    """
+    from app.schemas.knowledge import KnowledgeSearchRequest
+    from app.services.knowledge import KnowledgeService
+    from app.services.knowledge_run_trace import RunTraceRecorder, persist_trace
+
+    query = str(args.get("query") or "").strip()
+    if not query:
+        raise AssistantToolError("检索问题为空", code=TOOL_ARGS_INVALID)
+    limit = int(args.get("limit", 5))
+    hop_depth = int(args.get("hop_depth", 2))
+    retrieval_mode = str(args.get("retrieval_mode") or "auto")
+    actor = args.get("_actor")
+    township_scope = args.get("_township_scope")
+    request = KnowledgeSearchRequest(
+        query=query,
+        hop_depth=hop_depth,
+        limit=limit,
+        retrieval_mode=retrieval_mode,
+    )
+
+    recorder = RunTraceRecorder(kind="search", question=query)
+    retrieval_seq = recorder.start_step(
+        "retrieval",
+        "knowledge.search",
+        input={
+            "query": query,
+            "retrieval_mode": retrieval_mode,
+            "hop_depth": hop_depth,
+            "limit": limit,
+            "ontology_version_id": None,
+            "asset_types": [],
+            "standard_codes": [],
+            "as_of": None,
+            # 权限范围也进入输入哈希：回放按同一辖区重算，避免"回放命中更多"
+            # 被误判成内容漂移。
+            "township_scope": township_scope,
+        },
+        tool_version="assistant-tool",
+        refs={"channel": "assistant"},
+    )
+    try:
+        (
+            mode,
+            ontology_version_id,
+            hits,
+            route_decision,
+            as_of_info,
+        ) = await KnowledgeService(session).search(
+            request,
+            township_scope=township_scope,
+        )
+    except Exception as exc:  # noqa: BLE001 —— 失败也要留痕，再转语义错误
+        recorder.finish_step(
+            retrieval_seq,
+            output={"error": type(exc).__name__},
+            status="failed",
+            error=str(exc)[:400],
+            output_summary="知识库检索失败",
+        )
+        await persist_trace(
+            session,
+            recorder,
+            status="failed",
+            retrieval_mode=retrieval_mode,
+            created_by=actor,
+        )
+        raise AssistantToolError("知识库检索失败", code=TOOL_EXECUTION_FAILED) from exc
+
+    # 输出口径必须与 /knowledge/search 完全一致：离线回放按同结构重算哈希。
+    trace_output = {
+        "mode": mode,
+        "hits": [
+            {
+                "title": hit.title,
+                "asset_version_id": hit.asset_version_id,
+                "score": hit.score,
+                "validity_state": hit.validity_state,
+            }
+            for hit in hits
+        ],
+        "as_of_notice": (as_of_info or {}).get("notice"),
+    }
+    recorder.finish_step(
+        retrieval_seq,
+        output=trace_output,
+        output_summary=f"检索命中 {len(hits)} 条（mode={mode}）",
+        refs={
+            "asset_version_ids": [hit.asset_version_id for hit in hits],
+            "ontology_version_id": ontology_version_id,
+        },
+    )
+    await persist_trace(
+        session,
+        recorder,
+        status="completed",
+        retrieval_mode=retrieval_mode,
+        created_by=actor,
+    )
+
+    results = [
+        {
+            "citation": f"[c:{idx}]",
+            "title": hit.title,
+            "asset_id": hit.asset_id,
+            "asset_version_id": hit.asset_version_id,
+            "asset_type": hit.asset_type,
+            "score": round(float(hit.score), 4),
+            "snippet": hit.snippet,
+            "citations": list(hit.citations or []),
+            "validity_state": hit.validity_state,
+            "version_no": hit.version_no,
+            "source_uri": hit.source_uri,
+        }
+        for idx, hit in enumerate(hits, start=1)
+    ]
+    return {
+        "query": query,
+        "mode": mode,
+        "ontology_version_id": ontology_version_id,
+        "run_id": recorder.run_id,
+        "total": len(results),
+        "results": results,
+        "route_decision": route_decision,
+        "hint": (
+            "回答必须只依据上述证据，并在每个关键论断后用 [c:编号] 标注来源；"
+            "证据不足时如实说明，不得编造政策条款。"
+        ),
     }
 
 
@@ -356,6 +496,48 @@ _register(
 
 _register(
     AssistantTool(
+        name="knowledge.search",
+        description=(
+            "检索平台知识库（政策法规、规划、标准、制度、巡查处置规程等），"
+            "返回带资产版本引用的证据片段。回答「依据/规定/标准/流程/政策」"
+            "类问题前必须先调用本工具；引用编号格式为 [c:1]、[c:2]。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300,
+                    "description": "检索问题或关键词",
+                },
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "description": "返回证据条数，默认 5",
+                },
+                "hop_depth": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3,
+                    "description": "本体图多跳深度，默认 2",
+                },
+                "retrieval_mode": {
+                    "type": "string",
+                    "enum": ["lexical", "hybrid", "auto"],
+                    "description": "检索模式，默认 auto（查询感知路由）",
+                },
+            },
+            "required": ["query"],
+        },
+        risk_level="read",
+        handler=_knowledge_search,
+    )
+)
+
+_register(
+    AssistantTool(
         name="dispatch.suggest",
         description=(
             "针对某个事件给出就近可用机器人候选（只读建议，不创建工单；"
@@ -385,12 +567,17 @@ async def run_tool(
     args: dict[str, Any],
     *,
     via_model: bool = False,
+    actor: str | None = None,
+    township_scope: str | None = None,
 ) -> dict[str, Any]:
     """执行一个对话工具。
 
     via_model=True 时做模型侧的额外防护：工具必须对模型可见、参数白名单
     校验、JSON Schema 校验。引擎直调（image.analyze）走 via_model=False，
     跳过这些仅针对不可信输入的校验。
+
+    actor / township_scope 由引擎从当前登录用户注入，模型参数白名单校验
+    之后再落入内部键（``_actor`` / ``_township_scope``），模型无法伪造。
     """
     tool = TOOLS.get(name)
     if tool is None:
@@ -415,8 +602,14 @@ async def run_tool(
                 code=TOOL_ARGS_INVALID,
             )
 
+    handler_args = dict(args)
+    if actor:
+        handler_args["_actor"] = actor
+    if township_scope:
+        handler_args["_township_scope"] = township_scope
+
     try:
-        return await tool.handler(session, args)
+        return await tool.handler(session, handler_args)
     except AssistantToolError:
         raise
     except ImportError as exc:

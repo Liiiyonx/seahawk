@@ -1,0 +1,18 @@
+{
+  "kind": "in_process_twin_loopback_real_postgres",
+  "boundary": "no physical robot, no network broker; bench only; single event loop, pooled sessions",
+  "n_measured": 200,
+  "warmup": 10,
+  "postgres": "PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit",
+  "command_to_ack_ms": {
+    "median": 0.151,
+    "p95": 0.253
+  },
+  "ack_consume_advance_commit_ms": {
+    "median": 4.069,
+    "p95": 5.793
+  },
+  "tracker_rebuild_from_ledger_ms": 8.013,
+  "replay_dedup_ms": 4.156,
+  "correctness": "all NEW+navigating+ledger new; replay DUPLICATE, no double advance"
+}

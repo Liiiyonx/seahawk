@@ -58,16 +58,16 @@ ON CONFLICT (device_id) DO NOTHING;
 
 -- 水面打捞机器人（3 台，含初始状态）
 INSERT INTO t_device (device_id, device_type, name, location, status, last_heartbeat, meta) VALUES
-('RBT-001', 'robot', '打捞机器人 01 号', ST_SetSRID(ST_MakePoint(119.6540, 26.3870), 4326), 'online', now(), '{"hull":"双体","battery":92,"bins":{"foam":0.05,"plastic":0.02,"mixed":0.01}}'),
-('RBT-002', 'robot', '打捞机器人 02 号', ST_SetSRID(ST_MakePoint(119.9050, 26.3165), 4326), 'online', now(), '{"hull":"双体","battery":78,"bins":{"foam":0.35,"plastic":0.10,"mixed":0.05}}'),
-('RBT-003', 'robot', '打捞机器人 03 号', ST_SetSRID(ST_MakePoint(119.8370, 26.3525), 4326), 'offline', now() - interval '2 hours', '{"hull":"双体","battery":15,"bins":{"foam":0.60,"plastic":0.40,"mixed":0.20}}')
+('RBT-001', 'robot', '探海一号', ST_SetSRID(ST_MakePoint(119.6391, 26.4129), 4326), 'online', now(), '{"hull":"双体","chassis":"boat","battery":86,"bins":{"foam":0.05,"plastic":0.03,"mixed":0.02}}'),
+('RBT-002', 'robot', '探海二号', ST_SetSRID(ST_MakePoint(119.9067, 26.3058), 4326), 'online', now(), '{"hull":"双体","chassis":"boat","battery":78,"bins":{"foam":0.06,"plastic":0.04,"mixed":0.02}}'),
+('RBT-003', 'robot', '探海三号', ST_SetSRID(ST_MakePoint(119.7605, 26.4198), 4326), 'online', now(), '{"hull":"双体","chassis":"boat","battery":88,"bins":{"foam":0.04,"plastic":0.02,"mixed":0.01}}')
 ON CONFLICT (device_id) DO NOTHING;
 
 -- ---------- 识别事件（模拟最近 48 小时的真实分布） ----------
 -- 主要聚集在马鼻、黄岐附近（对应真实海漂垃圾高发区）
 -- ★ township 是「operator 辖区隔离」的关键字段：operator(马鼻镇) 登录后
 --   只看到马鼻镇的事件，admin/viewer 看全部 —— 三个账号互不干扰。
-INSERT INTO t_event (event_id, device_id, event_time, location, main_class, det_count, max_confidence, evidence_url, model_version, seq, status, township) VALUES
+INSERT INTO t_event (event_id, device_id, event_time, location, main_class, det_count, max_confidence, evidence_key, model_version, seq, status, township) VALUES
 -- 马鼻镇附近（泡沫类为主，高优先级；operator 辖区）
 ('evt_demo_0001', 'CAM-MABI-01',   now() - interval '2 hours',  ST_SetSRID(ST_MakePoint(119.6530, 26.3870), 4326), 'foam',        5, 0.91, NULL, 'det_v0.1.0', 1001, 'new', '马鼻镇'),
 ('evt_demo_0002', 'CAM-MABI-01',   now() - interval '3 hours',  ST_SetSRID(ST_MakePoint(119.6535, 26.3875), 4326), 'foam',        3, 0.87, NULL, 'det_v0.1.0', 1002, 'new', '马鼻镇'),

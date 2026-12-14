@@ -3,8 +3,8 @@
     <!-- 筛选栏 -->
     <div class="toolbar panel">
       <div class="toolbar__group">
-        <label>时间范围</label>
-        <select v-model.number="filters.hours" @change="load">
+        <label for="events-time-range">时间范围</label>
+        <select id="events-time-range" v-model.number="filters.hours" @change="load">
           <option :value="6">近 6 小时</option>
           <option :value="24">近 24 小时</option>
           <option :value="72">近 3 天</option>
@@ -17,8 +17,8 @@
       </div>
 
       <div class="toolbar__group">
-        <label>垃圾类别</label>
-        <select v-model="filters.mainClass" @change="load">
+        <label for="events-waste-class">垃圾类别</label>
+        <select id="events-waste-class" v-model="filters.mainClass" @change="load">
           <option value="">全部类别</option>
           <option v-for="c in CLASS_ORDER" :key="c" :value="c">
             {{ classLabel(c) }}
@@ -27,8 +27,8 @@
       </div>
 
       <div class="toolbar__group">
-        <label>处理状态</label>
-        <select v-model="filters.status" @change="load">
+        <label for="events-status">处理状态</label>
+        <select id="events-status" v-model="filters.status" @change="load">
           <option value="">全部状态</option>
           <option v-for="(label, key) in EVENT_STATUS" :key="key" :value="key">
             {{ label }}
@@ -37,8 +37,8 @@
       </div>
 
       <div class="toolbar__group">
-        <label>设备</label>
-        <select v-model="filters.deviceId" @change="load">
+        <label for="events-device">设备</label>
+        <select id="events-device" v-model="filters.deviceId" @change="load">
           <option value="">全部设备</option>
           <option v-for="d in store.devices" :key="d.device_id" :value="d.device_id">
             {{ d.name }}
@@ -96,6 +96,7 @@
               <span class="badge" :class="`badge-${e.status}`">
                 {{ EVENT_STATUS[e.status] || e.status }}
               </span>
+              <span v-if="e.review_required" class="review-chip">待复核</span>
             </td>
             <td class="text-dim" style="font-size: 12px">
               <button
@@ -111,7 +112,7 @@
               <!-- 详情：只读入口，所有角色可见（viewer 也能看证据帧与处置链路） -->
               <button class="link-btn link-btn--info" @click="openDetail(e)">详情</button>
               <button
-                v-if="canWriteOps && e.status === 'new'"
+                v-if="canWriteOps && e.status === 'new' && !e.review_required"
                 class="link-btn"
                 :class="{ 'link-btn--armed': confirmIgnoreId === e.event_id }"
                 @click="ignoreEvent(e)"
@@ -162,51 +163,132 @@
          闭环设计：地图/通知/智能体带 ?event=xxx 跳来时自动展开；
          抽屉里可直达关联工单与执行仿真，不再只有"忽略"一个出口。 -->
     <Teleport to="body">
-      <div v-if="detail" class="drawer" @click.self="detail = null">
+      <div v-if="detailOpen" class="drawer" @click.self="closeDetail">
         <div class="drawer__panel panel">
           <div class="panel-title">
-            <span>事件详情 · {{ detail.event_id }}</span>
-            <button class="drawer__close" @click="detail = null">×</button>
+            <span>事件详情 · {{ detail?.event_id || '读取中' }}</span>
+            <button class="drawer__close" aria-label="关闭事件详情" @click="closeDetail">×</button>
           </div>
           <div class="panel-body drawer__body">
-            <div class="kv" v-for="kv in detailRows" :key="kv.label">
-              <span class="kv__k">{{ kv.label }}</span>
-              <span class="kv__v">{{ kv.value }}</span>
+            <div v-if="detailLoading" class="drawer-state">正在读取事件详情…</div>
+            <div v-else-if="detailError" class="drawer-state drawer-state--error">
+              {{ detailError }}
             </div>
-
-            <!-- 证据帧：识别留存的画面证据；种子数据未附图时给出明确说明 -->
-            <div class="evidence">
-              <div class="evidence__title">证据帧</div>
-              <img
-                v-if="detail.evidence_url && !evidenceError"
-                :src="detail.evidence_url"
-                class="evidence__img"
-                alt="事件证据帧"
-                @error="evidenceError = true"
-              />
-              <div v-else class="evidence__empty">
-                该事件未留存证据帧
+            <template v-else-if="detail">
+              <div class="kv" v-for="kv in detailRows" :key="kv.label">
+                <span class="kv__k">{{ kv.label }}</span>
+                <span class="kv__v">{{ kv.value }}</span>
               </div>
-            </div>
 
-            <!-- 处置链路闭环：事件 → 工单 → 执行仿真 -->
-            <div class="drawer__cta">
-              <template v-if="linkedTaskId">
-                <button class="btn btn--primary drawer__cta-btn" @click="openLinkedTask">
-                  查看关联工单 · {{ linkedTaskId }} ▸
-                </button>
-                <button
-                  v-if="linkedTaskSimulatable"
-                  class="btn drawer__cta-btn"
-                  @click="openLinkedSimulation"
-                >
-                  进入执行仿真 · 机械臂作业 ▸
-                </button>
-              </template>
-              <span v-else class="drawer__cta-hint">
-                该事件尚未派单：{{ canWriteOps ? '可在「工单看板」触发补派，或在该行点「忽略」标记误报' : '等待操作员派单后可查看执行链路' }}
-              </span>
-            </div>
+              <!-- 模型映射不能冒充业务事实：原生类别、审核规则与版本必须同屏。 -->
+              <section
+                v-if="detail.review_required || detail.review_decision"
+                class="review-card"
+                :class="{ 'review-card--pending': detail.review_required }"
+              >
+                <header class="review-card__head">
+                  <strong>{{ detail.review_required ? '待人工复核' : '人工复核记录' }}</strong>
+                  <span v-if="detail.review_required">批准后仍受统一派单门禁约束</span>
+                </header>
+
+                <template v-if="detail.review_required">
+                  <p class="review-card__hint">
+                    模型原生类别经受控规则映射到业务类别，不能直接作为自动派单依据。
+                  </p>
+                  <div v-if="canWriteOps" class="review-form">
+                    <div class="review-form__decision" role="group" aria-label="复核决定">
+                      <button
+                        type="button"
+                        :class="{ 'is-active': reviewDecision === 'approved' }"
+                        @click="reviewDecision = 'approved'"
+                      >
+                        批准映射
+                      </button>
+                      <button
+                        type="button"
+                        :class="{ 'is-active': reviewDecision === 'rejected' }"
+                        @click="reviewDecision = 'rejected'"
+                      >
+                        拒绝并忽略
+                      </button>
+                    </div>
+                    <label class="review-form__label" for="event-review-note">复核备注</label>
+                    <textarea
+                      id="event-review-note"
+                      v-model="reviewNote"
+                      maxlength="1000"
+                      rows="3"
+                      placeholder="说明判断依据；提交后写入审计记录"
+                    ></textarea>
+                    <p v-if="reviewSubmitError" class="review-form__error">
+                      {{ reviewSubmitError }}
+                    </p>
+                    <button
+                      class="btn btn--primary review-form__submit"
+                      :disabled="reviewSubmitting"
+                      @click="submitReview"
+                    >
+                      {{ reviewSubmitting ? '提交中…' : '提交复核决定' }}
+                    </button>
+                  </div>
+                  <p v-else class="review-card__hint">
+                    当前账号为只读权限，需由操作员或管理员完成复核。
+                  </p>
+                </template>
+
+                <div v-else class="review-record">
+                  <span>决定：{{ reviewDecisionLabel(detail.review_decision) }}</span>
+                  <span>复核人：{{ detail.reviewed_by || '—' }}</span>
+                  <span>时间：{{ detail.reviewed_at ? fmtTime(detail.reviewed_at) : '—' }}</span>
+                  <span>备注：{{ detail.review_note || '—' }}</span>
+                </div>
+              </section>
+
+              <div v-if="reviewSuccess" class="review-success">
+                {{ reviewSuccess }}
+                <span v-if="reviewResult?.task_id">已生成工单 {{ reviewResult.task_id }}。</span>
+              </div>
+
+              <!-- 证据帧：只通过鉴权 Blob 显示，不暴露对象存储地址。 -->
+              <div class="evidence">
+                <div class="evidence__title">证据帧</div>
+                <div v-if="evidenceLoading" class="evidence__empty">正在读取私有证据…</div>
+                <img
+                  v-else-if="evidenceUrl"
+                  :src="evidenceUrl"
+                  class="evidence__img"
+                  alt="事件证据帧"
+                />
+                <div v-else class="evidence__empty">
+                  {{ evidenceError || '该事件未留存证据帧' }}
+                </div>
+              </div>
+
+              <!-- 处置链路闭环：事件 → 工单 → 执行仿真 -->
+              <div class="drawer__cta">
+                <template v-if="linkedTaskId">
+                  <button class="btn btn--primary drawer__cta-btn" @click="openLinkedTask">
+                    查看关联工单 · {{ linkedTaskId }} ▸
+                  </button>
+                  <button
+                    v-if="linkedTaskSimulatable"
+                    class="btn drawer__cta-btn"
+                    @click="openLinkedSimulation"
+                  >
+                    进入执行仿真 · 机械臂作业 ▸
+                  </button>
+                </template>
+                <span v-else class="drawer__cta-hint">
+                  {{
+                    detail.review_required
+                      ? '完成人工复核后，系统才会按统一派单门禁处理该事件。'
+                      : canWriteOps
+                        ? '该事件尚未派单：可在「工单看板」触发补派，或标记误报。'
+                        : '等待操作员派单后可查看执行链路。'
+                  }}
+                </span>
+              </div>
+            </template>
           </div>
         </div>
       </div>
@@ -243,11 +325,127 @@ let highlightTimer = null
 
 // ---------- 详情抽屉 ----------
 const detail = ref(null)
-const evidenceError = ref(false)
+const detailOpen = ref(false)
+const detailLoading = ref(false)
+const detailError = ref('')
+const evidenceUrl = ref('')
+const evidenceLoading = ref(false)
+const evidenceError = ref('')
+const reviewDecision = ref('approved')
+const reviewNote = ref('')
+const reviewSubmitting = ref(false)
+const reviewSubmitError = ref('')
+const reviewSuccess = ref('')
+const reviewResult = ref(null)
+let detailRequestSeq = 0
 
-function openDetail(e) {
-  evidenceError.value = false
-  detail.value = e
+function reviewDecisionLabel(value) {
+  return { approved: '批准映射', rejected: '拒绝并忽略' }[value] || '—'
+}
+
+function revokeEvidence() {
+  if (evidenceUrl.value) URL.revokeObjectURL(evidenceUrl.value)
+  evidenceUrl.value = ''
+}
+
+function resetDetailState() {
+  revokeEvidence()
+  detail.value = null
+  detailLoading.value = false
+  detailError.value = ''
+  evidenceLoading.value = false
+  evidenceError.value = ''
+  reviewDecision.value = 'approved'
+  reviewNote.value = ''
+  reviewSubmitting.value = false
+  reviewSubmitError.value = ''
+  reviewSuccess.value = ''
+  reviewResult.value = null
+}
+
+async function openDetail(e) {
+  if (!e?.event_id) return
+  detailOpen.value = true
+  await loadDetail(e.event_id)
+}
+
+async function loadDetail(eventId, { preserveReviewSuccess = false } = {}) {
+  const seq = ++detailRequestSeq
+  detailLoading.value = true
+  detailError.value = ''
+  evidenceLoading.value = false
+  evidenceError.value = ''
+  revokeEvidence()
+  if (!preserveReviewSuccess) {
+    reviewSuccess.value = ''
+    reviewResult.value = null
+  }
+  reviewSubmitError.value = ''
+
+  try {
+    const result = await eventsApi.detail(eventId)
+    if (seq !== detailRequestSeq || !detailOpen.value) return
+    detail.value = result
+    reviewNote.value = result.review_note || ''
+    reviewDecision.value = 'approved'
+    if (result.has_evidence) {
+      void loadEvidence(eventId, seq)
+    }
+  } catch (err) {
+    if (seq !== detailRequestSeq || !detailOpen.value) return
+    detail.value = null
+    detailError.value = err.message || '事件详情读取失败'
+  } finally {
+    if (seq === detailRequestSeq) detailLoading.value = false
+  }
+}
+
+async function loadEvidence(eventId, seq) {
+  evidenceLoading.value = true
+  evidenceError.value = ''
+  try {
+    const blob = await eventsApi.evidence(eventId)
+    if (seq !== detailRequestSeq || !detailOpen.value) return
+    revokeEvidence()
+    evidenceUrl.value = URL.createObjectURL(blob)
+  } catch (err) {
+    if (seq !== detailRequestSeq || !detailOpen.value) return
+    evidenceError.value =
+      err.status === 404 ? '证据文件不存在或已被清理' : err.message || '证据帧读取失败'
+  } finally {
+    if (seq === detailRequestSeq) evidenceLoading.value = false
+  }
+}
+
+function closeDetail() {
+  detailRequestSeq += 1
+  detailOpen.value = false
+  resetDetailState()
+}
+
+async function submitReview() {
+  if (!detail.value || reviewSubmitting.value) return
+  const eventId = detail.value.event_id
+  reviewSubmitting.value = true
+  reviewSubmitError.value = ''
+  reviewSuccess.value = ''
+  try {
+    const result = await eventsApi.review(eventId, {
+      decision: reviewDecision.value,
+      note: reviewNote.value.trim() || undefined,
+    })
+    reviewResult.value = result
+    reviewSuccess.value =
+      result?.decision === 'approved'
+        ? '复核已批准，事件已进入统一派单门禁。'
+        : '复核已拒绝，事件已标记为忽略。'
+    await loadDetail(eventId, { preserveReviewSuccess: true })
+    await load()
+  } catch (err) {
+    reviewSubmitError.value = err.message || '复核提交失败'
+  } finally {
+    reviewSubmitting.value = false
+  }
 }
 
 const detailRows = computed(() => {
@@ -262,6 +460,22 @@ const detailRows = computed(() => {
     { label: '最高置信度', value: fmtConfidence(d.max_confidence) },
     { label: '目标坐标', value: fmtCoord(d.lng, d.lat) },
     { label: '处理状态', value: EVENT_STATUS[d.status] || d.status || '—' },
+    { label: '原生模型类别', value: d.model_class || '—' },
+    { label: '业务映射', value: `${d.main_class || '—'} ← ${d.model_class || '—'}` },
+    { label: '映射规则', value: d.class_mapping_rule || '—' },
+    { label: '映射版本', value: d.class_mapping_version || '—' },
+    {
+      label: '复核状态',
+      value: d.review_required
+        ? '待人工复核'
+        : d.review_decision
+          ? reviewDecisionLabel(d.review_decision)
+          : '无需复核',
+    },
+    { label: '复核人', value: d.reviewed_by || '—' },
+    { label: '复核时间', value: d.reviewed_at ? fmtTime(d.reviewed_at) : '—' },
+    { label: '复核备注', value: d.review_note || '—' },
+    { label: '证据留存', value: d.has_evidence ? '已留存（私有代理）' : '未留存' },
     { label: '模型版本', value: d.model_version || '—' },
   ]
 })
@@ -279,14 +493,14 @@ function openLinkedTask() {
   //   先置 null 会让它当场求值成空串，push 出去就是 /tasks?task=（空参数）
   const taskId = linkedTaskId.value
   if (!taskId) return
-  detail.value = null
+  closeDetail()
   router.push({ path: '/tasks', query: { task: taskId } })
 }
 
 function openLinkedSimulation() {
   const taskId = linkedTaskId.value
   if (!taskId) return
-  detail.value = null
+  closeDetail()
   router.push({ name: 'simulation', params: { taskId } })
 }
 
@@ -472,6 +686,7 @@ watch(
 onUnmounted(() => {
   clearTimeout(highlightTimer)
   clearTimeout(confirmIgnoreTimer)
+  closeDetail()
 })
 </script>
 
@@ -520,7 +735,11 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 9px 14px;
+  padding: 11px 15px;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-card);
   flex-shrink: 0;
 }
 
@@ -574,13 +793,26 @@ onUnmounted(() => {
 }
 
 .link-btn {
-  padding: 1px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 5px 10px;
   font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
   color: var(--c-danger);
   background: transparent;
-  border: 1px solid rgba(242, 86, 76, 0.3);
-  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--c-danger) 28%, transparent);
+  border-radius: var(--radius-pill);
   cursor: pointer;
+  transition: transform 0.18s var(--ease-spring), background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.link-btn:active {
+  transform: scale(var(--press-scale));
 }
 
 .link-btn:hover {
@@ -591,7 +823,6 @@ onUnmounted(() => {
 .link-btn--info {
   color: var(--c-primary);
   border-color: color-mix(in srgb, var(--c-primary) 40%, transparent);
-  margin-right: 6px;
 }
 
 .link-btn--info:hover {
@@ -599,6 +830,24 @@ onUnmounted(() => {
 }
 
 .ops-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* 待复核是流程门禁，不是普通状态标签；必须从状态列表中立即看出。 */
+.review-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid rgba(255, 149, 0, 0.42);
+  border-radius: 10px;
+  background: rgba(255, 149, 0, 0.12);
+  color: var(--c-warn);
+  font-size: 10.5px;
   white-space: nowrap;
 }
 
@@ -606,7 +855,9 @@ onUnmounted(() => {
 .drawer {
   position: fixed;
   inset: 0;
-  background: rgba(3, 6, 10, 0.6);
+  background: rgba(3, 6, 10, 0.42);
+  backdrop-filter: blur(8px) saturate(0.9);
+  -webkit-backdrop-filter: blur(8px) saturate(0.9);
   display: flex;
   justify-content: flex-end;
   z-index: 900;
@@ -645,6 +896,18 @@ onUnmounted(() => {
   overflow-y: auto;
 }
 
+.drawer-state {
+  padding: 38px 16px;
+  color: var(--text-sub);
+  font-size: 13px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.drawer-state--error {
+  color: var(--c-danger);
+}
+
 .kv {
   display: flex;
   justify-content: space-between;
@@ -663,6 +926,131 @@ onUnmounted(() => {
   color: var(--text-main);
   text-align: right;
   word-break: break-all;
+}
+
+.review-card {
+  margin-top: 16px;
+  padding: 11px 12px;
+  border: 1px solid var(--separator);
+  border-radius: 8px;
+  background: var(--bg-panel-2);
+}
+
+.review-card--pending {
+  border-color: rgba(255, 149, 0, 0.42);
+  background: rgba(255, 149, 0, 0.07);
+}
+
+.review-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-main);
+  font-size: 12.5px;
+}
+
+.review-card__head span {
+  color: var(--text-dim);
+  font-size: 10.5px;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.review-card__hint {
+  margin: 7px 0 0;
+  color: var(--text-sub);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.review-form {
+  margin-top: 10px;
+}
+
+.review-form__decision {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.review-form__decision button {
+  min-height: 34px;
+  border: 1px solid var(--separator);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  color: var(--text-sub);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.review-form__decision button.is-active {
+  border-color: var(--c-primary);
+  background: var(--bg-active);
+  color: var(--c-primary);
+  font-weight: 600;
+}
+
+.review-form__label {
+  display: block;
+  margin: 10px 0 5px;
+  color: var(--text-sub);
+  font-size: 11.5px;
+}
+
+.review-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 74px;
+  resize: vertical;
+  padding: 8px 9px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  outline: none;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.review-form textarea:focus {
+  border-color: var(--c-primary);
+}
+
+.review-form__error {
+  margin: 7px 0 0;
+  color: var(--c-danger);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.review-form__submit {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 9px;
+  font-size: 12px;
+}
+
+.review-record {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+  color: var(--text-sub);
+  font-size: 11.5px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.review-success {
+  margin-top: 12px;
+  padding: 9px 10px;
+  border: 1px solid rgba(48, 209, 88, 0.35);
+  border-radius: 7px;
+  background: rgba(48, 209, 88, 0.09);
+  color: var(--c-success, #30d158);
+  font-size: 11.5px;
+  line-height: 1.6;
 }
 
 .evidence {
@@ -771,6 +1159,11 @@ onUnmounted(() => {
 
   .table-panel .data-table {
     min-width: 980px;
+  }
+
+  .link-btn {
+    min-height: 44px;
+    padding-inline: 10px;
   }
 }
 

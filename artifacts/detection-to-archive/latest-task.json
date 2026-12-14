@@ -1,0 +1,41 @@
+{
+  "task": {
+    "task_id": "tsk_20261206_516f04",
+    "event_id": "evt_e2e_20261206155845_7bc02190",
+    "robot_id": "RBT-003",
+    "lng": 119.7605,
+    "lat": 26.4198,
+    "location_available": true,
+    "status": "done",
+    "status_label": "已完成",
+    "priority": 3,
+    "created_at": "2026-12-06T07:58:45.311529Z",
+    "assigned_at": "2026-12-06T07:58:45.320738Z",
+    "ack_at": "2026-12-06T07:58:45.330898Z",
+    "started_at": "2026-12-06T07:58:48.337821Z",
+    "finished_at": "2026-12-06T07:58:51.344679Z",
+    "collected_weight": "12.5",
+    "review_result": "confirmed",
+    "remark": "端到端验收：打捞完成，人工复核确认清理"
+  },
+  "timeline": [
+    {
+      "status": "assigned",
+      "label": "已派单"
+    },
+    {
+      "status": "navigating",
+      "label": "前往中"
+    },
+    {
+      "status": "collecting",
+      "label": "作业中"
+    },
+    {
+      "status": "done",
+      "label": "已完成",
+      "collected_weight": "12.5",
+      "review_result": "confirmed"
+    }
+  ]
+}

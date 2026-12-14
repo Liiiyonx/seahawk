@@ -1,0 +1,174 @@
+{
+  "generated_at": "2026-11-21T15:14:19.111Z",
+  "evidence_level": "E1",
+  "mocked": false,
+  "frontend_url": "http://127.0.0.1:8088",
+  "backend_url": "http://127.0.0.1:8088",
+  "scope_note": "真实登录、真实数据库、真实 API、真实 CSV 和页面深链；不代表真实设备下水、现场称重或外部用户试点。",
+  "steps": [
+    {
+      "step": "环境预检",
+      "passed": true,
+      "at": "2026-11-21T15:14:15.381Z",
+      "frontend_http": 200,
+      "backend_health_http": 200,
+      "backend_status": "degraded"
+    },
+    {
+      "step": "operator 真实登录",
+      "passed": true,
+      "at": "2026-11-21T15:14:16.394Z",
+      "username": "operator",
+      "role": "operator",
+      "township_scope": "马鼻镇",
+      "http_status": 200
+    },
+    {
+      "step": "选取真实待处理事件",
+      "passed": true,
+      "at": "2026-11-21T15:14:16.495Z",
+      "event_id": "evt_demo_0003",
+      "status_before": "new",
+      "lng": 119.6525,
+      "lat": 26.3862,
+      "main_class": "plastic",
+      "available_new_events": 2
+    },
+    {
+      "step": "选择在线机器人",
+      "passed": true,
+      "at": "2026-11-21T15:14:16.519Z",
+      "robot_id": "RBT-001",
+      "name": "打捞机器人 01 号",
+      "status": "online",
+      "current_task_id_before": "tsk_20261121_d35d93"
+    },
+    {
+      "step": "创建关联事件的 pending 工单",
+      "passed": true,
+      "at": "2026-11-21T15:14:16.544Z",
+      "task_id": "tsk_20261121_68e0f5",
+      "event_id": "evt_demo_0003",
+      "robot_id": null,
+      "status": "pending"
+    },
+    {
+      "step": "工单状态推进 pending -> assigned -> navigating -> collecting",
+      "passed": true,
+      "at": "2026-11-21T15:14:16.659Z",
+      "transitions": [
+        {
+          "status": "assigned",
+          "assigned_at": "2026-11-21T15:14:16.560850Z",
+          "ack_at": null,
+          "started_at": null
+        },
+        {
+          "status": "navigating",
+          "assigned_at": "2026-11-21T15:14:16.560850Z",
+          "ack_at": "2026-11-21T15:14:16.613062Z",
+          "started_at": null
+        },
+        {
+          "status": "collecting",
+          "assigned_at": "2026-11-21T15:14:16.560850Z",
+          "ack_at": "2026-11-21T15:14:16.613062Z",
+          "started_at": "2026-11-21T15:14:16.647951Z"
+        }
+      ]
+    },
+    {
+      "step": "结案并录入打捞量、复核结果和备注",
+      "passed": true,
+      "at": "2026-11-21T15:14:16.710Z",
+      "status": "done",
+      "collected_weight": 12.5,
+      "review_result": "confirmed",
+      "remark": "真实治理链路验收 2026-11-21",
+      "finished_at": "2026-11-21T15:14:16.682552Z"
+    },
+    {
+      "step": "页面深链展开真实工单详情",
+      "passed": true,
+      "at": "2026-11-21T15:14:16.966Z",
+      "route": "/tasks?task=tsk_20261121_68e0f5",
+      "drawer_visible": true,
+      "fields": {
+        "事件编号": "evt_demo_0003",
+        "执行机器人": "RBT-001",
+        "目标坐标": "119.6525, 26.3862",
+        "状态": "已完成",
+        "优先级": "P5",
+        "打捞重量": "12.50 kg",
+        "复核结果": "确认清理",
+        "备注": "真实治理链路验收 2026-11-21"
+      },
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\governance-workflow\\task-tsk_20261121_68e0f5-detail.png"
+    },
+    {
+      "step": "operator 读取审计被真实拒绝",
+      "passed": true,
+      "at": "2026-11-21T15:14:16.975Z",
+      "endpoint": "/api/v1/audit?page_size=20",
+      "http_status": 403,
+      "code": 1004,
+      "message": "仅管理员可查看审计日志"
+    },
+    {
+      "step": "真实 CSV 导出包含本工单",
+      "passed": true,
+      "at": "2026-11-21T15:14:16.995Z",
+      "endpoint": "/api/v1/tasks/export",
+      "http_status": 200,
+      "content_type": "text/csv; charset=utf-8",
+      "bytes": 694,
+      "utf8_bom": true,
+      "contains_task_id": true,
+      "contains_weight": "12.50",
+      "contains_review": "确认清理",
+      "sha256": "283295c2743ce4e2885b310d60c9e4686d270b9eb1eaf4138c038d65b0a874e6",
+      "saved_as": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\governance-workflow\\tasks-tsk_20261121_68e0f5.csv"
+    },
+    {
+      "step": "完成工单同步关闭关联事件",
+      "passed": true,
+      "at": "2026-11-21T15:14:17.013Z",
+      "event_id": "evt_demo_0003",
+      "status_before": "new",
+      "status_after": "resolved"
+    },
+    {
+      "step": "admin 真实登录",
+      "passed": true,
+      "at": "2026-11-21T15:14:17.892Z",
+      "username": "admin",
+      "role": "admin",
+      "township_scope": null,
+      "http_status": 200
+    },
+    {
+      "step": "admin 按工单号回溯完整审计链",
+      "passed": true,
+      "at": "2026-11-21T15:14:17.934Z",
+      "task_create_records": 1,
+      "task_status_update_records": 4,
+      "usernames": [
+        "operator"
+      ],
+      "statuses": [
+        "assigned",
+        "navigating",
+        "collecting",
+        "done"
+      ],
+      "create_audit_id": 10
+    }
+  ],
+  "failure": null,
+  "task_id": "tsk_20261121_68e0f5",
+  "summary": {
+    "passed": 13,
+    "failed": 0,
+    "mocked": 0
+  }
+}

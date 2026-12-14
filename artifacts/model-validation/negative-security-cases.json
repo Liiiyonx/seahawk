@@ -1,0 +1,14 @@
+{
+    "unauthorized_reload_http_status":  403,
+    "escape_reload_http_status":  400,
+    "oversize_image_http_status":  413,
+    "wrong_magic_http_status":  415,
+    "truncated_image_http_status":  400,
+    "responses":  {
+                      "unauthorized_reload":  "",
+                      "escape_reload":  "",
+                      "oversize_image":  "",
+                      "wrong_magic":  "",
+                      "truncated_image":  ""
+                  }
+}

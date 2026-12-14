@@ -1,0 +1,500 @@
+{
+  "registration": "R-KN-07-title-paraphrase",
+  "run_at": "2026-11-01T05:25:44.738804+00:00",
+  "model_requested": "GLM-5.3",
+  "model": "mixed",
+  "models_used": [
+    "glm-5.1",
+    "deepseek-v4-flash"
+  ],
+  "temperature": 0.7,
+  "n": 81,
+  "paraphrases": [
+    {
+      "id": "single-OD-SEA-E-0-0",
+      "paraphrase": "那个关于海洋倾倒在线监控的规范，治理要求是什么？",
+      "original": "根据关于公开征求国家生态环境标准《海洋倾倒在的有关规定，治理要求是什么？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-1-0",
+      "paraphrase": "那个关于海洋倾倒在线监控的规范主要讲了哪些内容？",
+      "original": "关于公开征求国家生态环境标准《海洋倾倒在相关的管理文件主要讲了哪些内容？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-2-0",
+      "paraphrase": "找一下那个关于海洋倾倒在线监控的征求意见通知",
+      "original": "请检索与关于公开征求国家生态环境标准《海洋倾倒在有关的依据文件。",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-0-1",
+      "paraphrase": "那个关于海洋可倾倒物质名录的通知，治理要求是什么？",
+      "original": "根据公开征求《海洋可倾倒物质名录》意见的有关规定，治理要求是什么？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-1-1",
+      "paraphrase": "那个关于海洋可倾倒物质名录征求意见的通知主要讲了啥？",
+      "original": "公开征求《海洋可倾倒物质名录》意见相关的管理文件主要讲了哪些内容？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-2-1",
+      "paraphrase": "找一下那个关于海洋可倾倒物质名录征求意见的通知",
+      "original": "请检索与公开征求《海洋可倾倒物质名录》意见有关的依据文件。",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-0-2",
+      "paraphrase": "那个关于重点海域综合治理的通知，里面规定的治理要求是什么？",
+      "original": "根据印发《重点海域综合治理攻坚战行动方案》的有关规定，治理要求是什么？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-1-2",
+      "paraphrase": "那个关于重点海域治理的通知主要讲了哪些内容？",
+      "original": "印发《重点海域综合治理攻坚战行动方案》相关的管理文件主要讲了哪些内容？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-2-2",
+      "paraphrase": "帮我找一下那个关于重点海域治理的通知文件",
+      "original": "请检索与印发《重点海域综合治理攻坚战行动方案》有关的依据文件。",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-0-3",
+      "paraphrase": "那个关于滨州远海倾倒区的文件，治理要求是什么？",
+      "original": "根据设立滨州北部远海倾倒区的有关规定，治理要求是什么？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-1-3",
+      "paraphrase": "那个关于设立滨州倾倒区的公告主要讲了啥？",
+      "original": "设立滨州北部远海倾倒区相关的管理文件主要讲了哪些内容？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-2-3",
+      "paraphrase": "找一下那个关于滨州远海倾倒区设立的依据文件",
+      "original": "请检索与设立滨州北部远海倾倒区有关的依据文件。",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-0-4",
+      "paraphrase": "那个关于海南乐东倾倒区的公告，对治理有什么要求？",
+      "original": "根据设立海南乐东远海倾倒区等5个倾倒区的有关规定，治理要求是什么？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-1-4",
+      "paraphrase": "那个关于设立倾倒区的文件主要讲了什么内容？",
+      "original": "设立海南乐东远海倾倒区等5个倾倒区相关的管理文件主要讲了哪些内容？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-2-4",
+      "paraphrase": "那个关于海南乐东倾倒区的依据文件是哪个？",
+      "original": "请检索与设立海南乐东远海倾倒区等5个倾倒区有关的依据文件。",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-0-5",
+      "paraphrase": "那个关于海洋生物水质基准镉的文件，治理要求是什么？",
+      "original": "根据发布《海洋生物水质基准—镉》及其技术报告的有关规定，治理要求是什么？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-1-5",
+      "paraphrase": "那个关于海洋生物水质基准镉的文件主要讲了哪些内容？",
+      "original": "发布《海洋生物水质基准—镉》及其技术报告相关的管理文件主要讲了哪些内容？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-2-5",
+      "paraphrase": "那个关于发布镉的水质基准的公告，它的依据文件是什么？",
+      "original": "请检索与发布《海洋生物水质基准—镉》及其技术报告有关的依据文件。",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-0-6",
+      "paraphrase": "那个关于入河入海排污口规范化建设的标准，治理要求是什么？",
+      "original": "根据关于发布国家生态环境标准《入河入海排污口的有关规定，治理要求是什么？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-1-6",
+      "paraphrase": "那个关于入海排污口规范化建设的文件主要讲了哪些内容？",
+      "original": "关于发布国家生态环境标准《入河入海排污口相关的管理文件主要讲了哪些内容？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-2-6",
+      "paraphrase": "那个关于入海排污口规范化建设的标准",
+      "original": "请检索与关于发布国家生态环境标准《入河入海排污口有关的依据文件。",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-0-7",
+      "paraphrase": "那个关于廉州湾倾倒区的公告，治理要求是什么？",
+      "original": "根据设立廉州湾外倾倒区等4个倾倒区的有关规定，治理要求是什么？",
+      "model": "glm-5.1"
+    },
+    {
+      "id": "single-OD-SEA-E-1-7",
+      "paraphrase": "那个关于设立廉州湾外倾倒区等四个倾倒区的公告主要讲了哪些内容？",
+      "original": "设立廉州湾外倾倒区等4个倾倒区相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-2-7",
+      "paraphrase": "那个关于设立廉州湾外倾倒区的公告，具体是怎么规定的？",
+      "original": "请检索与设立廉州湾外倾倒区等4个倾倒区有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-0-8",
+      "paraphrase": "那个关于设立崔家潞湾外远海倾倒区的公告，里面规定的治理要求是什么？",
+      "original": "根据设立崔家潞湾外远海倾倒区等2个倾倒区的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-1-8",
+      "paraphrase": "那个关于设立崔家潞湾外远海倾倒区的公告，主要讲了哪些内容？",
+      "original": "设立崔家潞湾外远海倾倒区等2个倾倒区相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-2-8",
+      "paraphrase": "你能帮我找一下那个关于设立崔家潞湾外远海倾倒区的文件吗？",
+      "original": "请检索与设立崔家潞湾外远海倾倒区等2个倾倒区有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-0-9",
+      "paraphrase": "那个关于防城港2#倾倒区等5个倾倒区的公告，治理要求是什么？",
+      "original": "根据设立防城港2＃倾倒区等5个倾倒区的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-1-9",
+      "paraphrase": "那个关于设立防城港2号倾倒区等5个倾倒区的公告，主要讲了什么内容？",
+      "original": "设立防城港2＃倾倒区等5个倾倒区相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-2-9",
+      "paraphrase": "请问那个关于设立防城港2#倾倒区等5个倾倒区的公告，具体规定了什么内容？",
+      "original": "请检索与设立防城港2＃倾倒区等5个倾倒区有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-0-10",
+      "paraphrase": "关于启用围头湾外倾倒区的那个公告，治理要求是什么？",
+      "original": "根据启用围头湾外倾倒区等4个临时性海洋倾倒区的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-1-10",
+      "paraphrase": "那个关于围头湾外倾倒区等临时性海洋倾倒区的公告，主要规定了哪些内容？",
+      "original": "启用围头湾外倾倒区等4个临时性海洋倾倒区相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-2-10",
+      "paraphrase": "那个关于启用围头湾外倾倒区等临时性海洋倾倒区的公告，具体规定了什么？",
+      "original": "请检索与启用围头湾外倾倒区等4个临时性海洋倾倒区有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-0-11",
+      "paraphrase": "那个关于贯彻落实国务院办公厅加强入河入海排污口监管工作的通知，里面的治理要求是什么？",
+      "original": "根据关于贯彻落实《国务院办公厅关于加强入河入的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-1-11",
+      "paraphrase": "那个关于加强入河入海排污口监督管理工作的通知，主要讲了哪些内容？",
+      "original": "关于贯彻落实《国务院办公厅关于加强入河入相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-E-2-11",
+      "paraphrase": "那个关于入河入海排污口监督管理工作的通知，具体内容是什么？",
+      "original": "请检索与关于贯彻落实《国务院办公厅关于加强入河入有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-NOAA--0-0",
+      "paraphrase": "那个关于全球海洋微塑料监测数据集的规定里，治理要求是什么？",
+      "original": "根据NOAA NCEI 全球海洋微塑料监测数据集的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-NOAA--1-0",
+      "paraphrase": "那个关于全球海洋微塑料监测数据集的管理文件，主要说了哪些内容？",
+      "original": "NOAA NCEI 全球海洋微塑料监测数据集相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-NOAA--2-0",
+      "paraphrase": "那个关于NOAA全球海洋微塑料监测数据集的文件具体说了什么？",
+      "original": "请检索与NOAA NCEI 全球海洋微塑料监测数据集有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-P-0-0",
+      "paraphrase": "那个关于废弃物海洋倾倒许可证核发的公告里，治理要求是什么？",
+      "original": "根据关于生态环境部流域海域生态环境监督管理局的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-P-1-0",
+      "paraphrase": "那个关于“废弃物海洋倾倒许可证核发”的公告主要讲了什么内容？",
+      "original": "关于生态环境部流域海域生态环境监督管理局相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-P-2-0",
+      "paraphrase": "那个关于流域海域局承担废弃物海洋倾倒许可证核发审批事项的公告，具体规定了什么？",
+      "original": "请检索与关于生态环境部流域海域生态环境监督管理局有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-0-0",
+      "paraphrase": "那个关于海洋倾倒区选划技术导则的征求意见通知，治理要求是什么？",
+      "original": "根据关于公开征求国家生态环境标准《海洋倾倒区的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-1-0",
+      "paraphrase": "那个关于海洋倾倒区选划技术导则的通知主要讲了哪些内容？",
+      "original": "关于公开征求国家生态环境标准《海洋倾倒区相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-2-0",
+      "paraphrase": "那个关于《海洋倾倒区选划技术导则》征求意见的通知，里面有哪些依据文件？",
+      "original": "请检索与关于公开征求国家生态环境标准《海洋倾倒区有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-0-1",
+      "paraphrase": "那个关于海洋倾倒物质评价规范疏浚物的征求意见稿，治理要求是什么？",
+      "original": "根据关于公开征求国家生态环境标准《海洋倾倒物的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-1-1",
+      "paraphrase": "那个关于海洋倾倒疏浚物的征求意见稿，主要讲了哪些内容？",
+      "original": "关于公开征求国家生态环境标准《海洋倾倒物相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-2-1",
+      "paraphrase": "那个关于海洋倾倒物质评价规范疏浚物的征求意见通知，具体规定了什么内容？",
+      "original": "请检索与关于公开征求国家生态环境标准《海洋倾倒物有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-0-2",
+      "paraphrase": "那个关于海洋倾倒物质评价规范渔业废料的征求意见通知，治理要求是什么？",
+      "original": "根据关于公开征求国家生态环境标准《海洋倾倒物的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-1-2",
+      "paraphrase": "那个关于海洋倾倒物质评价规范渔业废料的征求意见稿，主要讲了哪些内容？",
+      "original": "关于公开征求国家生态环境标准《海洋倾倒物相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-2-2",
+      "paraphrase": "那个关于《海洋倾倒物质评价规范 渔业废料》征求意见的通知，里面具体是怎么规定的？",
+      "original": "请检索与关于公开征求国家生态环境标准《海洋倾倒物有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-0-3",
+      "paraphrase": "那个关于海洋倾倒物质评价规范的文件，治理要求是什么？",
+      "original": "根据关于公开征求国家生态环境标准《海洋倾倒物的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-1-3",
+      "paraphrase": "那个关于海洋倾倒物质评价规范的通知，主要讲了哪些内容？",
+      "original": "关于公开征求国家生态环境标准《海洋倾倒物相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-2-3",
+      "paraphrase": "我想找那个关于公开征求海洋倾倒物质评价规范的意见的通知，里面规定了什么内容？",
+      "original": "请检索与关于公开征求国家生态环境标准《海洋倾倒物有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-0-4",
+      "paraphrase": "那个关于海洋倾倒区选划的标准，治理要求具体是什么？",
+      "original": "根据发布国家生态环境标准《海洋倾倒区选划技术导则》的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-1-4",
+      "paraphrase": "那个关于海洋倾倒区选划技术导则的公告主要讲了哪些内容？",
+      "original": "发布国家生态环境标准《海洋倾倒区选划技术导则》相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-2-4",
+      "paraphrase": "请问那个关于发布海洋倾倒区选划技术导则的公告，里面提到了哪些依据文件？",
+      "original": "请检索与发布国家生态环境标准《海洋倾倒区选划技术导则》有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-0-5",
+      "paraphrase": "海洋倾倒在线监控技术规范里，治理要求是什么？",
+      "original": "根据发布国家生态环境标准《海洋倾倒在线监控技术规范》的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-1-5",
+      "paraphrase": "那个关于海洋倾倒在线监控技术规范的公告主要讲了什么内容？",
+      "original": "发布国家生态环境标准《海洋倾倒在线监控技术规范》相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-2-5",
+      "paraphrase": "能帮我查一下那个关于海洋倾倒在线监控技术规范的公告吗？",
+      "original": "请检索与发布国家生态环境标准《海洋倾倒在线监控技术规范》有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-0-6",
+      "paraphrase": "那个关于生态环境损害鉴定评估海洋部分的征求意见稿，规定的治理要求是什么？",
+      "original": "根据关于公开征求国家生态环境标准《生态环境损的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-1-6",
+      "paraphrase": "那个关于生态环境损害鉴定评估海洋部分的征求意见稿，主要讲了哪些内容？",
+      "original": "关于公开征求国家生态环境标准《生态环境损相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-OD-SEA-S-2-6",
+      "paraphrase": "那个关于征求《生态环境损害鉴定评估技术指南 海洋》意见的通知，具体内容是什么？",
+      "original": "请检索与关于公开征求国家生态环境标准《生态环境损有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--0-0",
+      "paraphrase": "那个关于马鼻镇泡沫塑料聚集事件的文件里，治理要求是什么？",
+      "original": "根据马鼻镇泡沫塑料聚集事件的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--1-0",
+      "paraphrase": "那个关于马鼻镇泡沫塑料聚集事件的文件主要讲了什么内容？",
+      "original": "马鼻镇泡沫塑料聚集事件相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--2-0",
+      "paraphrase": "那个关于马鼻镇泡沫塑料聚集事件的文件里是怎么规定的？",
+      "original": "请检索与马鼻镇泡沫塑料聚集事件有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--0-1",
+      "paraphrase": "关于黄岐渔港风浪潮汐遥测的那个文件，对治理要求是怎么说的？",
+      "original": "根据黄岐渔港风浪与潮汐遥测记录的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--1-1",
+      "paraphrase": "关于黄岐渔港风浪和潮汐遥测记录的文件，主要讲了哪些内容？",
+      "original": "黄岐渔港风浪与潮汐遥测记录相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--2-1",
+      "paraphrase": "那个关于黄岐渔港风浪和潮汐遥测记录的文件，规定了什么内容？",
+      "original": "请检索与黄岐渔港风浪与潮汐遥测记录有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--0-2",
+      "paraphrase": "那个关于黄岐渔港泡沫垃圾识别记录的文件，里面规定的治理要求是什么？",
+      "original": "根据黄岐渔港泡沫垃圾识别记录的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--1-2",
+      "paraphrase": "那个关于黄岐渔港泡沫垃圾识别记录的文件，主要讲了哪些内容？",
+      "original": "黄岐渔港泡沫垃圾识别记录相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--2-2",
+      "paraphrase": "那个关于黄岐渔港泡沫垃圾识别记录的文件，具体内容是什么？",
+      "original": "请检索与黄岐渔港泡沫垃圾识别记录有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--0-3",
+      "paraphrase": "那个关于马鼻镇海漂垃圾监测的文件里，治理要求是什么？",
+      "original": "根据马鼻镇海漂垃圾监测汇总的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--1-3",
+      "paraphrase": "那个关于马鼻镇海漂垃圾监测汇总的文件主要讲了什么？",
+      "original": "马鼻镇海漂垃圾监测汇总相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--2-3",
+      "paraphrase": "那个关于马鼻镇海漂垃圾监测汇总的文件，它的依据是什么？",
+      "original": "请检索与马鼻镇海漂垃圾监测汇总有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--0-4",
+      "paraphrase": "那个关于海漂垃圾巡查处置的指南里，治理要求是什么？",
+      "original": "根据连江县海漂垃圾巡查处置指南的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--1-4",
+      "paraphrase": "那个关于海漂垃圾巡查处置的指南文件，主要讲了哪些内容？",
+      "original": "连江县海漂垃圾巡查处置指南相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--2-4",
+      "paraphrase": "那个关于海漂垃圾巡查处置的指南，它的依据文件有哪些？",
+      "original": "请检索与连江县海漂垃圾巡查处置指南有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--0-5",
+      "paraphrase": "那个关于连江岸线多模态训练集的文件里，治理要求是什么？",
+      "original": "根据连江岸线多模态训练集 v1的有关规定，治理要求是什么？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--1-5",
+      "paraphrase": "那个关于连江岸线多模态训练集的管理文件，主要讲了哪些内容？",
+      "original": "连江岸线多模态训练集 v1相关的管理文件主要讲了哪些内容？",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "id": "single-KA-DEMO--2-5",
+      "paraphrase": "请问那个关于连江岸线多模态训练集的文件里有哪些具体要求？",
+      "original": "请检索与连江岸线多模态训练集 v1有关的依据文件。",
+      "model": "deepseek-v4-flash"
+    }
+  ]
+}

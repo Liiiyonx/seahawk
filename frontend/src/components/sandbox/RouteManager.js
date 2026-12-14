@@ -145,6 +145,16 @@ class ShipRoute {
     this.targetPos = null // Vector3 | null
     this.taskId = ''
     this.phase = ''
+
+    // 每帧复用对象：圆点更新此前每艘船每帧 new 4 个矩阵/向量 + 36 次 Color.clone，
+    // 多船同屏时是纯 GC 压力（60fps × 船数 × 40 个临时对象）
+    this._tmpMatrix = new THREE.Matrix4()
+    this._tmpQuat = new THREE.Quaternion()
+    this._tmpScale = new THREE.Vector3()
+    this._tmpPos = new THREE.Vector3()
+    this._tmpColor = new THREE.Color()
+    this._flatQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0))
+    this._baseColor = new THREE.Color(color)
   }
 
   /** 追加轨迹点（距离阈值由调用方把控） */
@@ -171,7 +181,8 @@ class ShipRoute {
       return
     }
     const { x, z } = lngLatToScene(targetLngLat.lng, targetLngLat.lat)
-    this.targetPos = new THREE.Vector3(x, 0, z)
+    if (!this.targetPos) this.targetPos = new THREE.Vector3()
+    this.targetPos.set(x, 0, z)
     this.taskId = taskId
     this.phase = phase
     this.targetGroup.position.set(x, 0, z)
@@ -243,18 +254,16 @@ class ShipRoute {
     }
     this.dotsMesh.count = PLANNED_DOTS
 
-    const tmpMatrix = new THREE.Matrix4()
-    const tmpQuat = new THREE.Quaternion()
-    const tmpScale = new THREE.Vector3()
-    const tmpPos = new THREE.Vector3()
-    const flatQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0))
-    const color = new THREE.Color(this.color)
+    const tmpMatrix = this._tmpMatrix
+    const tmpQuat = this._tmpQuat
+    const tmpScale = this._tmpScale
+    const tmpPos = this._tmpPos
 
     for (let i = 0; i < PLANNED_DOTS; i += 1) {
       const t = (i + 1) / (PLANNED_DOTS + 1)
       tmpPos.lerpVectors(start, end, t)
       tmpPos.y = SURFACE_OFFSET + seaWaveHeight(tmpPos.x, tmpPos.z, time) * 0.6
-      tmpQuat.copy(flatQuat)
+      tmpQuat.copy(this._flatQuat)
       // 远端圆点略小，透视感更强
       const s = 1 - t * 0.3
       tmpScale.setScalar(s)
@@ -264,7 +273,8 @@ class ShipRoute {
       // 流动脉冲：亮度波沿路径向目标方向传播
       const wave = 0.5 + 0.5 * Math.sin(time * 3.2 - t * 9.0)
       const brightness = 0.35 + wave * 0.65
-      this.dotsMesh.setColorAt(i, color.clone().multiplyScalar(brightness))
+      this._tmpColor.copy(this._baseColor).multiplyScalar(brightness)
+      this.dotsMesh.setColorAt(i, this._tmpColor)
     }
     this.dotsMesh.instanceMatrix.needsUpdate = true
     if (this.dotsMesh.instanceColor) this.dotsMesh.instanceColor.needsUpdate = true
@@ -289,16 +299,30 @@ class ShipRoute {
   setColor(color) {
     this.color = color
     this.trailMat.color.setHex(color)
+    this._baseColor.setHex(color)
   }
 
   dispose(scene) {
     scene.remove(this.trailMesh)
     scene.remove(this.dotsMesh)
     scene.remove(this.targetGroup)
+
+    // 目标浮标由多个 mesh 组成（浮体/条纹/旗/双环），逐个释放
+    const geometries = new Set()
+    const materials = new Set()
+    this.targetGroup.traverse((obj) => {
+      if (obj.geometry) geometries.add(obj.geometry)
+      const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : []
+      for (const mat of mats) materials.add(mat)
+    })
+    for (const geometry of geometries) geometry.dispose()
+    for (const material of materials) material.dispose()
+
     this.trailGeo.dispose()
     this.trailMat.dispose()
     this.dotsMesh.geometry.dispose()
     this.dotsMesh.material.dispose()
+    this.trailPoints.length = 0
   }
 }
 

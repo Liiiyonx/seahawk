@@ -24,6 +24,9 @@ services/consumer.py 等多处。手工拼装必然漂移。
 from __future__ import annotations
 
 import ast
+import asyncio
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -33,9 +36,10 @@ from starlette.websockets import WebSocketDisconnect
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
-from app.api.v1.auth import _issue_token  # noqa: E402
-from app.core.config import settings  # noqa: E402
+from app.core.deps import CurrentUser  # noqa: E402
 from app.main import create_app  # noqa: E402
+from app.services.ws_ticket import consume_ws_ticket, issue_ws_ticket  # noqa: E402
+from app.ws.manager import ConnectionManager  # noqa: E402
 
 from app.ws.manager import (
     WS_MESSAGE_CONTRACT,
@@ -336,34 +340,140 @@ class TestFrontendConsumesKnownTypes:
 
 
 class TestProductionWebSocketAuth:
-    """Production WebSocket requires a signed token; development stays permissive."""
+    """WebSocket only accepts a short-lived, one-time ticket."""
 
     def test_forged_token_is_rejected_in_production(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.setattr(settings, "app_env", "production")
+        from app.api.v1 import ws as ws_api
+
+        class FakeRedis:
+            async def eval(self, script: str, keys_count: int, key: str):
+                return None
+
+        async def fake_get_redis():
+            return FakeRedis()
+
+        monkeypatch.setattr(ws_api, "get_redis", fake_get_redis)
         client = TestClient(create_app())
         try:
             with pytest.raises(WebSocketDisconnect) as exc_info:
                 with client.websocket_connect(
-                    "/api/v1/ws/alerts?token=forged-token"
+                    "/api/v1/ws/alerts?ticket=forged-ticket"
                 ):
                     pass
             assert exc_info.value.code == 4401
         finally:
             client.close()
 
-    def test_valid_token_is_accepted_in_production(
+    def test_valid_one_time_ticket_is_accepted(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.setattr(settings, "app_env", "production")
-        token = _issue_token("viewer", "viewer", None)
+        from app.api.v1 import ws as ws_api
+
+        ticket = "valid-one-time-ticket"
+        key = f"ws:ticket:{hashlib.sha256(ticket.encode()).hexdigest()}"
+        store = {
+            key: json.dumps(
+                {"username": "viewer", "role": "viewer", "scope": None}
+            )
+        }
+
+        class FakeRedis:
+            async def eval(self, script: str, keys_count: int, lookup: str):
+                return store.pop(lookup, None)
+
+        async def fake_get_redis():
+            return FakeRedis()
+
+        monkeypatch.setattr(ws_api, "get_redis", fake_get_redis)
         client = TestClient(create_app())
         try:
             with client.websocket_connect(
-                f"/api/v1/ws/alerts?token={token}"
+                f"/api/v1/ws/alerts?ticket={ticket}"
             ) as websocket:
                 welcome = websocket.receive_json()
                 assert welcome["type"] == "connected"
         finally:
             client.close()
+
+
+class TestOneTimeTicketAndScope:
+    def test_ticket_is_consumed_once(self) -> None:
+        class FakeRedis:
+            def __init__(self) -> None:
+                self.items: dict[str, str] = {}
+
+            async def set(self, key: str, value: str, **kwargs: object) -> bool:
+                self.items[key] = value
+                return True
+
+            async def eval(self, script: str, keys_count: int, key: str):
+                return self.items.pop(key, None)
+
+        async def scenario() -> None:
+            redis = FakeRedis()
+            issued = await issue_ws_ticket(
+                redis,
+                CurrentUser("operator_a", "operator", "马鼻镇"),
+                ttl_seconds=45,
+            )
+            first = await consume_ws_ticket(redis, issued.ticket)
+            second = await consume_ws_ticket(redis, issued.ticket)
+            assert first is not None
+            assert first.username == "operator_a"
+            assert first.township_scope == "马鼻镇"
+            assert second is None
+
+        asyncio.run(scenario())
+
+    def test_operator_only_receives_own_township(self) -> None:
+        class FakeSocket:
+            def __init__(self) -> None:
+                self.accepted = False
+                self.messages: list[dict] = []
+
+            async def accept(self) -> None:
+                self.accepted = True
+
+            async def send_json(self, payload: dict) -> None:
+                self.messages.append(payload)
+
+        async def scenario() -> None:
+            manager = ConnectionManager()
+            admin = FakeSocket()
+            operator_a = FakeSocket()
+            operator_b = FakeSocket()
+            await manager.connect(admin, CurrentUser("admin", "admin"))
+            await manager.connect(
+                operator_a, CurrentUser("op_a", "operator", "马鼻镇")
+            )
+            await manager.connect(
+                operator_b, CurrentUser("op_b", "operator", "黄岐镇")
+            )
+
+            await manager.push_task_update(
+                {
+                    "task_id": "tsk_1",
+                    "event_id": "evt_1",
+                    "robot_id": "RBT-001",
+                    "status": "assigned",
+                },
+                township="马鼻镇",
+            )
+            await manager.push_task_update(
+                {
+                    "task_id": "tsk_2",
+                    "event_id": "evt_2",
+                    "robot_id": "RBT-002",
+                    "status": "assigned",
+                },
+                township=None,
+            )
+
+            assert len(admin.messages) == 2
+            assert len(operator_a.messages) == 1
+            assert operator_a.messages[0]["data"]["task_id"] == "tsk_1"
+            assert operator_b.messages == []
+
+        asyncio.run(scenario())

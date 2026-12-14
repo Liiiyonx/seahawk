@@ -1,11 +1,13 @@
-"""AI 图片分析接口 —— 上传一张海漂垃圾图片，用 OpenCV 检测器分析。
+"""AI 接口 —— OpenCV 分析、智能体目录与独立 ONNX 推理代理。
 
 复用 `edge/detector` 的 CvDetector（零数据依赖的识别方案），
 输出契约与事件上报一致（`{class, confidence, bbox}`），
 演示/答辩时可现场上传图片看到真实检测框。
 
-为什么不是调 YOLO：数据集还没攒够，走 OpenCV 传统视觉（背景建模 +
-颜色通道 + 轮廓规则），识别可以不准但绝不是假的。
+OpenCV 分析提供平台侧四类事件通道；独立 ONNX 当前原生单类 `litter`，
+通过受控规则映射为 `other` 且强制人工复核。未知模型类别 fail closed，
+不能静默回退到 `other`。ONNX 链路是否可用由 `/ai/model-status`
+如实代理独立推理服务的运行模式与模型哈希。
 """
 
 from __future__ import annotations
@@ -14,9 +16,23 @@ import asyncio
 import sys
 from pathlib import Path
 
-from fastapi import APIRouter, File, UploadFile
+import httpx
+from fastapi import APIRouter, Depends, File, UploadFile
+from pydantic import BaseModel
 
+from app.core.config import settings
+from app.core.deps import CurrentUser, require_authenticated, require_operator
 from app.core.exceptions import ApiResponse, ErrorCode
+from app.services.ai.contracts import (
+    ImageUploadError,
+    read_validated_image,
+    sanitize_ai_health,
+)
+from app.services.model_classes import (
+    CLASS_MAPPING_VERSION,
+    ModelClassMappingError,
+    map_model_class,
+)
 
 router = APIRouter()
 
@@ -25,6 +41,31 @@ router = APIRouter()
 _SEAHAWK_ROOT = Path(__file__).resolve().parents[4]
 if str(_SEAHAWK_ROOT) not in sys.path:
     sys.path.insert(0, str(_SEAHAWK_ROOT))
+
+
+class AIModelReloadRequest(BaseModel):
+    model_path: str | None = None
+
+
+def _upstream_error(
+    response: httpx.Response,
+    payload: object,
+    *,
+    default_code: int = ErrorCode.AI_SERVICE_UNAVAILABLE,
+) -> ApiResponse:
+    """Translate a controlled upstream error without forwarding arbitrary fields."""
+    body = payload if isinstance(payload, dict) else {}
+    raw_code = body.get("code")
+    try:
+        code = int(raw_code)
+    except (TypeError, ValueError):
+        code = default_code
+    if code == 0:
+        code = default_code
+    message = str(body.get("message") or f"AI 推理服务异常（HTTP {response.status_code}）")
+    raw_data = body.get("data")
+    data = sanitize_ai_health(raw_data) if isinstance(raw_data, dict) else None
+    return ApiResponse.fail(code=code, message=message, data=data)
 
 
 # ----------------------------------------------------------------------
@@ -45,8 +86,8 @@ AGENTS: list[dict] = [
         "glyph": "视",
         "role": "海漂垃圾识别",
         "status": "running",
-        "capabilities": ["OpenCV 检测", "时序校验", "四类别分类", "反光抑制"],
-        "description": "把摄像头画面变成结构化事件：泡沫、塑胶、渔具、其他四类识别；合成链路时序误报抑制率约 76%（被过滤检测数 / 输入检测数），不代表识别精度。",
+        "capabilities": ["OpenCV 检测", "时序校验", "四事件类别", "反光抑制"],
+        "description": "把摄像头画面变成结构化事件：OpenCV 通道输出泡沫、塑胶、渔具、其他四类；独立 ONNX 当前原生单类 litter，受控映射为 other 并强制人工复核，未知类别整批拒绝。时序误报抑制率约 76%（被过滤检测数 / 输入检测数），不代表识别精度，也不能外推为现场精度。",
     },
     {
         "id": "dispatch",
@@ -102,7 +143,7 @@ AGENTS: list[dict] = [
 
 
 @router.get("/agents", summary="智能体列表")
-async def list_agents():
+async def list_agents(_user: CurrentUser = Depends(require_authenticated)):
     """返回平台全部智能体的定义与真实运行时状态（前端智能体页展示）。
 
     能力目录与运行实例是两个概念：这些条目描述平台已实现的能力，
@@ -120,8 +161,69 @@ async def list_agents():
     return ApiResponse.ok([{**agent, "status": status} for agent in AGENTS])
 
 
+@router.get("/model-status", summary="在线 ONNX 模型状态")
+async def model_status(_user: CurrentUser = Depends(require_authenticated)):
+    """代理独立推理服务的真实健康状态，供前端区分 real/stub/unavailable。"""
+    url = f"{settings.ai_service_url.rstrip('/')}/infer/health"
+    unavailable = {
+        "status": "unavailable",
+        "mode": "unavailable",
+        "reason": "无法连接 AI 推理服务",
+        "reachable": False,
+        "http_status": None,
+    }
+    try:
+        async with httpx.AsyncClient(timeout=settings.ai_timeout_seconds, trust_env=False) as client:
+            response = await client.get(url)
+    except (httpx.HTTPError, OSError) as exc:
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "AI service health probe failed: %s: %s",
+            type(exc).__name__,
+            exc,
+        )
+        unavailable["reason"] = "无法连接 AI 推理服务"
+        return ApiResponse.fail(
+            code=ErrorCode.AI_SERVICE_UNAVAILABLE,
+            message=unavailable["reason"],
+            data=unavailable,
+        )
+
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = None
+    if not isinstance(payload, dict):
+        unavailable.update(
+            reason=f"AI 推理服务返回了不可解析的响应（HTTP {response.status_code}）",
+            http_status=response.status_code,
+        )
+        return ApiResponse.fail(
+            code=ErrorCode.AI_SERVICE_UNAVAILABLE,
+            message=unavailable["reason"],
+            data=unavailable,
+        )
+
+    sanitized = sanitize_ai_health(payload, include_proxy_fields=True)
+    sanitized.update(reachable=True, http_status=response.status_code)
+
+    # 503 是有意义的模型不可用状态，仍需把契约内状态交给前端展示。
+    if response.status_code != 503 and response.status_code >= 400:
+        return ApiResponse.fail(
+            code=ErrorCode.AI_SERVICE_UNAVAILABLE,
+            message=f"AI 推理服务异常（HTTP {response.status_code}）",
+            data=sanitized,
+        )
+
+    return ApiResponse.ok(sanitized)
+
+
 @router.post("/analyze-image", summary="图片分析（OpenCV 检测）")
-async def analyze_image(file: UploadFile = File(...)):
+async def analyze_image(
+    file: UploadFile = File(...),
+    _user: CurrentUser = Depends(require_operator),
+):
     """上传图片 → OpenCV 检测 → 返回检测结果（类别/置信度/框）。
 
     图片解码失败、无检测框都正常返回（不抛异常），前端据此展示。
@@ -147,14 +249,18 @@ async def analyze_image(file: UploadFile = File(...)):
             ),
         )
 
-    data = await file.read()
-    if not data:
-        return ApiResponse.fail(code=4001, message="上传内容为空")
+    try:
+        data, _media_type = await read_validated_image(file)
+    except ImageUploadError as exc:
+        return ApiResponse.fail(code=exc.code, message=exc.message)
 
     nparr = np.frombuffer(data, np.uint8)
     img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
     if img is None:
-        return ApiResponse.fail(code=4001, message="无法解析图片，请上传 jpg/png 格式")
+        return ApiResponse.fail(
+            code=4001,
+            message="无法解析图片，请上传 jpg/png/webp 格式",
+        )
 
     # 检测是 CPU 密集 + 同步，放线程池执行，避免阻塞事件循环
     # （与 services/assistant/tools.py 的 image.analyze 保持同一处理方式）
@@ -171,3 +277,195 @@ async def analyze_image(file: UploadFile = File(...)):
             "engine": "opencv",
         }
     )
+
+
+@router.post("/detect", summary="图片分析（受控 ONNX 推理代理）")
+async def detect_onnx(
+    file: UploadFile = File(...),
+    _user: CurrentUser = Depends(require_operator),
+):
+    """代理独立 ONNX 服务，并把原生类别映射到平台业务类别。
+
+    `litter -> other` 属于审核规则，不是识别精度结论；该映射始终携带
+    `review_required=true`。任何未知原生类别都会整批失败，不能静默丢弃
+    或冒充 `other` 后直接进入派单链路。
+    """
+    try:
+        content, media_type = await read_validated_image(file)
+    except ImageUploadError as exc:
+        return ApiResponse.fail(code=exc.code, message=exc.message)
+
+    url = f"{settings.ai_service_url.rstrip('/')}/infer/detect"
+    filename = Path(file.filename or "evidence").name
+    try:
+        async with httpx.AsyncClient(
+            timeout=settings.ai_inference_timeout_seconds,
+            trust_env=False,
+        ) as client:
+            response = await client.post(
+                url,
+                files={"file": (filename, content, media_type)},
+            )
+    except (httpx.HTTPError, OSError) as exc:
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "AI detect proxy failed: %s: %s",
+            type(exc).__name__,
+            exc,
+        )
+        return ApiResponse.fail(
+            code=ErrorCode.AI_SERVICE_UNAVAILABLE,
+            message="无法连接 AI 推理服务",
+        )
+
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = None
+    if not isinstance(payload, dict):
+        return ApiResponse.fail(
+            code=ErrorCode.AI_SERVICE_UNAVAILABLE,
+            message=f"AI 推理服务返回了不可解析的响应（HTTP {response.status_code}）",
+        )
+    if response.status_code >= 400 or payload.get("code") != 0:
+        return _upstream_error(response, payload)
+
+    raw_data = payload.get("data")
+    if not isinstance(raw_data, dict):
+        return ApiResponse.fail(
+            code=ErrorCode.AI_INFERENCE_FAILED,
+            message="AI 推理服务返回的数据不符合契约",
+        )
+
+    raw_detections = raw_data.get("detections")
+    if not isinstance(raw_detections, list):
+        return ApiResponse.fail(
+            code=ErrorCode.AI_INFERENCE_FAILED,
+            message="AI 推理服务缺少 detections 数组",
+        )
+
+    detections: list[dict] = []
+    try:
+        for item in raw_detections:
+            if not isinstance(item, dict):
+                raise ValueError("detection must be an object")
+            native_class = str(item.get("class") or "").strip()
+            mapping = map_model_class(native_class)
+            bbox = item.get("bbox")
+            if (
+                not isinstance(bbox, list)
+                or len(bbox) != 4
+                or not all(isinstance(value, (int, float)) for value in bbox)
+            ):
+                raise ValueError("bbox must be four numeric values")
+            x1, y1, x2, y2 = (float(value) for value in bbox)
+            if not (0 <= x1 < x2 and 0 <= y1 < y2):
+                raise ValueError("bbox must be ordered and non-negative")
+            confidence = float(item.get("confidence"))
+            if not 0 <= confidence <= 1:
+                raise ValueError("confidence out of range")
+            detection = {
+                "class": mapping.main_class,
+                "model_class": mapping.model_class,
+                "main_class": mapping.main_class,
+                "confidence": round(confidence, 4),
+                "bbox": [int(x1), int(y1), int(x2), int(y2)],
+                "class_mapping_rule": mapping.rule,
+                "class_mapping_version": mapping.version,
+                "review_required": mapping.review_required,
+            }
+            if isinstance(item.get("simulated"), bool):
+                detection["simulated"] = item["simulated"]
+            detections.append(detection)
+    except (ModelClassMappingError, TypeError, ValueError) as exc:
+        return ApiResponse.fail(
+            code=ErrorCode.AI_INFERENCE_FAILED,
+            message=f"模型输出未通过类别或坐标契约校验：{exc}",
+        )
+
+    top = detections[0] if detections else None
+    class_counts: dict[str, int] = {}
+    for item in detections:
+        class_counts[item["class"]] = class_counts.get(item["class"], 0) + 1
+    aggregate = {
+        "main_class": top["main_class"] if top else None,
+        "model_class": top["model_class"] if top else None,
+        "count": len(detections),
+        "max_confidence": max(
+            (item["confidence"] for item in detections),
+            default=0.0,
+        ),
+        "class_counts": class_counts,
+        "review_required": any(item["review_required"] for item in detections),
+    }
+    return ApiResponse.ok(
+        {
+            "detections": detections,
+            "aggregate": aggregate,
+            "engine": "onnx",
+            "mode": str(raw_data.get("mode") or "unavailable"),
+            "simulated": bool(raw_data.get("simulated")),
+            "sha256": str(raw_data.get("sha256") or ""),
+            "backend": str(raw_data.get("backend") or ""),
+            "elapsed_ms": raw_data.get("elapsed_ms"),
+            "model_version": str(raw_data.get("model_version") or ""),
+            "model_id": str(raw_data.get("model_id") or ""),
+            "class_mapping_version": CLASS_MAPPING_VERSION,
+            "review_required": aggregate["review_required"],
+        }
+    )
+
+
+@router.post("/model/reload", summary="受控热加载 ONNX 模型")
+async def reload_onnx_model(
+    payload: AIModelReloadRequest,
+    _user: CurrentUser = Depends(require_operator),
+):
+    """仅供运维使用的受控热加载；控制令牌只保存在服务端。"""
+    if not settings.ai_reload_token.strip():
+        return ApiResponse.fail(
+            code=ErrorCode.AI_SERVICE_UNAVAILABLE,
+            message="AI 热加载控制令牌未配置",
+        )
+
+    url = f"{settings.ai_service_url.rstrip('/')}/infer/reload"
+    form = {"model_path": payload.model_path} if payload.model_path else {}
+    try:
+        async with httpx.AsyncClient(
+            timeout=settings.ai_inference_timeout_seconds,
+            trust_env=False,
+        ) as client:
+            response = await client.post(
+                url,
+                data=form,
+                headers={"X-AI-Control-Token": settings.ai_reload_token},
+            )
+    except (httpx.HTTPError, OSError) as exc:
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "AI reload proxy failed: %s: %s",
+            type(exc).__name__,
+            exc,
+        )
+        return ApiResponse.fail(
+            code=ErrorCode.AI_SERVICE_UNAVAILABLE,
+            message="无法连接 AI 推理服务",
+        )
+
+    try:
+        upstream = response.json()
+    except ValueError:
+        upstream = None
+    if not isinstance(upstream, dict):
+        return ApiResponse.fail(
+            code=ErrorCode.AI_SERVICE_UNAVAILABLE,
+            message=f"AI 热加载响应不可解析（HTTP {response.status_code}）",
+        )
+    if response.status_code >= 400 or upstream.get("code") != 0:
+        return _upstream_error(response, upstream)
+
+    raw_data = upstream.get("data")
+    data = sanitize_ai_health(raw_data) if isinstance(raw_data, dict) else {}
+    return ApiResponse.ok(data, message=str(upstream.get("message") or "模型已重载"))

@@ -16,6 +16,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     Text,
+    text,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -162,6 +163,14 @@ class Task(Base):
     __table_args__ = (
         CheckConstraint("priority BETWEEN 1 AND 9", name="chk_task_priority"),
         Index("idx_task_target", "target_location", postgresql_using="gist"),
+        Index(
+            "uq_task_active_robot",
+            "robot_id",
+            unique=True,
+            postgresql_where=text(
+                "status NOT IN ('done', 'cancelled') AND robot_id IS NOT NULL"
+            ),
+        ),
     )
 
     def __repr__(self) -> str:

@@ -111,7 +111,7 @@ def decode_access_token(token: str | None) -> CurrentUser | None:
 async def get_current_user(
     authorization: Annotated[str | None, Header(alias="Authorization")] = None,
 ) -> CurrentUser:
-    """获取当前用户 —— 解析签名令牌，未登录回退匿名只读。
+    """获取当前用户 —— 解析签名令牌，无效身份回退为匿名占位对象。
 
     ★ 为什么不能从 X-User / X-Role 头读身份：
     那是**前端自己填的**，用户改一下 localStorage 就能伪造角色
@@ -128,25 +128,48 @@ async def get_current_user(
             token = parts[1].strip()
 
     if not token:
-        # 未登录 → 匿名只读：大屏演示可直接看，但写操作会被 require_operator 拒绝
+        # 匿名只作为统一占位；业务接口由 require_authenticated 返回 401。
         return CurrentUser("anonymous", "viewer", None)
 
     user = decode_access_token(token)
     if user is None:
-        # 令牌无效（伪造 / 过期 / 篡改）→ 视为匿名，不抛 401（演示友好，正式可收紧）
+        # 令牌无效（伪造 / 过期 / 篡改）→ 匿名占位，随后由鉴权依赖拒绝。
         return CurrentUser("anonymous", "viewer", None)
 
     return user
 
 
-async def require_operator(
+async def require_authenticated(
     user: Annotated[CurrentUser, Depends(get_current_user)],
+) -> CurrentUser:
+    """要求请求携带有效登录令牌。
+
+    这是业务接口的默认身份依赖。未登录、令牌过期或签名错误均由服务端
+    返回 401，不再把无效令牌静默降级为匿名 viewer。
+    """
+    if user.username == "anonymous":
+        raise AppException(
+            code=ErrorCode.UNAUTHORIZED,
+            message="登录状态无效或已过期，请重新登录",
+            http_status=401,
+        )
+    return user
+
+
+async def require_operator(
+    user: Annotated[CurrentUser, Depends(require_authenticated)],
 ) -> CurrentUser:
     """要求操作员及以上权限。"""
     if not user.can_write:
         raise AppException(
             code=ErrorCode.FORBIDDEN,
             message="当前账号无写权限（需要 operator 或 admin）",
+            http_status=403,
+        )
+    if user.role == "operator" and not (user.township_scope or "").strip():
+        raise AppException(
+            code=ErrorCode.FORBIDDEN,
+            message="操作员账号未绑定辖区，禁止执行写操作",
             http_status=403,
         )
     return user

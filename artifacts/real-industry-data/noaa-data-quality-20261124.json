@@ -1,0 +1,2131 @@
+{
+  "acceptance": {
+    "acceptance_date": "2026-11-24",
+    "boundaries": {
+      "conclusions": "不虚构污染结论；缺失、未知和不可解析均进入复核或明确标记。",
+      "data_scope": "公开全球数据，不是连江/中国现场。",
+      "metadata_consistency": "区间矛盾率和元数据矛盾率只描述可解析字段的一致性，不是精确率、召回率、F1或污染识别精度。",
+      "purpose": "这是数据质量与复核分流，不是识别精度、治理效果或E3试点。",
+      "review_queue": "复核队列同时包含缺失、不完整和元数据矛盾记录；矛盾记录占比不是复核队列精确率。"
+    },
+    "generated_at_utc": "2026-11-24T00:00:00Z",
+    "name": "NOAA real public data E1 quality-controlled acceptance",
+    "registration": "R-OD-03",
+    "rules_version": "noaa-dq-1.0.0",
+    "script_version": "1.0.2",
+    "status": "passed"
+  },
+  "determinism": {
+    "default_generated_at": "2026-11-24T00:00:00Z",
+    "env_file_read": false,
+    "input_modified": false,
+    "manifest_modified": false,
+    "network_access": false,
+    "ordering": "input row order; reason codes by registry order; group keys sorted; JSON keys sorted",
+    "randomness": false,
+    "statement": "Same input bytes, script bytes, approved parameters, sample limit, and generated_at produce byte-identical JSON and CSV. Default generated_at is fixed, not wall-clock time.",
+    "status": "guaranteed_for_fixed_parameters"
+  },
+  "input": {
+    "columns": 34,
+    "csv_path": "artifacts/real-industry-data/noaa_marine_microplastics.csv",
+    "encoding": "utf-8-sig",
+    "manifest_path": "artifacts/real-industry-data/manifest.json",
+    "manifest_sha256": "da155d5b0f1b370f7dcaea70e148a291f5adff9e782717ea226c76eb9db6a6d6",
+    "rows": 22530,
+    "sha256": "4024188bc73a79ca96b2c8911a0e237ce65d3b19483ef37c70bd2bd987bc32bc",
+    "sha256_match": true,
+    "size_bytes": 15843223
+  },
+  "manifest_verification": {
+    "approved_units": [
+      "pieces kg-1 d.w.",
+      "pieces/10 mins",
+      "pieces/m3"
+    ],
+    "columns": 34,
+    "declared_input_sha256": "4024188bc73a79ca96b2c8911a0e237ce65d3b19483ef37c70bd2bd987bc32bc",
+    "input_sha256": "4024188bc73a79ca96b2c8911a0e237ce65d3b19483ef37c70bd2bd987bc32bc",
+    "manifest_sha256": "da155d5b0f1b370f7dcaea70e148a291f5adff9e782717ea226c76eb9db6a6d6",
+    "path": "artifacts/real-industry-data/noaa_marine_microplastics.csv",
+    "rows": 22530,
+    "size_bytes": 15843223,
+    "status": "passed"
+  },
+  "outputs": {
+    "acceptance_json": "artifacts/real-industry-data/noaa-data-quality-20261124.json",
+    "review_queue_csv": "artifacts/real-industry-data/noaa-review-queue-20261124.csv",
+    "review_queue_rows": 5826
+  },
+  "rules_and_thresholds": {
+    "fail_closed": true,
+    "governance_presence_fields": [
+      "OBJECTID",
+      "GlobalID",
+      "Latitude__degree_",
+      "Longitude_degree_",
+      "Location_Oceans",
+      "Date_m_d_yyyy",
+      "Microplastics_measurement",
+      "Unit",
+      "Concentration_class_range",
+      "Concentration_class_text",
+      "traceable_reference"
+    ],
+    "not_required_for_completeness": [
+      "Country",
+      "Location_Regions",
+      "Location_SubRegions"
+    ],
+    "optional_fields_not_required_for_completeness_reason": "Open-ocean records may legitimately lack country/region; absence alone is not labelled an anomaly.",
+    "rules": [
+      {
+        "code": "OBJECTID_MISSING",
+        "description": "OBJECTID is blank.",
+        "order": 1,
+        "severity": "high"
+      },
+      {
+        "code": "OBJECTID_DUPLICATE",
+        "description": "Normalized OBJECTID occurs in more than one row; all members are routed.",
+        "order": 2,
+        "severity": "high"
+      },
+      {
+        "code": "GLOBAL_ID_MISSING",
+        "description": "GlobalID is blank.",
+        "order": 3,
+        "severity": "high"
+      },
+      {
+        "code": "GLOBAL_ID_DUPLICATE",
+        "description": "Case-insensitive trimmed GlobalID occurs in more than one row; all members are routed.",
+        "order": 4,
+        "severity": "high"
+      },
+      {
+        "code": "LATITUDE_MISSING",
+        "description": "Latitude is blank.",
+        "order": 5,
+        "severity": "high"
+      },
+      {
+        "code": "LATITUDE_NON_NUMERIC",
+        "description": "Latitude is not a finite decimal number.",
+        "order": 6,
+        "severity": "high"
+      },
+      {
+        "code": "LATITUDE_OUT_OF_RANGE",
+        "description": "Latitude is outside the inclusive [-90, 90] bounds.",
+        "order": 7,
+        "severity": "high"
+      },
+      {
+        "code": "LONGITUDE_MISSING",
+        "description": "Longitude is blank.",
+        "order": 8,
+        "severity": "high"
+      },
+      {
+        "code": "LONGITUDE_NON_NUMERIC",
+        "description": "Longitude is not a finite decimal number.",
+        "order": 9,
+        "severity": "high"
+      },
+      {
+        "code": "LONGITUDE_OUT_OF_RANGE",
+        "description": "Longitude is outside the inclusive [-180, 180] bounds.",
+        "order": 10,
+        "severity": "high"
+      },
+      {
+        "code": "DATE_MISSING",
+        "description": "Sampling date is blank.",
+        "order": 11,
+        "severity": "medium"
+      },
+      {
+        "code": "DATE_INVALID",
+        "description": "Date is neither integral Unix epoch milliseconds nor a supported calendar date.",
+        "order": 12,
+        "severity": "medium"
+      },
+      {
+        "code": "MEASUREMENT_MISSING",
+        "description": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+        "order": 13,
+        "severity": "medium"
+      },
+      {
+        "code": "MEASUREMENT_NON_NUMERIC",
+        "description": "Measurement is not a finite decimal number.",
+        "order": 14,
+        "severity": "high"
+      },
+      {
+        "code": "MEASUREMENT_NEGATIVE",
+        "description": "Measurement is below zero.",
+        "order": 15,
+        "severity": "high"
+      },
+      {
+        "code": "UNIT_MISSING",
+        "description": "Unit is blank.",
+        "order": 16,
+        "severity": "medium"
+      },
+      {
+        "code": "UNIT_UNKNOWN",
+        "description": "Trimmed, case-insensitive unit is outside the manifest-approved unit vocabulary.",
+        "order": 17,
+        "severity": "high"
+      },
+      {
+        "code": "CONCENTRATION_RANGE_MISSING",
+        "description": "Raw concentration range is blank.",
+        "order": 18,
+        "severity": "medium"
+      },
+      {
+        "code": "CONCENTRATION_RANGE_UNPARSED",
+        "description": "Raw range cannot be parsed; it is unparsed, never treated as normal.",
+        "order": 19,
+        "severity": "medium"
+      },
+      {
+        "code": "CONCENTRATION_RANGE_MISMATCH",
+        "description": "Finite measurement violates the parsed raw concentration range.",
+        "order": 20,
+        "severity": "high"
+      },
+      {
+        "code": "CONCENTRATION_TEXT_MISSING",
+        "description": "Raw concentration class text is blank.",
+        "order": 21,
+        "severity": "low"
+      },
+      {
+        "code": "METADATA_REFERENCE_MISSING",
+        "description": "DOI, NCEI accession number, and NCEI accession link are all blank.",
+        "order": 22,
+        "severity": "high"
+      },
+      {
+        "code": "OCEAN_MISSING",
+        "description": "Ocean label is blank, preventing complete ocean stratification.",
+        "order": 23,
+        "severity": "medium"
+      }
+    ],
+    "rules_version": "noaa-dq-1.0.0",
+    "thresholds": {
+      "approved_units_case_insensitive": [
+        "pieces kg-1 d.w.",
+        "pieces/10 mins",
+        "pieces/m3"
+      ],
+      "date_accepted_formats": [
+        "integral Unix epoch milliseconds",
+        "%m/%d/%Y",
+        "%Y-%m-%d",
+        "%m-%d-%Y"
+      ],
+      "date_timezone_for_normalization": "UTC",
+      "duplicate_membership": "all rows in a duplicate group are queued",
+      "latitude_inclusive": [
+        -90,
+        90
+      ],
+      "longitude_inclusive": [
+        -180,
+        180
+      ],
+      "measurement_minimum_inclusive": 0,
+      "range_comparison": "finite Decimal, exact, no tolerance or rounding",
+      "range_ge_le_endpoints": "inclusive",
+      "range_gt_lt_endpoints": "exclusive",
+      "range_interval_endpoints": "inclusive",
+      "range_single_number": "exact equality",
+      "traceability_requirement": "at least one nonblank DOI, NCEI accession number, or NCEI accession link",
+      "unparsed_ranges": "queued as CONCENTRATION_RANGE_UNPARSED and counted separately; never accepted as normal"
+    }
+  },
+  "samples": {
+    "limit": 20,
+    "records": [
+      {
+        "Concentration_class_range": ">40000",
+        "Concentration_class_text": "Very High",
+        "Country": "Thailand",
+        "DOI": "https://doi.org/10.1016/j.marpolbul.2020.111345",
+        "Date_m_d_yyyy": "1554940800000",
+        "GlobalID": "a0e181ac-ca31-4595-87f5-c969f89e7bd2",
+        "Latitude__degree_": "12.665",
+        "Location_Oceans": "Pacific Ocean",
+        "Longitude_degree_": "101.0425",
+        "Microplastics_measurement": "40000",
+        "NCEI_Accession_No": "278059",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:278059",
+        "OBJECTID": "15177",
+        "Short_Reference": "Bissen and Chawchai, 2020",
+        "Unit": "pieces/m3",
+        "evidence": {
+          "GlobalID": "a0e181ac-ca31-4595-87f5-c969f89e7bd2",
+          "OBJECTID": "15177",
+          "date": "2019-04-11",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": true,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": true,
+          "latitude": "12.665",
+          "longitude": "101.0425",
+          "measurement": "40000",
+          "ocean": "Pacific Ocean",
+          "parsed_range": {
+            "bounds_inclusive": false,
+            "kind": "gt",
+            "lower": "40000",
+            "raw": ">40000",
+            "upper": null
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15178,
+          "unit": "pieces/m3"
+        },
+        "reason_codes": "CONCENTRATION_RANGE_MISMATCH",
+        "reason_details": [
+          {
+            "code": "CONCENTRATION_RANGE_MISMATCH",
+            "evidence": {
+              "comparison": "Decimal exact comparison; range endpoints inclusive, inequality endpoints exclusive unless >= or <=",
+              "field": "Concentration_class_range",
+              "measurement_parsed": "40000",
+              "measurement_raw": "40000",
+              "parsed_range": {
+                "bounds_inclusive": false,
+                "kind": "gt",
+                "lower": "40000",
+                "raw": ">40000",
+                "upper": null
+              },
+              "range_raw": ">40000"
+            },
+            "message": "Finite measurement violates the parsed raw concentration range.",
+            "severity": "high"
+          }
+        ],
+        "severity": "high",
+        "source_row_number": 15178
+      },
+      {
+        "Concentration_class_range": "2-40",
+        "Concentration_class_text": "Medium",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1541548800000",
+        "GlobalID": "017edb4e-0d93-4262-8f31-7e91d267b5ec",
+        "Latitude__degree_": "27.2049",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.3645",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15599",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "017edb4e-0d93-4262-8f31-7e91d267b5ec",
+          "OBJECTID": "15599",
+          "date": "2018-11-07",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.2049",
+          "longitude": "-97.3645",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "2",
+            "raw": "2-40",
+            "upper": "40"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15600,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15600
+      },
+      {
+        "Concentration_class_range": "40-200",
+        "Concentration_class_text": "High",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1542499200000",
+        "GlobalID": "5fae40b9-6c18-42ee-81cd-d26aa7a312be",
+        "Latitude__degree_": "27.4147",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.3016",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15600",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "5fae40b9-6c18-42ee-81cd-d26aa7a312be",
+          "OBJECTID": "15600",
+          "date": "2018-11-18",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.4147",
+          "longitude": "-97.3016",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "40",
+            "raw": "40-200",
+            "upper": "200"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15601,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15601
+      },
+      {
+        "Concentration_class_range": "40-200",
+        "Concentration_class_text": "High",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1542672000000",
+        "GlobalID": "1ba71b71-367a-4cb3-9407-606bc9b64d7b",
+        "Latitude__degree_": "27.6057",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.2077",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15601",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "1ba71b71-367a-4cb3-9407-606bc9b64d7b",
+          "OBJECTID": "15601",
+          "date": "2018-11-20",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.6057",
+          "longitude": "-97.2077",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "40",
+            "raw": "40-200",
+            "upper": "200"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15602,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15602
+      },
+      {
+        "Concentration_class_range": "2-40",
+        "Concentration_class_text": "Medium",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543276800000",
+        "GlobalID": "eadeba43-2b1c-498d-8b32-d4148d17f2cc",
+        "Latitude__degree_": "26.0983",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.1623",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15602",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "eadeba43-2b1c-498d-8b32-d4148d17f2cc",
+          "OBJECTID": "15602",
+          "date": "2018-11-27",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "26.0983",
+          "longitude": "-97.1623",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "2",
+            "raw": "2-40",
+            "upper": "40"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15603,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15603
+      },
+      {
+        "Concentration_class_range": "1-2",
+        "Concentration_class_text": "Low",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543363200000",
+        "GlobalID": "99d0ae68-6b1d-4424-a2de-954f5a9d1f4e",
+        "Latitude__degree_": "27.8322",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.3784",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15603",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "99d0ae68-6b1d-4424-a2de-954f5a9d1f4e",
+          "OBJECTID": "15603",
+          "date": "2018-11-28",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.8322",
+          "longitude": "-97.3784",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "1",
+            "raw": "1-2",
+            "upper": "2"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15604,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15604
+      },
+      {
+        "Concentration_class_range": "40-200",
+        "Concentration_class_text": "High",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543363200000",
+        "GlobalID": "bd5ddf93-28b8-4566-971c-0ffc96c33893",
+        "Latitude__degree_": "27.6216",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.1995",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15604",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "bd5ddf93-28b8-4566-971c-0ffc96c33893",
+          "OBJECTID": "15604",
+          "date": "2018-11-28",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.6216",
+          "longitude": "-97.1995",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "40",
+            "raw": "40-200",
+            "upper": "200"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15605,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15605
+      },
+      {
+        "Concentration_class_range": "40-200",
+        "Concentration_class_text": "High",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543363200000",
+        "GlobalID": "ec9fa932-51a7-4a61-b8a4-6c9037e40006",
+        "Latitude__degree_": "26.1568",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.1711",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15605",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "ec9fa932-51a7-4a61-b8a4-6c9037e40006",
+          "OBJECTID": "15605",
+          "date": "2018-11-28",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "26.1568",
+          "longitude": "-97.1711",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "40",
+            "raw": "40-200",
+            "upper": "200"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15606,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15606
+      },
+      {
+        "Concentration_class_range": "2-40",
+        "Concentration_class_text": "Medium",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543449600000",
+        "GlobalID": "5ea0a2e5-9ca6-4242-a40a-7df6f631e97b",
+        "Latitude__degree_": "27.8277",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.0531",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15606",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "5ea0a2e5-9ca6-4242-a40a-7df6f631e97b",
+          "OBJECTID": "15606",
+          "date": "2018-11-29",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.8277",
+          "longitude": "-97.0531",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "2",
+            "raw": "2-40",
+            "upper": "40"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15607,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15607
+      },
+      {
+        "Concentration_class_range": "40-200",
+        "Concentration_class_text": "High",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543449600000",
+        "GlobalID": "d9d2d430-0c0f-4507-8287-1167bb1d24e7",
+        "Latitude__degree_": "27.7932",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.0854",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15607",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "d9d2d430-0c0f-4507-8287-1167bb1d24e7",
+          "OBJECTID": "15607",
+          "date": "2018-11-29",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.7932",
+          "longitude": "-97.0854",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "40",
+            "raw": "40-200",
+            "upper": "200"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15608,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15608
+      },
+      {
+        "Concentration_class_range": "40-200",
+        "Concentration_class_text": "High",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543449600000",
+        "GlobalID": "9c847363-1e10-4709-a245-8d75239bd556",
+        "Latitude__degree_": "27.7915",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.0861",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15608",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "9c847363-1e10-4709-a245-8d75239bd556",
+          "OBJECTID": "15608",
+          "date": "2018-11-29",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.7915",
+          "longitude": "-97.0861",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "40",
+            "raw": "40-200",
+            "upper": "200"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15609,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15609
+      },
+      {
+        "Concentration_class_range": "2-40",
+        "Concentration_class_text": "Medium",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543449600000",
+        "GlobalID": "4bb766eb-7ce0-4406-9923-65c9f1d76a69",
+        "Latitude__degree_": "27.8176",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.0629",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15609",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "4bb766eb-7ce0-4406-9923-65c9f1d76a69",
+          "OBJECTID": "15609",
+          "date": "2018-11-29",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.8176",
+          "longitude": "-97.0629",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "2",
+            "raw": "2-40",
+            "upper": "40"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15610,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15610
+      },
+      {
+        "Concentration_class_range": "40-200",
+        "Concentration_class_text": "High",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543536000000",
+        "GlobalID": "06a8e817-c295-4b0e-ae13-09514ebc4e7a",
+        "Latitude__degree_": "28.6179",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-96.6211",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15610",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "06a8e817-c295-4b0e-ae13-09514ebc4e7a",
+          "OBJECTID": "15610",
+          "date": "2018-11-30",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "28.6179",
+          "longitude": "-96.6211",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "40",
+            "raw": "40-200",
+            "upper": "200"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15611,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15611
+      },
+      {
+        "Concentration_class_range": "2-40",
+        "Concentration_class_text": "Medium",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543536000000",
+        "GlobalID": "fab3c41e-0faa-4133-8bb7-7cdef8402f6b",
+        "Latitude__degree_": "27.6323",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.1936",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15611",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "fab3c41e-0faa-4133-8bb7-7cdef8402f6b",
+          "OBJECTID": "15611",
+          "date": "2018-11-30",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.6323",
+          "longitude": "-97.1936",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "2",
+            "raw": "2-40",
+            "upper": "40"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15612,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15612
+      },
+      {
+        "Concentration_class_range": "40-200",
+        "Concentration_class_text": "High",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543536000000",
+        "GlobalID": "e2593692-306f-4253-830c-95b0f2d5de71",
+        "Latitude__degree_": "27.6708",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.1707",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15612",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "e2593692-306f-4253-830c-95b0f2d5de71",
+          "OBJECTID": "15612",
+          "date": "2018-11-30",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.6708",
+          "longitude": "-97.1707",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "40",
+            "raw": "40-200",
+            "upper": "200"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15613,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15613
+      },
+      {
+        "Concentration_class_range": "40-200",
+        "Concentration_class_text": "High",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543536000000",
+        "GlobalID": "1603bbe4-646f-45a9-bed2-8d0cf70ee2fd",
+        "Latitude__degree_": "27.5981",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.212",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15613",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "1603bbe4-646f-45a9-bed2-8d0cf70ee2fd",
+          "OBJECTID": "15613",
+          "date": "2018-11-30",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.5981",
+          "longitude": "-97.212",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "40",
+            "raw": "40-200",
+            "upper": "200"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15614,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15614
+      },
+      {
+        "Concentration_class_range": "2-40",
+        "Concentration_class_text": "Medium",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543622400000",
+        "GlobalID": "6fe1eb49-3821-4519-b4d4-371d88d9a2ea",
+        "Latitude__degree_": "27.6766",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.1657",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15614",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "6fe1eb49-3821-4519-b4d4-371d88d9a2ea",
+          "OBJECTID": "15614",
+          "date": "2018-12-01",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.6766",
+          "longitude": "-97.1657",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "2",
+            "raw": "2-40",
+            "upper": "40"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15615,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15615
+      },
+      {
+        "Concentration_class_range": "2-40",
+        "Concentration_class_text": "Medium",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543622400000",
+        "GlobalID": "37745ef7-9ffd-4708-a671-d5886cbb792d",
+        "Latitude__degree_": "27.6708",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.1707",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15615",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "37745ef7-9ffd-4708-a671-d5886cbb792d",
+          "OBJECTID": "15615",
+          "date": "2018-12-01",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.6708",
+          "longitude": "-97.1707",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "2",
+            "raw": "2-40",
+            "upper": "40"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15616,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15616
+      },
+      {
+        "Concentration_class_range": "40-200",
+        "Concentration_class_text": "High",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543622400000",
+        "GlobalID": "5415479c-b1c4-4532-bc0a-71c92abc24b0",
+        "Latitude__degree_": "27.561",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.2311",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15616",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "5415479c-b1c4-4532-bc0a-71c92abc24b0",
+          "OBJECTID": "15616",
+          "date": "2018-12-01",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.561",
+          "longitude": "-97.2311",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "40",
+            "raw": "40-200",
+            "upper": "200"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15617,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15617
+      },
+      {
+        "Concentration_class_range": "2-40",
+        "Concentration_class_text": "Medium",
+        "Country": "United States",
+        "DOI": "https://doi.org/10.25921/ccz7-mq57",
+        "Date_m_d_yyyy": "1543622400000",
+        "GlobalID": "41e1fafb-8a80-427e-8c1d-3f60b35f6b36",
+        "Latitude__degree_": "27.5332",
+        "Location_Oceans": "Atlantic Ocean",
+        "Longitude_degree_": "-97.2456",
+        "Microplastics_measurement": "",
+        "NCEI_Accession_No": "259486",
+        "NCEI_Accession_No__Link": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:0259486",
+        "OBJECTID": "15617",
+        "Short_Reference": "Tunnell et al. 2020",
+        "Unit": "pieces/10 mins",
+        "evidence": {
+          "GlobalID": "41e1fafb-8a80-427e-8c1d-3f60b35f6b36",
+          "OBJECTID": "15617",
+          "date": "2018-12-01",
+          "date_format": "unix_epoch_milliseconds",
+          "governance_field_presence": {
+            "Concentration_class_range": true,
+            "Concentration_class_text": true,
+            "Date_m_d_yyyy": true,
+            "GlobalID": true,
+            "Latitude__degree_": true,
+            "Location_Oceans": true,
+            "Longitude_degree_": true,
+            "Microplastics_measurement": false,
+            "OBJECTID": true,
+            "Unit": true,
+            "traceable_reference": true
+          },
+          "governance_fields_complete": false,
+          "latitude": "27.5332",
+          "longitude": "-97.2456",
+          "measurement": null,
+          "ocean": "Atlantic Ocean",
+          "parsed_range": {
+            "bounds_inclusive": true,
+            "kind": "range",
+            "lower": "2",
+            "raw": "2-40",
+            "upper": "40"
+          },
+          "range_status": "parsed",
+          "reference_present": {
+            "DOI": true,
+            "NCEI_Accession_No": true,
+            "NCEI_Accession_No__Link": true
+          },
+          "source_row_number": 15618,
+          "unit": "pieces/10 mins"
+        },
+        "reason_codes": "MEASUREMENT_MISSING",
+        "reason_details": [
+          {
+            "code": "MEASUREMENT_MISSING",
+            "evidence": {
+              "field": "Microplastics_measurement",
+              "inference": "none",
+              "raw_value": ""
+            },
+            "message": "Numeric microplastics measurement is absent; no concentration conclusion is inferred.",
+            "severity": "medium"
+          }
+        ],
+        "severity": "medium",
+        "source_row_number": 15618
+      }
+    ],
+    "selection": "first queued rows in input order"
+  },
+  "script": {
+    "path": "scripts/noaa_data_quality_acceptance.py",
+    "sha256": "4e3fa6c4ad68025cc548d3eb797333b6573ef7650fcd9951c0643e7fb50a2223",
+    "version": "1.0.2"
+  },
+  "self_check": {
+    "checks": {
+      "clean_count_matches_decisions": true,
+      "clean_rows_have_no_reasons": true,
+      "consistency_metrics_recompute": true,
+      "every_row_partitioned_once": true,
+      "queued_count_matches_decisions": true,
+      "queued_rows_have_reasons": true,
+      "range_and_evaluable_partition": true,
+      "range_consistency_evaluable_rows_recompute": true,
+      "reason_codes_are_registered": true,
+      "reason_counts_recompute": true,
+      "reason_evidence_recalculation_matches": true,
+      "reason_occurrences_recompute": true,
+      "severity_counts_recompute": true,
+      "source_row_numbers_are_contiguous": true,
+      "total_equals_clean_plus_queued": true
+    },
+    "clean_rows": 16704,
+    "conservation_statement": "Every input row is exactly one of clean or queued; queued rows have one or more recomputable reason codes.",
+    "failed_checks": [],
+    "queue_csv_round_trip": {
+      "checks": {
+        "evidence_round_trip": true,
+        "header_exact": true,
+        "only_anomalous_rows": true,
+        "raw_ids_preserved": true,
+        "reason_codes_preserved": true,
+        "row_count_matches": true,
+        "source_rows_unique": true
+      },
+      "rows": 5826,
+      "status": "passed"
+    },
+    "queued_rows": 5826,
+    "reason_occurrences": 6097,
+    "status": "passed",
+    "total_rows": 22530
+  },
+  "summary": {
+    "approved_units": [
+      "pieces kg-1 d.w.",
+      "pieces/10 mins",
+      "pieces/m3"
+    ],
+    "by_ocean": {
+      "<missing>": {
+        "anomaly_rate": {
+          "definition": "queued rows / rows in group",
+          "denominator": 278,
+          "numerator": 278,
+          "percent": 100.0,
+          "status": "evaluated",
+          "value": 1.0
+        },
+        "clean_rows": 0,
+        "field_complete_rows": 0,
+        "field_completeness_rate": {
+          "definition": "rows with all governance presence fields / rows in group",
+          "denominator": 278,
+          "numerator": 0,
+          "percent": 0.0,
+          "status": "evaluated",
+          "value": 0.0
+        },
+        "queued_rows": 278,
+        "rows": 278
+      },
+      "Arctic Ocean": {
+        "anomaly_rate": {
+          "definition": "queued rows / rows in group",
+          "denominator": 310,
+          "numerator": 0,
+          "percent": 0.0,
+          "status": "evaluated",
+          "value": 0.0
+        },
+        "clean_rows": 310,
+        "field_complete_rows": 310,
+        "field_completeness_rate": {
+          "definition": "rows with all governance presence fields / rows in group",
+          "denominator": 310,
+          "numerator": 310,
+          "percent": 100.0,
+          "status": "evaluated",
+          "value": 1.0
+        },
+        "queued_rows": 0,
+        "rows": 310
+      },
+      "Atlantic Ocean": {
+        "anomaly_rate": {
+          "definition": "queued rows / rows in group",
+          "denominator": 15387,
+          "numerator": 5172,
+          "percent": 33.61279,
+          "status": "evaluated",
+          "value": 0.336127900175
+        },
+        "clean_rows": 10215,
+        "field_complete_rows": 10216,
+        "field_completeness_rate": {
+          "definition": "rows with all governance presence fields / rows in group",
+          "denominator": 15387,
+          "numerator": 10216,
+          "percent": 66.393709,
+          "status": "evaluated",
+          "value": 0.663937089751
+        },
+        "queued_rows": 5172,
+        "rows": 15387
+      },
+      "Indian Ocean": {
+        "anomaly_rate": {
+          "definition": "queued rows / rows in group",
+          "denominator": 678,
+          "numerator": 6,
+          "percent": 0.884956,
+          "status": "evaluated",
+          "value": 0.008849557522
+        },
+        "clean_rows": 672,
+        "field_complete_rows": 672,
+        "field_completeness_rate": {
+          "definition": "rows with all governance presence fields / rows in group",
+          "denominator": 678,
+          "numerator": 672,
+          "percent": 99.115044,
+          "status": "evaluated",
+          "value": 0.991150442478
+        },
+        "queued_rows": 6,
+        "rows": 678
+      },
+      "Pacific Ocean": {
+        "anomaly_rate": {
+          "definition": "queued rows / rows in group",
+          "denominator": 5850,
+          "numerator": 370,
+          "percent": 6.324786,
+          "status": "evaluated",
+          "value": 0.063247863248
+        },
+        "clean_rows": 5480,
+        "field_complete_rows": 5481,
+        "field_completeness_rate": {
+          "definition": "rows with all governance presence fields / rows in group",
+          "denominator": 5850,
+          "numerator": 5481,
+          "percent": 93.692308,
+          "status": "evaluated",
+          "value": 0.936923076923
+        },
+        "queued_rows": 370,
+        "rows": 5850
+      },
+      "Southern Ocean": {
+        "anomaly_rate": {
+          "definition": "queued rows / rows in group",
+          "denominator": 27,
+          "numerator": 0,
+          "percent": 0.0,
+          "status": "evaluated",
+          "value": 0.0
+        },
+        "clean_rows": 27,
+        "field_complete_rows": 27,
+        "field_completeness_rate": {
+          "definition": "rows with all governance presence fields / rows in group",
+          "denominator": 27,
+          "numerator": 27,
+          "percent": 100.0,
+          "status": "evaluated",
+          "value": 1.0
+        },
+        "queued_rows": 0,
+        "rows": 27
+      }
+    },
+    "by_unit": {
+      "pieces kg-1 d.w.": {
+        "anomaly_rate": {
+          "definition": "queued rows / rows in group",
+          "denominator": 508,
+          "numerator": 8,
+          "percent": 1.574803,
+          "status": "evaluated",
+          "value": 0.015748031496
+        },
+        "clean_rows": 500,
+        "field_complete_rows": 501,
+        "field_completeness_rate": {
+          "definition": "rows with all governance presence fields / rows in group",
+          "denominator": 508,
+          "numerator": 501,
+          "percent": 98.622047,
+          "status": "evaluated",
+          "value": 0.986220472441
+        },
+        "queued_rows": 8,
+        "rows": 508
+      },
+      "pieces/10 mins": {
+        "anomaly_rate": {
+          "definition": "queued rows / rows in group",
+          "denominator": 5817,
+          "numerator": 5817,
+          "percent": 100.0,
+          "status": "evaluated",
+          "value": 1.0
+        },
+        "clean_rows": 0,
+        "field_complete_rows": 0,
+        "field_completeness_rate": {
+          "definition": "rows with all governance presence fields / rows in group",
+          "denominator": 5817,
+          "numerator": 0,
+          "percent": 0.0,
+          "status": "evaluated",
+          "value": 0.0
+        },
+        "queued_rows": 5817,
+        "rows": 5817
+      },
+      "pieces/m3": {
+        "anomaly_rate": {
+          "definition": "queued rows / rows in group",
+          "denominator": 16205,
+          "numerator": 1,
+          "percent": 0.006171,
+          "status": "evaluated",
+          "value": 6.1709349e-05
+        },
+        "clean_rows": 16204,
+        "field_complete_rows": 16205,
+        "field_completeness_rate": {
+          "definition": "rows with all governance presence fields / rows in group",
+          "denominator": 16205,
+          "numerator": 16205,
+          "percent": 100.0,
+          "status": "evaluated",
+          "value": 1.0
+        },
+        "queued_rows": 1,
+        "rows": 16205
+      }
+    },
+    "clean_rows": 16704,
+    "column_count": 34,
+    "date_range": {
+      "max": "2023-02-12",
+      "min": "1972-04-20",
+      "valid_rows": 22530
+    },
+    "metrics": {
+      "anomaly_or_incomplete_rate": {
+        "definition": "rows with at least one reason code / all rows",
+        "denominator": 22530,
+        "numerator": 5826,
+        "percent": 25.858855,
+        "status": "evaluated",
+        "value": 0.258588548602
+      },
+      "duplicate_rate": {
+        "definition": "rows belonging to any duplicate GlobalID/OBJECTID group / all rows",
+        "denominator": 22530,
+        "numerator": 0,
+        "percent": 0.0,
+        "status": "evaluated",
+        "value": 0.0
+      },
+      "f1": {
+        "definition": "anomaly F1",
+        "percent": null,
+        "reason": "no trusted complete expert-labelled anomaly reference set; metadata consistency rates are not substituted",
+        "status": "not_evaluated",
+        "value": null
+      },
+      "governance_effectiveness": {
+        "definition": "governance effectiveness",
+        "percent": null,
+        "reason": "no intervention/outcome design or E3 field pilot",
+        "status": "not_evaluated",
+        "value": null
+      },
+      "governance_field_complete_rows": 16706,
+      "governance_field_completeness": {
+        "definition": "rows where every governance presence field is nonblank / all rows; presence is not validity",
+        "denominator": 22530,
+        "numerator": 16706,
+        "percent": 74.150022,
+        "status": "evaluated",
+        "value": 0.741500221926
+      },
+      "identification_accuracy": {
+        "definition": "microplastics identification accuracy",
+        "percent": null,
+        "reason": "this dataset-quality workflow has no image/model identification labels",
+        "status": "not_evaluated",
+        "value": null
+      },
+      "labor_savings_hours": {
+        "definition": "labor savings",
+        "percent": null,
+        "reason": "no measured reviewer-time baseline or controlled time study",
+        "status": "not_evaluated",
+        "value": null
+      },
+      "metadata_contradiction_rate": {
+        "definition": "rows with CONCENTRATION_RANGE_MISMATCH or UNIT_UNKNOWN / all rows",
+        "denominator": 22530,
+        "numerator": 2,
+        "percent": 0.008877,
+        "status": "evaluated",
+        "value": 8.8770528e-05
+      },
+      "precision": {
+        "definition": "review-queue precision",
+        "percent": null,
+        "reason": "no expert-labelled reference set; metadata contradictions are not confirmed pollution anomalies",
+        "status": "not_evaluated",
+        "value": null
+      },
+      "range_consistency_evaluable_rows": 16713,
+      "range_consistency_mismatch_rate": {
+        "definition": "rows whose parsed measurement contradicts the parsed concentration range / rows with both values evaluable",
+        "denominator": 16713,
+        "numerator": 2,
+        "percent": 0.011967,
+        "status": "evaluated",
+        "value": 0.000119667325
+      },
+      "recall": {
+        "definition": "anomaly recall",
+        "percent": null,
+        "reason": "no trusted complete expert-labelled anomaly reference set",
+        "status": "not_evaluated",
+        "value": null
+      },
+      "review_queue_metadata_contradiction_share": {
+        "definition": "queued rows with CONCENTRATION_RANGE_MISMATCH or UNIT_UNKNOWN / all queued rows; composition only, not precision",
+        "denominator": 5826,
+        "numerator": 2,
+        "percent": 0.034329,
+        "status": "evaluated",
+        "value": 0.000343288706
+      },
+      "workflow_ready_rate": {
+        "definition": "clean rows with complete and valid required governance data / all rows",
+        "denominator": 22530,
+        "numerator": 16704,
+        "percent": 74.141145,
+        "status": "evaluated",
+        "value": 0.741411451398
+      },
+      "workflow_ready_rows": 16704
+    },
+    "quality_counts": {
+      "date_invalid": 0,
+      "date_missing": 0,
+      "latitude_missing": 0,
+      "latitude_non_numeric": 0,
+      "latitude_out_of_range": 0,
+      "longitude_missing": 0,
+      "longitude_non_numeric": 0,
+      "longitude_out_of_range": 0,
+      "measurement_missing": 5817,
+      "measurement_negative": 0,
+      "measurement_non_numeric": 0,
+      "metadata_reference_complete": 22530,
+      "metadata_reference_missing": 0,
+      "ocean_missing": 278,
+      "range_consistency_evaluable_rows": 16713,
+      "range_mismatch": 2,
+      "range_missing": 0,
+      "range_parsed": 22530,
+      "range_unparsed": 0,
+      "unit_missing": 0,
+      "unit_unknown": 0
+    },
+    "queued_rows": 5826,
+    "reason_counts": {
+      "CONCENTRATION_RANGE_MISMATCH": 2,
+      "CONCENTRATION_RANGE_MISSING": 0,
+      "CONCENTRATION_RANGE_UNPARSED": 0,
+      "CONCENTRATION_TEXT_MISSING": 0,
+      "DATE_INVALID": 0,
+      "DATE_MISSING": 0,
+      "GLOBAL_ID_DUPLICATE": 0,
+      "GLOBAL_ID_MISSING": 0,
+      "LATITUDE_MISSING": 0,
+      "LATITUDE_NON_NUMERIC": 0,
+      "LATITUDE_OUT_OF_RANGE": 0,
+      "LONGITUDE_MISSING": 0,
+      "LONGITUDE_NON_NUMERIC": 0,
+      "LONGITUDE_OUT_OF_RANGE": 0,
+      "MEASUREMENT_MISSING": 5817,
+      "MEASUREMENT_NEGATIVE": 0,
+      "MEASUREMENT_NON_NUMERIC": 0,
+      "METADATA_REFERENCE_MISSING": 0,
+      "OBJECTID_DUPLICATE": 0,
+      "OBJECTID_MISSING": 0,
+      "OCEAN_MISSING": 278,
+      "UNIT_MISSING": 0,
+      "UNIT_UNKNOWN": 0
+    },
+    "reason_occurrences": 6097,
+    "row_count": 22530,
+    "severity_counts": {
+      "high": 2,
+      "low": 0,
+      "medium": 5824,
+      "none": 16704
+    },
+    "unique_ids": {
+      "GlobalID": {
+        "all_ids_unique": true,
+        "duplicate_excess_rows": 0,
+        "duplicate_groups": 0,
+        "duplicate_rows": 0,
+        "missing_rows": 0,
+        "nonblank_rows": 22530,
+        "normalization": "trim whitespace; GlobalID case-insensitive; integer OBJECTID canonicalized",
+        "unique_nonblank_ids": 22530
+      },
+      "OBJECTID": {
+        "all_ids_unique": true,
+        "duplicate_excess_rows": 0,
+        "duplicate_groups": 0,
+        "duplicate_rows": 0,
+        "missing_rows": 0,
+        "nonblank_rows": 22530,
+        "normalization": "trim whitespace; GlobalID case-insensitive; integer OBJECTID canonicalized",
+        "unique_nonblank_ids": 22530
+      }
+    }
+  }
+}

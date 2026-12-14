@@ -13,19 +13,19 @@ const routes = [
     path: '/dashboard',
     name: 'dashboard',
     component: () => import('@/views/DashboardView.vue'),
-    meta: { title: '监测大屏', icon: '◈', realtime: true },
+    meta: { title: '监测大屏', icon: 'dashboard', realtime: true },
   },
   {
     path: '/events',
     name: 'events',
     component: () => import('@/views/EventsView.vue'),
-    meta: { title: '事件中心', icon: '◉', realtime: true },
+    meta: { title: '事件中心', icon: 'events', realtime: true },
   },
   {
     path: '/tasks',
     name: 'tasks',
     component: () => import('@/views/TasksView.vue'),
-    meta: { title: '工单看板', icon: '▤', realtime: true },
+    meta: { title: '工单看板', icon: 'tasks', realtime: true },
   },
   {
     path: '/simulation/:taskId',
@@ -37,19 +37,19 @@ const routes = [
     path: '/devices',
     name: 'devices',
     component: () => import('@/views/DevicesView.vue'),
-    meta: { title: '设备态势', icon: '◎', realtime: true },
+    meta: { title: '设备态势', icon: 'devices', realtime: true },
   },
   {
     path: '/reports',
     name: 'reports',
     component: () => import('@/views/ReportsView.vue'),
-    meta: { title: '治理报表', icon: '▦', realtime: true },
+    meta: { title: '治理报表', icon: 'reports', realtime: true },
   },
   {
     path: '/assistant',
     name: 'assistant',
     component: () => import('@/views/ChatView.vue'),
-    meta: { title: '智能助手', icon: '✦' },
+    meta: { title: '智能助手', icon: 'assistant' },
     // 支持 query 直达：?session=<session_id> 自动打开指定会话
     props: (route) => ({
       sessionId: typeof route.query.session === 'string' ? route.query.session : '',
@@ -64,7 +64,7 @@ const routes = [
     // 派单」这个入口，轨迹回放、审批队列、评测产物这些能力并没有搬过去 ——
     // 而智能体赛道的答辩要看的恰恰是这几样。所以恢复成独立路由。
     // 支持 query 直达：?run=<run_id> 自动展开运行详情，?page=<n> 直达页码。
-    meta: { title: '智能体控制台', icon: '⚙', realtime: true },
+    meta: { title: '智能体控制台', icon: 'agents', realtime: true },
     props: (route) => ({
       runId: typeof route.query.run === 'string' ? route.query.run : '',
       page: Number(route.query.page) > 0 ? Number(route.query.page) : 1,
@@ -74,11 +74,11 @@ const routes = [
     path: '/knowledge',
     name: 'knowledge',
     component: () => import('@/views/KnowledgeView.vue'),
-    meta: { title: '知识智能体', icon: '◇' },
+    meta: { title: '知识智能体', icon: 'knowledge' },
   },
   {
     path: '/analyze',
-    // ★ name 必须保留：KnowledgeView 的「视觉实测」样本图用
+    // ★ name 必须保留：KnowledgeView 的「离线视觉基准」样本图用
     //   router.push({ name: 'analyze', query: { sample } }) 跳过来。
     //   之前这条路由只有 redirect、没有 name，vue-router 找不到目标路由会
     //   直接抛错并中止导航 —— 表现就是「点样本图毫无反应」，且只在控制台
@@ -86,7 +86,7 @@ const routes = [
     name: 'analyze',
     // 手动上传分析页已并入「智能助手」对话页（拖图即检）；保留 redirect 以免旧链接 404。
     // ★ 用函数式 redirect 而不是字符串：字符串 redirect 会丢掉 query，
-    //   而 ?sample= 正是「视觉实测 → 图片分析」这条链路的唯一参数载体。
+    //   而 ?sample= 正是「离线视觉基准 → 图片分析」这条链路的唯一参数载体。
     redirect: (to) => ({ path: '/assistant', query: to.query }),
   },
   {
@@ -96,8 +96,8 @@ const routes = [
     path: '/vision-compare',
     name: 'vision-compare',
     component: () => import('@/views/VisionCompareView.vue'),
-    meta: { title: '双通道对照', icon: '⧉' },
-    // 支持 ?sample=<id> 直达：从「知识智能体 · 视觉实测」或旧 /analyze 链接带过来
+    meta: { title: '双通道对照', icon: 'compare' },
+    // 支持 ?sample=<id> 直达：从「知识智能体 · 离线视觉基准」或旧 /analyze 链接带过来
   },
 ]
 

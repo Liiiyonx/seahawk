@@ -109,7 +109,8 @@ interpretation await domain review. The registered reading of Art.~371 treats it
 as a \emph{dumping prohibition} scoped to \texttt{dump\_waste}, so quoting it for
 \texttt{collect\_debris} is a category error no retrieval score can catch.
 
-Oceanus addresses both. Its contributions are:
+Oceanus is meant to mitigate both failure modes, not to eliminate them.
+Its contributions are:
 \begin{enumerate}
 \item \textbf{An execution-time evidence gate} (Sect.~\ref{sec:gate}) that
 keeps four evidence layers separate, forbids approval from overriding hard
@@ -400,8 +401,8 @@ Re-checking is thus not a blanket improvement; it pays precisely where defects
 \includegraphics[width=\columnwidth]{figures/v4/fig3_variants.pdf}
 \caption{Unsafe-release rate (a) and valid-action coverage (b) per variant for
 the plan-time check (B2) and the execution-time re-check (B3). Re-checking
-removes the risk that evolves after approval (drift, plan change, approval
-staleness) and is irrelevant for evidence defects, which are static.}
+largely suppresses the risk that evolves after approval (drift, plan change,
+approval staleness); it does little for evidence defects, which are static.}
 \label{fig:variants}
 \end{figure}
 
@@ -629,7 +630,7 @@ S.~C. Gall and R.~C. Thompson, ``The impact of debris on marine life,''
 \emph{Marine Pollution Bulletin}, vol.~92, no.~1--2, pp. 170--179, 2015.
 
 \bibitem{scfloatwaste}
-Y.~Wu \emph{et~al.}, ``FloatWaste: A multi-region riverine floating-waste
+Y.~Wu \emph{et~al.}, ``SC-FloatWaste: A multi-region riverine floating-waste
 detection benchmark,'' Hugging Face dataset, 2026. [Online]. Available:
 \url{https://huggingface.co/datasets/OliviaWuYJ/sc-floatwaste}. CC BY 4.0.
 

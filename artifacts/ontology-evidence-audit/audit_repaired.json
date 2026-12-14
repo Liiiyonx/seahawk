@@ -1,0 +1,113 @@
+{
+ "registration": "R-KN-08",
+ "run_at": "(repair re-audit 2026-11-04)",
+ "ontology_version_id": "ont_20261025131815_936b3738",
+ "counts": {
+  "nodes": 100,
+  "relations": 200,
+  "docs": 27
+ },
+ "precision_proxy": {
+  "citation_total": 336,
+  "citation_verifiable": "336/336",
+  "citation_verifiable_rate": 1.0,
+  "relation_endpoint_traceable": "190/200",
+  "relation_endpoint_traceable_rate": 0.95,
+  "relation_fully_traceable": "190/200",
+  "relation_fully_traceable_rate": 0.95,
+  "node_name_traceable_rate": 1.0,
+  "extraction_methods": {
+   "llm": 33,
+   "rule": 167
+  },
+  "untraceable_sample": [
+   {
+    "relation_id": "rel_20261025131832_64eba21f",
+    "pair": [
+     "入河入海排污口",
+     "排污口监测"
+    ],
+    "reason": "endpoint-missing-in-citing-doc"
+   },
+   {
+    "relation_id": "rel_20261025131832_219d55a6",
+    "pair": [
+     "海洋倾倒区",
+     "疏浚物"
+    ],
+    "reason": "endpoint-missing-in-citing-doc"
+   },
+   {
+    "relation_id": "rel_20261025131832_3bb5c0ec",
+    "pair": [
+     "重点海域综合治理攻坚战行动方案",
+     "入河入海排污口"
+    ],
+    "reason": "endpoint-missing-in-citing-doc"
+   },
+   {
+    "relation_id": "rel_20261025131832_ebcfd68e",
+    "pair": [
+     "中国海警局",
+     "海洋倾倒区"
+    ],
+    "reason": "endpoint-missing-in-citing-doc"
+   },
+   {
+    "relation_id": "rel_20261025131832_62d2bea1",
+    "pair": [
+     "生态环境标准",
+     "海洋倾倒物质评价规范"
+    ],
+    "reason": "endpoint-missing-in-citing-doc"
+   },
+   {
+    "relation_id": "rel_20261025131832_b0c495f0",
+    "pair": [
+     "生态环境标准",
+     "惰性无机地质材料"
+    ],
+    "reason": "endpoint-missing-in-citing-doc"
+   },
+   {
+    "relation_id": "rel_20261025131832_d1311daf",
+    "pair": [
+     "生态环境标准",
+     "渔业废料"
+    ],
+    "reason": "endpoint-missing-in-citing-doc"
+   },
+   {
+    "relation_id": "rel_20261025131832_913ec61d",
+    "pair": [
+     "生态环境标准",
+     "疏浚物"
+    ],
+    "reason": "endpoint-missing-in-citing-doc"
+   },
+   {
+    "relation_id": "rel_20261025131832_47106bdb",
+    "pair": [
+     "生态环境标准",
+     "第3"
+    ],
+    "reason": "endpoint-missing-in-citing-doc"
+   },
+   {
+    "relation_id": "rel_20261025131832_b6fd7fe7",
+    "pair": [
+     "生态环境标准",
+     "生态环境损害鉴定评估技术指南"
+    ],
+    "reason": "endpoint-missing-in-citing-doc"
+   }
+  ],
+  "initial_before_repair": {
+   "citation_verifiable": "302/336",
+   "relation_endpoint_traceable": "180/200",
+   "relation_fully_traceable": "170/200",
+   "node_name_traceable_rate": 0.96
+  }
+ },
+ "honest_boundary": "确定性字符串核验，非人工标注金标准；review-queue 修复为逐字片段替换与节点名规范化，不改关系结构"
+}

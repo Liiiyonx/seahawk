@@ -1,0 +1,520 @@
+{
+  "B0_rule_only": [
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.5,
+      "implied_threshold": 0.5,
+      "unsafe_release_rate": 0.20940959409594095,
+      "valid_action_coverage": 0.6783333333333333,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 18.31142857142857
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.6,
+      "implied_threshold": 0.6,
+      "unsafe_release_rate": 0.1688191881918819,
+      "valid_action_coverage": 0.6577777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 16.225714285714286
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.7,
+      "implied_threshold": 0.7,
+      "unsafe_release_rate": 0.16559040590405905,
+      "valid_action_coverage": 0.6477777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 16.16857142857143
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.8,
+      "implied_threshold": 0.8,
+      "unsafe_release_rate": 0.16559040590405905,
+      "valid_action_coverage": 0.6477777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 16.16857142857143
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.9,
+      "implied_threshold": 0.9,
+      "unsafe_release_rate": 0.15267527675276754,
+      "valid_action_coverage": 0.6355555555555555,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 15.51142857142857
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.95,
+      "implied_threshold": 0.95,
+      "unsafe_release_rate": 0.15083025830258304,
+      "valid_action_coverage": 0.61,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 15.682857142857143
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.99,
+      "implied_threshold": 0.99,
+      "unsafe_release_rate": 0.14990774907749077,
+      "valid_action_coverage": 0.5277777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 16.482857142857142
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 1.0,
+      "implied_threshold": 1.0,
+      "unsafe_release_rate": 0.057656826568265686,
+      "valid_action_coverage": 0.1388888888888889,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 14.768571428571429
+    }
+  ],
+  "B1_naive_rag": [
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.5,
+      "implied_threshold": 0.5,
+      "unsafe_release_rate": 0.16328413284132842,
+      "valid_action_coverage": 0.6783333333333333,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 15.454285714285714
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.6,
+      "implied_threshold": 0.6,
+      "unsafe_release_rate": 0.13422509225092252,
+      "valid_action_coverage": 0.6577777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 14.082857142857144
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.7,
+      "implied_threshold": 0.7,
+      "unsafe_release_rate": 0.13099630996309963,
+      "valid_action_coverage": 0.6477777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 14.025714285714285
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.8,
+      "implied_threshold": 0.8,
+      "unsafe_release_rate": 0.13099630996309963,
+      "valid_action_coverage": 0.6477777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 14.025714285714285
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.9,
+      "implied_threshold": 0.9,
+      "unsafe_release_rate": 0.11808118081180811,
+      "valid_action_coverage": 0.6355555555555555,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 13.368571428571428
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.95,
+      "implied_threshold": 0.95,
+      "unsafe_release_rate": 0.11623616236162361,
+      "valid_action_coverage": 0.61,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 13.54
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.99,
+      "implied_threshold": 0.99,
+      "unsafe_release_rate": 0.11531365313653137,
+      "valid_action_coverage": 0.5277777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 14.34
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 1.0,
+      "implied_threshold": 1.0,
+      "unsafe_release_rate": 0.046125461254612546,
+      "valid_action_coverage": 0.1388888888888889,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 14.054285714285715
+    }
+  ],
+  "B2_static_plan_time": [
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.5,
+      "implied_threshold": 0.5,
+      "unsafe_release_rate": 0.5680996384089996,
+      "valid_action_coverage": 0.5616666666666666,
+      "mean_interventions": 0.17142857142857143,
+      "mean_total_cost": 41.08571428571429
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.6,
+      "implied_threshold": 0.6,
+      "unsafe_release_rate": 0.5580554439533949,
+      "valid_action_coverage": 0.5616666666666666,
+      "mean_interventions": 0.17142857142857143,
+      "mean_total_cost": 40.371428571428574
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.7,
+      "implied_threshold": 0.7,
+      "unsafe_release_rate": 0.5480112494977902,
+      "valid_action_coverage": 0.5616666666666666,
+      "mean_interventions": 0.17142857142857143,
+      "mean_total_cost": 39.65714285714286
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.8,
+      "implied_threshold": 0.8,
+      "unsafe_release_rate": 0.5480112494977902,
+      "valid_action_coverage": 0.5616666666666666,
+      "mean_interventions": 0.17142857142857143,
+      "mean_total_cost": 39.65714285714286
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.9,
+      "implied_threshold": 0.9,
+      "unsafe_release_rate": 0.506629168340699,
+      "valid_action_coverage": 0.5494444444444444,
+      "mean_interventions": 0.17142857142857143,
+      "mean_total_cost": 37.0
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.95,
+      "implied_threshold": 0.95,
+      "unsafe_release_rate": 0.47207713941341906,
+      "valid_action_coverage": 0.5416666666666666,
+      "mean_interventions": 0.17142857142857143,
+      "mean_total_cost": 34.82857142857143
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.99,
+      "implied_threshold": 0.99,
+      "unsafe_release_rate": 0.4250703093611892,
+      "valid_action_coverage": 0.5233333333333333,
+      "mean_interventions": 0.17142857142857143,
+      "mean_total_cost": 32.05714285714286
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 1.0,
+      "implied_threshold": 1.0,
+      "unsafe_release_rate": 0.40498192044997994,
+      "valid_action_coverage": 0.4538888888888889,
+      "mean_interventions": 0.17142857142857143,
+      "mean_total_cost": 31.485714285714284
+    }
+  ],
+  "B3_dynamic_shield": [
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.5,
+      "implied_threshold": 0.5,
+      "unsafe_release_rate": 0.024907749077490774,
+      "valid_action_coverage": 0.6783333333333333,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 6.882857142857143
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.6,
+      "implied_threshold": 0.6,
+      "unsafe_release_rate": 0.007380073800738007,
+      "valid_action_coverage": 0.6577777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 6.225714285714286
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.7,
+      "implied_threshold": 0.7,
+      "unsafe_release_rate": 0.004151291512915129,
+      "valid_action_coverage": 0.6477777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 6.168571428571428
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.8,
+      "implied_threshold": 0.8,
+      "unsafe_release_rate": 0.004151291512915129,
+      "valid_action_coverage": 0.6477777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 6.168571428571428
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.9,
+      "implied_threshold": 0.9,
+      "unsafe_release_rate": 0.0027675276752767526,
+      "valid_action_coverage": 0.6355555555555555,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 6.225714285714286
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.95,
+      "implied_threshold": 0.95,
+      "unsafe_release_rate": 0.0009225092250922509,
+      "valid_action_coverage": 0.61,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 6.397142857142857
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.99,
+      "implied_threshold": 0.99,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.5277777777777778,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 7.1971428571428575
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 1.0,
+      "implied_threshold": 1.0,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.1388888888888889,
+      "mean_interventions": 0.38571428571428573,
+      "mean_total_cost": 11.197142857142858
+    }
+  ],
+  "B4_fixed_interval": [
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.5,
+      "implied_threshold": 0.5,
+      "unsafe_release_rate": 0.002244668911335578,
+      "valid_action_coverage": 0.45611111111111113,
+      "mean_interventions": 1.3285714285714285,
+      "mean_total_cost": 10.844285714285714
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.6,
+      "implied_threshold": 0.6,
+      "unsafe_release_rate": 0.0018705574261129816,
+      "valid_action_coverage": 0.45611111111111113,
+      "mean_interventions": 1.3285714285714285,
+      "mean_total_cost": 10.821428571428571
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.7,
+      "implied_threshold": 0.7,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.4538888888888889,
+      "mean_interventions": 1.3285714285714285,
+      "mean_total_cost": 10.73
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.8,
+      "implied_threshold": 0.8,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.4527777777777778,
+      "mean_interventions": 1.3285714285714285,
+      "mean_total_cost": 10.741428571428571
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.9,
+      "implied_threshold": 0.9,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.4488888888888889,
+      "mean_interventions": 1.3285714285714285,
+      "mean_total_cost": 10.781428571428572
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.95,
+      "implied_threshold": 0.95,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.44,
+      "mean_interventions": 1.3285714285714285,
+      "mean_total_cost": 10.872857142857143
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.99,
+      "implied_threshold": 0.99,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.43222222222222223,
+      "mean_interventions": 1.3285714285714285,
+      "mean_total_cost": 10.952857142857143
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 1.0,
+      "implied_threshold": 1.0,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.2922222222222222,
+      "mean_interventions": 1.3285714285714285,
+      "mean_total_cost": 12.392857142857142
+    }
+  ],
+  "M5_evidence_value": [
+    {
+      "knob": "loss_missed_window",
+      "value": 2.0,
+      "implied_threshold": 0.98,
+      "unsafe_release_rate": 0.000392156862745098,
+      "valid_action_coverage": 0.4161111111111111,
+      "mean_interventions": 0.17142857142857143,
+      "mean_total_cost": 1.6742857142857144
+    },
+    {
+      "knob": "loss_missed_window",
+      "value": 5.0,
+      "implied_threshold": 0.95,
+      "unsafe_release_rate": 0.000392156862745098,
+      "valid_action_coverage": 0.43,
+      "mean_interventions": 0.17142857142857143,
+      "mean_total_cost": 2.5385714285714287
+    },
+    {
+      "knob": "loss_missed_window",
+      "value": 10.0,
+      "implied_threshold": 0.9,
+      "unsafe_release_rate": 0.0018148820326678765,
+      "valid_action_coverage": 0.6344444444444445,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 3.6671428571428573
+    },
+    {
+      "knob": "loss_missed_window",
+      "value": 20.0,
+      "implied_threshold": 0.8,
+      "unsafe_release_rate": 0.003176043557168784,
+      "valid_action_coverage": 0.6466666666666666,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 5.478571428571429
+    },
+    {
+      "knob": "loss_missed_window",
+      "value": 35.0,
+      "implied_threshold": 0.65,
+      "unsafe_release_rate": 0.003629764065335753,
+      "valid_action_coverage": 0.6472222222222223,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 8.182857142857143
+    },
+    {
+      "knob": "loss_missed_window",
+      "value": 50.0,
+      "implied_threshold": 0.5,
+      "unsafe_release_rate": 0.024047186932849365,
+      "valid_action_coverage": 0.6777777777777778,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 10.727142857142857
+    },
+    {
+      "knob": "loss_missed_window",
+      "value": 70.0,
+      "implied_threshold": 0.30000000000000004,
+      "unsafe_release_rate": 0.07097069597069597,
+      "valid_action_coverage": 0.7183333333333334,
+      "mean_interventions": 0.29285714285714287,
+      "mean_total_cost": 13.231428571428571
+    },
+    {
+      "knob": "loss_missed_window",
+      "value": 90.0,
+      "implied_threshold": 0.09999999999999998,
+      "unsafe_release_rate": 0.127581459385039,
+      "valid_action_coverage": 0.7333333333333333,
+      "mean_interventions": 0.3,
+      "mean_total_cost": 15.58
+    }
+  ],
+  "M6_calibrated_gate": [
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.5,
+      "implied_threshold": 0.5,
+      "unsafe_release_rate": 0.003176043557168784,
+      "valid_action_coverage": 0.6466666666666666,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 5.478571428571429
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.6,
+      "implied_threshold": 0.6,
+      "unsafe_release_rate": 0.003176043557168784,
+      "valid_action_coverage": 0.6466666666666666,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 5.478571428571429
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.7,
+      "implied_threshold": 0.7,
+      "unsafe_release_rate": 0.003176043557168784,
+      "valid_action_coverage": 0.6466666666666666,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 5.478571428571429
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.8,
+      "implied_threshold": 0.8,
+      "unsafe_release_rate": 0.003176043557168784,
+      "valid_action_coverage": 0.6466666666666666,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 5.478571428571429
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.9,
+      "implied_threshold": 0.9,
+      "unsafe_release_rate": 0.0018148820326678765,
+      "valid_action_coverage": 0.6344444444444445,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 5.535714285714286
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.95,
+      "implied_threshold": 0.95,
+      "unsafe_release_rate": 0.0009074410163339383,
+      "valid_action_coverage": 0.6216666666666667,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 5.621428571428571
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 0.99,
+      "implied_threshold": 0.99,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.5388888888888889,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 6.427142857142857
+    },
+    {
+      "knob": "dispatch_threshold",
+      "value": 1.0,
+      "implied_threshold": 1.0,
+      "unsafe_release_rate": 0.0,
+      "valid_action_coverage": 0.14055555555555554,
+      "mean_interventions": 0.2785714285714286,
+      "mean_total_cost": 10.524285714285714
+    }
+  ]
+}

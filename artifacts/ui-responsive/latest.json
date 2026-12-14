@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-10-05T02:11:32.709Z",
-  "frontend": "http://127.0.0.1:5173",
+  "generated_at": "2026-11-21T15:16:37.256Z",
+  "frontend": "http://127.0.0.1:8088",
   "results": [
     {
       "route": "/login",
@@ -24,7 +24,7 @@
         "offscreen_text": []
       },
       "errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1920x1080-login.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1920x1080-login.png"
     },
     {
       "route": "/login",
@@ -48,7 +48,7 @@
         "offscreen_text": []
       },
       "errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1440x900-login.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1440x900-login.png"
     },
     {
       "route": "/login",
@@ -72,7 +72,7 @@
         "offscreen_text": []
       },
       "errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1280x800-login.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1280x800-login.png"
     },
     {
       "route": "/login",
@@ -96,7 +96,7 @@
         "offscreen_text": []
       },
       "errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\768x1024-login.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\768x1024-login.png"
     },
     {
       "route": "/login",
@@ -120,7 +120,7 @@
         "offscreen_text": []
       },
       "errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\414x896-login.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\414x896-login.png"
     },
     {
       "route": "/login",
@@ -144,7 +144,7 @@
         "offscreen_text": []
       },
       "errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\390x844-login.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\390x844-login.png"
     },
     {
       "route": "/login",
@@ -168,7 +168,7 @@
         "offscreen_text": []
       },
       "errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\360x740-login.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\360x740-login.png"
     },
     {
       "route": "/login",
@@ -192,7 +192,7 @@
         "offscreen_text": []
       },
       "errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\320x568-login.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\320x568-login.png"
     },
     {
       "route": "/dashboard",
@@ -223,22 +223,26 @@
           "scroll_height": 1016
         },
         "nav": {
-          "client_width": 1069,
-          "scroll_width": 1069
+          "client_width": 1068,
+          "scroll_width": 1068
         },
         "scroll_containers": [],
         "clipped_panels": [],
-        "clipped_controls": [],
+        "clipped_controls": [
+          {
+            "element": "input.sandbox-map__zoom-slider",
+            "text": "",
+            "client_width": 8,
+            "scroll_width": 12,
+            "client_height": 150,
+            "scroll_height": 150
+          }
+        ],
         "offscreen_text": []
       },
-      "console_errors": [
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-      ],
+      "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1920x1080-dashboard.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1920x1080-dashboard.png"
     },
     {
       "route": "/dashboard",
@@ -269,29 +273,33 @@
           "scroll_height": 836
         },
         "nav": {
-          "client_width": 720,
-          "scroll_width": 907
+          "client_width": 719,
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 720,
-            "scroll_width": 907,
+            "client_width": 719,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
         "clipped_panels": [],
-        "clipped_controls": [],
+        "clipped_controls": [
+          {
+            "element": "input.sandbox-map__zoom-slider",
+            "text": "",
+            "client_width": 8,
+            "scroll_width": 12,
+            "client_height": 150,
+            "scroll_height": 150
+          }
+        ],
         "offscreen_text": []
       },
-      "console_errors": [
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-      ],
+      "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1440x900-dashboard.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1440x900-dashboard.png"
     },
     {
       "route": "/dashboard",
@@ -322,29 +330,33 @@
           "scroll_height": 736
         },
         "nav": {
-          "client_width": 572,
-          "scroll_width": 871
+          "client_width": 571,
+          "scroll_width": 920
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 572,
-            "scroll_width": 871,
+            "client_width": 571,
+            "scroll_width": 920,
             "scrollable": true
           }
         ],
         "clipped_panels": [],
-        "clipped_controls": [],
+        "clipped_controls": [
+          {
+            "element": "input.sandbox-map__zoom-slider",
+            "text": "",
+            "client_width": 8,
+            "scroll_width": 12,
+            "client_height": 150,
+            "scroll_height": 150
+          }
+        ],
         "offscreen_text": []
       },
-      "console_errors": [
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-      ],
+      "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1280x800-dashboard.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1280x800-dashboard.png"
     },
     {
       "route": "/dashboard",
@@ -372,32 +384,36 @@
           "client_width": 768,
           "scroll_width": 768,
           "client_height": 929,
-          "scroll_height": 2352
+          "scroll_height": 2457
         },
         "nav": {
           "client_width": 768,
-          "scroll_width": 907
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
             "client_width": 768,
-            "scroll_width": 907,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
         "clipped_panels": [],
-        "clipped_controls": [],
+        "clipped_controls": [
+          {
+            "element": "input.sandbox-map__zoom-slider",
+            "text": "",
+            "client_width": 8,
+            "scroll_width": 12,
+            "client_height": 150,
+            "scroll_height": 150
+          }
+        ],
         "offscreen_text": []
       },
-      "console_errors": [
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-      ],
+      "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\768x1024-dashboard.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\768x1024-dashboard.png"
     },
     {
       "route": "/dashboard",
@@ -425,7 +441,7 @@
           "client_width": 414,
           "scroll_width": 414,
           "client_height": 832,
-          "scroll_height": 2425
+          "scroll_height": 2501
         },
         "nav": {
           "client_width": 0,
@@ -433,17 +449,21 @@
         },
         "scroll_containers": [],
         "clipped_panels": [],
-        "clipped_controls": [],
+        "clipped_controls": [
+          {
+            "element": "input.sandbox-map__zoom-slider",
+            "text": "",
+            "client_width": 8,
+            "scroll_width": 12,
+            "client_height": 150,
+            "scroll_height": 150
+          }
+        ],
         "offscreen_text": []
       },
-      "console_errors": [
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-      ],
+      "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\414x896-dashboard.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\414x896-dashboard.png"
     },
     {
       "route": "/dashboard",
@@ -471,7 +491,7 @@
           "client_width": 390,
           "scroll_width": 390,
           "client_height": 780,
-          "scroll_height": 2425
+          "scroll_height": 2477
         },
         "nav": {
           "client_width": 0,
@@ -479,17 +499,21 @@
         },
         "scroll_containers": [],
         "clipped_panels": [],
-        "clipped_controls": [],
+        "clipped_controls": [
+          {
+            "element": "input.sandbox-map__zoom-slider",
+            "text": "",
+            "client_width": 8,
+            "scroll_width": 12,
+            "client_height": 150,
+            "scroll_height": 150
+          }
+        ],
         "offscreen_text": []
       },
-      "console_errors": [
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-      ],
+      "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\390x844-dashboard.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\390x844-dashboard.png"
     },
     {
       "route": "/dashboard",
@@ -517,7 +541,7 @@
           "client_width": 360,
           "scroll_width": 360,
           "client_height": 676,
-          "scroll_height": 2389
+          "scroll_height": 2423
         },
         "nav": {
           "client_width": 0,
@@ -525,17 +549,21 @@
         },
         "scroll_containers": [],
         "clipped_panels": [],
-        "clipped_controls": [],
+        "clipped_controls": [
+          {
+            "element": "input.sandbox-map__zoom-slider",
+            "text": "",
+            "client_width": 8,
+            "scroll_width": 12,
+            "client_height": 150,
+            "scroll_height": 150
+          }
+        ],
         "offscreen_text": []
       },
-      "console_errors": [
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-      ],
+      "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\360x740-dashboard.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\360x740-dashboard.png"
     },
     {
       "route": "/dashboard",
@@ -563,7 +591,7 @@
           "client_width": 320,
           "scroll_width": 320,
           "client_height": 504,
-          "scroll_height": 2389
+          "scroll_height": 2383
         },
         "nav": {
           "client_width": 0,
@@ -571,17 +599,21 @@
         },
         "scroll_containers": [],
         "clipped_panels": [],
-        "clipped_controls": [],
+        "clipped_controls": [
+          {
+            "element": "input.sandbox-map__zoom-slider",
+            "text": "",
+            "client_width": 8,
+            "scroll_width": 12,
+            "client_height": 150,
+            "scroll_height": 150
+          }
+        ],
         "offscreen_text": []
       },
-      "console_errors": [
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
-        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-      ],
+      "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\320x568-dashboard.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\320x568-dashboard.png"
     },
     {
       "route": "/events",
@@ -612,8 +644,8 @@
           "scroll_height": 1016
         },
         "nav": {
-          "client_width": 1069,
-          "scroll_width": 1069
+          "client_width": 1068,
+          "scroll_width": 1068
         },
         "scroll_containers": [],
         "clipped_panels": [],
@@ -622,7 +654,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1920x1080-events.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1920x1080-events.png"
     },
     {
       "route": "/events",
@@ -653,14 +685,14 @@
           "scroll_height": 836
         },
         "nav": {
-          "client_width": 720,
-          "scroll_width": 907
+          "client_width": 719,
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 720,
-            "scroll_width": 907,
+            "client_width": 719,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
@@ -670,7 +702,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1440x900-events.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1440x900-events.png"
     },
     {
       "route": "/events",
@@ -701,14 +733,14 @@
           "scroll_height": 736
         },
         "nav": {
-          "client_width": 572,
-          "scroll_width": 871
+          "client_width": 571,
+          "scroll_width": 920
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 572,
-            "scroll_width": 871,
+            "client_width": 571,
+            "scroll_width": 920,
             "scrollable": true
           }
         ],
@@ -718,7 +750,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1280x800-events.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1280x800-events.png"
     },
     {
       "route": "/events",
@@ -746,17 +778,17 @@
           "client_width": 768,
           "scroll_width": 768,
           "client_height": 929,
-          "scroll_height": 2203
+          "scroll_height": 1773
         },
         "nav": {
           "client_width": 768,
-          "scroll_width": 907
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
             "client_width": 768,
-            "scroll_width": 907,
+            "scroll_width": 956,
             "scrollable": true
           },
           {
@@ -772,7 +804,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\768x1024-events.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\768x1024-events.png"
     },
     {
       "route": "/events",
@@ -800,7 +832,7 @@
           "client_width": 414,
           "scroll_width": 414,
           "client_height": 832,
-          "scroll_height": 2436
+          "scroll_height": 2004
         },
         "nav": {
           "client_width": 0,
@@ -820,7 +852,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\414x896-events.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\414x896-events.png"
     },
     {
       "route": "/events",
@@ -848,7 +880,7 @@
           "client_width": 390,
           "scroll_width": 390,
           "client_height": 780,
-          "scroll_height": 2436
+          "scroll_height": 2004
         },
         "nav": {
           "client_width": 0,
@@ -868,7 +900,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\390x844-events.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\390x844-events.png"
     },
     {
       "route": "/events",
@@ -896,7 +928,7 @@
           "client_width": 360,
           "scroll_width": 360,
           "client_height": 676,
-          "scroll_height": 2436
+          "scroll_height": 2004
         },
         "nav": {
           "client_width": 0,
@@ -916,7 +948,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\360x740-events.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\360x740-events.png"
     },
     {
       "route": "/events",
@@ -944,7 +976,7 @@
           "client_width": 320,
           "scroll_width": 320,
           "client_height": 504,
-          "scroll_height": 2436
+          "scroll_height": 2004
         },
         "nav": {
           "client_width": 0,
@@ -964,7 +996,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\320x568-events.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\320x568-events.png"
     },
     {
       "route": "/tasks",
@@ -995,8 +1027,8 @@
           "scroll_height": 1016
         },
         "nav": {
-          "client_width": 1069,
-          "scroll_width": 1069
+          "client_width": 1068,
+          "scroll_width": 1068
         },
         "scroll_containers": [],
         "clipped_panels": [],
@@ -1005,7 +1037,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1920x1080-tasks.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1920x1080-tasks.png"
     },
     {
       "route": "/tasks",
@@ -1036,14 +1068,14 @@
           "scroll_height": 836
         },
         "nav": {
-          "client_width": 720,
-          "scroll_width": 907
+          "client_width": 719,
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 720,
-            "scroll_width": 907,
+            "client_width": 719,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
@@ -1053,7 +1085,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1440x900-tasks.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1440x900-tasks.png"
     },
     {
       "route": "/tasks",
@@ -1084,14 +1116,14 @@
           "scroll_height": 736
         },
         "nav": {
-          "client_width": 572,
-          "scroll_width": 871
+          "client_width": 571,
+          "scroll_width": 920
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 572,
-            "scroll_width": 871,
+            "client_width": 571,
+            "scroll_width": 920,
             "scrollable": true
           }
         ],
@@ -1101,7 +1133,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1280x800-tasks.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1280x800-tasks.png"
     },
     {
       "route": "/tasks",
@@ -1133,19 +1165,19 @@
         },
         "nav": {
           "client_width": 768,
-          "scroll_width": 907
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
             "client_width": 768,
-            "scroll_width": 907,
+            "scroll_width": 956,
             "scrollable": true
           },
           {
             "element": "div.kanban",
             "client_width": 744,
-            "scroll_width": 1740,
+            "scroll_width": 2090,
             "scrollable": true
           }
         ],
@@ -1155,7 +1187,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\768x1024-tasks.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\768x1024-tasks.png"
     },
     {
       "route": "/tasks",
@@ -1183,7 +1215,7 @@
           "client_width": 414,
           "scroll_width": 414,
           "client_height": 832,
-          "scroll_height": 1915
+          "scroll_height": 1850
         },
         "nav": {
           "client_width": 0,
@@ -1196,7 +1228,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\414x896-tasks.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\414x896-tasks.png"
     },
     {
       "route": "/tasks",
@@ -1224,7 +1256,7 @@
           "client_width": 390,
           "scroll_width": 390,
           "client_height": 780,
-          "scroll_height": 1915
+          "scroll_height": 1850
         },
         "nav": {
           "client_width": 0,
@@ -1237,7 +1269,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\390x844-tasks.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\390x844-tasks.png"
     },
     {
       "route": "/tasks",
@@ -1265,7 +1297,7 @@
           "client_width": 360,
           "scroll_width": 360,
           "client_height": 676,
-          "scroll_height": 1915
+          "scroll_height": 1850
         },
         "nav": {
           "client_width": 0,
@@ -1278,7 +1310,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\360x740-tasks.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\360x740-tasks.png"
     },
     {
       "route": "/tasks",
@@ -1306,7 +1338,7 @@
           "client_width": 320,
           "scroll_width": 320,
           "client_height": 504,
-          "scroll_height": 1915
+          "scroll_height": 1850
         },
         "nav": {
           "client_width": 0,
@@ -1319,7 +1351,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\320x568-tasks.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\320x568-tasks.png"
     },
     {
       "route": "/devices",
@@ -1350,8 +1382,8 @@
           "scroll_height": 1016
         },
         "nav": {
-          "client_width": 1069,
-          "scroll_width": 1069
+          "client_width": 1068,
+          "scroll_width": 1068
         },
         "scroll_containers": [],
         "clipped_panels": [],
@@ -1360,7 +1392,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1920x1080-devices.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1920x1080-devices.png"
     },
     {
       "route": "/devices",
@@ -1391,14 +1423,14 @@
           "scroll_height": 836
         },
         "nav": {
-          "client_width": 720,
-          "scroll_width": 907
+          "client_width": 719,
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 720,
-            "scroll_width": 907,
+            "client_width": 719,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
@@ -1408,7 +1440,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1440x900-devices.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1440x900-devices.png"
     },
     {
       "route": "/devices",
@@ -1439,14 +1471,14 @@
           "scroll_height": 825
         },
         "nav": {
-          "client_width": 572,
-          "scroll_width": 871
+          "client_width": 571,
+          "scroll_width": 920
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 572,
-            "scroll_width": 871,
+            "client_width": 571,
+            "scroll_width": 920,
             "scrollable": true
           }
         ],
@@ -1456,7 +1488,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1280x800-devices.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1280x800-devices.png"
     },
     {
       "route": "/devices",
@@ -1488,13 +1520,13 @@
         },
         "nav": {
           "client_width": 768,
-          "scroll_width": 907
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
             "client_width": 768,
-            "scroll_width": 907,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
@@ -1504,7 +1536,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\768x1024-devices.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\768x1024-devices.png"
     },
     {
       "route": "/devices",
@@ -1545,7 +1577,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\414x896-devices.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\414x896-devices.png"
     },
     {
       "route": "/devices",
@@ -1586,7 +1618,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\390x844-devices.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\390x844-devices.png"
     },
     {
       "route": "/devices",
@@ -1627,7 +1659,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\360x740-devices.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\360x740-devices.png"
     },
     {
       "route": "/devices",
@@ -1668,7 +1700,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\320x568-devices.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\320x568-devices.png"
     },
     {
       "route": "/reports",
@@ -1699,8 +1731,8 @@
           "scroll_height": 1016
         },
         "nav": {
-          "client_width": 1069,
-          "scroll_width": 1069
+          "client_width": 1068,
+          "scroll_width": 1068
         },
         "scroll_containers": [],
         "clipped_panels": [],
@@ -1709,7 +1741,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1920x1080-reports.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1920x1080-reports.png"
     },
     {
       "route": "/reports",
@@ -1740,14 +1772,14 @@
           "scroll_height": 836
         },
         "nav": {
-          "client_width": 720,
-          "scroll_width": 907
+          "client_width": 719,
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 720,
-            "scroll_width": 907,
+            "client_width": 719,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
@@ -1757,7 +1789,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1440x900-reports.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1440x900-reports.png"
     },
     {
       "route": "/reports",
@@ -1788,14 +1820,14 @@
           "scroll_height": 769
         },
         "nav": {
-          "client_width": 572,
-          "scroll_width": 871
+          "client_width": 571,
+          "scroll_width": 920
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 572,
-            "scroll_width": 871,
+            "client_width": 571,
+            "scroll_width": 920,
             "scrollable": true
           }
         ],
@@ -1805,7 +1837,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1280x800-reports.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1280x800-reports.png"
     },
     {
       "route": "/reports",
@@ -1837,13 +1869,13 @@
         },
         "nav": {
           "client_width": 768,
-          "scroll_width": 907
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
             "client_width": 768,
-            "scroll_width": 907,
+            "scroll_width": 956,
             "scrollable": true
           },
           {
@@ -1859,7 +1891,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\768x1024-reports.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\768x1024-reports.png"
     },
     {
       "route": "/reports",
@@ -1907,7 +1939,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\414x896-reports.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\414x896-reports.png"
     },
     {
       "route": "/reports",
@@ -1955,7 +1987,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\390x844-reports.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\390x844-reports.png"
     },
     {
       "route": "/reports",
@@ -2003,7 +2035,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\360x740-reports.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\360x740-reports.png"
     },
     {
       "route": "/reports",
@@ -2051,7 +2083,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\320x568-reports.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\320x568-reports.png"
     },
     {
       "route": "/agents",
@@ -2082,8 +2114,8 @@
           "scroll_height": 1016
         },
         "nav": {
-          "client_width": 1069,
-          "scroll_width": 1069
+          "client_width": 1068,
+          "scroll_width": 1068
         },
         "scroll_containers": [],
         "clipped_panels": [],
@@ -2092,7 +2124,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1920x1080-agents.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1920x1080-agents.png"
     },
     {
       "route": "/agents",
@@ -2123,14 +2155,14 @@
           "scroll_height": 836
         },
         "nav": {
-          "client_width": 720,
-          "scroll_width": 907
+          "client_width": 719,
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 720,
-            "scroll_width": 907,
+            "client_width": 719,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
@@ -2140,7 +2172,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1440x900-agents.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1440x900-agents.png"
     },
     {
       "route": "/agents",
@@ -2171,14 +2203,14 @@
           "scroll_height": 736
         },
         "nav": {
-          "client_width": 572,
-          "scroll_width": 871
+          "client_width": 571,
+          "scroll_width": 920
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 572,
-            "scroll_width": 871,
+            "client_width": 571,
+            "scroll_width": 920,
             "scrollable": true
           }
         ],
@@ -2188,7 +2220,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1280x800-agents.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1280x800-agents.png"
     },
     {
       "route": "/agents",
@@ -2216,17 +2248,17 @@
           "client_width": 768,
           "scroll_width": 768,
           "client_height": 929,
-          "scroll_height": 3963
+          "scroll_height": 4180
         },
         "nav": {
           "client_width": 768,
-          "scroll_width": 907
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
             "client_width": 768,
-            "scroll_width": 907,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
@@ -2236,7 +2268,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\768x1024-agents.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\768x1024-agents.png"
     },
     {
       "route": "/agents",
@@ -2264,13 +2296,19 @@
           "client_width": 414,
           "scroll_width": 414,
           "client_height": 832,
-          "scroll_height": 4757
+          "scroll_height": 5109
         },
         "nav": {
           "client_width": 0,
           "scroll_width": 0
         },
         "scroll_containers": [
+          {
+            "element": "div.table-scroll",
+            "client_width": 388,
+            "scroll_width": 720,
+            "scrollable": true
+          },
           {
             "element": "div.table-scroll",
             "client_width": 388,
@@ -2284,7 +2322,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\414x896-agents.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\414x896-agents.png"
     },
     {
       "route": "/agents",
@@ -2312,13 +2350,19 @@
           "client_width": 390,
           "scroll_width": 390,
           "client_height": 780,
-          "scroll_height": 4831
+          "scroll_height": 5183
         },
         "nav": {
           "client_width": 0,
           "scroll_width": 0
         },
         "scroll_containers": [
+          {
+            "element": "div.table-scroll",
+            "client_width": 364,
+            "scroll_width": 720,
+            "scrollable": true
+          },
           {
             "element": "div.table-scroll",
             "client_width": 364,
@@ -2332,7 +2376,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\390x844-agents.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\390x844-agents.png"
     },
     {
       "route": "/agents",
@@ -2360,13 +2404,19 @@
           "client_width": 360,
           "scroll_width": 360,
           "client_height": 676,
-          "scroll_height": 4987
+          "scroll_height": 5394
         },
         "nav": {
           "client_width": 0,
           "scroll_width": 0
         },
         "scroll_containers": [
+          {
+            "element": "div.table-scroll",
+            "client_width": 334,
+            "scroll_width": 720,
+            "scrollable": true
+          },
           {
             "element": "div.table-scroll",
             "client_width": 334,
@@ -2380,7 +2430,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\360x740-agents.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\360x740-agents.png"
     },
     {
       "route": "/agents",
@@ -2408,13 +2458,19 @@
           "client_width": 320,
           "scroll_width": 320,
           "client_height": 504,
-          "scroll_height": 5162
+          "scroll_height": 5582
         },
         "nav": {
           "client_width": 0,
           "scroll_width": 0
         },
         "scroll_containers": [
+          {
+            "element": "div.table-scroll",
+            "client_width": 294,
+            "scroll_width": 720,
+            "scrollable": true
+          },
           {
             "element": "div.table-scroll",
             "client_width": 294,
@@ -2428,7 +2484,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\320x568-agents.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\320x568-agents.png"
     },
     {
       "route": "/knowledge",
@@ -2459,8 +2515,8 @@
           "scroll_height": 1016
         },
         "nav": {
-          "client_width": 1069,
-          "scroll_width": 1069
+          "client_width": 1068,
+          "scroll_width": 1068
         },
         "scroll_containers": [],
         "clipped_panels": [],
@@ -2469,7 +2525,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1920x1080-knowledge.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1920x1080-knowledge.png"
     },
     {
       "route": "/knowledge",
@@ -2500,14 +2556,14 @@
           "scroll_height": 836
         },
         "nav": {
-          "client_width": 720,
-          "scroll_width": 907
+          "client_width": 719,
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 720,
-            "scroll_width": 907,
+            "client_width": 719,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
@@ -2517,7 +2573,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1440x900-knowledge.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1440x900-knowledge.png"
     },
     {
       "route": "/knowledge",
@@ -2548,14 +2604,14 @@
           "scroll_height": 758
         },
         "nav": {
-          "client_width": 572,
-          "scroll_width": 871
+          "client_width": 571,
+          "scroll_width": 920
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 572,
-            "scroll_width": 871,
+            "client_width": 571,
+            "scroll_width": 920,
             "scrollable": true
           }
         ],
@@ -2565,7 +2621,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1280x800-knowledge.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1280x800-knowledge.png"
     },
     {
       "route": "/knowledge",
@@ -2597,13 +2653,13 @@
         },
         "nav": {
           "client_width": 768,
-          "scroll_width": 907
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
             "client_width": 768,
-            "scroll_width": 907,
+            "scroll_width": 956,
             "scrollable": true
           },
           {
@@ -2619,7 +2675,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\768x1024-knowledge.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\768x1024-knowledge.png"
     },
     {
       "route": "/knowledge",
@@ -2667,7 +2723,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\414x896-knowledge.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\414x896-knowledge.png"
     },
     {
       "route": "/knowledge",
@@ -2715,7 +2771,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\390x844-knowledge.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\390x844-knowledge.png"
     },
     {
       "route": "/knowledge",
@@ -2763,7 +2819,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\360x740-knowledge.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\360x740-knowledge.png"
     },
     {
       "route": "/knowledge",
@@ -2811,7 +2867,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\320x568-knowledge.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\320x568-knowledge.png"
     },
     {
       "route": "/assistant",
@@ -2842,8 +2898,8 @@
           "scroll_height": 1016
         },
         "nav": {
-          "client_width": 1069,
-          "scroll_width": 1069
+          "client_width": 1068,
+          "scroll_width": 1068
         },
         "scroll_containers": [],
         "clipped_panels": [],
@@ -2852,7 +2908,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1920x1080-assistant.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1920x1080-assistant.png"
     },
     {
       "route": "/assistant",
@@ -2883,14 +2939,14 @@
           "scroll_height": 836
         },
         "nav": {
-          "client_width": 720,
-          "scroll_width": 907
+          "client_width": 719,
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 720,
-            "scroll_width": 907,
+            "client_width": 719,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
@@ -2900,7 +2956,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1440x900-assistant.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1440x900-assistant.png"
     },
     {
       "route": "/assistant",
@@ -2931,14 +2987,14 @@
           "scroll_height": 736
         },
         "nav": {
-          "client_width": 572,
-          "scroll_width": 871
+          "client_width": 571,
+          "scroll_width": 920
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
-            "client_width": 572,
-            "scroll_width": 871,
+            "client_width": 571,
+            "scroll_width": 920,
             "scrollable": true
           }
         ],
@@ -2948,7 +3004,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\1280x800-assistant.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\1280x800-assistant.png"
     },
     {
       "route": "/assistant",
@@ -2980,13 +3036,13 @@
         },
         "nav": {
           "client_width": 768,
-          "scroll_width": 907
+          "scroll_width": 956
         },
         "scroll_containers": [
           {
             "element": "nav.nav",
             "client_width": 768,
-            "scroll_width": 907,
+            "scroll_width": 956,
             "scrollable": true
           }
         ],
@@ -2996,7 +3052,7 @@
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\768x1024-assistant.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\768x1024-assistant.png"
     },
     {
       "route": "/assistant",
@@ -3022,7 +3078,7 @@
         "body_scroll_width": 414,
         "main": {
           "client_width": 414,
-          "scroll_width": 446,
+          "scroll_width": 414,
           "client_height": 832,
           "scroll_height": 832
         },
@@ -3030,27 +3086,14 @@
           "client_width": 0,
           "scroll_width": 0
         },
-        "scroll_containers": [
-          {
-            "element": "main.layout__main",
-            "client_width": 414,
-            "scroll_width": 446,
-            "scrollable": true
-          },
-          {
-            "element": "textarea.composer__input",
-            "client_width": 20,
-            "scroll_width": 24,
-            "scrollable": true
-          }
-        ],
+        "scroll_containers": [],
         "clipped_panels": [],
         "clipped_controls": [],
         "offscreen_text": []
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\414x896-assistant.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\414x896-assistant.png"
     },
     {
       "route": "/assistant",
@@ -3076,7 +3119,7 @@
         "body_scroll_width": 390,
         "main": {
           "client_width": 390,
-          "scroll_width": 446,
+          "scroll_width": 390,
           "client_height": 780,
           "scroll_height": 780
         },
@@ -3084,27 +3127,14 @@
           "client_width": 0,
           "scroll_width": 0
         },
-        "scroll_containers": [
-          {
-            "element": "main.layout__main",
-            "client_width": 390,
-            "scroll_width": 446,
-            "scrollable": true
-          },
-          {
-            "element": "textarea.composer__input",
-            "client_width": 20,
-            "scroll_width": 24,
-            "scrollable": true
-          }
-        ],
+        "scroll_containers": [],
         "clipped_panels": [],
         "clipped_controls": [],
         "offscreen_text": []
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\390x844-assistant.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\390x844-assistant.png"
     },
     {
       "route": "/assistant",
@@ -3130,7 +3160,7 @@
         "body_scroll_width": 360,
         "main": {
           "client_width": 360,
-          "scroll_width": 446,
+          "scroll_width": 360,
           "client_height": 676,
           "scroll_height": 676
         },
@@ -3138,27 +3168,14 @@
           "client_width": 0,
           "scroll_width": 0
         },
-        "scroll_containers": [
-          {
-            "element": "main.layout__main",
-            "client_width": 360,
-            "scroll_width": 446,
-            "scrollable": true
-          },
-          {
-            "element": "textarea.composer__input",
-            "client_width": 20,
-            "scroll_width": 24,
-            "scrollable": true
-          }
-        ],
+        "scroll_containers": [],
         "clipped_panels": [],
         "clipped_controls": [],
         "offscreen_text": []
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\360x740-assistant.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\360x740-assistant.png"
     },
     {
       "route": "/assistant",
@@ -3184,7 +3201,7 @@
         "body_scroll_width": 320,
         "main": {
           "client_width": 320,
-          "scroll_width": 446,
+          "scroll_width": 320,
           "client_height": 504,
           "scroll_height": 504
         },
@@ -3192,33 +3209,14 @@
           "client_width": 0,
           "scroll_width": 0
         },
-        "scroll_containers": [
-          {
-            "element": "main.layout__main",
-            "client_width": 320,
-            "scroll_width": 446,
-            "scrollable": true
-          },
-          {
-            "element": "div.chat__messages",
-            "client_width": 56,
-            "scroll_width": 63,
-            "scrollable": true
-          },
-          {
-            "element": "textarea.composer__input",
-            "client_width": 20,
-            "scroll_width": 24,
-            "scrollable": true
-          }
-        ],
+        "scroll_containers": [],
         "clipped_panels": [],
         "clipped_controls": [],
         "offscreen_text": []
       },
       "console_errors": [],
       "page_errors": [],
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\320x568-assistant.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\320x568-assistant.png"
     },
     {
       "skipped": [],
@@ -3234,7 +3232,7 @@
             "client_width": 390,
             "scroll_width": 390,
             "client_height": 780,
-            "scroll_height": 1915
+            "scroll_height": 1850
           },
           "nav": {
             "client_width": 0,
@@ -3245,7 +3243,7 @@
           "clipped_controls": [],
           "offscreen_text": []
         },
-        "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\390x844-tasks-drawer.png"
+        "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\390x844-tasks-drawer.png"
       },
       "notifications": {
         "layout": {
@@ -3259,7 +3257,7 @@
             "client_width": 390,
             "scroll_width": 390,
             "client_height": 780,
-            "scroll_height": 1915
+            "scroll_height": 1850
           },
           "nav": {
             "client_width": 0,
@@ -3270,7 +3268,7 @@
           "clipped_controls": [],
           "offscreen_text": []
         },
-        "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\ui-responsive\\390x844-notifications.png"
+        "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\ui-responsive\\390x844-notifications.png"
       }
     }
   ],

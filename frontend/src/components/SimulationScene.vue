@@ -75,7 +75,7 @@ const props = defineProps({
   state: { type: String, default: 'running' },
   speed: { type: Number, default: 1 },
   progress: { type: Number, default: 0 },
-  battery: { type: Number, default: 100 },
+  battery: { type: Number, default: null },
   bins: { type: Object, default: () => ({}) },
 })
 

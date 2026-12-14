@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "status": "evaluated",
+  "date": "2026-11-05T00:56:18+08:00",
+  "experiment": "bootstrap_ci",
+  "channel": {
+    "channel": "world",
+    "kind": "open_vocabulary_zero_shot",
+    "model": "YOLO-World",
+    "weights": "C:\\Users\\Liii\\Desktop\\seahawk\\yolov8s-worldv2.pt",
+    "weights_sha256": "9b2c17ab6124a913e9b3a5c170617920d91b0f01111a8479da69f00e2cf27792",
+    "prompts": [
+      "plastic bottle",
+      "plastic waste",
+      "garbage",
+      "fishing net",
+      "foam debris",
+      "marine debris",
+      "discarded shoe"
+    ],
+    "imgsz": 960,
+    "conf_floor": 0.001,
+    "device": "0",
+    "note": "零样本开放词汇：提示词即类别，未在目标数据集上训练。"
+  },
+  "weights": "C:\\Users\\Liii\\Desktop\\seahawk\\yolov8s-worldv2.pt",
+  "label_space": "litter",
+  "results": {
+    "point_estimates": {
+      "mAP50": 0.1432,
+      "mAP50_95": 0.093
+    },
+    "cross_check_vs_repo_ap_for_class": {
+      "AP@0.50": {
+        "fast": 0.1432,
+        "repo": 0.1432
+      },
+      "AP@0.75": {
+        "fast": 0.0999,
+        "repo": 0.0999
+      }
+    },
+    "mAP50": {
+      "point": 0.1432,
+      "ci95": [
+        0.1168,
+        0.1808
+      ],
+      "boot_mean": 0.147,
+      "boot_std": 0.0165
+    },
+    "mAP50_95": {
+      "point": 0.093,
+      "ci95": [
+        0.0755,
+        0.1187
+      ],
+      "boot_mean": 0.0957,
+      "boot_std": 0.0111
+    },
+    "by_region_mAP50": {
+      "Hobart": {
+        "point": 0.2435,
+        "ci95": [
+          0.1958,
+          0.2941
+        ],
+        "boot_mean": 0.2435,
+        "boot_std": 0.0254,
+        "images": 146
+      },
+      "Indonesia": {
+        "point": 0.1351,
+        "ci95": [
+          0.0941,
+          0.1832
+        ],
+        "boot_mean": 0.1351,
+        "boot_std": 0.0243,
+        "images": 90
+      },
+      "NSW": {
+        "point": 0.2153,
+        "ci95": [
+          0.1727,
+          0.2582
+        ],
+        "boot_mean": 0.2153,
+        "boot_std": 0.0228,
+        "images": 164
+      }
+    },
+    "n_images": 400,
+    "n_gt": 1490,
+    "n_dets": 5294,
+    "B": 1000,
+    "seed": 20261105
+  },
+  "claim_boundary": "SC-FloatWaste 公开基准独立测试集（400 张）上的 mAP 区间估计；第三方公开数据，非连江海域、非本项目设备实测精度。"
+}

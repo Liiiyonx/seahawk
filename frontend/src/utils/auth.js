@@ -4,7 +4,8 @@
  * 后端认证模型：
  *   - 登录（POST /auth/login）签发签名令牌，载荷含 sub/role/scope/exp；
  *   - 业务接口从 Authorization: Bearer <token> 解析身份（服务端验签）；
- *   - 未登录 → 匿名 viewer（只读）；写操作需 operator / admin；
+ *   - 未登录访问受保护业务接口 → HTTP 401，由前端统一回登录页；
+ *   - 写操作需 operator / admin，匿名访问不会降级成只读 viewer；
  *   - approver 只用于 Agent 人工审批，不具备工单写权限。
  *
  * 所以前端只需要「存令牌 + 请求时带上」，角色判断用登录响应里返回的

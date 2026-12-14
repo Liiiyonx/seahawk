@@ -32,6 +32,11 @@ python -m venv .venv-nexent
 Copy-Item integrations\nexent\.env.example integrations\nexent\.env
 ```
 
+`mcp_server/requirements.txt` is pinned to the versions used by the 2026-09-28
+acceptance environment: `mcp==1.30.0`, `httpx==0.28.1`, and
+`python-dotenv==1.2.3`. Use a clean virtual environment; a globally installed
+newer MCP package is not the acceptance baseline.
+
 Edit `integrations/nexent/.env`:
 
 ```dotenv

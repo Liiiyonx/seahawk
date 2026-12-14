@@ -310,7 +310,7 @@ class EdgeRuntime:
                 "count": 1,
                 "max_confidence": det["confidence"],
             },
-            "evidence_url": None,
+            "evidence_key": None,
             "model_version": "cv-opencv-v0.1.0",
             "seq": self.seq,
         }

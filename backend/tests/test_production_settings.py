@@ -17,6 +17,7 @@ def _production_settings(**overrides) -> Settings:
         "mqtt_password": "strong-mqtt-password",
         "minio_access_key": "strong-minio-access-key",
         "minio_secret_key": "strong-minio-password",
+        "ai_reload_token": "strong-ai-reload-token",
         "cors_origins": ["https://seasight.example.cn"],
     }
     values.update(overrides)
@@ -41,6 +42,7 @@ def test_safe_production_settings_pass() -> None:
         {"minio_access_key": "CHANGE_ME_MINIO_ACCESS_KEY"},
         {"minio_secret_key": "CHANGE_ME_STRONG_MINIO_SECRET_KEY"},
         {"minio_secret_key": "minioadmin"},
+        {"ai_reload_token": "CHANGE_ME"},
         {"cors_origins": ["*"]},
     ],
 )

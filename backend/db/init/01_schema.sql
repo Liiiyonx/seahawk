@@ -77,8 +77,16 @@ CREATE TABLE IF NOT EXISTS t_event (
     main_class      waste_class_enum NOT NULL,
     det_count       SMALLINT     NOT NULL DEFAULT 1,
     max_confidence  NUMERIC(5,4) NOT NULL,                 -- 0.0000 ~ 1.0000
-    evidence_url    TEXT,                                  -- 证据帧 MinIO 地址
+    evidence_key    TEXT,                                  -- MinIO 对象键；仅服务端使用
     model_version   VARCHAR(32),                           -- 产出该事件的模型版本
+    model_class     VARCHAR(64),                           -- 模型原生类别
+    class_mapping_rule VARCHAR(64),                        -- 原生类别到平台类别规则
+    class_mapping_version VARCHAR(32),
+    review_required BOOLEAN NOT NULL DEFAULT false,
+    reviewed_by     VARCHAR(64),
+    reviewed_at     TIMESTAMPTZ,
+    review_note     TEXT,
+    review_decision VARCHAR(16),
     seq             BIGINT       NOT NULL,                 -- 边缘端单调序号（判重用）
     status          event_status_enum NOT NULL DEFAULT 'new',
     township        VARCHAR(64),                           -- 乡镇归属（入库时按 location 最近邻计算）
@@ -101,6 +109,10 @@ CREATE INDEX IF NOT EXISTS idx_event_class    ON t_event (main_class);
 CREATE INDEX IF NOT EXISTS idx_event_township ON t_event (township);
 -- 复合索引：热力图按时间窗 + 类别筛选
 CREATE INDEX IF NOT EXISTS idx_event_time_class ON t_event (event_time DESC, main_class);
+-- 人工复核队列：review_required=true 且仍待处理的事件
+CREATE INDEX IF NOT EXISTS idx_event_review_queue
+    ON t_event (event_time ASC)
+    WHERE review_required = true AND status = 'new';
 
 
 -- ============================================================
@@ -145,6 +157,11 @@ CREATE INDEX IF NOT EXISTS idx_task_township ON t_task (township);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_task_active_event
     ON t_task (event_id)
     WHERE status NOT IN ('done', 'cancelled') AND event_id IS NOT NULL;
+
+-- 并发兜底：一台机器人同一时刻最多执行一个未终结任务
+CREATE UNIQUE INDEX IF NOT EXISTS uq_task_active_robot
+    ON t_task (robot_id)
+    WHERE status NOT IN ('done', 'cancelled') AND robot_id IS NOT NULL;
 
 
 -- ============================================================
@@ -807,7 +824,44 @@ CREATE INDEX IF NOT EXISTS idx_decision_evidence_asset
 
 
 -- ============================================================
--- （11）对话助手 t_chat_session / t_chat_message
+-- （11）知识域统一 run trace t_knowledge_run_trace
+--      检索/问答的哈希证据链：每步只存 canonical JSON 的 sha256 与摘要，
+--      chain_hash 串成单向链，可离线回放且回放不调用模型。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS t_knowledge_run_trace (
+    id                 BIGSERIAL PRIMARY KEY,
+    run_id             VARCHAR(64)  NOT NULL,
+    kind               VARCHAR(16)  NOT NULL,
+    question           TEXT         NOT NULL,
+    status             VARCHAR(16)  NOT NULL DEFAULT 'completed',
+    retrieval_mode     VARCHAR(32),
+    as_of              TIMESTAMPTZ,
+    channel            VARCHAR(16),
+    model              VARCHAR(128),
+    skill_version      VARCHAR(64),
+    steps_json         JSONB        NOT NULL DEFAULT '[]'::jsonb,
+    chain_hash         VARCHAR(64),
+    answer             TEXT,
+    created_by         VARCHAR(64),
+    created_at         TIMESTAMPTZ  NOT NULL DEFAULT now(),
+
+    CONSTRAINT uq_knowledge_run_trace_run_id UNIQUE (run_id),
+    CONSTRAINT chk_knowledge_run_trace_kind
+        CHECK (kind IN ('search', 'qa')),
+    CONSTRAINT chk_knowledge_run_trace_status
+        CHECK (status IN ('completed', 'failed'))
+);
+
+COMMENT ON TABLE t_knowledge_run_trace IS '知识域统一 run trace：检索/问答的哈希证据链，支持离线回放';
+COMMENT ON COLUMN t_knowledge_run_trace.steps_json IS '步骤输入/输出哈希、摘要与引用；不存模型思维链';
+COMMENT ON COLUMN t_knowledge_run_trace.chain_hash IS '步骤输出哈希的单向链根';
+
+CREATE INDEX IF NOT EXISTS idx_knowledge_run_trace_created
+    ON t_knowledge_run_trace (created_at DESC);
+
+
+-- ============================================================
+-- （12）对话助手 t_chat_session / t_chat_message
 --      独立于「事件处置 Agent」的自由对话持久化；只存结构化展示块，
 --      不存模型思维链、密钥或原始 Prompt。
 -- ============================================================

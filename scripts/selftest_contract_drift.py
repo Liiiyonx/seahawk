@@ -23,8 +23,10 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 # Windows 控制台默认 GBK：自证日志会回显捕获输出（含 ✅ / ⚠️ 等字符），
@@ -47,13 +49,63 @@ def _clean(text: str) -> str:
     return _ANSI_RE.sub("", text)
 
 
-ROOT = Path(__file__).resolve().parent.parent
+# 与 checker 保持一致：保留 Junction 的逻辑路径，便于证据报告指向用户
+# 实际打开的工作区；不要改回 resolve()。
+REAL_ROOT = Path(__file__).absolute().parent.parent
+
+# 自证会向源码注入缺陷。历史实现直接改写工作区，在 Windows junction 路径上
+# 还原可能抛 OSError 并留下被污染的 client.py。现在父进程先复制一份最小
+# 源码树到临时目录，子进程只改副本；真实工作区全程只读。
+_SELFTEST_WORKSPACE = os.environ.get("SEASIGHT_SELFTEST_WORKSPACE")
+
+if not _SELFTEST_WORKSPACE:
+    _workspace = Path(tempfile.mkdtemp(prefix="seasight-contract-selftest-"))
+
+    def _copy_tree(src: Path, dst: Path) -> None:
+        if not src.exists():
+            raise FileNotFoundError(f"自证工作区缺少必要路径：{src}")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(
+            src,
+            dst,
+            ignore=shutil.ignore_patterns(
+                "__pycache__", "*.pyc", ".pytest_cache",
+                ".mypy_cache", ".ruff_cache", "node_modules", ".env",
+            ),
+        )
+
+    try:
+        for _rel in ("backend", "docs", "frontend/src", "edge/simulator"):
+            _copy_tree(REAL_ROOT / _rel, _workspace / _rel)
+        _scripts_dir = _workspace / "scripts"
+        _scripts_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(
+            REAL_ROOT / "scripts" / "check_contract_drift.py",
+            _scripts_dir / "check_contract_drift.py",
+        )
+        # 与真实运行保持同样的 pytest 配置，避免自证因配置差异而失真
+        for _name in ("pytest.ini", "conftest.py"):
+            _src = REAL_ROOT / _name
+            if _src.exists():
+                shutil.copy2(_src, _workspace / _name)
+        _child_env = {
+            **os.environ,
+            "SEASIGHT_SELFTEST_WORKSPACE": str(_workspace),
+            "PYTHONIOENCODING": "utf-8",
+            "PYTHONUTF8": "1",
+        }
+        _proc = subprocess.run([sys.executable, str(Path(__file__).absolute())], env=_child_env)
+    finally:
+        shutil.rmtree(_workspace, ignore_errors=True)
+    sys.exit(_proc.returncode)
+
+ROOT = Path(_SELFTEST_WORKSPACE)
 BACKEND = ROOT / "backend"
 PY = sys.executable
 CHECKER = ROOT / "scripts" / "check_contract_drift.py"
 WS_TEST = "tests/test_ws_contract.py"
 
-OUT = ROOT / "scripts" / "selftest_result.txt"
+OUT = REAL_ROOT / "scripts" / "selftest_result.txt"
 lines: list[str] = []
 skipped: list[str] = []
 missed: list[str] = []
@@ -195,8 +247,8 @@ inject(
 # E：派单白名单重新硬编码
 inject(
     BACKEND / "app" / "mqtt" / "handlers.py",
-    "        if ingest.aggregate.main_class in WasteClass.HIGH_PRIORITY:",
-    '        if ingest.aggregate.main_class in ("foam", "fishing_gear"):',
+    "        if event.main_class in WasteClass.HIGH_PRIORITY:",
+    '        if event.main_class in ("foam", "fishing_gear"):',
     "缺陷E：派单白名单硬编码回字面量（与 HIGH_PRIORITY 脱钩）",
 )
 

@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import CurrentUser, get_current_user, require_operator
+from app.core.deps import CurrentUser, require_authenticated, require_operator
 from app.core.exceptions import ApiResponse, AppException, ErrorCode, NotFoundError
 from app.db.session import get_session
 from app.models.misc import Track
@@ -304,7 +304,7 @@ async def _history_snapshot(
 async def get_simulation(
     task_id: str,
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     task = await _authorized_task(session, task_id, user)
     snapshot = simulation_manager.snapshot(task_id)
@@ -324,7 +324,7 @@ async def get_simulation(
 async def get_trajectory(
     task_id: str,
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     await _authorized_task(session, task_id, user)
     return ApiResponse.ok(await _load_trajectory(session, task_id))

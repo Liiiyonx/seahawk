@@ -165,13 +165,15 @@
             <div class="sim-resource">
               <div class="sim-resource__head">
                 <span>电量</span>
-                <strong :style="{ color: batteryColor(battery) }">{{ battery }}%</strong>
+                <strong :style="{ color: battery == null ? 'var(--text-sub)' : batteryColor(battery) }">
+                  {{ fmtBattery(battery) }}
+                </strong>
               </div>
               <div class="sim-meter">
                 <i
                   :style="{
-                    width: `${clampPercent(battery)}%`,
-                    background: batteryColor(battery),
+                    width: `${battery ?? 0}%`,
+                    background: battery == null ? 'var(--text-dim)' : batteryColor(battery),
                   }"
                 ></i>
               </div>
@@ -221,7 +223,7 @@
                   {{ robotStatusLabel(item.status) }}
                 </span>
                 <div class="sim-stream__body">
-                  <span>电量 {{ numberOrDash(item.battery) }}% · {{ fmtCoord(item.lng, item.lat, 5) }}</span>
+                  <span>电量 {{ fmtBattery(item.battery) }} · {{ fmtCoord(item.lng, item.lat, 5) }}</span>
                   <code>
                     heading {{ numberOrDash(item.heading) }}° · speed
                     {{ numberOrDash(item.speed) }} · task {{ item.task_id || taskId }}
@@ -341,9 +343,12 @@ import {
 } from '@/utils/constants'
 import {
   batteryColor,
+  batteryPercent,
+  fmtBattery,
   fmtCoord,
   fmtTime,
   fmtUsage,
+  hasValidCoord,
 } from '@/utils/format'
 import SimulationMap from '@/components/SimulationMap.vue'
 import ArmSimConsole from '@/components/ArmSimConsole.vue'
@@ -446,9 +451,10 @@ const mapHome = computed(
 const mapPosition = computed(() => snapshot.value.position || mapHome.value)
 const mapTarget = computed(() => {
   if (snapshot.value.target) return snapshot.value.target
-  const lng = Number(task.value?.lng)
-  const lat = Number(task.value?.lat)
-  return Number.isFinite(lng) && Number.isFinite(lat) ? { lng, lat } : null
+  const source = task.value
+  return hasValidCoord(source?.lng, source?.lat, source)
+    ? { lng: Number(source.lng), lat: Number(source.lat) }
+    : null
 })
 
 /** 喂给 ArmSimConsole 的任务上下文文案（工单号 + 目标坐标）。 */
@@ -456,10 +462,9 @@ const armTaskTarget = computed(() => {
   const t = mapTarget.value
   if (!t) return ''
   if (typeof t === 'string') return t
-  const lng = Number(t.lng)
-  const lat = Number(t.lat)
-  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return ''
-  return `${lng.toFixed(4)}, ${lat.toFixed(4)}`
+  return hasValidCoord(t.lng, t.lat, t)
+    ? `${Number(t.lng).toFixed(4)}, ${Number(t.lat).toFixed(4)}`
+    : ''
 })
 
 const STATE_LABELS = {
@@ -490,10 +495,7 @@ const stateTone = computed(() => {
   return 'idle'
 })
 
-const battery = computed(() => {
-  const value = Number(snapshot.value.battery)
-  return Number.isFinite(value) ? Math.round(value) : 100
-})
+const battery = computed(() => batteryPercent(snapshot.value.battery))
 
 const binRows = computed(() => {
   const bins = snapshot.value.bins || {}
@@ -601,7 +603,7 @@ const failureReasonBrief = computed(() => {
   const raw = failureReason.value
   if (!raw) return ''
   // 优先抽取 asyncpg 的 DETAIL / 关键异常名，其余折成单行
-  const detail = raw.match(/DETAIL:\s*([^\n\[]+)/i)
+  const detail = raw.match(/DETAIL:\s*([^\n[]+)/i)
   if (detail) return detail[1].trim()
   const exc = raw.match(/(\w+Error|\w+Exception)\b/)
   const head = raw.split('\n')[0]
@@ -615,6 +617,7 @@ function clampPercent(value) {
 }
 
 function numberOrDash(value) {
+  if (value == null || value === '') return '—'
   const number = Number(value)
   return Number.isFinite(number) ? number.toFixed(Number.isInteger(number) ? 0 : 1) : '—'
 }

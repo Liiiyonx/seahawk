@@ -1,0 +1,15 @@
+{
+  "n_answerable": 301,
+  "disagreeing_pairs": 6,
+  "hit@1_router": 0.7475,
+  "hit@1_oracle": 0.7608,
+  "hit@5_router": 0.9701,
+  "hit@5_oracle": 0.9701,
+  "mrr_router": 0.848,
+  "mrr_oracle": 0.8546,
+  "mean_mrr_diff": -0.0066,
+  "ci95_low": -0.015,
+  "ci95_high": 0.0,
+  "bootstrap_resamples": 20000,
+  "protocol": "paired bootstrap over the 301 answerable queries, seed 0; oracle = per-type best system (title->BM25, entity/multi-hop->Lex+Graph)"
+}

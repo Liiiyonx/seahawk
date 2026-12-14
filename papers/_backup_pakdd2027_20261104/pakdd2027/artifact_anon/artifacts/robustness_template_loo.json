@@ -1,0 +1,294 @@
+{
+  "registration": "R-KN-07-robustness",
+  "run_at": "2026-10-26T00:41:36.356689+00:00",
+  "method": "offline recomputation over frozen per-item rankings; template family prefix-matched from the fixed template strings in build_retrieval_benchmark.py",
+  "foldable_types": {
+    "single": 3,
+    "single2": 1,
+    "multihop": 1
+  },
+  "note": "entity and multihop types each rest on a single template family, so only the title type is leave-one-out foldable; C2/C3 are checked unfolded for those types",
+  "folds": 3,
+  "unmatched_template_items": [],
+  "checks_summary": {
+    "C1_bm25_title_hit1": 3,
+    "C2_lex_entity_hit5": 3,
+    "C3_dense_worst_all_types": 3,
+    "C4_router_ge_singles": 3
+  },
+  "full_metrics": {
+    "per_category": {
+      "single": {
+        "bm25": {
+          "n": 81,
+          "hit@1": 0.9012,
+          "hit@5": 1.0,
+          "mrr": 0.9434
+        },
+        "lex_graph": {
+          "n": 81,
+          "hit@1": 0.5185,
+          "hit@5": 0.8519,
+          "mrr": 0.647
+        },
+        "dense_rerank": {
+          "n": 81,
+          "hit@1": 0.4815,
+          "hit@5": 0.4815,
+          "mrr": 0.4815
+        },
+        "rrf_hybrid": {
+          "n": 81,
+          "hit@1": 0.8148,
+          "hit@5": 1.0,
+          "mrr": 0.8821
+        },
+        "tb_hybrid": {
+          "n": 81,
+          "hit@1": 0.7778,
+          "hit@5": 1.0,
+          "mrr": 0.8593
+        },
+        "rule_router": {
+          "n": 81,
+          "hit@1": 0.8395,
+          "hit@5": 1.0,
+          "mrr": 0.9126
+        }
+      },
+      "single2": {
+        "bm25": {
+          "n": 100,
+          "hit@1": 0.51,
+          "hit@5": 0.84,
+          "mrr": 0.6425
+        },
+        "lex_graph": {
+          "n": 100,
+          "hit@1": 0.6,
+          "hit@5": 0.93,
+          "mrr": 0.7398
+        },
+        "dense_rerank": {
+          "n": 100,
+          "hit@1": 0.37,
+          "hit@5": 0.45,
+          "mrr": 0.4099
+        },
+        "rrf_hybrid": {
+          "n": 100,
+          "hit@1": 0.51,
+          "hit@5": 0.86,
+          "mrr": 0.6505
+        },
+        "tb_hybrid": {
+          "n": 100,
+          "hit@1": 0.53,
+          "hit@5": 0.87,
+          "mrr": 0.6683
+        },
+        "rule_router": {
+          "n": 100,
+          "hit@1": 0.6,
+          "hit@5": 0.93,
+          "mrr": 0.7398
+        }
+      },
+      "multihop": {
+        "bm25": {
+          "n": 120,
+          "hit@1": 0.6917,
+          "hit@5": 0.95,
+          "mrr": 0.791
+        },
+        "lex_graph": {
+          "n": 120,
+          "hit@1": 0.8,
+          "hit@5": 0.9833,
+          "mrr": 0.8903
+        },
+        "dense_rerank": {
+          "n": 120,
+          "hit@1": 0.575,
+          "hit@5": 0.725,
+          "mrr": 0.6315
+        },
+        "rrf_hybrid": {
+          "n": 120,
+          "hit@1": 0.7833,
+          "hit@5": 0.9833,
+          "mrr": 0.8701
+        },
+        "tb_hybrid": {
+          "n": 120,
+          "hit@1": 0.7917,
+          "hit@5": 0.9833,
+          "mrr": 0.8799
+        },
+        "rule_router": {
+          "n": 120,
+          "hit@1": 0.8083,
+          "hit@5": 0.9833,
+          "mrr": 0.8944
+        }
+      }
+    },
+    "overall": {
+      "bm25": {
+        "n": 301,
+        "hit@1": 0.6877,
+        "hit@5": 0.9269,
+        "mrr": 0.7827
+      },
+      "lex_graph": {
+        "n": 301,
+        "hit@1": 0.6578,
+        "hit@5": 0.9302,
+        "mrr": 0.7748
+      },
+      "dense_rerank": {
+        "n": 301,
+        "hit@1": 0.4817,
+        "hit@5": 0.5681,
+        "mrr": 0.5175
+      },
+      "rrf_hybrid": {
+        "n": 301,
+        "hit@1": 0.701,
+        "hit@5": 0.9468,
+        "mrr": 0.8004
+      },
+      "tb_hybrid": {
+        "n": 301,
+        "hit@1": 0.701,
+        "hit@5": 0.9502,
+        "mrr": 0.804
+      },
+      "rule_router": {
+        "n": 301,
+        "hit@1": 0.7475,
+        "hit@5": 0.9701,
+        "mrr": 0.848
+      }
+    }
+  },
+  "loo_folds": [
+    {
+      "drop": "single:t0",
+      "kept_n": 274,
+      "title_hit@1": {
+        "bm25": 0.9074,
+        "lex_graph": 0.537,
+        "dense_rerank": 0.4815,
+        "rrf_hybrid": 0.7963,
+        "tb_hybrid": 0.7963,
+        "rule_router": 0.8333
+      },
+      "entity_hit@5": {
+        "bm25": 0.84,
+        "lex_graph": 0.93,
+        "dense_rerank": 0.45,
+        "rrf_hybrid": 0.86,
+        "tb_hybrid": 0.87,
+        "rule_router": 0.93
+      },
+      "multihop_hit@5": {
+        "bm25": 0.95,
+        "lex_graph": 0.9833,
+        "dense_rerank": 0.725,
+        "rrf_hybrid": 0.9833,
+        "tb_hybrid": 0.9833,
+        "rule_router": 0.9833
+      },
+      "overall": {
+        "router_hit@5": 0.9672,
+        "router_mrr": 0.8409,
+        "best_single_hit@5": 0.9453
+      },
+      "checks": {
+        "C1": true,
+        "C2": true,
+        "C3": true,
+        "C4": true
+      }
+    },
+    {
+      "drop": "single:t1",
+      "kept_n": 274,
+      "title_hit@1": {
+        "bm25": 0.9074,
+        "lex_graph": 0.463,
+        "dense_rerank": 0.4815,
+        "rrf_hybrid": 0.8148,
+        "tb_hybrid": 0.7593,
+        "rule_router": 0.8519
+      },
+      "entity_hit@5": {
+        "bm25": 0.84,
+        "lex_graph": 0.93,
+        "dense_rerank": 0.45,
+        "rrf_hybrid": 0.86,
+        "tb_hybrid": 0.87,
+        "rule_router": 0.93
+      },
+      "multihop_hit@5": {
+        "bm25": 0.95,
+        "lex_graph": 0.9833,
+        "dense_rerank": 0.725,
+        "rrf_hybrid": 0.9833,
+        "tb_hybrid": 0.9833,
+        "rule_router": 0.9833
+      },
+      "overall": {
+        "router_hit@5": 0.9672,
+        "router_mrr": 0.843,
+        "best_single_hit@5": 0.9453
+      },
+      "checks": {
+        "C1": true,
+        "C2": true,
+        "C3": true,
+        "C4": true
+      }
+    },
+    {
+      "drop": "single:t2",
+      "kept_n": 274,
+      "title_hit@1": {
+        "bm25": 0.8889,
+        "lex_graph": 0.5556,
+        "dense_rerank": 0.4815,
+        "rrf_hybrid": 0.8333,
+        "tb_hybrid": 0.7778,
+        "rule_router": 0.8333
+      },
+      "entity_hit@5": {
+        "bm25": 0.84,
+        "lex_graph": 0.93,
+        "dense_rerank": 0.45,
+        "rrf_hybrid": 0.86,
+        "tb_hybrid": 0.87,
+        "rule_router": 0.93
+      },
+      "multihop_hit@5": {
+        "bm25": 0.95,
+        "lex_graph": 0.9833,
+        "dense_rerank": 0.725,
+        "rrf_hybrid": 0.9833,
+        "tb_hybrid": 0.9833,
+        "rule_router": 0.9833
+      },
+      "overall": {
+        "router_hit@5": 0.9672,
+        "router_mrr": 0.8409,
+        "best_single_hit@5": 0.9453
+      },
+      "checks": {
+        "C1": true,
+        "C2": true,
+        "C3": true,
+        "C4": true
+      }
+    }
+  ]
+}

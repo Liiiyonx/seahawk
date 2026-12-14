@@ -193,7 +193,7 @@ class TestFinalizeDispatchBehavior:
             published.append(kwargs)
             return True
 
-        async def fake_push(data: dict) -> None:
+        async def fake_push(data: dict, **kwargs: object) -> None:
             pushed.append(data)
 
         monkeypatch.setattr(mqtt_mod.mqtt_client, "publish_task", fake_publish)
@@ -226,7 +226,7 @@ class TestFinalizeDispatchBehavior:
             published.append(kwargs)
             return True
 
-        async def fake_push(data: dict) -> None:
+        async def fake_push(data: dict, **kwargs: object) -> None:
             pushed.append(data)
 
         monkeypatch.setattr(mqtt_mod.mqtt_client, "publish_task", fake_publish)
@@ -252,7 +252,7 @@ class TestFinalizeDispatchBehavior:
             published.append(kwargs)
             return True
 
-        async def fake_push(data: dict) -> None:
+        async def fake_push(data: dict, **kwargs: object) -> None:
             pushed.append(data)
 
         monkeypatch.setattr(mqtt_mod.mqtt_client, "publish_task", fake_publish)

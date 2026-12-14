@@ -1,0 +1,3489 @@
+{
+  "registration": "R-KN-07-fire-domain-eval",
+  "run_at": "2026-11-01T07:53:00.701027+00:00",
+  "ontology_version_id": "ont_20261101071500_a0b6718f",
+  "n_assets": 9,
+  "n_chunks": 82,
+  "n_items": 82,
+  "categories": {
+    "title": 27,
+    "entity": 25,
+    "multihop": 15,
+    "refuse": 15
+  },
+  "per_category": {
+    "title": {
+      "bm25": {
+        "n": 27,
+        "hit@1": 0.7778,
+        "hit@5": 1.0,
+        "mrr": 0.8556
+      },
+      "lex_graph": {
+        "n": 27,
+        "hit@1": 0.8889,
+        "hit@5": 0.8889,
+        "mrr": 0.8889
+      },
+      "dense_rerank": {
+        "n": 27,
+        "hit@1": 1.0,
+        "hit@5": 1.0,
+        "mrr": 1.0
+      },
+      "router": {
+        "n": 27,
+        "hit@1": 0.7778,
+        "hit@5": 1.0,
+        "mrr": 0.8556
+      }
+    },
+    "entity": {
+      "bm25": {
+        "n": 25,
+        "hit@1": 0.84,
+        "hit@5": 1.0,
+        "mrr": 0.9133
+      },
+      "lex_graph": {
+        "n": 25,
+        "hit@1": 0.96,
+        "hit@5": 1.0,
+        "mrr": 0.98
+      },
+      "dense_rerank": {
+        "n": 25,
+        "hit@1": 0.72,
+        "hit@5": 1.0,
+        "mrr": 0.86
+      },
+      "router": {
+        "n": 25,
+        "hit@1": 0.96,
+        "hit@5": 1.0,
+        "mrr": 0.98
+      }
+    },
+    "multihop": {
+      "bm25": {
+        "n": 15,
+        "hit@1": 1.0,
+        "hit@5": 1.0,
+        "mrr": 1.0
+      },
+      "lex_graph": {
+        "n": 15,
+        "hit@1": 1.0,
+        "hit@5": 1.0,
+        "mrr": 1.0
+      },
+      "dense_rerank": {
+        "n": 15,
+        "hit@1": 1.0,
+        "hit@5": 1.0,
+        "mrr": 1.0
+      },
+      "router": {
+        "n": 15,
+        "hit@1": 1.0,
+        "hit@5": 1.0,
+        "mrr": 1.0
+      }
+    }
+  },
+  "refuse_scores": {
+    "lex_graph": {
+      "min": 1.5,
+      "max": 489.0
+    },
+    "bm25": {
+      "min": 1.326572091919714,
+      "max": 15.477489670219652
+    },
+    "dense_rerank": {
+      "min": 0.00031495094299316406,
+      "max": 0.00234222412109375
+    }
+  },
+  "answerable_low_tail": {
+    "lex_graph": {
+      "min": 46.5,
+      "p5": 57.0
+    },
+    "bm25": {
+      "min": 7.215326923971212,
+      "p5": 7.5845901644229485
+    },
+    "dense_rerank": {
+      "min": 0.001972198486328125,
+      "p5": 0.0031108856201171875
+    }
+  },
+  "router_routes": {
+    "title": {
+      "bm25": 27
+    },
+    "entity": {
+      "lex_graph": 25
+    },
+    "multihop": {
+      "lex_graph": 15
+    }
+  },
+  "per_item": {
+    "bm25": {
+      "fire-title-01": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-UNITS",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 47.749428908813606
+      },
+      "fire-title-04": {
+        "ranked_assets": [
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-HIGHRISE",
+          "FIRE-UNITS",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 21.11547095571827
+      },
+      "fire-title-07": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-UNITS",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 17.25825033508726
+      },
+      "fire-title-10": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 30.894496817200228
+      },
+      "fire-title-13": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 11.600307758323705
+      },
+      "fire-title-16": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 21.51045684583418
+      },
+      "fire-title-19": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 27.190175454817517
+      },
+      "fire-title-22": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 26.955944952867267
+      },
+      "fire-title-25": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 17.266632226642084
+      },
+      "fire-ent-28": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 12.762192555268978
+      },
+      "fire-ent-29": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 7.5845901644229485
+      },
+      "fire-ent-30": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 7.215326923971212
+      },
+      "fire-ent-31": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 8.393666540760657
+      },
+      "fire-ent-32": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-UNITS",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 11.644249491677622
+      },
+      "fire-ent-33": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 7.215326923971212
+      },
+      "fire-ent-34": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-UNITS",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 14.62127504580624
+      },
+      "fire-ent-35": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 8.220266887485593
+      },
+      "fire-ent-36": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 9.069044580469892
+      },
+      "fire-ent-37": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 15.899604287581862
+      },
+      "fire-ent-38": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 11.627600005020089
+      },
+      "fire-ent-39": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 8.38425277230822
+      },
+      "fire-ent-40": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 9.667191867004451
+      },
+      "fire-ent-41": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 9.503541239454293
+      },
+      "fire-ent-42": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-UNITS",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 12.855178103896126
+      },
+      "fire-ent-43": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-TECHSVC",
+          "FIRE-FIREINV",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 13.20203017515161
+      },
+      "fire-ent-44": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-UNITS",
+          "FIRE-TECHSVC",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 10.580779483869556
+      },
+      "fire-ent-45": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 8.559524865084471
+      },
+      "fire-ent-46": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 12.439240779035725
+      },
+      "fire-ent-47": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 8.962649927065149
+      },
+      "fire-ent-48": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 8.080171890044316
+      },
+      "fire-ent-49": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 8.393666540760657
+      },
+      "fire-ent-50": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 8.559524865084471
+      },
+      "fire-ent-51": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-UNITS",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 14.091877775817544
+      },
+      "fire-ent-52": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 8.17902308658588
+      },
+      "fire-hop-53": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 15.156364518383127
+      },
+      "fire-hop-54": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-FIREINV",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 11.830127415508052
+      },
+      "fire-hop-55": {
+        "ranked_assets": [
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 14.611268949512835
+      },
+      "fire-hop-56": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 12.199390655959789
+      },
+      "fire-hop-57": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 11.830127415508052
+      },
+      "fire-hop-58": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 14.281992358541292
+      },
+      "fire-hop-59": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 13.172778381793018
+      },
+      "fire-hop-60": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 11.830127415508052
+      },
+      "fire-hop-61": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 15.156364518383127
+      },
+      "fire-hop-62": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 13.174325356621312
+      },
+      "fire-hop-63": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 17.433279867456825
+      },
+      "fire-hop-64": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 16.792961022347384
+      },
+      "fire-hop-65": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 15.536263889873561
+      },
+      "fire-hop-66": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 12.199390655959789
+      },
+      "fire-hop-67": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-FIREINV",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 11.830127415508052
+      },
+      "fire-refuse-01": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 5.789073131930646
+      },
+      "fire-refuse-02": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 3.9279417937327
+      },
+      "fire-refuse-03": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 4.1739892758469095
+      },
+      "fire-refuse-04": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 1.326572091919714
+      },
+      "fire-refuse-05": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 15.477489670219652
+      },
+      "fire-refuse-06": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 8.387995158404921
+      },
+      "fire-refuse-07": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 6.718454574657694
+      },
+      "fire-refuse-08": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 4.615131294130972
+      },
+      "fire-refuse-09": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 6.73365248913297
+      },
+      "fire-refuse-10": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 5.7596811999627056
+      },
+      "fire-refuse-11": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 4.906594782801508
+      },
+      "fire-refuse-12": {
+        "ranked_assets": [
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 6.970756436423987
+      },
+      "fire-refuse-13": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 7.406117474827939
+      },
+      "fire-refuse-14": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 7.0967964300604365
+      },
+      "fire-refuse-15": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 5.1593895685584865
+      }
+    },
+    "lex_graph": {
+      "fire-title-01": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 1657.5
+      },
+      "fire-title-04": {
+        "ranked_assets": [
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 1945.5
+      },
+      "fire-title-07": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 1293.0
+      },
+      "fire-title-10": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 810.0
+      },
+      "fire-title-13": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 1077.0
+      },
+      "fire-title-16": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 1039.5
+      },
+      "fire-title-19": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 1492.5
+      },
+      "fire-title-22": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 1555.5
+      },
+      "fire-title-25": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 624.0
+      },
+      "fire-ent-28": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 148.5
+      },
+      "fire-ent-29": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 84.0
+      },
+      "fire-ent-30": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 145.5
+      },
+      "fire-ent-31": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 63.0
+      },
+      "fire-ent-32": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 57.0
+      },
+      "fire-ent-33": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 49.5
+      },
+      "fire-ent-34": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 223.5
+      },
+      "fire-ent-35": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 510.0
+      },
+      "fire-ent-36": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 69.0
+      },
+      "fire-ent-37": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 315.0
+      },
+      "fire-ent-38": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 72.0
+      },
+      "fire-ent-39": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 244.5
+      },
+      "fire-ent-40": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 91.5
+      },
+      "fire-ent-41": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 69.0
+      },
+      "fire-ent-42": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 261.0
+      },
+      "fire-ent-43": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 46.5
+      },
+      "fire-ent-44": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 58.5
+      },
+      "fire-ent-45": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 84.0
+      },
+      "fire-ent-46": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 199.5
+      },
+      "fire-ent-47": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 57.0
+      },
+      "fire-ent-48": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 67.5
+      },
+      "fire-ent-49": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 60.0
+      },
+      "fire-ent-50": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 78.0
+      },
+      "fire-ent-51": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 1036.5
+      },
+      "fire-ent-52": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 61.5
+      },
+      "fire-hop-53": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 726.0
+      },
+      "fire-hop-54": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 675.0
+      },
+      "fire-hop-55": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 708.0
+      },
+      "fire-hop-56": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 726.0
+      },
+      "fire-hop-57": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 688.5
+      },
+      "fire-hop-58": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 733.5
+      },
+      "fire-hop-59": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 699.0
+      },
+      "fire-hop-60": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 691.5
+      },
+      "fire-hop-61": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 723.0
+      },
+      "fire-hop-62": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 706.5
+      },
+      "fire-hop-63": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 865.5
+      },
+      "fire-hop-64": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 808.5
+      },
+      "fire-hop-65": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 766.5
+      },
+      "fire-hop-66": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 778.5
+      },
+      "fire-hop-67": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 762.0
+      },
+      "fire-refuse-01": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 10.5
+      },
+      "fire-refuse-02": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 163.5
+      },
+      "fire-refuse-03": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 1.5
+      },
+      "fire-refuse-04": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 75.0
+      },
+      "fire-refuse-05": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 78.0
+      },
+      "fire-refuse-06": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 489.0
+      },
+      "fire-refuse-07": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 115.5
+      },
+      "fire-refuse-08": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 171.0
+      },
+      "fire-refuse-09": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 114.0
+      },
+      "fire-refuse-10": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 102.0
+      },
+      "fire-refuse-11": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 30.0
+      },
+      "fire-refuse-12": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 31.5
+      },
+      "fire-refuse-13": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 216.0
+      },
+      "fire-refuse-14": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 6.0
+      },
+      "fire-refuse-15": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 295.5
+      }
+    },
+    "dense_rerank": {
+      "fire-title-01": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.998046875
+      },
+      "fire-title-04": {
+        "ranked_assets": [
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 0.98388671875
+      },
+      "fire-title-07": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-FIREINV",
+          "FIRE-ENGINEER"
+        ],
+        "top1_score": 0.9736328125
+      },
+      "fire-title-10": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER"
+        ],
+        "top1_score": 0.9951171875
+      },
+      "fire-title-13": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.96240234375
+      },
+      "fire-title-16": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER"
+        ],
+        "top1_score": 0.9599609375
+      },
+      "fire-title-19": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 0.98974609375
+      },
+      "fire-title-22": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-LAW"
+        ],
+        "top1_score": 0.98388671875
+      },
+      "fire-title-25": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.63037109375
+      },
+      "fire-ent-28": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 0.019500732421875
+      },
+      "fire-ent-29": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 0.004718780517578125
+      },
+      "fire-ent-30": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 0.0045928955078125
+      },
+      "fire-ent-31": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 0.001972198486328125
+      },
+      "fire-ent-32": {
+        "ranked_assets": [
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.0136871337890625
+      },
+      "fire-ent-33": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.006877899169921875
+      },
+      "fire-ent-34": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 0.015716552734375
+      },
+      "fire-ent-35": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 0.76953125
+      },
+      "fire-ent-36": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 0.00399017333984375
+      },
+      "fire-ent-37": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 0.01450347900390625
+      },
+      "fire-ent-38": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER"
+        ],
+        "top1_score": 0.052825927734375
+      },
+      "fire-ent-39": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 0.006565093994140625
+      },
+      "fire-ent-40": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 0.0031108856201171875
+      },
+      "fire-ent-41": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.00557708740234375
+      },
+      "fire-ent-42": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 0.03265380859375
+      },
+      "fire-ent-43": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 0.009521484375
+      },
+      "fire-ent-44": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 0.0199432373046875
+      },
+      "fire-ent-45": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.0025806427001953125
+      },
+      "fire-ent-46": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 0.007122039794921875
+      },
+      "fire-ent-47": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 0.00818634033203125
+      },
+      "fire-ent-48": {
+        "ranked_assets": [
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 0.005260467529296875
+      },
+      "fire-ent-49": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-UNITS",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 0.0036220550537109375
+      },
+      "fire-ent-50": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 0.0036640167236328125
+      },
+      "fire-ent-51": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 0.6923828125
+      },
+      "fire-ent-52": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-UNITS",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 0.0035247802734375
+      },
+      "fire-hop-53": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-UNITS",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 0.298095703125
+      },
+      "fire-hop-54": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-FIREINV",
+          "FIRE-UNITS",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 0.1561279296875
+      },
+      "fire-hop-55": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 0.227294921875
+      },
+      "fire-hop-56": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-UNITS",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 0.27001953125
+      },
+      "fire-hop-57": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-UNITS",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 0.1121826171875
+      },
+      "fire-hop-58": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 0.23876953125
+      },
+      "fire-hop-59": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 0.32763671875
+      },
+      "fire-hop-60": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 0.10821533203125
+      },
+      "fire-hop-61": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-UNITS",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 0.16064453125
+      },
+      "fire-hop-62": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 0.313232421875
+      },
+      "fire-hop-63": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.437255859375
+      },
+      "fire-hop-64": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.31494140625
+      },
+      "fire-hop-65": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.254150390625
+      },
+      "fire-hop-66": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-FIREINV",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 0.2337646484375
+      },
+      "fire-hop-67": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-FIREINV",
+          "FIRE-ENGINEER"
+        ],
+        "top1_score": 0.2255859375
+      },
+      "fire-refuse-01": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV",
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 0.00234222412109375
+      },
+      "fire-refuse-02": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 0.0016813278198242188
+      },
+      "fire-refuse-03": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 0.0008168220520019531
+      },
+      "fire-refuse-04": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.00031495094299316406
+      },
+      "fire-refuse-05": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.0009112358093261719
+      },
+      "fire-refuse-06": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER"
+        ],
+        "top1_score": 0.0008864402770996094
+      },
+      "fire-refuse-07": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER"
+        ],
+        "top1_score": 0.0004582405090332031
+      },
+      "fire-refuse-08": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-UNITS",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 0.0008692741394042969
+      },
+      "fire-refuse-09": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 0.0010204315185546875
+      },
+      "fire-refuse-10": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 0.0011920928955078125
+      },
+      "fire-refuse-11": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 0.0003814697265625
+      },
+      "fire-refuse-12": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-LAW"
+        ],
+        "top1_score": 0.0007014274597167969
+      },
+      "fire-refuse-13": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-UNITS",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 0.00041413307189941406
+      },
+      "fire-refuse-14": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 0.0013561248779296875
+      },
+      "fire-refuse-15": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-UNITS",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 0.0008168220520019531
+      }
+    },
+    "router": {
+      "fire-title-01": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-UNITS",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 47.749428908813606,
+        "title_cover": 1.0,
+        "route": "bm25"
+      },
+      "fire-title-04": {
+        "ranked_assets": [
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-HIGHRISE",
+          "FIRE-UNITS",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 21.11547095571827,
+        "title_cover": 1.0,
+        "route": "bm25"
+      },
+      "fire-title-07": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-UNITS",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 17.25825033508726,
+        "title_cover": 1.0,
+        "route": "bm25"
+      },
+      "fire-title-10": {
+        "ranked_assets": [
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW"
+        ],
+        "top1_score": 30.894496817200228,
+        "title_cover": 1.0,
+        "route": "bm25"
+      },
+      "fire-title-13": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 11.600307758323705,
+        "title_cover": 1.0,
+        "route": "bm25"
+      },
+      "fire-title-16": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 21.51045684583418,
+        "title_cover": 1.0,
+        "route": "bm25"
+      },
+      "fire-title-19": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-UNITS",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 27.190175454817517,
+        "title_cover": 1.0,
+        "route": "bm25"
+      },
+      "fire-title-22": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT"
+        ],
+        "top1_score": 26.955944952867267,
+        "title_cover": 1.0,
+        "route": "bm25"
+      },
+      "fire-title-25": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 17.266632226642084,
+        "title_cover": 0.6,
+        "route": "bm25"
+      },
+      "fire-ent-28": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 148.5,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-29": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 84.0,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-30": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 145.5,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-31": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 63.0,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-32": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 57.0,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-33": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 49.5,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-34": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 223.5,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-35": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 510.0,
+        "title_cover": 0.222,
+        "route": "lex_graph"
+      },
+      "fire-ent-36": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 69.0,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-37": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 315.0,
+        "title_cover": 0.118,
+        "route": "lex_graph"
+      },
+      "fire-ent-38": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 72.0,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-39": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 244.5,
+        "title_cover": 0.154,
+        "route": "lex_graph"
+      },
+      "fire-ent-40": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 91.5,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-41": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 69.0,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-42": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 261.0,
+        "title_cover": 0.182,
+        "route": "lex_graph"
+      },
+      "fire-ent-43": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS",
+          "FIRE-SUPERVISE"
+        ],
+        "top1_score": 46.5,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-44": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 58.5,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-45": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 84.0,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-46": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 199.5,
+        "title_cover": 0.333,
+        "route": "lex_graph"
+      },
+      "fire-ent-47": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 57.0,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-48": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 67.5,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-49": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 60.0,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-50": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 78.0,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-ent-51": {
+        "ranked_assets": [
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 1036.5,
+        "title_cover": 0.364,
+        "route": "lex_graph"
+      },
+      "fire-ent-52": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 61.5,
+        "title_cover": 0.111,
+        "route": "lex_graph"
+      },
+      "fire-hop-53": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 726.0,
+        "title_cover": 0.444,
+        "route": "lex_graph"
+      },
+      "fire-hop-54": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 675.0,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-55": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 708.0,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-56": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 726.0,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-57": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 688.5,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-58": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 733.5,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-59": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 699.0,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-60": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 691.5,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-61": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 723.0,
+        "title_cover": 0.444,
+        "route": "lex_graph"
+      },
+      "fire-hop-62": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 706.5,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-63": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 865.5,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-64": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 808.5,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-65": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 766.5,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-66": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 778.5,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-hop-67": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 762.0,
+        "title_cover": 0.385,
+        "route": "lex_graph"
+      },
+      "fire-refuse-01": {
+        "ranked_assets": [
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-UNITS"
+        ],
+        "top1_score": 10.5,
+        "title_cover": 0.0,
+        "route": "lex_graph"
+      },
+      "fire-refuse-02": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 163.5,
+        "title_cover": 0.143,
+        "route": "lex_graph"
+      },
+      "fire-refuse-03": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 1.5,
+        "title_cover": 0.0,
+        "route": "lex_graph"
+      },
+      "fire-refuse-04": {
+        "ranked_assets": [
+          "FIRE-HIGHRISE",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 75.0,
+        "title_cover": 0.0,
+        "route": "lex_graph"
+      },
+      "fire-refuse-05": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-HIGHRISE",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 78.0,
+        "title_cover": 0.0,
+        "route": "lex_graph"
+      },
+      "fire-refuse-06": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-TECHSVC",
+          "FIRE-PRODUCT",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 489.0,
+        "title_cover": 0.118,
+        "route": "lex_graph"
+      },
+      "fire-refuse-07": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 115.5,
+        "title_cover": 0.143,
+        "route": "lex_graph"
+      },
+      "fire-refuse-08": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 171.0,
+        "title_cover": 0.143,
+        "route": "lex_graph"
+      },
+      "fire-refuse-09": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-LAW",
+          "FIRE-SUPERVISE",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 114.0,
+        "title_cover": 0.059,
+        "route": "lex_graph"
+      },
+      "fire-refuse-10": {
+        "ranked_assets": [
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE",
+          "FIRE-SUPERVISE",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 102.0,
+        "title_cover": 0.0,
+        "route": "lex_graph"
+      },
+      "fire-refuse-11": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-LAW",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-FIREINV",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 30.0,
+        "title_cover": 0.0,
+        "route": "lex_graph"
+      },
+      "fire-refuse-12": {
+        "ranked_assets": [
+          "FIRE-SUPERVISE",
+          "FIRE-LAW",
+          "FIRE-ENGINEER",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV",
+          "FIRE-DESIGNREVIEW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC"
+        ],
+        "top1_score": 31.5,
+        "title_cover": 0.0,
+        "route": "lex_graph"
+      },
+      "fire-refuse-13": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-ENGINEER",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV",
+          "FIRE-HIGHRISE"
+        ],
+        "top1_score": 216.0,
+        "title_cover": 0.1,
+        "route": "lex_graph"
+      },
+      "fire-refuse-14": {
+        "ranked_assets": [
+          "FIRE-PRODUCT",
+          "FIRE-HIGHRISE",
+          "FIRE-ENGINEER",
+          "FIRE-TECHSVC",
+          "FIRE-SUPERVISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 6.0,
+        "title_cover": 0.0,
+        "route": "lex_graph"
+      },
+      "fire-refuse-15": {
+        "ranked_assets": [
+          "FIRE-DESIGNREVIEW",
+          "FIRE-TECHSVC",
+          "FIRE-LAW",
+          "FIRE-PRODUCT",
+          "FIRE-ENGINEER",
+          "FIRE-SUPERVISE",
+          "FIRE-HIGHRISE",
+          "FIRE-FIREINV"
+        ],
+        "top1_score": 295.5,
+        "title_cover": 0.091,
+        "route": "lex_graph"
+      }
+    }
+  }
+}

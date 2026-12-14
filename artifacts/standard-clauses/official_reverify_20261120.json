@@ -1,0 +1,36 @@
+{
+  "verified_on": "2026-11-20",
+  "standard_code": "EEC-2026",
+  "official_url": "https://www.mee.gov.cn/ywgz/fgbz/fl/202603/t20260313_1146496.shtml",
+  "raw_page_sha256": "42d1e7d5c155066933069569f7e1bb03ac9fe7aab895554f470156b1cd95f7a5",
+  "raw_page_matches_registry": true,
+  "clauses": {
+    "第三百六十二条": {
+      "text_sha256_matches": true
+    },
+    "第三百七十一条": {
+      "text_sha256_matches": true
+    },
+    "第三百七十五条": {
+      "text_sha256_matches": true
+    },
+    "第三百七十七条": {
+      "text_sha256_matches": true
+    },
+    "第三百七十九条": {
+      "text_sha256_matches": true
+    },
+    "第三百八十条": {
+      "text_sha256_matches": true
+    }
+  },
+  "live_refetch": {
+    "attempted": true,
+    "bytes": 598407,
+    "sha256": "42d1e7d5c155066933069569f7e1bb03ac9fe7aab895554f470156b1cd95f7a5",
+    "matches_registry_raw": true,
+    "all_six_verbatim_present": true
+  },
+  "all_checks_passed": true,
+  "remaining_boundary": "MEPL-to-code article-number mapping and legal interpretation remain pending_domain_review"
+}

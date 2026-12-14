@@ -22,6 +22,8 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
+import os
 import re
 import sys
 from pathlib import Path
@@ -33,9 +35,41 @@ for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
-ROOT = Path(__file__).resolve().parent.parent
+# 工作区可能通过 Windows Junction 挂载。这里保留调用侧的逻辑路径，
+# 避免 resolve() 后把仓库根显示成另一个目标路径，导致自证证据看起来
+# 与用户实际操作的工作区不一致。Path.absolute() 仍会把相对路径转成
+# 绝对路径，但不会穿透 Junction。
+ROOT = Path(__file__).absolute().parent.parent
 BACKEND = ROOT / "backend"
 DOCS = ROOT / "docs"
+
+# 自证测试需要向真实 client.py 注入缺陷，但绝不能改写工作区（junction 路径上
+# 还原可能失败，留下污染）。允许测试把注入后的副本路径传进来，检查脚本以
+# app.mqtt.client 的模块名加载该副本，其余检查仍针对真实源码树。
+CLIENT_OVERRIDE = os.environ.get("CONTRACT_DRIFT_CLIENT_FILE")
+
+
+def load_mqtt_client():
+    """加载 MqttClient；自证时从环境变量指定的副本加载。"""
+    sys.path.insert(0, str(BACKEND))
+    if not CLIENT_OVERRIDE:
+        from app.mqtt.client import MqttClient
+
+        return MqttClient
+
+    override = Path(CLIENT_OVERRIDE)
+    if not override.is_absolute():
+        override = ROOT / override
+    spec = importlib.util.spec_from_file_location("app.mqtt.client", override)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"无法加载替代 MQTT client：{override}")
+    import app.mqtt  # noqa: F401  确保包先初始化，副本里的绝对导入可解析
+
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["app.mqtt.client"] = module
+    spec.loader.exec_module(module)
+    print(f"     [override] 使用替代 MQTT client：{override}")
+    return module.MqttClient
 
 PASS = 0
 FAIL = 0
@@ -112,9 +146,8 @@ def check_topic_tree() -> None:
         return
 
     # ---- 实现集合 ----
-    sys.path.insert(0, str(BACKEND))
     try:
-        from app.mqtt.client import MqttClient
+        MqttClient = load_mqtt_client()
         from app.mqtt.topics import SUBSCRIBE_PLAN, Topics
     except Exception as exc:  # pragma: no cover
         bad(f"无法导入 app.mqtt：{exc}")

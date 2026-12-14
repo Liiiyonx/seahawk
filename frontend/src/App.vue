@@ -19,7 +19,14 @@
           active-class="nav__item--active"
           :title="idx < 9 ? `快捷键 ${idx + 1}` : undefined"
         >
-          <span class="nav__icon">{{ r.meta.icon }}</span>
+          <span class="nav__icon-shell">
+            <component
+              :is="routeIcon(r.meta.icon)"
+              class="nav__icon"
+              :size="15"
+              aria-hidden="true"
+            />
+          </span>
           <span>{{ r.meta.title }}</span>
           <span v-if="idx < 9" class="nav__hint">{{ idx + 1 }}</span>
         </RouterLink>
@@ -35,37 +42,39 @@
             aria-controls="arm-pi-desktop-launcher"
             @click="toggleDesktopLauncher"
           >
-            <span aria-hidden="true">▣</span>
+            <Monitor :size="15" aria-hidden="true" />
             <span>机械臂桌面</span>
           </button>
-          <form
-            v-if="showDesktopLauncher"
-            id="arm-pi-desktop-launcher"
-            class="desktop-launcher__panel"
-            role="dialog"
-            aria-label="连接树莓派桌面"
-            @submit.prevent="openArmPiDesktop"
-          >
-            <label class="desktop-launcher__label" for="arm-pi-ip">树莓派当前 IP</label>
-            <div class="desktop-launcher__controls">
-              <input
-                id="arm-pi-ip"
-                v-model.trim="armPiIp"
-                class="desktop-launcher__input"
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-                placeholder="例如 192.168.137.198"
-                aria-describedby="arm-pi-ip-help"
-                @input="armPiIpError = ''"
-              />
-              <button class="desktop-launcher__connect" type="submit">打开桌面</button>
-            </div>
-            <p id="arm-pi-ip-help" class="desktop-launcher__help">
-              输入树莓派当前可访问的 IPv4 地址，将在新标签页打开桌面。网页服务目前监听有线 ICS 地址；若它变化，还需同步更新树莓派服务。
-            </p>
-            <p v-if="armPiIpError" class="desktop-launcher__error" role="alert">{{ armPiIpError }}</p>
-          </form>
+          <Transition name="popover" :duration="280">
+            <form
+              v-if="showDesktopLauncher"
+              id="arm-pi-desktop-launcher"
+              class="desktop-launcher__panel"
+              role="dialog"
+              aria-label="连接树莓派桌面"
+              @submit.prevent="openArmPiDesktop"
+            >
+              <label class="desktop-launcher__label" for="arm-pi-ip">树莓派当前 IP</label>
+              <div class="desktop-launcher__controls">
+                <input
+                  id="arm-pi-ip"
+                  v-model.trim="armPiIp"
+                  class="desktop-launcher__input"
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="例如 192.168.137.198"
+                  aria-describedby="arm-pi-ip-help"
+                  @input="armPiIpError = ''"
+                />
+                <button class="desktop-launcher__connect" type="submit">打开桌面</button>
+              </div>
+              <p id="arm-pi-ip-help" class="desktop-launcher__help">
+                输入树莓派当前可访问的 IPv4 地址，将在新标签页打开桌面。网页服务目前监听有线 ICS 地址；若它变化，还需同步更新树莓派服务。
+              </p>
+              <p v-if="armPiIpError" class="desktop-launcher__error" role="alert">{{ armPiIpError }}</p>
+            </form>
+          </Transition>
         </div>
 
         <button
@@ -73,9 +82,11 @@
           type="button"
           :title="theme === 'light' ? '切换到深色模式' : '切换到浅色模式'"
           :aria-label="theme === 'light' ? '切换到深色模式' : '切换到浅色模式'"
+          :aria-pressed="theme === 'dark'"
           @click="toggleThemeBtn"
         >
-          <span aria-hidden="true">{{ theme === 'light' ? '☾' : '☀' }}</span>
+          <Moon v-if="theme === 'light'" :size="16" aria-hidden="true" />
+          <Sun v-else :size="16" aria-hidden="true" />
         </button>
 
         <div ref="notifRef" class="notif">
@@ -88,47 +99,56 @@
             aria-controls="seasight-notifications"
             @click="toggleNotif"
           >
-            通知
+            <Bell :size="15" aria-hidden="true" />
+            <span class="notif__label">通知</span>
             <span v-if="unreadCount" class="notif__badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
           </button>
-          <div
-            v-if="showNotif"
-            id="seasight-notifications"
-            class="notif__panel"
-            role="dialog"
-            aria-label="通知中心"
-            @click.stop
-          >
-            <div class="notif__head">
-              <span>通知中心</span>
-              <button class="notif__read" @click="markAllRead">全部已读</button>
-            </div>
-            <div class="notif__list">
-              <div
-                v-for="n in notifications"
-                :key="n._key"
-                class="notif__item"
-                :class="{ 'notif__item--link': notifTarget(n) }"
-                :role="notifTarget(n) ? 'link' : undefined"
-                :tabindex="notifTarget(n) ? 0 : undefined"
-                :title="notifTarget(n) ? '点击查看' : undefined"
-                @click="openNotif(n)"
-                @keydown.enter="openNotif(n)"
-              >
-                <span class="notif__dot" :class="n.type === 'event' ? 'notif__dot--event' : 'notif__dot--task'"></span>
-                <div class="notif__body">
-                  <div class="notif__title">{{ n.title }}</div>
-                  <div class="notif__time">{{ fmtTime(n.time) }}</div>
+          <Transition name="popover" :duration="280">
+            <div
+              v-if="showNotif"
+              id="seasight-notifications"
+              class="notif__panel"
+              role="dialog"
+              aria-label="通知中心"
+              tabindex="-1"
+              @click.stop
+            >
+              <div class="notif__head">
+                <span>通知中心</span>
+                <button class="notif__read" type="button" @click="markAllRead">全部已读</button>
+              </div>
+              <div class="notif__list">
+                <div
+                  v-for="n in notifications"
+                  :key="n._key"
+                  class="notif__item"
+                  :class="{ 'notif__item--link': notifTarget(n) }"
+                  :role="notifTarget(n) ? 'link' : undefined"
+                  :tabindex="notifTarget(n) ? 0 : undefined"
+                  :title="notifTarget(n) ? '点击查看' : undefined"
+                  @click="openNotif(n)"
+                  @keydown.enter="openNotif(n)"
+                >
+                  <span class="notif__dot" :class="n.type === 'event' ? 'notif__dot--event' : 'notif__dot--task'"></span>
+                  <div class="notif__body">
+                    <div class="notif__title">{{ n.title }}</div>
+                    <div class="notif__time">{{ fmtTime(n.time) }}</div>
+                  </div>
+                  <ChevronRight
+                    v-if="notifTarget(n)"
+                    class="notif__go"
+                    :size="15"
+                    aria-hidden="true"
+                  />
                 </div>
-                <span v-if="notifTarget(n)" class="notif__go" aria-hidden="true">›</span>
-              </div>
-              <div v-if="!notifications.length" class="notif__empty">
-                <span class="notif__empty-icon" aria-hidden="true">◌</span>
-                <span>暂无通知</span>
-                <span class="notif__empty-sub">告警与工单动态会实时出现在这里</span>
+                <div v-if="!notifications.length" class="notif__empty">
+                  <Inbox class="notif__empty-icon" :size="22" aria-hidden="true" />
+                  <span>暂无通知</span>
+                  <span class="notif__empty-sub">告警与工单动态会实时出现在这里</span>
+                </div>
               </div>
             </div>
-          </div>
+          </Transition>
         </div>
 
         <span v-if="currentUser" class="user">
@@ -139,10 +159,10 @@
         <span
           class="conn"
           :class="store.wsConnected ? 'conn--on' : 'conn--off'"
-          :title="store.wsConnected ? '实时连接正常' : '实时连接已断开'"
+          :title="connectionTitle"
         >
           <i class="conn__dot"></i>
-          <span class="conn__label">{{ store.wsConnected ? '实时已连接' : '实时已断开' }}</span>
+          <span class="conn__label">{{ connectionLabel }}</span>
         </span>
         <span class="clock">{{ clock }}</span>
       </div>
@@ -164,11 +184,13 @@
            "服务异常，请稍后重试"，评委看到的是一条与当前画面无关的红色报错。
            链路状态并没有被隐藏：右下角字幕仍显示「实时已断开 / 未自检」，
            大屏等消费页也照常显示这条错误条。 -->
-    <div v-if="store.error && route.meta?.realtime" class="error-bar">
-      <span>{{ store.error }}</span>
-      <button @click="store.refreshAll()">重试</button>
-      <button class="error-bar__close" @click="store.error = ''">×</button>
-    </div>
+    <Transition name="notice-up" :duration="320">
+      <div v-if="store.error && route.meta?.realtime" class="error-bar" role="alert">
+        <span>{{ store.error }}</span>
+        <button type="button" @click="store.refreshAll()">重试</button>
+        <button class="error-bar__close" type="button" aria-label="关闭错误提示" @click="store.error = ''">×</button>
+      </div>
+    </Transition>
 
     <!-- 全局Toast通知 -->
     <ToastContainer />
@@ -187,7 +209,14 @@
         class="tabbar__item"
         active-class="tabbar__item--active"
       >
-        <span class="tabbar__icon" aria-hidden="true">{{ r.meta.icon }}</span>
+        <span class="tabbar__icon-shell">
+          <component
+            :is="routeIcon(r.meta.icon)"
+            class="tabbar__icon"
+            :size="19"
+            aria-hidden="true"
+          />
+        </span>
         <span class="tabbar__label">{{ r.meta.title }}</span>
       </RouterLink>
       <button
@@ -197,29 +226,55 @@
         aria-controls="seasight-more-sheet"
         @click="showMore = !showMore"
       >
-        <span class="tabbar__icon" aria-hidden="true">⋯</span>
+        <span class="tabbar__icon-shell">
+          <Ellipsis class="tabbar__icon" :size="19" aria-hidden="true" />
+        </span>
         <span class="tabbar__label">更多</span>
       </button>
     </nav>
 
     <!-- 「更多」底部抽屉：挂 body 避开 .layout__main 层叠上下文（见下方样式注释） -->
     <Teleport to="body">
-      <Transition name="sheet-up">
-        <div v-if="showMore" class="more-sheet" role="dialog" aria-label="更多页面">
-          <div class="more-sheet__grid">
-            <RouterLink
-              v-for="r in moreRoutes"
-              :key="r.path"
-              :to="r.path"
-              class="more-sheet__item"
-              active-class="more-sheet__item--active"
-              @click="showMore = false"
-            >
-              <span class="more-sheet__icon" aria-hidden="true">{{ r.meta.icon }}</span>
-              <span>{{ r.meta.title }}</span>
-            </RouterLink>
-          </div>
-          <button class="more-sheet__close" type="button" @click="showMore = false">关闭</button>
+      <Transition name="sheet-fade" :duration="420">
+        <div v-if="showMore" class="more-sheet-layer">
+          <button
+            class="more-sheet__backdrop"
+            type="button"
+            aria-label="关闭更多页面"
+            @click="showMore = false"
+          ></button>
+          <section
+            id="seasight-more-sheet"
+            ref="moreSheetRef"
+            class="more-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="更多页面"
+            @click.stop
+          >
+            <div class="more-sheet__handle" aria-hidden="true"></div>
+            <div class="more-sheet__grid">
+              <RouterLink
+                v-for="r in moreRoutes"
+                :key="r.path"
+                :to="r.path"
+                class="more-sheet__item"
+                active-class="more-sheet__item--active"
+                @click="showMore = false"
+              >
+                <span class="more-sheet__icon-shell">
+                  <component
+                    :is="routeIcon(r.meta.icon)"
+                    class="more-sheet__icon"
+                    :size="21"
+                    aria-hidden="true"
+                  />
+                </span>
+                <span>{{ r.meta.title }}</span>
+              </RouterLink>
+            </div>
+            <button class="more-sheet__close" type="button" @click="showMore = false">关闭</button>
+          </section>
         </div>
       </Transition>
     </Teleport>
@@ -227,8 +282,26 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { RouterView, RouterLink, useRoute, useRouter } from 'vue-router'
+import {
+  BarChart3,
+  Bell,
+  BookOpen,
+  Bot,
+  ChevronRight,
+  ClipboardList,
+  Columns2,
+  Cpu,
+  Ellipsis,
+  Inbox,
+  LayoutDashboard,
+  Monitor,
+  Moon,
+  Radar,
+  Sparkles,
+  Sun,
+} from 'lucide-vue-next'
 import { routes } from '@/router'
 import { useRealtimeStore } from '@/stores/realtime'
 import { getUser, clearAuth, isLoggedIn, roleLabel, currentRole } from '@/utils/auth'
@@ -246,11 +319,40 @@ const navRoutes = routes.filter(
   (r) => r.meta?.title && !r.meta?.noLayout && !r.meta?.hideInNav,
 )
 
+const ROUTE_ICONS = {
+  dashboard: LayoutDashboard,
+  events: Radar,
+  tasks: ClipboardList,
+  devices: Cpu,
+  reports: BarChart3,
+  assistant: Sparkles,
+  agents: Bot,
+  knowledge: BookOpen,
+  compare: Columns2,
+}
+
+function routeIcon(name) {
+  return ROUTE_ICONS[name] || LayoutDashboard
+}
+
 // 移动端底部 Tab：4 个高频页直达，其余收进「更多」抽屉
 const TABBAR_PATHS = ['/dashboard', '/events', '/tasks', '/assistant']
 const tabbarRoutes = navRoutes.filter((r) => TABBAR_PATHS.includes(r.path))
 const moreRoutes = navRoutes.filter((r) => !TABBAR_PATHS.includes(r.path))
 const showMore = ref(false)
+const moreSheetRef = ref(null)
+let moreSheetReturnFocus = null
+
+watch(showMore, async (open) => {
+  if (open) {
+    moreSheetReturnFocus = document.activeElement
+    await nextTick()
+    moreSheetRef.value?.querySelector('.more-sheet__close')?.focus()
+  } else if (moreSheetReturnFocus instanceof HTMLElement) {
+    moreSheetReturnFocus.focus()
+    moreSheetReturnFocus = null
+  }
+})
 
 // 树莓派网页桌面入口：记住上次使用的地址，下次可直接替换成当前 IP。
 const ARM_PI_IP_KEY = 'seasight_arm_pi_ip'
@@ -305,10 +407,33 @@ const userRoleChip = computed(() => {
 })
 
 function logout() {
+  stopDataServices()
   clearAuth()
   currentUser.value = null
   router.replace('/login')
 }
+
+const connectionLabel = computed(() => {
+  if (store.wsConnected) return '实时已连接'
+  return {
+    connecting: '实时连接中',
+    reauthenticating: '实时鉴权重试',
+    auth_required: '登录已过期',
+    auth_failed: '实时鉴权失败',
+    forbidden: '辖区未绑定',
+    disconnected: '实时已断开',
+  }[store.wsState] || '实时已断开'
+})
+
+const connectionTitle = computed(() => ({
+  connected: '实时连接正常，票据鉴权已通过',
+  connecting: '正在申请一次性实时票据',
+  reauthenticating: '实时票据被拒绝，正在重新申请一次',
+  auth_required: '登录已过期，需要重新登录',
+  auth_failed: '实时鉴权连续失败，请重新登录',
+  forbidden: '当前账号没有实时数据辖区权限',
+  disconnected: '实时连接已断开，正在退避重连',
+}[store.wsState] || '实时连接已断开'))
 
 // 登录页与主布局由同一个 App 实例承载，登录成功不会重新挂载组件。
 // 路由切回业务页时重新读取本地身份，确保顶栏立即出现账号与退出入口。
@@ -403,6 +528,20 @@ function onDocumentPointerDown(event) {
 }
 
 function onDocumentKeydown(event) {
+  if (showMore.value && event.key === 'Tab') {
+    const focusable = moreSheetRef.value?.querySelectorAll('a[href], button:not([disabled])')
+    if (focusable?.length) {
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+  }
   if (event.key === 'Escape') {
     closeNotif()
     showDesktopLauncher.value = false
@@ -467,11 +606,25 @@ function stopDataServices() {
   store.stopRealtime()
 }
 
+function handleAuthExpired() {
+  const redirect = route.name === 'login' ? null : route.fullPath
+  stopDataServices()
+  clearAuth()
+  currentUser.value = null
+  showNotif.value = false
+  showDesktopLauncher.value = false
+  showMore.value = false
+  if (redirect) {
+    router.replace({ name: 'login', query: { redirect } })
+  }
+}
+
 onMounted(() => {
   tickClock()
   clockTimer = setInterval(tickClock, 1000)
   document.addEventListener('pointerdown', onDocumentPointerDown)
   document.addEventListener('keydown', onDocumentKeydown)
+  window.addEventListener('oceanus:auth-expired', handleAuthExpired)
 
   // 登录页不建立需要鉴权的实时连接，避免未登录时产生 403。
   if (!isLoginPage.value) startDataServices()
@@ -486,6 +639,7 @@ onUnmounted(() => {
   clearInterval(clockTimer)
   document.removeEventListener('pointerdown', onDocumentPointerDown)
   document.removeEventListener('keydown', onDocumentKeydown)
+  window.removeEventListener('oceanus:auth-expired', handleAuthExpired)
   stopDataServices()
 })
 </script>
@@ -584,7 +738,8 @@ onUnmounted(() => {
 /* .nav__item--active 的颜色/背景由下方 iOS 覆写段统一管理 */
 
 .nav__icon {
-  font-size: 12px;
+  display: inline-flex;
+  flex: 0 0 auto;
 }
 
 .header-right {
@@ -844,8 +999,6 @@ onUnmounted(() => {
   align-self: center;
   flex: 0 0 auto;
   color: var(--text-dim);
-  font-size: 16px;
-  line-height: 1;
   transition: color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 
@@ -897,7 +1050,7 @@ onUnmounted(() => {
 }
 
 .notif__empty-icon {
-  font-size: 20px;
+  display: block;
   margin-bottom: 4px;
   color: var(--text-dim);
   opacity: 0.6;
@@ -1001,7 +1154,8 @@ onUnmounted(() => {
 }
 
 .nav__icon {
-  font-size: 12px;
+  display: inline-flex;
+  flex: 0 0 auto;
   opacity: 0.9;
 }
 
@@ -1324,7 +1478,7 @@ onUnmounted(() => {
 }
 
 .tabbar__icon {
-  font-size: 17px;
+  display: inline-flex;
   line-height: 1;
 }
 
@@ -1374,7 +1528,7 @@ onUnmounted(() => {
 }
 
 .more-sheet__icon {
-  font-size: 18px;
+  display: inline-flex;
   line-height: 1;
 }
 
@@ -1389,17 +1543,6 @@ onUnmounted(() => {
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-}
-
-.sheet-up-enter-active,
-.sheet-up-leave-active {
-  transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
-}
-
-.sheet-up-enter-from,
-.sheet-up-leave-to {
-  transform: translateY(28px);
-  opacity: 0;
 }
 
 @media (max-width: 620px) {
@@ -1474,6 +1617,463 @@ onUnmounted(() => {
     left: 12px;
     transform: none;
     flex-wrap: wrap;
+  }
+}
+/* ---------- iOS 26 Liquid Glass interaction layer ---------- */
+.layout__header {
+  position: sticky;
+  top: 0;
+  min-height: 64px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) 8px max(18px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(135deg, var(--glass-sheen), transparent 46%), var(--glass-bg);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 1px 12px rgba(28, 28, 30, 0.04), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(28px) saturate(1.65);
+  -webkit-backdrop-filter: blur(28px) saturate(1.65);
+}
+
+.brand,
+.nav,
+.header-right {
+  position: relative;
+  z-index: 1;
+}
+
+.nav__item {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease),
+    transform 0.18s var(--ease-spring), box-shadow var(--dur-fast) var(--ease);
+}
+
+.nav__item:active,
+.theme-toggle:active,
+.notif__bell:active,
+.desktop-launcher__button:active,
+.user__logout:active {
+  transform: scale(var(--press-scale));
+}
+
+.nav__item--active,
+.nav__item--active:hover {
+  background: color-mix(in srgb, var(--c-primary) 13%, var(--glass-bg));
+  color: var(--c-primary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-primary) 16%, transparent),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+.nav__icon-shell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.28s var(--ease-spring);
+}
+
+.nav__item--active .nav__icon-shell {
+  transform: translateZ(0) scale(1.08);
+}
+
+.theme-toggle,
+.notif__bell,
+.desktop-launcher__button,
+.user__logout {
+  min-height: 38px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--glass-sheen), transparent), var(--glass-bg);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease),
+    transform 0.18s var(--ease-spring), box-shadow var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .nav__item:hover,
+  .theme-toggle:hover,
+  .notif__bell:hover,
+  .desktop-launcher__button:hover,
+  .user__logout:hover {
+    background: var(--bg-fill-soft);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+  }
+}
+
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+}
+
+.desktop-launcher__panel,
+.notif__panel {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, var(--glass-sheen), transparent 42%), var(--glass-bg);
+  box-shadow: var(--shadow-floating), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  transform-origin: top right;
+}
+
+.desktop-launcher__input {
+  min-height: var(--touch-target);
+  border-radius: var(--radius);
+  background: var(--bg-fill-soft);
+  font-size: 15px;
+}
+
+.desktop-launcher__connect {
+  min-height: var(--touch-target);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--c-primary) 18%, transparent);
+  transition: transform 0.18s var(--ease-spring), filter var(--dur-fast) var(--ease);
+}
+
+.desktop-launcher__connect:active {
+  transform: scale(var(--press-scale));
+}
+
+.notif__panel {
+  width: min(380px, calc(100vw - 24px));
+  border-radius: var(--radius-xl);
+}
+
+.notif__head {
+  min-height: 52px;
+  padding: 13px 17px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.notif__item {
+  min-height: 54px;
+  padding: 11px 17px;
+  transition: background var(--dur-fast) var(--ease), transform 0.18s var(--ease-spring);
+}
+
+.notif__item--link:active {
+  background: var(--bg-active);
+  transform: scale(0.99);
+}
+
+.notif__read,
+.notif__title,
+.notif__time {
+  font-size: 13px;
+}
+
+.notif__badge {
+  border: 2px solid color-mix(in srgb, var(--bg-panel) 82%, transparent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.conn__dot {
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.layout__main {
+  padding: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px)) 20px;
+  scroll-padding: 20px;
+}
+
+.error-bar {
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--glass-sheen), transparent 50%), var(--glass-bg);
+  box-shadow: var(--shadow-floating), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+}
+
+.error-bar button {
+  min-height: 34px;
+  border-radius: 10px;
+}
+
+.error-bar button:active {
+  transform: scale(var(--press-scale));
+}
+
+.popover-enter-active,
+.popover-leave-active {
+  transition: opacity 0.16s var(--ease), transform 0.28s var(--ease);
+}
+
+.popover-enter-from,
+.popover-leave-to {
+  opacity: 0;
+  transform: translateY(-7px) scale(0.96);
+}
+
+.notice-up-enter-active,
+.notice-up-leave-active {
+  transition: opacity 0.18s var(--ease), transform 0.32s var(--ease);
+}
+
+.notice-up-enter-from,
+.notice-up-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 14px) scale(0.97);
+}
+
+.tabbar__item {
+  min-width: 0;
+  min-height: 50px;
+  padding: 4px 8px;
+  border-radius: 16px;
+  font-size: 10.5px;
+  font-weight: 500;
+  transition: color var(--dur-fast) var(--ease), transform 0.2s var(--ease-spring);
+}
+
+.tabbar__item:active {
+  transform: scale(0.94);
+}
+
+.tabbar__icon-shell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  transition: background 0.28s var(--ease), transform 0.34s var(--ease-spring);
+}
+
+.tabbar__item--active .tabbar__icon-shell {
+  background: color-mix(in srgb, var(--c-primary) 13%, transparent);
+  transform: translateY(-1px);
+}
+
+.tabbar__item--active .tabbar__icon {
+  animation: tab-icon-settle 0.42s var(--ease-spring);
+}
+
+@keyframes tab-icon-settle {
+  0% { transform: scale(0.82); }
+  55% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.more-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 410;
+}
+
+.more-sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.26);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  cursor: default;
+}
+
+.more-sheet {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: max(12px, env(safe-area-inset-left, 0px));
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  background: linear-gradient(145deg, var(--glass-sheen), transparent 46%), var(--glass-bg);
+  box-shadow: var(--shadow-floating), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(30px) saturate(1.65);
+  -webkit-backdrop-filter: blur(30px) saturate(1.65);
+}
+
+.more-sheet__handle {
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 12px;
+  border-radius: var(--radius-pill);
+  background: var(--text-dim);
+  opacity: 0.32;
+}
+
+.more-sheet__grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.more-sheet__item {
+  min-height: 78px;
+  padding: 12px 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background var(--dur-fast) var(--ease), transform 0.2s var(--ease-spring),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.more-sheet__item:active {
+  transform: scale(0.95);
+}
+
+.more-sheet__item--active {
+  border-color: color-mix(in srgb, var(--c-primary) 14%, transparent);
+}
+
+.more-sheet__icon-shell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 32px;
+  border-radius: 12px;
+  background: var(--bg-fill-soft);
+}
+
+.more-sheet__close {
+  min-height: var(--touch-target);
+  border-radius: 14px;
+  background: var(--bg-fill);
+  font-size: 15px;
+  font-weight: 600;
+  transition: transform 0.18s var(--ease-spring), background var(--dur-fast) var(--ease);
+}
+
+.more-sheet__close:active {
+  transform: scale(var(--press-scale));
+}
+
+.sheet-fade-enter-active,
+.sheet-fade-leave-active {
+  transition: opacity 0.2s var(--ease);
+}
+
+.sheet-fade-enter-from,
+.sheet-fade-leave-to {
+  opacity: 0;
+}
+
+.sheet-fade-enter-active .more-sheet,
+.sheet-fade-leave-active .more-sheet {
+  transition: transform 0.42s var(--ease);
+}
+
+.sheet-fade-enter-from .more-sheet,
+.sheet-fade-leave-to .more-sheet {
+  transform: translateY(42px) scale(0.97);
+}
+
+@media (max-width: 620px) {
+  .layout__header {
+    min-height: calc(56px + env(safe-area-inset-top, 0px));
+    padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .header-right {
+    gap: 4px;
+  }
+
+  .desktop-launcher__button,
+  .theme-toggle,
+  .notif__bell,
+  .user__logout {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .desktop-launcher__button span,
+  .notif__label {
+    display: none;
+  }
+
+  .notif__bell {
+    position: relative;
+  }
+
+  .notif__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    border-color: var(--bg-page);
+  }
+
+  .notif__panel {
+    top: calc(62px + env(safe-area-inset-top, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    width: auto;
+    border-radius: 24px;
+  }
+
+  .desktop-launcher__panel {
+    top: calc(46px + env(safe-area-inset-top, 0px));
+    right: 0;
+  }
+
+  .layout__main {
+    padding: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(98px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .tabbar {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    padding: 6px;
+    border: 1px solid var(--glass-border);
+    border-radius: 26px;
+    background: linear-gradient(145deg, var(--glass-sheen), transparent 52%), var(--glass-bg);
+    box-shadow: var(--shadow-floating), inset 0 1px 0 var(--glass-highlight);
+    backdrop-filter: blur(28px) saturate(1.7);
+    -webkit-backdrop-filter: blur(28px) saturate(1.7);
+  }
+
+  .tabbar__item {
+    flex: 1 1 0;
+    padding: 3px 2px;
+  }
+
+  .more-sheet {
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .error-bar {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    transform: none;
+  }
+
+  .notice-up-enter-from,
+  .notice-up-leave-to {
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .layout__header,
+  .theme-toggle,
+  .notif__bell,
+  .desktop-launcher__button,
+  .user__logout,
+  .desktop-launcher__panel,
+  .notif__panel,
+  .error-bar,
+  .tabbar,
+  .more-sheet,
+  .more-sheet__backdrop {
+    background: var(--bg-panel);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 </style>

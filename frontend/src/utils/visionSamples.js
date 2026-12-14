@@ -1,9 +1,10 @@
 const BASE_URL = import.meta.env.BASE_URL || '/'
 
 /**
- * Real YOLO-World outputs generated from 4K WebP demo assets.
- * Keep the source and license metadata next to the sample so attribution
- * cannot drift when the gallery is reused by other views.
+ * Precomputed YOLO-World benchmark outputs for publicly licensed demo photos.
+ * These files are static evaluation evidence, not live inference responses.
+ * Keep the source and license metadata next to each sample so attribution
+ * cannot be confused with local Liandjiang (Lianjiang) field photography.
  */
 export const VISION_SAMPLES = [
   {

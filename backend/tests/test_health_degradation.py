@@ -40,6 +40,9 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]
     monkeypatch.setattr(settings, "redis_port", 1)
     monkeypatch.setattr(settings, "postgres_host", "127.0.0.1")
     monkeypatch.setattr(settings, "postgres_port", 1)
+    # HTTPX 0.28 rejects bracketed IPv6 entries in NO_PROXY before any request.
+    monkeypatch.setenv("NO_PROXY", "localhost,.localhost,127.0.0.1,127.0.0.0/8,[::1],::1")
+    monkeypatch.setenv("no_proxy", "localhost,.localhost,127.0.0.1,127.0.0.0/8,[::1],::1")
 
     app = create_app()
     # 不跑 lifespan —— lifespan 里会尝试连 Redis/MQTT，本机环境下会各等一次
@@ -70,6 +73,12 @@ class TestHealthReportsDegradation:
         body = resp.json()
         assert "dependencies" in body, "缺少 dependencies 明细，运维无法定位是哪个依赖挂了"
         assert set(body["dependencies"]) == {"redis", "mqtt", "database"}
+        assert "ai_service" in body, "AI 模型状态必须独立可观测"
+        assert body["ai_service"]["status"] in {
+            "ok",
+            "degraded",
+            "unavailable",
+        }
 
     def test_status_not_blindly_ok(self, client: TestClient) -> None:
         """依赖不可用时 status 不能是 ok。

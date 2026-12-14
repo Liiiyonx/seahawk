@@ -1060,7 +1060,7 @@ export function createRobotArmScene({ canvas, onJoints, onFail }) {
     progress: 0,
     heading: 0,
     targetHeading: 0,
-    battery: 100,
+    battery: null,
     binTarget: [0, 0, 0],
     binCurrent: [0, 0, 0],
     pose: STOW_POSE.slice(),
@@ -1083,7 +1083,7 @@ export function createRobotArmScene({ canvas, onJoints, onFail }) {
       route: [],
       targetIndex: 0,
       phase: 'navigating',
-      battery: 100,
+      battery: null,
       bins: { foam: 0, plastic: 0, mixed: 0 },
     },
   }
@@ -1128,8 +1128,13 @@ export function createRobotArmScene({ canvas, onJoints, onFail }) {
     state.targetHeading = -state.heading * DEG
     state.frozen = ['paused', 'done', 'stopped', 'error', 'history'].includes(state.stateName)
 
-    if (Number.isFinite(Number(telemetry.battery))) {
-      state.battery = Number(telemetry.battery)
+    if (telemetry.battery == null || telemetry.battery === '') {
+      state.battery = null
+    } else {
+      const battery = Number(telemetry.battery)
+      state.battery = Number.isFinite(battery) && battery >= 0 && battery <= 100
+        ? battery
+        : null
     }
     const bins = telemetry.bins || {}
     state.binTarget = [
@@ -1235,7 +1240,7 @@ export function createRobotArmScene({ canvas, onJoints, onFail }) {
       mixed: state.binTarget[2],
     }
     state.progress = collect
-    state.battery = Math.max(5, 100 - t * 28)
+    // 回放只能使用真实遥测电量；没有读数时继续保持未知，不按播放进度伪造。
     state.binTarget = [
       collect * 0.72,
       collect * 0.58,

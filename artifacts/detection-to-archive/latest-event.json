@@ -1,0 +1,16 @@
+{
+  "accepted": true,
+  "event_id": "evt_e2e_20261206155845_7bc02190",
+  "duplicate": false,
+  "task_created": false,
+  "task_id": null,
+  "status": "new",
+  "review_required": true,
+  "review_decision": null,
+  "model_class": "litter",
+  "main_class": "other",
+  "class_mapping_rule": "litter_to_other_review_required",
+  "class_mapping_version": "1",
+  "has_evidence": false,
+  "message": "事件已受理"
+}

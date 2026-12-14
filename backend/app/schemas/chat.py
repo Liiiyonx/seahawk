@@ -26,6 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field
 #   event_list       事件列表（data: items/total）
 #   stats            指标卡（data: 各统计字段）
 #   dispatch_suggest 派单建议卡（data: event_id/candidates/hint）
+#   knowledge_results 知识库证据卡（data: query/mode/results/run_id/hint）
 #   error            错误提示卡（data: message）
 ChatBlockType = Literal[
     "text",
@@ -34,6 +35,7 @@ ChatBlockType = Literal[
     "event_list",
     "stats",
     "dispatch_suggest",
+    "knowledge_results",
     "error",
 ]
 

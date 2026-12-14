@@ -19,7 +19,8 @@
  */
 
 import * as THREE from 'three'
-import { lngLatToScene, seaWaveHeight } from './TerrainLayer.js'
+import { seaWaveHeight } from './TerrainLayer.js'
+import { seaCurrent } from './PhysicsTwin.js'
 
 // 垃圾分类：与事件标记（InteractionLayer colorMap）保持同色，
 // 沙盘上"哪里有哪类垃圾"与事件中心的类别配色一致
@@ -390,8 +391,11 @@ export class DebrisLayer {
     const drift = this.drift
     const n = arr.length / 3
     for (let i = 0; i < n; i += 1) {
-      let x = arr[i * 3] + drift[i * 2] * dt
-      let z = arr[i * 3 + 2] + drift[i * 2 + 1] * dt
+      // 海流场平流（PhysicsTwin）：自有漂速 + 大尺度涡旋流场输运，
+      // 垃圾呈"同片海不同漂向"的流场纹理，而非全场同向漂
+      const cur = seaCurrent(arr[i * 3], arr[i * 3 + 2], time)
+      let x = arr[i * 3] + (drift[i * 2] + cur.u) * dt
+      let z = arr[i * 3 + 2] + (drift[i * 2 + 1] + cur.v) * dt
 
       // 漂到岸上 → 退回并沿切线滑走（绕岸漂而不是搁浅/穿模）
       if (this.sampleHeight(x, z) > 0) {

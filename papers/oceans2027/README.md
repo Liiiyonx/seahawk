@@ -1,6 +1,6 @@
 # OCEANS 2027 Aberdeen 投稿包
 
-## 官网已确认（2026-11-29 核对）
+## 官网已确认（2026-12-07 复核）
 
 - 会期：**2027 年 6 月 21–24 日**，P&J Live，Aberdeen。
 - 摘要提交开放：2026 年 10 月 1 日；**摘要截止：2027 年 1 月 15 日**。
@@ -10,15 +10,18 @@
 
 官网公开页区分“摘要截止”和“终稿截止”，没有公开声明 1 月 15 日必须交全文。截止时区未在已读取页面公布。
 
+OCEANS 系列官方作者说明（2022 年页面，非 2027 专项）确认：技术全文 4–10 页（含图与参考文献）、US Letter 8.5×11、IEEE Word/LaTeX 模板、IEEE PDF eXpress。当前 7 页全文按该系列规则在范围内；2027 门户是否另有覆盖尚未登录核实。来源：[Instructions for Authors (OCEANS 2022)](https://hamptonroads22.oceansconference.org/program/instructions-for-authors/)。
+
 ## 当前交付物
 
 | 文件 | 作用 |
 | --- | --- |
 | `main_v4.tex` / `main_v4.pdf` | 英文全文；最近一次本地编译为 7 页、US Letter、PDF 1.5 |
-| `extended_abstract_v4.tex` / `extended_abstract_v4.pdf` | 两页扩展摘要；最近一次为 965 词、2 页 |
+| `extended_abstract_v4.tex` / `extended_abstract_v4.pdf` | 两页扩展摘要；最近一次为 971 词、2 页 |
 | `submission/portal_short_abstract.txt` | 门户短摘要与独立标题、关键词字段 |
 | `submission/ai_use_disclosure.txt` | 中英文 AI 使用披露及证据索引 |
 | `submission/OCEANS2027_sprint_plan_status_20261129.docx` | 冲刺计划状态副本；首页状态优先，原始桌面计划书未改 |
+| `review_20261207/` | 教师审阅副本；文件名标准化，内容与 canonical PDF 字节一致（未跟踪） |
 | `tables_v4/`、`figures/v4/` | 从归档结果生成的表格与矢量图；`tab_results_ea.tex` 为两页摘要的表格子集，A1–A4 消融在摘要正文报告 |
 | `../artifacts/evidence-gate-eval-xl/` | 600 案例主基准、风险上限扫描、敏感性与审计产物 |
 | `../artifacts/evidence-gate-drift-split/` | 实测漂流 A–F 六臂与复现审计 |
@@ -31,7 +34,7 @@ EventsAir 门户需登录，公开页无法核对以下字段。当前稿按保�
 
 - 短摘要 2250 字符上限（沿用 OCEANS 2026 Monterey 口径）。
 - 扩展摘要 500–1000 词、最多 2 页及四要素结构。
-- 全文页数、IEEE 模板、PDF eXpress、ORCID、版权、注册与现场报告要求。
+- ORCID、版权、注册与现场报告要求，以及 2027 门户对全文页数/模板/PDF eXpress 的最终覆盖。
 - AI 政策字段、摘要截止时区及是否允许摘要阶段附带全文。
 
 确认入口：[投稿门户](https://abdn.eventsair.com/PresentationPortal/Account/Login?ReturnUrl=%2FPresentationPortal%2Fieee-oes-oceans-2027%2Foceans-abstract-submission-portal)；公开联系页为 [Contact 2027](https://aberdeen27.oceansconference.org/contact-2027/)。

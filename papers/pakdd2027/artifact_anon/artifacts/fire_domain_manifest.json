@@ -1,0 +1,74 @@
+{
+  "built_at": "2026-11-01T07:14:55.523785+00:00",
+  "stack": "isolated fire-domain (deploy/docker-compose.fire.yml)",
+  "assets": [
+    {
+      "asset_id": "FIRE-LAW",
+      "title": "中华人民共和国消防法（2021修正）",
+      "source_url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_e9e34f0731c249a891ea9c925e17f237.html",
+      "version_id": "kav_20261101071455_4268be71",
+      "chars": 10931
+    },
+    {
+      "asset_id": "FIRE-HIGHRISE",
+      "title": "高层民用建筑消防安全管理规定",
+      "source_url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/gz11/202106/t20210621_405573.shtml",
+      "version_id": "kav_20261101071456_197c01d7",
+      "chars": 8694
+    },
+    {
+      "asset_id": "FIRE-TECHSVC",
+      "title": "社会消防技术服务管理规定",
+      "source_url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202109/t20210923_398961.shtml",
+      "version_id": "kav_20261101071457_9f4ed444",
+      "chars": 5340
+    },
+    {
+      "asset_id": "FIRE-FIREINV",
+      "title": "火灾事故调查规定",
+      "source_url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/gz11/201207/t20120717_405721.shtml",
+      "version_id": "kav_20261101071457_56865974",
+      "chars": 6551
+    },
+    {
+      "asset_id": "FIRE-SUPERVISE",
+      "title": "消防监督检查规定",
+      "source_url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/gz11/201207/t20120717_405707.shtml",
+      "version_id": "kav_20261101071458_824e9d5c",
+      "chars": 8248
+    },
+    {
+      "asset_id": "FIRE-UNITS",
+      "title": "机关、团体、企业、事业单位消防安全管理规定",
+      "source_url": "https://www.gov.cn/gongbao/content/2001/content_60947.htm",
+      "version_id": "kav_20261101071458_7a6982c9",
+      "chars": 890
+    },
+    {
+      "asset_id": "FIRE-PRODUCT",
+      "title": "消防产品监督管理规定",
+      "source_url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/gz11/201208/t20120813_405722.shtml",
+      "version_id": "kav_20261101071459_3346d3bf",
+      "chars": 5793
+    },
+    {
+      "asset_id": "FIRE-ENGINEER",
+      "title": "注册消防工程师管理规定",
+      "source_url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/gz11/201703/t20170316_405724.shtml",
+      "version_id": "kav_20261101071459_f80825fa",
+      "chars": 7532
+    },
+    {
+      "asset_id": "FIRE-DESIGNREVIEW",
+      "title": "建设工程消防设计审查验收管理暂行规定",
+      "source_url": "https://www.gov.cn/zhengce/202309/content_6901878.htm",
+      "version_id": "kav_20261101071500_b86b3c00",
+      "chars": 7301
+    }
+  ],
+  "errors": [],
+  "ontology_version_id": "ont_20261101071500_a0b6718f",
+  "nodes": 30,
+  "relations": 51,
+  "published": "published"
+}

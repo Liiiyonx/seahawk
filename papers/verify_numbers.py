@@ -188,7 +188,7 @@ if abs(_rt["mrr_oracle"] - 0.8546) > 5e-4 or abs(_rt["mrr_router"] - 0.848) > 5e
 if not (_rt["ci95_low"] <= -0.0066 <= _rt["ci95_high"] or _rt["ci95_high"] >= 0):
     fails.append(f"router CI drifted: {_rt['ci95_low']}, {_rt['ci95_high']}")
 check("router MRR gap", pakdd, "MRR gap .007")
-check("router CI tex", pakdd, "(95\\% CI $[0,.015]$")
+check("router CI tex", pakdd, "(95\\% CI $[-.015,0]$")
 if _rt["hit@5_router"] != _rt["hit@5_oracle"]:
     fails.append("hit@5 no longer identical between router and oracle")
 else:

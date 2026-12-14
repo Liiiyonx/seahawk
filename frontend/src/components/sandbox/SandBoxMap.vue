@@ -1,18 +1,29 @@
 <template>
-  <div class="sandbox-map" :class="{ 'sandbox-map--pseudo': cssFullscreen }">
-    <!-- 3D Canvas -->
-    <canvas ref="canvasRef" class="sandbox-map__canvas"></canvas>
+  <div
+    class="sandbox-map"
+    :class="{ 'sandbox-map--pseudo': cssFullscreen }"
+    :data-quality="quality.tier"
+  >
+    <!-- 3D Canvas（重试时换 key 重建，避免复用已丢失的 WebGL 上下文） -->
+    <canvas :key="canvasEpoch" ref="canvasRef" class="sandbox-map__canvas"></canvas>
     
     <!-- 加载态（构建是异步分片的：转圈动画能真正转起来，并显示进度） -->
     <div v-if="loading" class="sandbox-map__loading">
       <div class="sandbox-map__spinner"></div>
       <span>正在构建3D场景…{{ loadingProgress > 0 ? ` ${loadingProgress}%` : '' }}</span>
+      <button v-if="slowLoad" class="sandbox-map__switch-2d" @click="requestFallback('3D 场景加载较慢，已切换到 2D')">
+        加载较慢？切换到 2D 地图
+      </button>
     </div>
     
-    <!-- 错误态 -->
+    <!-- 错误态：始终保留 2D 逃生通道 -->
     <div v-else-if="error" class="sandbox-map__error">
-      <span>3D场景初始化失败</span>
-      <button @click="init">重试</button>
+      <span>3D 场景不可用</span>
+      <small>{{ error }}</small>
+      <div class="sandbox-map__error-actions">
+        <button @click="retry">重试</button>
+        <button class="is-ghost" @click="requestFallback('已手动切换到 2D 地图')">使用 2D 地图</button>
+      </div>
     </div>
     
     <!-- 工具栏 -->
@@ -165,16 +176,19 @@
  * - 点击交互（跳转工单/事件）
  */
 
-import { ref, computed, onMounted, onUnmounted, watch, shallowRef } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, shallowRef, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { createTerrain, createSeaMaterial, createSkyDome, lngLatToScene, SUN_DIR } from './TerrainLayer.js'
-import { VesselManager } from './VesselManager.js'
+import { resolveSandboxQuality } from './quality.js'
+import { VesselManager, disposeSharedVesselTextures } from './VesselManager.js'
 import { InteractionLayer, EventMarkerManager } from './InteractionLayer.js'
 import { RouteManager } from './RouteManager.js'
 import { DebrisLayer } from './DebrisLayer.js'
 import { ReefLayer } from './ReefLayer.js'
+import { AquacultureLayer } from './AquacultureLayer.js'
+import { PLACE_LABELS } from './lianjiangPlaces.js'
 import { PostFX } from './PostFX.js'
 import { LabelLayer } from './LabelLayer.js'
 import { classLabel } from '@/utils/constants'
@@ -190,10 +204,16 @@ const props = defineProps({
 })
 
 const router = useRouter()
+const emit = defineEmits(['fallback'])
+
+// 画质分档：?quality=high|medium|low 可覆盖（会写入 localStorage）
+const quality = resolveSandboxQuality()
 
 // ---------- 状态 ----------
 const canvasRef = ref(null)
+const canvasEpoch = ref(0) // 重试时重建 canvas，彻底丢弃旧 WebGL 上下文
 const loading = ref(true)
+const slowLoad = ref(false) // 加载超过阈值：显示 2D 逃生按钮
 const loadingProgress = ref(0) // 地形构建进度 0..100（异步分片构建时回填）
 const isFullscreen = ref(false) // 沙盘是否处于（原生或兜底）全屏
 const cssFullscreen = ref(false) // 兜底全屏：内嵌 WebView 不兑现 Fullscreen API 时用 CSS 铺满视口
@@ -214,6 +234,7 @@ const eventManager = shallowRef(null)
 const routeManager = shallowRef(null)
 const debrisLayer = shallowRef(null)
 const reefLayer = shallowRef(null)
+const aquacultureLayer = shallowRef(null)
 const interaction = shallowRef(null)
 const postfx = shallowRef(null)
 const labelLayer = shallowRef(null)
@@ -225,6 +246,12 @@ let trailTimer = 0 // 轨迹记录节流
 let seaMaterial = null // 海面材质引用：每帧直接更 uTime，避免 traverse 全场
 let seaMesh = null // 海面网格引用：每帧跟随相机 XZ（无限海做法，隐藏平面边缘）
 let skyMaterial = null // 天空材质引用：驱动云层漂移
+let skyMesh = null // 天空穹顶：每帧跟随相机，避免相机飞出穹顶后看到硬边
+let initRunning = false // 防止重试/挂载并发进入 init
+let initToken = 0 // 每次 init 递增；异步地形返回时用于判断是否已过期
+let disposed = false // 组件已卸载：异步构建结束后不再碰 DOM/GPU
+let slowLoadTimer = null
+let autoFallbackTimer = null
 let sceneSpan = 165000 // 场景对角线尺度（米），init 时按地形 bbox 实测更新
 let hoverWorldPoint = null // 悬停命中点的世界坐标（tooltip 每帧重投影，相机转动时跟随）
 let hudTimer = 0 // HUD（罗盘/比例尺）刷新节流
@@ -240,12 +267,14 @@ let userOrbited = false // 用户是否手动转过/缩放过相机（true 时�
 let pseudoParent = null // 兜底全屏期间被锁定高度的父容器
 let pseudoParentPrevHeight = '' // 其原始内联高度（退出时还原）
 
-// 自适应画质：目标像素比 + FPS 采样窗口
-const MAX_PIXEL_RATIO = Math.min(window.devicePixelRatio || 1, 2)
-let currentPixelRatio = Math.min(MAX_PIXEL_RATIO, 1.6) // 首帧先给 1.6，弱机开局不崩
+// 自适应画质：目标像素比 + FPS 采样窗口（上限来自当前画质档）
+const MAX_PIXEL_RATIO = Math.min(window.devicePixelRatio || 1, quality.maxPixelRatio)
+let currentPixelRatio = Math.min(MAX_PIXEL_RATIO, quality.initialPixelRatio)
 let perfAccum = 0
 let perfFrames = 0
 let lowFpsStreak = 0
+let goodFpsStreak = 0
+let perfWarmup = 0 // 初始化后的着色器编译/首帧抖动不计入采样
 
 const viewMode = ref('perspective')
 const viewModes = [
@@ -256,6 +285,7 @@ const viewModes = [
 
 // ---------- 图例 ----------
 const legendItems = computed(() => [
+  { key: 'aquaculture', label: '养殖区', color: '#ff9f43' },
   { key: 'navigating', label: '航行中', color: '#18a999' },
   { key: 'collecting', label: '作业中', color: '#ff9500' },
   { key: 'assigned', label: '已派单', color: '#7a5af8' },
@@ -300,23 +330,219 @@ function worldToScreen(worldPoint) {
   }
 }
 
+// ---------- 加载计时 / 退出通道 ----------
+const SLOW_LOAD_MS = 12000
+const AUTO_FALLBACK_MS = 45000
+
+function startLoadTimers() {
+  stopLoadTimers()
+  slowLoad.value = false
+  slowLoadTimer = setTimeout(() => {
+    if (loading.value) slowLoad.value = true
+  }, SLOW_LOAD_MS)
+  autoFallbackTimer = setTimeout(() => {
+    if (loading.value) requestFallback('3D 场景构建超时，已自动切换到 2D')
+  }, AUTO_FALLBACK_MS)
+}
+
+function stopLoadTimers() {
+  if (slowLoadTimer) clearTimeout(slowLoadTimer)
+  if (autoFallbackTimer) clearTimeout(autoFallbackTimer)
+  slowLoadTimer = null
+  autoFallbackTimer = null
+}
+
+function isWebGLAvailable() {
+  try {
+    const probe = document.createElement('canvas')
+    const gl = probe.getContext('webgl2')
+    if (!gl) return false
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return true
+  } catch {
+    return false
+  }
+}
+
+// ---------- 资源回收 ----------
+function disposeSceneResources(root) {
+  const geometries = new Set()
+  const materials = new Set()
+  const textures = new Set()
+
+  root.traverse((obj) => {
+    if (obj.geometry) geometries.add(obj.geometry)
+    const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : []
+    for (const mat of mats) {
+      materials.add(mat)
+      for (const key of Object.keys(mat)) {
+        const value = mat[key]
+        if (value?.isTexture) textures.add(value)
+      }
+      if (mat.uniforms) {
+        for (const uniform of Object.values(mat.uniforms)) {
+          const value = uniform?.value
+          if (value?.isTexture) textures.add(value)
+        }
+      }
+    }
+  })
+
+  for (const geometry of geometries) geometry.dispose()
+  for (const texture of textures) texture.dispose()
+  for (const material of materials) material.dispose()
+}
+
+/**
+ * 完整拆卸本次初始化创建的所有 GPU/事件资源。
+ * 重试、2D 回退、组件卸载共用 —— 不先拆干净就重建，会叠加动画循环、
+ * 泄漏渲染目标，旧 canvas 的上下文也会一直占着显存。
+ */
+function teardownScene() {
+  stopLoadTimers()
+  if (animationId) {
+    cancelAnimationFrame(animationId)
+    animationId = null
+  }
+  resizeObserver?.disconnect()
+  resizeObserver = null
+
+  const dom = renderer.value?.domElement
+  if (dom) {
+    dom.removeEventListener('webglcontextlost', onContextLost)
+    interaction.value?.detach(dom)
+  }
+  // OrbitControls 在 canvas 上挂了 pointer/wheel 监听；不 dispose 会残留
+  controls.value?.dispose()
+
+  // CSS2D 标签先拆（DOM 元素由它自己管理），再拆挂载它们的 3D 管理器
+  labelLayer.value?.dispose()
+  interaction.value?.dispose()
+  vesselManager.value?.dispose()
+  eventManager.value?.dispose()
+  routeManager.value?.dispose()
+  debrisLayer.value?.dispose()
+  reefLayer.value?.dispose()
+  aquacultureLayer.value?.dispose()
+  postfx.value?.dispose()
+
+  clock?.disconnect()
+  clock = null
+
+  if (scene.value) {
+    disposeSceneResources(scene.value)
+    scene.value.clear()
+  }
+  if (renderer.value) {
+    try {
+      renderer.value.forceContextLoss()
+    } catch {
+      /* 上下文已丢失时忽略 */
+    }
+    try {
+      renderer.value.dispose()
+    } catch {
+      /* 渲染器已释放时忽略 */
+    }
+  }
+  disposeSharedVesselTextures()
+
+  renderer.value = null
+  scene.value = null
+  camera.value = null
+  controls.value = null
+  vesselManager.value = null
+  eventManager.value = null
+  routeManager.value = null
+  debrisLayer.value = null
+  reefLayer.value = null
+  aquacultureLayer.value = null
+  interaction.value = null
+  postfx.value = null
+  labelLayer.value = null
+  seaMaterial = null
+  seaMesh = null
+  skyMaterial = null
+  skyMesh = null
+  sunLight = null
+  sunShadowFocus = null
+  sunShadowBox = 0
+  sunShadowBakedAt = 0
+  cameraFlight = null
+  followRobotId = null
+  followLastPos = null
+  hoverWorldPoint = null
+  selectedWorldPoint = null
+  hoverInfo.value = null
+  selectedInfo.value = null
+}
+
+function requestFallback(reason = '') {
+  if (disposed) return
+  initToken += 1 // 让仍在构建中的地形在下一次让出点自行中止
+  initRunning = false
+  loading.value = false
+  slowLoad.value = false
+  teardownScene()
+  emit('fallback', { reason })
+}
+
+function retry() {
+  if (initRunning) return
+  teardownScene()
+  canvasEpoch.value += 1
+  nextTick(() => init())
+}
+
+function onContextLost(event) {
+  event.preventDefault()
+  if (disposed) return
+  initToken += 1
+  initRunning = false
+  // 上下文已失效，场景里的标签/材质都不可再信；立即拆干净，
+  // 否则 CSS2D 标签会留在"3D 场景不可用"的错误面板上方变成幽灵。
+  teardownScene()
+  loading.value = false
+  error.value = '显卡上下文已丢失（可能由驱动重置或显存不足引起）'
+}
+
 // ---------- 初始化 ----------
 async function init() {
-  if (!canvasRef.value) return
+  if (!canvasRef.value || initRunning) return
+  initRunning = true
+  const token = ++initToken
+
+  // 重试前可能残留上一轮的部分资源（尤其上次失败在创建后期）
+  teardownScene()
+
   rootEl = canvasRef.value.parentElement // 全屏对象：整个沙盘容器
-  
   loading.value = true
+  slowLoad.value = false
   loadingProgress.value = 0
   error.value = ''
-  
+  currentPixelRatio = Math.min(MAX_PIXEL_RATIO, quality.initialPixelRatio)
+  perfAccum = 0
+  perfFrames = 0
+  lowFpsStreak = 0
+  goodFpsStreak = 0
+  perfWarmup = 2
+  startLoadTimers()
+
   try {
+    if (!isWebGLAvailable()) {
+      requestFallback('当前环境不支持 WebGL 2')
+      return
+    }
+
     // Renderer
     renderer.value = new THREE.WebGLRenderer({
       canvas: canvasRef.value,
-      antialias: true,
+      // 走后期管线时 MSAA 由渲染目标承担，canvas 自身再开 AA 只是白付带宽
+      antialias: quality.antialias,
       alpha: true,
       powerPreference: 'high-performance',
     })
+    canvasRef.value.addEventListener('webglcontextlost', onContextLost, false)
     renderer.value.setPixelRatio(currentPixelRatio)
     // 山体自阴影：165km 尺度下阴影贴图按"焦点邻域"动态取景（updateSunShadow），
     // 静止场景不重烤阴影（autoUpdate=false + needsUpdate 按需触发）——
@@ -353,34 +579,56 @@ async function init() {
     // 滚轮/拖拽改变相机距离时，反向同步缩放拉杆
     controls.value.addEventListener('change', syncZoomFromCamera)
     
-    // 后期处理管线（HDR 泛光 + MSAA 合成）：tone mapping 统一由 OutputPass 收尾
-    postfx.value = new PostFX(renderer.value, scene.value, camera.value)
-    postfx.value.setPixelRatio(currentPixelRatio)
+    // 后期处理管线（HDR 泛光 + MSAA 合成）：tone mapping 统一由 OutputPass 收尾。
+    // 低画质档直接前向渲染，省掉一整张全屏 HDR RT + 合成 pass。
+    if (quality.bloom) {
+      postfx.value = new PostFX(renderer.value, scene.value, camera.value, {
+        samples: quality.msaa,
+        bloom: true,
+      })
+      postfx.value.setPixelRatio(currentPixelRatio)
+    } else {
+      postfx.value = null
+    }
 
     // 灯光
     setupLighting()
     
-    // 地形（2048² 网格：~80m/格；重噪声跑在半分辨率、Catmull-Rom 上采样到全分辨率 ——
-    // 山脊/海岸轮廓精度再翻倍。异步分片构建：加载动画可动、页面不冻结）
+    // 地形（网格分辨率来自画质档：高清 2048 / 均衡 1536 / 流畅 768。
+    // 重噪声跑在半分辨率、Catmull-Rom 上采样到全分辨率；异步分片构建，
+    // shouldAbort 让切 2D/重试时能在下一个让出点立即停止。）
     const terrain = await createTerrain(
-      { grid: 2048, maxHeight: 1400, coastTaper: 16 },
+      {
+        grid: quality.terrainGrid,
+        maxHeight: 1400,
+        coastTaper: 16,
+        shouldAbort: () => token !== initToken || disposed,
+      },
       (p) => {
         loadingProgress.value = Math.round(p * 100)
       },
     )
-    if (!canvasRef.value) return // 构建期间组件已卸载：终止后续初始化
+    if (token !== initToken || disposed || !canvasRef.value) {
+      disposeSceneResources(terrain.group)
+      return
+    }
     scene.value.add(terrain.group)
     sceneSpan = Math.max(terrain.widthM, terrain.depthM)
 
     // 海面（注入海岸距离场：近岸浅水色 + 岸线浪花带 + 高度场山影）
-    // 网格分段 512：波形靠逐像素解析计算，网格只负责几何位移的平滑度
+    // 网格分段按画质档缩放：波形靠逐像素解析计算，网格只负责几何位移的平滑度
     seaMaterial = createSeaMaterial({
       coastTex: terrain.coastTex,
       coastBounds: terrain.coastBounds,
       heightTex: terrain.heightTex,
       heightBounds: terrain.heightBounds,
     })
-    const seaGeo = new THREE.PlaneGeometry(terrain.seaSize, terrain.seaSize, 512, 512)
+    const seaGeo = new THREE.PlaneGeometry(
+      terrain.seaSize,
+      terrain.seaSize,
+      quality.seaSegments,
+      quality.seaSegments,
+    )
     seaGeo.rotateX(-Math.PI / 2)
     const sea = new THREE.Mesh(seaGeo, seaMaterial)
     sea.receiveShadow = false
@@ -389,9 +637,10 @@ async function init() {
     scene.value.add(sea)
     seaMesh = sea
 
-    // 天空（fbm 云层，uTime 每帧驱动漂移）
+    // 天空（fbm 云层，uTime 每帧驱动漂移；穹顶每帧跟随相机）
     const skyDome = createSkyDome()
     skyMaterial = skyDome.material
+    skyMesh = skyDome
     scene.value.add(skyDome)
     
     // 相机就位（依赖 sceneSpan 实测值）
@@ -401,7 +650,7 @@ async function init() {
     // 首帧前先烤一次阴影（autoUpdate=false，不触发就永远没有影子）
     updateSunShadow()
     
-    // 船体管理器（注入地形高度采样：坐标落在岸上的船会被抬到地形之上）
+    // 船体管理器（注入地形高度采样：船体只在水域渲染，履带车与机械臂贴地）
     vesselManager.value = new VesselManager(scene.value, { sampleHeight: terrain.sampleHeight })
     
     // 事件标记管理器
@@ -423,6 +672,12 @@ async function init() {
       bounds: terrain.coastBounds,
     })
     reefLayer.value.build()
+
+    // 海水养殖图层（定海湾平台群 + 黄岐湾/安凯/苔菉/奇达渔排 + 官坞/下宫海带 + 马鼻滩涂）
+    aquacultureLayer.value = new AquacultureLayer(scene.value, {
+      sampleHeight: terrain.sampleHeight,
+    })
+    aquacultureLayer.value.build()
     
     // 沙滩履带机器人已改为"数据驱动的正式机器人"（chassis=tracked，
     // 由 VesselManager 统一渲染/拾取/跳转），不再用程序化巡滩图层
@@ -438,8 +693,9 @@ async function init() {
     })
     interaction.value.attach(renderer.value.domElement)
 
-    // CSS2D 标签层（船名/事件类别，DOM 覆盖层，不影响 WebGL 分辨率）
+    // CSS2D 标签层（船名/事件类别/村镇地名，DOM 覆盖层，不影响 WebGL 分辨率）
     labelLayer.value = new LabelLayer(canvasRef.value.parentElement)
+    labelLayer.value.syncPlaces(PLACE_LABELS, terrain.sampleHeight, scene.value)
     
     // 初始数据同步
     syncData()
@@ -452,11 +708,20 @@ async function init() {
     // 响应式
     setupResize()
     
+    stopLoadTimers()
     loading.value = false
   } catch (err) {
+    if (token !== initToken || disposed) return // 构建被取消（切 2D/重试/卸载）
     console.error('[3D地图] 初始化失败:', err)
-    error.value = err.message || 'WebGL初始化失败'
+    error.value = err?.message || 'WebGL 初始化失败'
     loading.value = false
+    stopLoadTimers()
+    teardownScene()
+    if (/webgl/i.test(error.value) && /不支持|创建|context/i.test(error.value)) {
+      requestFallback(error.value)
+    }
+  } finally {
+    initRunning = false
   }
 }
 
@@ -470,7 +735,7 @@ function setupLighting() {
   // updateSunShadow() 每帧按相机焦点动态配置（165km 场景没法用固定框）
   const sun = new THREE.DirectionalLight(0xfff4e2, 1.8)
   sun.castShadow = true
-  sun.shadow.mapSize.set(4096, 4096)
+  sun.shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize)
   sun.shadow.camera.near = 10000
   sun.shadow.camera.far = 500000
   sun.shadow.bias = -0.0002
@@ -541,6 +806,12 @@ function updateSunShadow() {
 // 同一片地形在任何屏幕上都能完整入画。
 const REF_ASPECT = 16 / 9 // 取景参数调校时的基准屏比
 
+// “俯视”不再取整个 168km 场景，而是对准连江沿海乡镇与养殖带：
+// 在 609px 宽的卡片里，全域俯视只会让县境缩成中央一小块，村镇标签互相压死。
+// 取景框按视口宽高比反算相机高度，保证这 42km × 30km 的核心带始终完整入画。
+const TOP_FOCUS = { lng: 119.82, lat: 26.34, width: 42000, height: 30000 }
+const TOP_FIT_PADDING = 1.16
+
 /** 当前容器宽高比（拿不到容器时回退相机 aspect） */
 function viewAspect() {
   const el = canvasRef.value?.parentElement
@@ -555,20 +826,32 @@ function narrowBoost() {
 
 /** 各视角模式的取景位姿（切视角与屏幕比例变化共用同一套算法） */
 function framingFor(mode) {
-  const { x, z } = lngLatToScene(props.center.lng, props.center.lat)
   const b = narrowBoost()
+  const focus = lngLatToScene(TOP_FOCUS.lng, TOP_FOCUS.lat)
   if (mode === 'top') {
-    // 正俯视：高度略大于跨度，保证最宽边完整入画；
+    // 正俯视：按视口宽高比反算高度，把连江沿海核心带完整框入画面；
     // z 给 1m 微偏避免极轴奇异（OrbitControls 在极点是退化姿态）
+    const halfFov = THREE.MathUtils.degToRad((camera.value?.fov || 45) * 0.5)
+    const tanHalf = Math.tan(halfFov)
+    const aspect = Math.max(0.2, viewAspect())
+    const fitHeight = Math.max(
+      TOP_FOCUS.height / (2 * tanHalf),
+      TOP_FOCUS.width / (2 * tanHalf * aspect),
+    ) * TOP_FIT_PADDING
     return {
-      pos: new THREE.Vector3(x, sceneSpan * 1.05 * b, z + 1),
-      target: new THREE.Vector3(x, 0, z),
+      pos: new THREE.Vector3(focus.x, fitHeight, focus.z + 1),
+      target: new THREE.Vector3(focus.x, 0, focus.z),
     }
   }
-  // 自由视角：视距 ≈ 0.57 倍跨度（~94km）、仰角 ~33°（按屏比等比缩放）
+  // 自由视角：以连江沿海核心带为视点，斜俯视保留海岸纵深；
+  // 视距比正俯视略远，避免镇名与养殖带被画面边缘裁切。
   return {
-    pos: new THREE.Vector3(x + sceneSpan * 0.44 * b, sceneSpan * 0.36 * b, z + sceneSpan * 0.44 * b),
-    target: new THREE.Vector3(x, 0, z),
+    pos: new THREE.Vector3(
+      focus.x + sceneSpan * 0.153 * b,
+      sceneSpan * 0.135 * b,
+      focus.z + sceneSpan * 0.153 * b,
+    ),
+    target: new THREE.Vector3(focus.x, 0, focus.z),
   }
 }
 
@@ -948,6 +1231,8 @@ function animate() {
   debrisLayer.value?.update(dt, time, renderer.value?.getPixelRatio() || 1)
   // 礁石浪花环呼吸
   reefLayer.value?.update(time)
+  // 养殖平台航空灯/海面光晕呼吸
+  aquacultureLayer.value?.update(time)
   
   // 更新航线（记录轨迹 + 更新 ribbon/圆点/目标浮标）
   if (routeManager.value && positions) {
@@ -973,6 +1258,10 @@ function animate() {
   }
   if (skyMaterial) {
     skyMaterial.uniforms.uTime.value = time
+  }
+  // 天空穹顶跟随相机：俯视/全屏拉远时相机不会飞出球心，海天交界始终无缝
+  if (skyMesh && camera.value) {
+    skyMesh.position.copy(camera.value.position)
   }
 
   // 交互悬停检测（pointermove 只记坐标，真正的射线检测在这里每帧最多一次）
@@ -1038,11 +1327,17 @@ function updateHUD() {
 
 // ---------- 自适应画质 ----------
 /**
- * FPS 窗口监控（2s 一次判定）：
- *   低帧 → 逐档降像素比（1.6 → 1.0），仍低则关泛光；充裕 → 逐档升回。
- * 大屏演示机千差万别，交给运行时自己找平衡，比赌一个固定值稳。
+ * FPS 窗口监控（2s 一次判定，带 2s 预热）：
+ *   低帧 → 先降像素比到当前画质档的地板，再关泛光；
+ *   充裕 → 稳定 2 个窗口后先升像素比、必要时恢复泛光。
+ * 大屏演示机千差万别，运行时自己找平衡比赌一个固定值稳；
+ * 预热窗口避免着色器编译/首帧上传把采样打成"低帧"而误降画质。
  */
 function monitorPerformance(dt) {
+  if (perfWarmup > 0) {
+    perfWarmup -= dt
+    return
+  }
   perfAccum += dt
   perfFrames += 1
   if (perfAccum < 2) return
@@ -1052,20 +1347,27 @@ function monitorPerformance(dt) {
 
   if (fps < 42) {
     lowFpsStreak += 1
-    if (currentPixelRatio > 1) {
-      currentPixelRatio = Math.max(1, currentPixelRatio - 0.3)
+    goodFpsStreak = 0
+    if (currentPixelRatio > quality.minPixelRatio + 1e-3) {
+      currentPixelRatio = Math.max(quality.minPixelRatio, currentPixelRatio - 0.2)
       applyPixelRatio()
-    } else if (lowFpsStreak >= 2 && postfx.value && postfx.value.bloom.enabled) {
+    } else if (lowFpsStreak >= 2 && postfx.value?.bloom?.enabled) {
       postfx.value.bloom.enabled = false // 保帧率优先：场景本体清晰比泛光重要
     }
   } else if (fps > 57) {
     lowFpsStreak = 0
-    if (postfx.value && !postfx.value.bloom.enabled) {
+    goodFpsStreak += 1
+    if (postfx.value && !postfx.value.bloom.enabled && goodFpsStreak >= 3) {
       postfx.value.bloom.enabled = true
-    } else if (currentPixelRatio < MAX_PIXEL_RATIO) {
-      currentPixelRatio = Math.min(MAX_PIXEL_RATIO, currentPixelRatio + 0.25)
+      goodFpsStreak = 0
+    } else if (currentPixelRatio < MAX_PIXEL_RATIO && goodFpsStreak >= 2) {
+      currentPixelRatio = Math.min(MAX_PIXEL_RATIO, currentPixelRatio + 0.15)
       applyPixelRatio()
+      goodFpsStreak = 0
     }
+  } else {
+    lowFpsStreak = 0
+    goodFpsStreak = 0
   }
 }
 
@@ -1114,7 +1416,8 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  if (animationId) cancelAnimationFrame(animationId)
+  disposed = true
+  initToken += 1
   clearTimeout(fsRequestTimer)
   document.body.classList.remove('sandbox-pseudo-fs')
   releasePseudoPlaceholder()
@@ -1126,17 +1429,7 @@ onUnmounted(() => {
     const exit = document.exitFullscreen || document.webkitExitFullscreen
     if (exit) exit.call(document)
   }
-  clock?.disconnect()
-  resizeObserver?.disconnect()
-  interaction.value?.dispose()
-  labelLayer.value?.dispose()
-  vesselManager.value?.dispose()
-  eventManager.value?.dispose()
-  debrisLayer.value?.dispose()
-  reefLayer.value?.dispose()
-  routeManager.value?.dispose()
-  postfx.value?.dispose()
-  renderer.value?.dispose()
+  teardownScene()
 })
 
 // ---------- 监听数据变化 ----------
@@ -1206,13 +1499,39 @@ watch(
   z-index: 10;
 }
 
-.sandbox-map__error button {
+.sandbox-map__error small {
+  max-width: 86%;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sandbox-map__error-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.sandbox-map__error button,
+.sandbox-map__switch-2d {
   padding: 8px 16px;
   border: 1px solid #ff3b30;
   border-radius: 8px;
   background: transparent;
   color: #ff3b30;
   cursor: pointer;
+}
+
+.sandbox-map__error button.is-ghost {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.sandbox-map__switch-2d {
+  border-color: rgba(24, 169, 153, 0.7);
+  color: #65d9c8;
 }
 
 .sandbox-map__tools {
@@ -1241,6 +1560,15 @@ watch(
   background: rgba(24, 169, 153, 0.3);
   border-color: #18a999;
   color: #18a999;
+}
+
+/* 全屏时按钮背景直接压在亮色海面上，半透明青底会让激活态文字几乎消失 */
+.sandbox-map:fullscreen .sandbox-map__tools button:hover,
+.sandbox-map:fullscreen .sandbox-map__tools button.is-active,
+.sandbox-map--pseudo .sandbox-map__tools button:hover,
+.sandbox-map--pseudo .sandbox-map__tools button.is-active {
+  background: rgba(7, 52, 47, 0.9);
+  color: #8ff7e7;
 }
 
 .sandbox-map__reset,
@@ -1388,19 +1716,57 @@ watch(
   color: #18a999;
 }
 
-/* 垂直滑杆：Chrome/Edge/Safari 走 -webkit-appearance，
-   Firefox 走标准 writing-mode；两个方案都是 max 在顶端 */
+/* 垂直滑杆：原生 input 保持 24px 触摸宽度，轨道单独绘制为细线；
+   writing-mode + direction 保留 max 在顶端，原生拖动/键盘行为不变。 */
 .sandbox-map__zoom-slider {
-  -webkit-appearance: slider-vertical;
-  appearance: slider-vertical;
+  -webkit-appearance: none;
+  appearance: none;
   writing-mode: vertical-lr;
   direction: rtl;
-  width: 8px;
+  width: 24px;
   height: 150px;
   margin: 0;
-  accent-color: #18a999;
   background: transparent;
   cursor: pointer;
+}
+
+.sandbox-map__zoom-slider::-webkit-slider-runnable-track {
+  width: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.sandbox-map__zoom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-left: -6px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: #18a999;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.sandbox-map__zoom-slider::-moz-range-track {
+  width: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.sandbox-map__zoom-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: #18a999;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.sandbox-map__zoom-slider:focus-visible {
+  outline: 2px solid #18a999;
+  outline-offset: 2px;
+  border-radius: 8px;
 }
 
 .sandbox-map__tooltip {
@@ -1606,6 +1972,15 @@ body.sandbox-pseudo-fs .layout__main {
   border-color: rgba(122, 90, 248, 0.75);
 }
 
+/* 总览/俯视：船标签只留船名，状态交给圆点颜色与图例 */
+.sb-label--vessel.is-compact em {
+  display: none;
+}
+
+.sb-label--vessel.is-compact {
+  padding: 2px 6px;
+}
+
 .sb-label--event {
   font-size: 10px;
   padding: 2px 7px;
@@ -1614,6 +1989,102 @@ body.sandbox-pseudo-fs .layout__main {
 
 .sb-label--event.is-new {
   animation: sb-label-pop 0.9s ease;
+}
+
+/* ---- 村镇/养殖区地名：地图式文字标注，不用重底色，避免压住地形 ---- */
+.sb-label--place {
+  position: relative;
+  gap: 4px;
+  padding: 2px 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: #f2fbff;
+  text-shadow: 0 1px 3px rgba(0, 8, 14, 0.95), 0 0 10px rgba(0, 8, 14, 0.8);
+  transition: opacity 0.2s;
+}
+
+/* 从标签底部伸一小段引线，叠高时仍能看出标注的是哪个锚点 */
+.sb-label--place::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 9px;
+  background: linear-gradient(rgba(210, 240, 236, 0.55), rgba(210, 240, 236, 0));
+  transform: translateX(-50%);
+}
+
+.sb-label--place i {
+  width: 7px;
+  height: 7px;
+  background: #d9f3ee;
+  box-shadow: 0 0 8px rgba(143, 216, 205, 0.9);
+}
+
+.sb-label--town {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 2px 4px;
+}
+
+.sb-label--town i {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: #ffd479;
+  box-shadow: 0 0 10px rgba(255, 212, 121, 0.9);
+  transform: rotate(45deg);
+}
+
+.sb-label--village {
+  font-size: 11px;
+  padding: 1px 3px;
+  color: #d9f3ee;
+}
+
+.sb-label--village i {
+  width: 5px;
+  height: 5px;
+  background: rgba(217, 243, 238, 0.85);
+  box-shadow: none;
+}
+
+.sb-label--zone {
+  padding: 3px 8px;
+  background: rgba(38, 24, 8, 0.72);
+  border-color: rgba(255, 159, 67, 0.42);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  text-shadow: none;
+}
+
+.sb-label--zone i {
+  background: #ff9f43;
+  box-shadow: 0 0 9px rgba(255, 159, 67, 0.85);
+}
+
+.sb-label__sub {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #a9cfd2;
+}
+
+.sb-label--zone .sb-label__sub {
+  color: #ffc98a;
+}
+
+/* 总览/俯视：收起副标题、缩小字号，只保留“这是哪个镇/哪片养殖区” */
+.sb-label--place.is-far .sb-label__sub {
+  display: none;
+}
+
+.sb-label--place.is-far.sb-label--town {
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
 }
 
 .sb-label.is-hidden {

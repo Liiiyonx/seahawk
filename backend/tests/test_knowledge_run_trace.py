@@ -27,6 +27,7 @@ from app.models.knowledge import (
 from app.schemas.knowledge import KnowledgeAssetCreate, KnowledgeAssetVersionCreate, KnowledgeQARequest
 from app.services.agents.schema import canonical_json
 from app.services.knowledge import KnowledgeService
+from app.services.assistant.tools import run_tool
 from app.services.knowledge_run_trace import (
     QA_SKILL_VERSION,
     RunTraceRecorder,
@@ -153,6 +154,41 @@ async def test_qa_run_trace_persisted_and_replay_reproduces(run_session: AsyncSe
     assert report["verdict"] == "pass"
     by_kind = {step["kind"]: step for step in report["steps"]}
     assert by_kind["model"]["note"].startswith("model step")
+
+
+@pytest.mark.asyncio
+async def test_assistant_knowledge_tool_cites_and_persists_trace(
+    run_session: AsyncSession,
+) -> None:
+    """助手 knowledge.search：返回 [c:n] 引用、落 search run、回放可复现。"""
+    await _seed_asset(run_session)
+    result = await run_tool(
+        "knowledge.search",
+        run_session,
+        {"query": "泡沫塑料聚集后怎么处置？", "limit": 5},
+        actor="assistant-tester",
+    )
+    assert result["total"] >= 1
+    first = result["results"][0]
+    assert first["citation"] == "[c:1]"
+    assert first["asset_version_id"]
+    assert first["snippet"]
+    assert result["run_id"]
+
+    trace = await load_trace(run_session, result["run_id"])
+    assert trace is not None
+    assert trace.kind == "search"
+    assert trace.status == "completed"
+    assert trace.created_by == "assistant-tester"
+    assert [step["kind"] for step in trace.steps_json] == ["retrieval"]
+
+    report = await replay_trace(
+        run_session, result["run_id"], service=KnowledgeService(run_session)
+    )
+    assert report["found"] is True
+    assert report["retrieval_reproduced"] is True
+    assert report["chain_intact"] is True
+    assert report["verdict"] == "pass"
 
 
 @pytest.mark.asyncio

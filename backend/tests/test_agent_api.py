@@ -3,7 +3,7 @@
 本文件把接口层最容易“看起来能用”但实际不可靠的部分钉死：
 - 冻结的 10 个端点与 6xxx 错误码契约（对账守卫）；
 - 权限矩阵：viewer 只读 / operator 可写不可审批 / admin+approver 可审批，
-  匿名等价 viewer；
+  匿名一律 401；
 - 真实运行状态：无数据时 runtime idle、/ai/agents 返回 idle/unavailable，
   不得写死 running；
 - 正常 run 闭环、幂等重放（同 run_id + replay 标记）、分页倒序、
@@ -22,6 +22,7 @@ import sys
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -86,6 +87,11 @@ class _Result:
     def scalar_one_or_none(self) -> Any:
         return self._scalar
 
+    def scalar_one(self) -> Any:
+        if self._scalar is None:
+            raise AssertionError("scalar_one() 查询未配置返回值")
+        return self._scalar
+
     def scalars(self) -> _ScalarRows:
         return _ScalarRows(self._rows)
 
@@ -96,6 +102,8 @@ class RecordingSession:
     def __init__(self) -> None:
         self.added: list[Any] = []
         self.flush_count = 0
+        self.robot = _robot()
+        self.merge_task: Task | None = None
 
     def add(self, item: Any) -> None:
         self.added.append(item)
@@ -104,6 +112,39 @@ class RecordingSession:
         self.flush_count += 1
 
     async def execute(self, _stmt: Any) -> _Result:
+        """模拟 Agent API 所需的辖区查询，其余持久化镜像保持空结果。
+
+        生产代码必须从 t_event 校验 operator 辖区。测试桩返回空会把
+        “权限正确拒绝”误判成接口失败，因此这里只对两条只读辖区查询
+        给出测试快照中的事实：事件 ``evt_wp03`` 属于马鼻镇。
+        """
+        sql = str(_stmt)
+        if "t_knowledge_asset_version" in sql:
+            return _Result(
+                rows=[
+                    (
+                        SimpleNamespace(version_id="KAV-DEMO-POLICY-001-V1"),
+                        SimpleNamespace(
+                            asset_id="KA-DEMO-POLICY-001",
+                            township=None,
+                        ),
+                    )
+                ]
+            )
+        if "SELECT t_event.township" in sql:
+            return _Result(scalar="马鼻镇")
+        if "SELECT t_event.event_id" in sql and "t_event.township" in sql:
+            return _Result(rows=[("evt_wp03",)])
+        # 统一派单引擎：活跃工单计数。合并任务由测试用例显式注入，
+        # 其余查询保持空结果，避免测试桩凭空制造业务事实。
+        if "count(" in sql and "t_task.event_id" in sql:
+            return _Result(scalar=0)
+        if "ST_DWithin" in sql and "t_task.created_at" in sql:
+            return _Result(scalar=self.merge_task)
+        if "ST_Distance" in sql and "t_device.status" in sql:
+            return _Result(rows=[(self.robot, 121.5)])
+        if "FROM t_task" in sql and "t_task.robot_id" in sql:
+            return _Result(rows=[])
         # 存量运行/步骤/设备镜像查询返回空：内存运行是主数据源。
         return _Result()
 
@@ -122,7 +163,11 @@ class DispatchRecorder:
         self.published.append(dict(kwargs))
         return True
 
-    async def push_task_update(self, payload: dict[str, Any]) -> None:
+    async def push_task_update(
+        self,
+        payload: dict[str, Any],
+        **kwargs: Any,
+    ) -> None:
         self.pushed.append(dict(payload))
 
 
@@ -144,6 +189,8 @@ def _event(
         main_class="foam",
         det_count=3,
         max_confidence=Decimal("0.9231"),
+        model_class="litter",
+        review_required=False,
         seq=1,
         status=status,
         township="马鼻镇",
@@ -158,6 +205,18 @@ def _robot(robot_id: str = "rb_01") -> Device:
         location="SRID=4326;POINT(119.601 26.201)",
         status="online",
         meta={"battery": 88, "bins": {"foam": 0.1, "plastic": 0.1, "other": 0.1}},
+    )
+
+
+def _existing_task(task_id: str = "task_existing") -> Task:
+    return Task(
+        task_id=task_id,
+        event_id="evt_existing",
+        robot_id="rb_01",
+        target_location="SRID=4326;POINT(119.6005 26.2005)",
+        status="assigned",
+        priority=1,
+        township="马鼻镇",
     )
 
 
@@ -223,12 +282,23 @@ def client(session: RecordingSession):
     agents_api.reset_agent_runtime_for_tests()
 
 
-def _headers(username: str, role: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {_issue_token(username, role)}"}
+def _headers(
+    username: str,
+    role: str,
+    scope: str | None = None,
+) -> dict[str, str]:
+    """签发测试令牌；operator 默认落在测试快照所属的马鼻镇。"""
+    if role == "operator" and scope is None:
+        scope = "马鼻镇"
+    return {"Authorization": f"Bearer {_issue_token(username, role, scope)}"}
 
 
 def _patch_snapshot(monkeypatch: pytest.MonkeyPatch, snapshot: agents_api.AgentEventSnapshot):
-    async def _load(_session: Any, _event_id: str) -> agents_api.AgentEventSnapshot:
+    async def _load(
+        _session: Any,
+        _event_id: str,
+        **_kwargs: Any,
+    ) -> agents_api.AgentEventSnapshot:
         return snapshot
 
     monkeypatch.setattr(agents_api, "_load_agent_snapshot", _load)
@@ -324,7 +394,10 @@ class TestFrozenContract:
 class TestRuntimeStatus:
     def test_runtime_idle_when_no_data(self, client: TestClient) -> None:
         """未初始化 / 无运行数据 → idle，绝不写死 running。"""
-        payload = client.get(f"{API}/runtime/status").json()["data"]
+        payload = client.get(
+            f"{API}/runtime/status",
+            headers=_headers("viewer", "viewer"),
+        ).json()["data"]
         assert payload["state"] == "idle"
         assert payload["active_runs"] == 0
         assert payload["total_runs"] == 0
@@ -348,7 +421,10 @@ class TestRuntimeStatus:
         )
         _inject_runtime(monkeypatch, runtime)
 
-        payload = client.get(f"{API}/runtime/status").json()["data"]
+        payload = client.get(
+            f"{API}/runtime/status",
+            headers=_headers("viewer", "viewer"),
+        ).json()["data"]
         assert payload["state"] == "running"
         assert payload["active_runs"] == 1
         assert payload["pending_approvals"] == 1
@@ -470,11 +546,22 @@ class TestPermissionMatrix:
         assert denied.status_code == 403
         assert denied.json()["code"] == 1004
 
-    def test_anonymous_is_viewer(self, client: TestClient) -> None:
-        assert client.get(f"{API}/tools").json()["code"] == 0
+    def test_anonymous_rejected(self, client: TestClient) -> None:
+        assert client.get(f"{API}/tools").status_code == 401
         denied = client.post(f"{API}/runs", json={"event_id": "evt_wp03"})
+        assert denied.status_code == 401
+        assert denied.json()["code"] == 1003
+
+    def test_operator_without_scope_rejected(self, client: TestClient) -> None:
+        headers = _headers("operator-unscoped", "operator", "")
+        denied = client.post(
+            f"{API}/runs",
+            json={"event_id": "evt_wp03"},
+            headers=headers,
+        )
         assert denied.status_code == 403
         assert denied.json()["code"] == 1004
+        assert "辖区" in denied.json()["message"]
 
     def test_operator_write_but_cannot_approve(
         self,
@@ -606,6 +693,7 @@ class TestStartRun:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         snapshot = _snapshot(merge_task_id="task_existing")
+        session.merge_task = _existing_task(snapshot.merge_task_id or "task_existing")
         _patch_snapshot(monkeypatch, snapshot)
 
         body = client.post(
@@ -720,11 +808,11 @@ class TestRunsPagination:
         clock = FakeClock(datetime(2026, 1, 1, 8, 0, 0))
         runtime = _make_runtime(clock=clock, id_factory=SequenceIdFactory())
         _inject_runtime(monkeypatch, runtime)
-        _patch_snapshot(monkeypatch, _snapshot())
         headers = _headers("operator", "operator")
 
         run_ids: list[str] = []
         for _ in range(5):
+            _patch_snapshot(monkeypatch, _snapshot())
             body = client.post(
                 f"{API}/runs",
                 json={"event_id": "evt_wp03"},
@@ -858,19 +946,28 @@ class TestRunDetailAndCancel:
         assert waiting["data"]["status"] == "waiting_approval"
         assert waiting["data"]["pending_approval_ids"]
 
-        detail = client.get(f"{API}/runs/{run_id}").json()
+        operator = _headers("operator", "operator")
+        detail = client.get(f"{API}/runs/{run_id}", headers=operator).json()
         assert detail["code"] == 0
         assert detail["data"]["status"] == "waiting_approval"
         step_types = [step["step_type"] for step in detail["data"]["steps"]]
         assert "approval_request" in step_types
 
         # 状态过滤：非终态 run 可被 waiting_approval 查到
-        page = client.get(f"{API}/runs", params={"status": "waiting_approval"}).json()
+        page = client.get(
+            f"{API}/runs",
+            params={"status": "waiting_approval"},
+            headers=operator,
+        ).json()
         assert page["data"]["meta"]["total"] == 1
 
     def test_unknown_run_6001(self, client: TestClient) -> None:
-        assert client.get(f"{API}/runs/run_missing").json()["code"] == 6001
-        assert client.get(f"{API}/runs/run_missing/steps").json()["code"] == 6001
+        headers = _headers("viewer", "viewer")
+        assert client.get(f"{API}/runs/run_missing", headers=headers).json()["code"] == 6001
+        assert (
+            client.get(f"{API}/runs/run_missing/steps", headers=headers).json()["code"]
+            == 6001
+        )
         denied = client.post(
             f"{API}/runs/run_missing/cancel",
             json={"reason": "x"},
@@ -1064,6 +1161,10 @@ _REAL_EVAL_ARTIFACT = (
 
 
 class TestEvalLatest:
+    @staticmethod
+    def _headers() -> dict[str, str]:
+        return _headers("viewer", "viewer")
+
     def test_eval_missing_file_6008(
         self,
         client: TestClient,
@@ -1074,7 +1175,7 @@ class TestEvalLatest:
             "_EVAL_JSON_PATH",
             Path("Z:/definitely/not/exist/agent_evals/latest_v2.json"),
         )
-        body = client.get(f"{API}/evals/latest").json()
+        body = client.get(f"{API}/evals/latest", headers=self._headers()).json()
         assert body["code"] == agents_api.AGENT_EVAL_UNAVAILABLE
         assert body["data"] is None
 
@@ -1087,7 +1188,7 @@ class TestEvalLatest:
         eval_file = tmp_path / "latest_v2.json"
         eval_file.write_text("{not json", encoding="utf-8")
         monkeypatch.setattr(agents_api, "_EVAL_JSON_PATH", eval_file)
-        body = client.get(f"{API}/evals/latest").json()
+        body = client.get(f"{API}/evals/latest", headers=self._headers()).json()
         assert body["code"] == agents_api.AGENT_EVAL_UNAVAILABLE
         assert body["data"] is None
 
@@ -1104,7 +1205,7 @@ class TestEvalLatest:
             encoding="utf-8",
         )
         monkeypatch.setattr(agents_api, "_EVAL_JSON_PATH", eval_file)
-        body = client.get(f"{API}/evals/latest").json()
+        body = client.get(f"{API}/evals/latest", headers=self._headers()).json()
         assert body["code"] == agents_api.AGENT_EVAL_UNAVAILABLE
         assert body["data"] is None
         assert "不符合契约" in body["message"]
@@ -1126,7 +1227,7 @@ class TestEvalLatest:
         eval_file = tmp_path / "latest_v2.json"
         eval_file.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         monkeypatch.setattr(agents_api, "_EVAL_JSON_PATH", eval_file)
-        body = client.get(f"{API}/evals/latest").json()
+        body = client.get(f"{API}/evals/latest", headers=self._headers()).json()
         assert body["code"] == agents_api.AGENT_EVAL_UNAVAILABLE
         assert "sample_size" in body["message"]
 
@@ -1147,7 +1248,7 @@ class TestEvalLatest:
         eval_file = tmp_path / "latest_v2.json"
         eval_file.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         monkeypatch.setattr(agents_api, "_EVAL_JSON_PATH", eval_file)
-        body = client.get(f"{API}/evals/latest").json()
+        body = client.get(f"{API}/evals/latest", headers=self._headers()).json()
         assert body["code"] == agents_api.AGENT_EVAL_UNAVAILABLE
 
     def test_eval_validates_synthetic_artifact(
@@ -1167,7 +1268,7 @@ class TestEvalLatest:
         eval_file.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         monkeypatch.setattr(agents_api, "_EVAL_JSON_PATH", eval_file)
 
-        body = client.get(f"{API}/evals/latest").json()
+        body = client.get(f"{API}/evals/latest", headers=self._headers()).json()
         assert body["code"] == 0
         data = body["data"]
         assert data["available"] is True
@@ -1202,7 +1303,7 @@ class TestEvalLatest:
         if not _REAL_EVAL_ARTIFACT.is_file():
             pytest.skip(f"WP-05 尚未产出 {_REAL_EVAL_ARTIFACT}")
 
-        body = client.get(f"{API}/evals/latest").json()
+        body = client.get(f"{API}/evals/latest", headers=self._headers()).json()
         assert body["code"] == 0
         data = body["data"]
         assert data["available"] is True
@@ -1397,7 +1498,10 @@ class TestAiAgentsRealStatus:
         test_app.include_router(ai.router, prefix="/api/v1/ai")
         agents_api.reset_agent_runtime_for_tests()
         with TestClient(test_app) as test_client:
-            payload = test_client.get("/api/v1/ai/agents").json()["data"]
+            payload = test_client.get(
+                "/api/v1/ai/agents",
+                headers=_headers("viewer", "viewer"),
+            ).json()["data"]
             assert payload
             # 无运行数据 → 全部 idle，绝不写死 running
             assert {item["status"] for item in payload} == {"idle"}
@@ -1417,7 +1521,10 @@ class TestAiAgentsRealStatus:
             lambda: (_ for _ in ()).throw(RuntimeError("runtime unavailable")),
         )
         with TestClient(test_app) as test_client:
-            payload = test_client.get("/api/v1/ai/agents").json()["data"]
+            payload = test_client.get(
+                "/api/v1/ai/agents",
+                headers=_headers("viewer", "viewer"),
+            ).json()["data"]
             assert {item["status"] for item in payload} == {"unavailable"}
 
     def test_ai_agents_reflect_real_running_state(
@@ -1441,7 +1548,10 @@ class TestAiAgentsRealStatus:
         register_exception_handlers(test_app)
         test_app.include_router(ai.router, prefix="/api/v1/ai")
         with TestClient(test_app) as test_client:
-            payload = test_client.get("/api/v1/ai/agents").json()["data"]
+            payload = test_client.get(
+                "/api/v1/ai/agents",
+                headers=_headers("viewer", "viewer"),
+            ).json()["data"]
             assert {item["status"] for item in payload} == {"running"}
 
 
@@ -1495,7 +1605,7 @@ def _patch_policy_refs(
 def _team_snapshot(**kwargs: Any) -> agents_api.AgentEventSnapshot:
     """带证据图的事件快照 —— 研判门禁要求「有证据图 + 置信度达标」。"""
     snapshot = _snapshot(**kwargs)
-    snapshot.event.evidence_url = "demo://minio/events/evt_wp03.jpg"
+    snapshot.event.evidence_key = "events/evt_wp03.jpg"
     return snapshot
 
 
@@ -1604,7 +1714,7 @@ class TestTeamMode:
         """研判门禁：无证据图 → manual_review → 安全终止，不派单、不建单。"""
         _inject_runtime(monkeypatch, _make_plan_runtime())
         snapshot = _team_snapshot()
-        snapshot.event.evidence_url = None
+        snapshot.event.evidence_key = None
         _patch_snapshot(monkeypatch, snapshot)
         _patch_policy_refs(monkeypatch)
 
@@ -1619,7 +1729,7 @@ class TestTeamMode:
         # 事件保持 new、没有工单落库
         assert not any(isinstance(item, Task) for item in session.added)
         assert snapshot.event.status == EventStatus.NEW
-        assert snapshot.prepared_task is None
+        assert snapshot.dispatch_intent_id is None
         # 研判步骤本身是失败的 tool_call（审计不允许静默丢弃）
         failed = [s for s in body["steps"] if s["status"] == "failed"]
         assert any(s["tool_name"] == "analysis.assess" for s in failed)
@@ -1751,7 +1861,7 @@ class TestTeamMode:
         """没走到派单步骤的 run 不拼半张快照 —— decision 为 null。"""
         _inject_runtime(monkeypatch, _make_plan_runtime())
         snapshot = _team_snapshot()
-        snapshot.event.evidence_url = None
+        snapshot.event.evidence_key = None
         _patch_snapshot(monkeypatch, snapshot)
         _patch_policy_refs(monkeypatch)
 
@@ -1778,6 +1888,7 @@ class TestLessons:
     def test_lessons_are_harvested_and_referenced_next_run(
         self,
         client: TestClient,
+        session: RecordingSession,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         runtime = _make_plan_runtime(lessons_enabled=True)
@@ -1790,6 +1901,7 @@ class TestLessons:
             monkeypatch,
             _team_snapshot(merge_task_id="task_existing"),
         )
+        session.merge_task = _existing_task()
         first = client.post(
             f"{API}/runs",
             json={"event_id": "evt_wp03"},
@@ -1834,6 +1946,7 @@ class TestLessons:
     def test_lesson_not_referenced_when_condition_does_not_hold(
         self,
         client: TestClient,
+        session: RecordingSession,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """条件不满足就不引用 —— 经验不是"见到同类就贴上去"的装饰。"""
@@ -1842,6 +1955,7 @@ class TestLessons:
         operator = _headers("operator", "operator")
 
         _patch_snapshot(monkeypatch, _team_snapshot(merge_task_id="task_existing"))
+        session.merge_task = _existing_task()
         assert (
             client.post(f"{API}/runs", json={"event_id": "evt_wp03"}, headers=operator)
             .json()["data"]["status"]
@@ -1863,6 +1977,7 @@ class TestLessons:
     def test_cancelled_run_harvests_nothing(
         self,
         client: TestClient,
+        session: RecordingSession,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """取消是"人的决定"，复盘不出可复用规律 —— 不硬编一条经验出来。"""
@@ -1872,6 +1987,7 @@ class TestLessons:
         )
         _inject_runtime(monkeypatch, runtime)
         _patch_snapshot(monkeypatch, _team_snapshot(merge_task_id="task_existing"))
+        session.merge_task = _existing_task()
         operator = _headers("operator", "operator")
 
         started = client.post(
@@ -1890,12 +2006,14 @@ class TestLessons:
     def test_lessons_disabled_by_default_keeps_eval_baseline_intact(
         self,
         client: TestClient,
+        session: RecordingSession,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """不开开关时内核行为逐字节不变：不检索、不沉淀、摘要里没有经验段。"""
         runtime = _make_plan_runtime()  # lessons_enabled=False
         _inject_runtime(monkeypatch, runtime)
         _patch_snapshot(monkeypatch, _team_snapshot(merge_task_id="task_existing"))
+        session.merge_task = _existing_task()
 
         body = client.post(
             f"{API}/runs",
@@ -1916,6 +2034,7 @@ class TestLessons:
     def test_runtime_status_exposes_lesson_calibration(
         self,
         client: TestClient,
+        session: RecordingSession,
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """status 端点暴露校准报告：观测数对得上；样本不足时 ece=None（不编数字）。"""
@@ -1923,6 +2042,7 @@ class TestLessons:
         _inject_runtime(monkeypatch, runtime)
         operator = _headers("operator", "operator")
         viewer = _headers("viewer", "viewer")
+        session.merge_task = _existing_task()
 
         # 两次成功 run：第一次沉淀经验，第二次引用 + 结算一条结果观测
         for _ in range(2):

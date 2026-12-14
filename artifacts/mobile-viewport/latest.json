@@ -1,0 +1,1923 @@
+{
+  "generated_at": "2026-11-24T15:13:43.505Z",
+  "evidence_level": "E1",
+  "evidence_type": "mobile viewport simulation",
+  "frontend": "http://127.0.0.1:5174",
+  "scope_note": "这是移动视口仿真，不是真机验收；不代表触摸手势、系统浏览器、软键盘、弱网或真实设备性能通过。",
+  "viewports": [
+    {
+      "name": "iphone-x",
+      "width": 375,
+      "height": 812
+    },
+    {
+      "name": "iphone-14",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "iphone-pro-max",
+      "width": 430,
+      "height": 932
+    }
+  ],
+  "routes": [
+    "/login",
+    "/dashboard",
+    "/events",
+    "/tasks",
+    "/devices",
+    "/reports",
+    "/agents",
+    "/knowledge",
+    "/assistant",
+    "/vision-compare"
+  ],
+  "results": [
+    {
+      "route": "/login",
+      "viewport": {
+        "name": "iphone-x",
+        "width": 375,
+        "height": 812
+      },
+      "generated_at": "2026-11-24T15:12:47.286Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\375x812-login.png",
+      "layout": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "document_scroll_width": 375,
+        "body_scroll_width": 375,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 812
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "登录 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "input#username",
+          "width": 313,
+          "height": 50
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/login",
+      "viewport": {
+        "name": "iphone-14",
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-11-24T15:12:49.058Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\390x844-login.png",
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document_scroll_width": 390,
+        "body_scroll_width": 390,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 844
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "登录 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "input#username",
+          "width": 328,
+          "height": 50
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/login",
+      "viewport": {
+        "name": "iphone-pro-max",
+        "width": 430,
+        "height": 932
+      },
+      "generated_at": "2026-11-24T15:12:50.704Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\430x932-login.png",
+      "layout": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "document_scroll_width": 430,
+        "body_scroll_width": 430,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 932
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "登录 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "input#username",
+          "width": 368,
+          "height": 50
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/dashboard",
+      "viewport": {
+        "name": "iphone-x",
+        "width": 375,
+        "height": 812
+      },
+      "generated_at": "2026-11-24T15:12:52.497Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\375x812-dashboard.png",
+      "layout": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "document_scroll_width": 375,
+        "body_scroll_width": 375,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 812
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "监测大屏 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/dashboard",
+      "viewport": {
+        "name": "iphone-14",
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-11-24T15:12:54.889Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\390x844-dashboard.png",
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document_scroll_width": 390,
+        "body_scroll_width": 390,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 844
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "监测大屏 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/dashboard",
+      "viewport": {
+        "name": "iphone-pro-max",
+        "width": 430,
+        "height": 932
+      },
+      "generated_at": "2026-11-24T15:12:57.142Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+        "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      ],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\430x932-dashboard.png",
+      "layout": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "document_scroll_width": 430,
+        "body_scroll_width": 430,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 932
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "监测大屏 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/events",
+      "viewport": {
+        "name": "iphone-x",
+        "width": 375,
+        "height": 812
+      },
+      "generated_at": "2026-11-24T15:12:59.380Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\375x812-events.png",
+      "layout": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "document_scroll_width": 375,
+        "body_scroll_width": 375,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 812
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "事件中心 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/events",
+      "viewport": {
+        "name": "iphone-14",
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-11-24T15:13:01.186Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\390x844-events.png",
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document_scroll_width": 390,
+        "body_scroll_width": 390,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 844
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "事件中心 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/events",
+      "viewport": {
+        "name": "iphone-pro-max",
+        "width": 430,
+        "height": 932
+      },
+      "generated_at": "2026-11-24T15:13:02.918Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\430x932-events.png",
+      "layout": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "document_scroll_width": 430,
+        "body_scroll_width": 430,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 932
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "事件中心 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/tasks",
+      "viewport": {
+        "name": "iphone-x",
+        "width": 375,
+        "height": 812
+      },
+      "generated_at": "2026-11-24T15:13:04.678Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\375x812-tasks.png",
+      "layout": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "document_scroll_width": 375,
+        "body_scroll_width": 375,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 812
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "工单看板 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/tasks",
+      "viewport": {
+        "name": "iphone-14",
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-11-24T15:13:06.459Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\390x844-tasks.png",
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document_scroll_width": 390,
+        "body_scroll_width": 390,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 844
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "工单看板 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/tasks",
+      "viewport": {
+        "name": "iphone-pro-max",
+        "width": 430,
+        "height": 932
+      },
+      "generated_at": "2026-11-24T15:13:08.202Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\430x932-tasks.png",
+      "layout": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "document_scroll_width": 430,
+        "body_scroll_width": 430,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 932
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "工单看板 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/devices",
+      "viewport": {
+        "name": "iphone-x",
+        "width": 375,
+        "height": 812
+      },
+      "generated_at": "2026-11-24T15:13:09.929Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\375x812-devices.png",
+      "layout": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "document_scroll_width": 375,
+        "body_scroll_width": 375,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 812
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "设备态势 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/devices",
+      "viewport": {
+        "name": "iphone-14",
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-11-24T15:13:11.748Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\390x844-devices.png",
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document_scroll_width": 390,
+        "body_scroll_width": 390,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 844
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "设备态势 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/devices",
+      "viewport": {
+        "name": "iphone-pro-max",
+        "width": 430,
+        "height": 932
+      },
+      "generated_at": "2026-11-24T15:13:13.605Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\430x932-devices.png",
+      "layout": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "document_scroll_width": 430,
+        "body_scroll_width": 430,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 932
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "设备态势 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/reports",
+      "viewport": {
+        "name": "iphone-x",
+        "width": 375,
+        "height": 812
+      },
+      "generated_at": "2026-11-24T15:13:15.442Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\375x812-reports.png",
+      "layout": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "document_scroll_width": 375,
+        "body_scroll_width": 375,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 812
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "治理报表 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/reports",
+      "viewport": {
+        "name": "iphone-14",
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-11-24T15:13:17.279Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\390x844-reports.png",
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document_scroll_width": 390,
+        "body_scroll_width": 390,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 844
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "治理报表 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/reports",
+      "viewport": {
+        "name": "iphone-pro-max",
+        "width": 430,
+        "height": 932
+      },
+      "generated_at": "2026-11-24T15:13:19.118Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\430x932-reports.png",
+      "layout": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "document_scroll_width": 430,
+        "body_scroll_width": 430,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 932
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "治理报表 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/agents",
+      "viewport": {
+        "name": "iphone-x",
+        "width": 375,
+        "height": 812
+      },
+      "generated_at": "2026-11-24T15:13:20.923Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\375x812-agents.png",
+      "layout": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "document_scroll_width": 375,
+        "body_scroll_width": 375,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 812
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "智能体控制台 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/agents",
+      "viewport": {
+        "name": "iphone-14",
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-11-24T15:13:22.891Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [
+        "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      ],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\390x844-agents.png",
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document_scroll_width": 390,
+        "body_scroll_width": 390,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 844
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "智能体控制台 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/agents",
+      "viewport": {
+        "name": "iphone-pro-max",
+        "width": 430,
+        "height": 932
+      },
+      "generated_at": "2026-11-24T15:13:25.411Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\430x932-agents.png",
+      "layout": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "document_scroll_width": 430,
+        "body_scroll_width": 430,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 932
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "智能体控制台 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/knowledge",
+      "viewport": {
+        "name": "iphone-x",
+        "width": 375,
+        "height": 812
+      },
+      "generated_at": "2026-11-24T15:13:27.371Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\375x812-knowledge.png",
+      "layout": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "document_scroll_width": 375,
+        "body_scroll_width": 375,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 812
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "知识智能体 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/knowledge",
+      "viewport": {
+        "name": "iphone-14",
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-11-24T15:13:29.230Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\390x844-knowledge.png",
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document_scroll_width": 390,
+        "body_scroll_width": 390,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 844
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "知识智能体 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/knowledge",
+      "viewport": {
+        "name": "iphone-pro-max",
+        "width": 430,
+        "height": 932
+      },
+      "generated_at": "2026-11-24T15:13:31.004Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\430x932-knowledge.png",
+      "layout": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "document_scroll_width": 430,
+        "body_scroll_width": 430,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 932
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "知识智能体 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/assistant",
+      "viewport": {
+        "name": "iphone-x",
+        "width": 375,
+        "height": 812
+      },
+      "generated_at": "2026-11-24T15:13:32.742Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\375x812-assistant.png",
+      "layout": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "document_scroll_width": 375,
+        "body_scroll_width": 375,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 812
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "智能助手 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/assistant",
+      "viewport": {
+        "name": "iphone-14",
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-11-24T15:13:34.526Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\390x844-assistant.png",
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document_scroll_width": 390,
+        "body_scroll_width": 390,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 844
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "智能助手 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/assistant",
+      "viewport": {
+        "name": "iphone-pro-max",
+        "width": 430,
+        "height": 932
+      },
+      "generated_at": "2026-11-24T15:13:36.263Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\430x932-assistant.png",
+      "layout": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "document_scroll_width": 430,
+        "body_scroll_width": 430,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 932
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "智能助手 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/vision-compare",
+      "viewport": {
+        "name": "iphone-x",
+        "width": 375,
+        "height": 812
+      },
+      "generated_at": "2026-11-24T15:13:37.992Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\375x812-vision-compare.png",
+      "layout": {
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "document_scroll_width": 375,
+        "body_scroll_width": 375,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 812
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "双通道对照 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/vision-compare",
+      "viewport": {
+        "name": "iphone-14",
+        "width": 390,
+        "height": 844
+      },
+      "generated_at": "2026-11-24T15:13:39.742Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\390x844-vision-compare.png",
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "document_scroll_width": 390,
+        "body_scroll_width": 390,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 844
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "双通道对照 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    },
+    {
+      "route": "/vision-compare",
+      "viewport": {
+        "name": "iphone-pro-max",
+        "width": 430,
+        "height": 932
+      },
+      "generated_at": "2026-11-24T15:13:41.464Z",
+      "simulation": true,
+      "passed": true,
+      "checks": {
+        "document_width": true,
+        "body_width": true,
+        "no_clipped_panels": true,
+        "no_clipped_controls": true,
+        "no_overlapping_controls": true,
+        "no_table_overflow_without_scroller": true,
+        "no_unnamed_controls": true,
+        "no_unlabeled_fields": true,
+        "no_missing_image_alt": true,
+        "no_small_touch_targets": true,
+        "no_duplicate_ids": true,
+        "keyboard_reaches_control": true,
+        "keyboard_focus_visible": true,
+        "no_page_errors": true,
+        "no_serious_console_errors": true
+      },
+      "page_errors": [],
+      "console_errors": [],
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\mobile-viewport\\430x932-vision-compare.png",
+      "layout": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "document_scroll_width": 430,
+        "body_scroll_width": 430,
+        "clipped_panels": [],
+        "clipped_controls": [],
+        "overlapping_controls": [],
+        "overflow_text": [],
+        "table_issues": [],
+        "viewport_height": 932
+      },
+      "accessibility": {
+        "unnamed_controls": [],
+        "unlabeled_fields": [],
+        "missing_image_alt": [],
+        "small_touch_targets": [],
+        "duplicate_ids": [],
+        "document_language": "zh-CN",
+        "document_title": "双通道对照 · 探海灵眸 Oceanus",
+        "keyboard": {
+          "reached_control": true,
+          "focus_visible": true,
+          "element": "button",
+          "width": 109,
+          "height": 36
+        }
+      },
+      "serious_console_errors": []
+    }
+  ],
+  "summary": {
+    "scenarios": 30,
+    "passed": 30,
+    "failures": 0,
+    "routes": 10,
+    "viewports": 3
+  },
+  "failures": []
+}

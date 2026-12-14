@@ -1,0 +1,20 @@
+{
+    "status":  "ok",
+    "mode":  "real",
+    "reason":  "ä¸»æ¨¡åå è½½æå",
+    "simulated_allowed":  false,
+    "backend":  "onnxruntime:CPUExecutionProvider",
+    "model_version":  "onnx640-seed0-20261121",
+    "model_id":  "floatwaste-yolo11s-seed0",
+    "artifact":  "best.onnx",
+    "sha256":  "1e737054e2208d9999c21ca5411e63f74712f7a10f6388245065ca61f2a9176d",
+    "classes":  [
+                    "litter"
+                ],
+    "input_size":  640,
+    "loaded_at":  "2026-11-24T14:17:54.003293",
+    "manifest_contract":  "strict",
+    "manifest_sha256":  "d4d65d00161e1e8a36b1bd3baeaae516a3ac9fab0fd01981a9d8ba38de77e8da",
+    "declared_sha256":  "1e737054e2208d9999c21ca5411e63f74712f7a10f6388245065ca61f2a9176d",
+    "sha256_match":  true
+}

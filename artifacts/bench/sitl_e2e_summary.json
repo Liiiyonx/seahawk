@@ -1,0 +1,35 @@
+{
+  "run_dir": "verify/arm_chain_e2e/runs/20261120_083950",
+  "timestamp": "2026-11-20T08:40:12+08:00",
+  "robot": "RBT-ARM-01",
+  "site": "lianjiang",
+  "n_assertions": 32,
+  "n_pass": 31,
+  "n_advisory": 1,
+  "live_services": [
+    "PostgreSQL 17.11",
+    "amqtt MQTT broker",
+    "backend run_server.py (uvicorn+aiomqtt)",
+    "edge arm_bridge (paho, production entry)"
+  ],
+  "physical_grasp": "mocked (no camera/actuator on bench)",
+  "closed_loop": "event->auto-dispatch->ACK->progress collecting->done->6-servo telemetry+trajectory persisted->event resolved",
+  "dispatch_to_done_s_approx": 8,
+  "bridge_receive_latency_ms_approx": 2,
+  "servo_count": 6,
+  "trajectory_rows_before": 30,
+  "trajectory_rows_after": 32,
+  "tasks": [
+    {
+      "id": "tsk_20261120_fb87b5",
+      "mode": "manual_assign",
+      "status": "done"
+    },
+    {
+      "id": "tsk_20261120_73acf4",
+      "mode": "event_auto_dispatch",
+      "status": "done"
+    }
+  ],
+  "note": "SITL verifies protocol+platform end-to-end; not a sea trial. One advisory: dispatch engine prefers same-type task reuse over proximity."
+}

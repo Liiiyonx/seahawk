@@ -59,7 +59,7 @@ class SimulationContext:
     robot_id: str
     event_id: str | None
     status: str
-    battery: float
+    battery: float | None
     bins: dict[str, float]
     home: dict[str, float]
     target: dict[str, float]
@@ -140,9 +140,29 @@ def interpolate_polyline(
     return dict(points[-1]), len(points) - 2
 
 
-def decay_battery(value: float, elapsed_seconds: float, factor: float = 0.08) -> float:
-    """电量只减不增，最低保留 5%。"""
-    return max(5.0, float(value) - max(0.0, elapsed_seconds) * factor)
+def _normalize_battery(value: Any) -> float | None:
+    """读取真实电量；缺失、非法或越界时保持未知，不伪造百分比。"""
+    if value is None or value == "":
+        return None
+    try:
+        battery = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(battery) or not 0 <= battery <= 100:
+        return None
+    return battery
+
+
+def decay_battery(
+    value: float | None,
+    elapsed_seconds: float,
+    factor: float = 0.08,
+) -> float | None:
+    """已知电量只减不增，最低保留 5%；未知电量继续返回 None。"""
+    battery = _normalize_battery(value)
+    if battery is None:
+        return None
+    return max(5.0, battery - max(0.0, elapsed_seconds) * factor)
 
 
 def grow_bins(
@@ -179,7 +199,7 @@ class SimulationRun:
     speed: float = 1.0
     position: dict[str, float] = field(default_factory=lambda: {"lng": 0.0, "lat": 0.0})
     heading: float = 0.0
-    battery: float = 100.0
+    battery: float | None = None
     bins: dict[str, float] = field(
         default_factory=lambda: {"foam": 0.0, "plastic": 0.0, "mixed": 0.0}
     )
@@ -226,7 +246,9 @@ class SimulationRun:
             "heading": round(float(self.heading), 1),
             "home": dict(self.home),
             "target": dict(self.target),
-            "battery": int(round(self.battery)),
+            "battery": (
+                int(round(self.battery)) if self.battery is not None else None
+            ),
             "bins": {key: round(float(value), 4) for key, value in self.bins.items()},
             "progress": round(float(self.progress), 4),
             "route": [dict(point) for point in self.route],
@@ -315,7 +337,8 @@ class SimulationManager:
             meta["simulated"] = True
             meta["current_task_id"] = task_id
             meta["simulation_run_id"] = run_id
-            meta["battery"] = int(meta.get("battery", 92))
+            battery = _normalize_battery(meta.get("battery"))
+            meta["battery"] = battery
             meta["bins"] = dict(meta.get("bins") or {})
             robot.meta = meta
             await session.commit()
@@ -326,7 +349,7 @@ class SimulationManager:
                 robot_id=task.robot_id,
                 event_id=task.event_id,
                 status=task.status,
-                battery=float(meta.get("battery", 92)),
+                battery=battery,
                 bins={
                     key: float(bins.get(key, 0.0))
                     for key in ("foam", "plastic", "mixed")
@@ -689,7 +712,6 @@ class SimulationManager:
             "status": "done",
             "collected_weight": 8.5,
             "review_result": "confirmed",
-            "evidence_url": f"simulation://{run.task_id}",
         }
         await progress_handler(
             f"robot/{run.robot_id}/task/progress",
@@ -716,7 +738,9 @@ class SimulationManager:
             "device_type": "robot",
             "task_id": run.task_id,
             "location": {"lng": run.position["lng"], "lat": run.position["lat"]},
-            "battery": int(round(run.battery)),
+            "battery": (
+                int(round(run.battery)) if run.battery is not None else None
+            ),
             "bins": {key: round(float(value), 4) for key, value in run.bins.items()},
             "speed": 1.2 if status in ("navigating", "returning") else 0.2,
             "status": status,

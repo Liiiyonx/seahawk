@@ -11,7 +11,7 @@ Oceanus: Execution-Time Evidence Gating for Auditable Marine Debris Response in 
 marine debris; aquaculture; execution-time verification; decision gating; auditability; human-in-the-loop
 
 === Abstract（门户短摘要字段，≤2250 字符） ===
-Detection alone cannot ensure safe marine debris response in aquaculture zones: an action approved on valid evidence can be invalid at execution. Approval binds evidence at t_a and the action runs at t_e > t_a; meanwhile debris drifts, plans change, or permits lapse. None of six registered clause-to-rule mappings from China's Ecological Environment Code grants cleanup authority; mapping and legal interpretation await review.
+Detection alone cannot ensure safe marine debris response in aquaculture zones: an action approved on valid evidence can be invalid at execution. Approval binds evidence at t_a and the action runs at t_e > t_a; meanwhile debris drifts, plans change, or permits lapse. None of the six registered clause-to-rule mappings from China's Ecological Environment Code grant cleanup authority; mapping and legal interpretation await review.
 
 Oceanus re-verifies at t_e, separating citation truth, semantic support, applicability (version, jurisdiction, scope) and authorization (mandate, permit window). Outputs: deny for hard violations; evidence insufficient, where content gaps force re-approval and currency gaps allow re-observation, re-approval or hold via one-step expected-loss lookahead; human review for lawful discretion. Refusals identify failures.
 

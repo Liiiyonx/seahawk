@@ -8,7 +8,8 @@
  *
  * 后端契约（app/schemas/chat.py）：
  * - 回复块统一 { type, data } 信封，type ∈
- *   text / detection / event_card / event_list / stats / dispatch_suggest / error
+ *   text / detection / event_card / event_list / stats / dispatch_suggest /
+ *   knowledge_results / error
  * - detection.data = { image_index, detections[{class,confidence,bbox}], count, ... }
  *   图片二进制不入库：本次会话的图存在本地 dataURL，用 image_index 关联画框；
  *   历史消息无本地图 → 检测块降级为列表展示。
@@ -35,7 +36,7 @@ const MAX_IMAGES = 6
 const MAX_IMAGE_MB = 8 // 与后端 assistant_max_image_mb 默认值对齐
 const HISTORY_PAGE_SIZE = 100
 
-const QUICK_PROMPTS = ['最新事件列表', '今天有多少事件', '平台运营统计']
+const QUICK_PROMPTS = ['最新事件列表', '今天有多少事件', '平台运营统计', '知识库：巡查处置流程有什么规定']
 
 // 多智能体一键直聊：专家 key 必须与后端 _EXPERT_PERSONAS 一致；颜色仅用于徽章区分
 // greeting/prompts 用于"进入专家会话后主区空态"——点谁就显示谁，不能还是通用助手
@@ -234,8 +235,8 @@ function syncQuery() {
   router.replace({ query })
 }
 
-// ---------- ?sample= 直达（来自「知识智能体 · 视觉实测」的样本图） ----------
-// 视觉实测点一张样本图会带 sample id 跳到这里。以前这条链路是断的：
+// ---------- ?sample= 直达（来自「知识智能体 · 离线视觉基准」的样本图） ----------
+// 离线视觉基准点一张样本图会带 sample id 跳到这里。以前这条链路是断的：
 // 路由 /analyze 没有 name，push 直接抛错中止导航，点了毫无反应。
 // 现在把样本还原成一张待发送图片，复用与手动上传完全相同的 addFiles 路径，
 // 用户只需点「发送」（不自动发送，避免在用户没看清时就把请求打出去）。
@@ -655,6 +656,11 @@ function dismissMicError() {
 
 // ---------- 生命周期 ----------
 onMounted(async () => {
+  // 手机宽度下默认收起会话侧栏，否则 220px 固定侧栏会把主对话区压到
+  // 不足 200px，快捷提示、输入框和发送按钮会互相遮挡。
+  if (window.matchMedia('(max-width: 720px)').matches) {
+    sideCollapsed.value = true
+  }
   await loadSessions()
   if (props.sessionId) openSession(props.sessionId)
   else if (sessions.value.length) openSession(sessions.value[0].session_id)
@@ -872,6 +878,27 @@ onUnmounted(() => {
                   <template v-else-if="b.type === 'event_list'"><div class="evl"><div class="blk__head text-dim">最近 {{ b.data.hours ?? 24 }} 小时 · 共 {{ b.data.total ?? 0 }} 起</div><div v-for="e in (b.data.items || [])" :key="e.event_id" class="evl__row" @click="fillInput(e.event_id)"><i class="det-dot" :style="{ background: classColor(e.main_class) }"></i><span class="mono">{{ e.event_id }}</span><span class="text-dim">{{ e.main_class_label || classLabel(e.main_class) }}</span><span class="text-dim evl__time">{{ fmtRelative(e.event_time) }}</span></div></div></template>
                   <template v-else-if="b.type === 'stats'"><div class="tiles"><div v-for="t in statTiles(b.data)" :key="t.label" class="tile"><div class="tile__v">{{ t.value }}</div><div class="tile__l text-dim">{{ t.label }}</div></div></div></template>
                   <template v-else-if="b.type === 'dispatch_suggest'"><div class="dsp"><div class="blk__head text-dim">派单建议 · <span class="mono">{{ b.data.event_id }}</span></div><template v-if="b.data.found"><div v-for="c in (b.data.candidates || [])" :key="c.device_id" class="dsp__row"><span>{{ c.name || c.device_id }}</span><span class="text-dim">约 {{ Math.round(c.distance_m || 0) }}m</span></div><div v-if="b.data.hint" class="dsp__hint text-dim">{{ b.data.hint }}</div><div class="dsp__foot"><button v-if="canWrite()" class="btn btn--primary" type="button" :disabled="['confirming','done'].includes(dispatchStateOf(m, bi).status)" @click="confirmDispatch(m, b, bi)">{{ dispatchButtonText(m, bi) }}</button><span v-if="dispatchStateOf(m, bi).status === 'done'" class="text-dim dsp__run">run: <span class="mono">{{ dispatchStateOf(m, bi).runId }}</span><template v-if="dispatchStateOf(m, bi).replay">（幂等重放）</template></span><span v-if="dispatchStateOf(m, bi).status === 'error'" class="text-danger"> {{ dispatchStateOf(m, bi).error }}</span></div></template><div v-else class="text-dim">{{ b.data.hint || '未找到该事件' }}</div></div></template>
+                  <template v-else-if="b.type === 'knowledge_results'">
+                    <div class="kn">
+                      <div class="blk__head text-dim">知识库证据 · {{ b.data.total ?? 0 }} 条 · {{ b.data.mode || '-' }}</div>
+                      <div v-if="!(b.data.results || []).length" class="text-dim">未检索到相关依据</div>
+                      <div v-for="r in (b.data.results || [])" :key="r.asset_version_id" class="kn__row">
+                        <span class="kn__cite mono">{{ r.citation }}</span>
+                        <div class="kn__body">
+                          <div class="kn__title">{{ r.title }}</div>
+                          <div class="kn__snip text-sub">{{ r.snippet }}</div>
+                          <div class="kn__meta text-dim">
+                            <span class="mono">{{ r.asset_version_id }}</span>
+                            <span> · {{ r.asset_type }}</span>
+                            <span> · 相关度 {{ Number(r.score || 0).toFixed(2) }}</span>
+                            <span v-if="r.validity_state"> · {{ r.validity_state }}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div v-if="b.data.hint" class="kn__hint text-dim">{{ b.data.hint }}</div>
+                      <div v-if="b.data.run_id" class="kn__run text-dim">run: <span class="mono">{{ b.data.run_id }}</span></div>
+                    </div>
+                  </template>
                   <template v-else-if="b.type === 'error'"><div class="text-danger">⚠ {{ b.data.message }}</div></template>
                 </div>
                 <div class="msg__meta text-dim">
@@ -906,6 +933,7 @@ onUnmounted(() => {
             v-model="inputText"
             class="composer__input"
             rows="1"
+            :aria-label="currentExpert ? `向${currentExpert.name}输入消息，或拖入、粘贴图片` : '输入消息，或拖入、粘贴图片'"
             :placeholder="currentExpert ? `向${currentExpert.name}提问…` : '输入消息，或拖入/粘贴图片…'"
             @keydown.enter.exact.prevent="send"
             @paste="onPaste"
@@ -1044,7 +1072,7 @@ onUnmounted(() => {
 .det-item { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-sub); background: var(--bg-panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; }
 .det-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .chip { font-size: 11px; border: 1px solid; border-radius: 999px; padding: 1px 8px; }
-.ev, .evl, .dsp, .tiles { background: var(--bg-panel-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+.ev, .evl, .dsp, .tiles, .kn { background: var(--bg-panel-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
 .ev__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ev__row { font-size: 12px; margin-top: 4px; }
 .evl__row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; color: var(--text-main); cursor: pointer; }
@@ -1054,6 +1082,15 @@ onUnmounted(() => {
 .tile { text-align: center; padding: 8px 4px; background: var(--bg-panel); border-radius: var(--radius); }
 .tile__v { font-size: 18px; font-weight: 600; color: var(--cx-accent); }
 .tile__l { font-size: 11px; margin-top: 2px; }
+.kn__row { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.kn__row:first-of-type { border-top: none; }
+.kn__cite { flex-shrink: 0; color: var(--cx-accent); font-size: 12px; font-weight: 600; }
+.kn__body { min-width: 0; }
+.kn__title { font-size: 13px; color: var(--text-main); font-weight: 600; }
+.kn__snip { font-size: 12px; line-height: 1.6; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.kn__meta { font-size: 11px; margin-top: 4px; }
+.kn__hint { font-size: 11px; margin-top: 8px; }
+.kn__run { font-size: 11px; margin-top: 4px; }
 .dsp__row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-main); padding: 4px 0; }
 .dsp__hint { font-size: 12px; margin-top: 6px; }
 .dsp__foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }

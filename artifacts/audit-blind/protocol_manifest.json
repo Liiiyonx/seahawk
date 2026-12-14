@@ -1,0 +1,61 @@
+{
+  "artifact_type": "audit_blind_materials",
+  "registration": "R-AU-01",
+  "generated_at": "2026-11-19T21:30:59.837581+08:00",
+  "status": "materials_ready_human_study_NOT_conducted",
+  "seed": 20260815,
+  "n_cases": 36,
+  "counts_by_class": {
+    "wrong_clause_version": 6,
+    "missing_authorization_basis": 6,
+    "wrong_position": 6,
+    "post_approval_plan_change": 6,
+    "clean_control": 12
+  },
+  "conditions": [
+    "P",
+    "B",
+    "B+"
+  ],
+  "condition_semantics": {
+    "P": "散文日志，全部事实俱在，无绑定/无校验/无系统结论",
+    "B": "三元绑定 + 哈希与时效校验标志 + 证书测量值，不含门控判定与缺口清单",
+    "B+": "B 追加门控判定、证据缺口与判定理由"
+  },
+  "n_participants_planned": 12,
+  "n_judgments_planned": 432,
+  "judgments_per_condition": {
+    "B+": 144,
+    "B": 144,
+    "P": 144
+  },
+  "judgments_per_case_per_condition": 4,
+  "design": "within_subject_case_set_rotation_latin_square",
+  "design_rationale": "每名被试每例只见一次，杜绝重复暴露带来的记忆/学习混淆；集→条件按 3×3 拉丁方轮换，案例集与条件正交。B 与 B+ 分离，使表征效应 (B−P) 与自动化结论效应 (B+−B) 可分别归因。",
+  "fairness_assertions": [
+    "三条件事实内容相同：条款号/版本/坐标/区域半径/审批标识均在三条件出现（已断言）",
+    "标识符匿名化：材料不含 EV- 与任何变体名（已断言）",
+    "B 条件不含门控判定与证据缺口（已断言）"
+  ],
+  "blinding": "被试材料不含 defect/gold 字段；答案键单独密封；评分表预填分配不含答案",
+  "claim_boundaries": {
+    "supported_if_completed": [
+      "绑定表征提升人类审计者对合成情景合规缺陷的检出与定位（B−P）",
+      "附带系统结论的增量效应与过度信任程度（B+−B，含清洁对照误报）"
+    ],
+    "not_supported": [
+      "法律正确性",
+      "现场清理效果或生态收益",
+      "真实审批流程有效性",
+      "真实漂移预报精度",
+      "普遍安全性",
+      "真实运维人员总体中的效应量"
+    ]
+  },
+  "registry_sha256": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0",
+  "files": {
+    "case_views.json": "58d554032899949595188ff992dd856bb9009dd894d179ddeb92055908e5be96",
+    "answer_key_SEALED.json": "9b87d46e833499c73774bfe75a6d25b7bfe931a589aa4f18c34dd11dfc45bb43",
+    "participant_instructions.md": "fb121aaf53368605be10b856f0bc8943f63e0018544aecbf08c5eeda2dd76e99"
+  }
+}

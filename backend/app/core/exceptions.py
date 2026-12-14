@@ -40,6 +40,7 @@ class ErrorCode:
     UNAUTHORIZED = 1003
     FORBIDDEN = 1004
     CONFLICT = 1005
+    SERVICE_UNAVAILABLE = 1006
 
     # 设备 2xxx
     DEVICE_NOT_FOUND = 2001

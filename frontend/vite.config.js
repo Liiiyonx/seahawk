@@ -4,7 +4,7 @@ import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const backendHttp = env.VITE_BACKEND_URL || 'http://localhost:8000'
+  const backendHttp = env.VITE_BACKEND_URL || 'http://127.0.0.1:8001'
   const streamHttp = env.VITE_STREAM_URL || 'http://localhost:1984'
   const rawBasePath = env.VITE_BASE_PATH || '/'
   const basePath =
@@ -16,6 +16,10 @@ export default defineConfig(({ mode }) => {
     base: basePath,
     plugins: [vue()],
     resolve: {
+      // Windows workspaces restored or moved by backup tools can keep a
+      // volume-level realpath to the old location. Preserve the current path
+      // so Rollup does not emit an absolute stale fileName during build.
+      preserveSymlinks: true,
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
@@ -60,9 +64,25 @@ export default defineConfig(({ mode }) => {
       chunkSizeWarningLimit: 1200,
       rollupOptions: {
         output: {
-          manualChunks: {
-            echarts: ['echarts'],
-            vendor: ['vue', 'vue-router', 'pinia', 'axios'],
+          manualChunks(id) {
+            const normalizedId = id.replace(/\\/g, '/')
+            if (
+              normalizedId.includes('/node_modules/echarts/') ||
+              normalizedId.includes('/node_modules/zrender/')
+            ) {
+              return 'echarts'
+            }
+            if (normalizedId.includes('/node_modules/three/')) {
+              return 'three'
+            }
+            if (
+              ['vue', 'vue-router', 'pinia', 'axios', '@vue'].some((pkg) =>
+                normalizedId.includes(`/node_modules/${pkg}/`),
+              )
+            ) {
+              return 'vendor'
+            }
+            return undefined
           },
         },
       },

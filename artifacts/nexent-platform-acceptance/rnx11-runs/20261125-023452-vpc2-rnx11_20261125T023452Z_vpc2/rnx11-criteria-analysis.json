@@ -1,0 +1,65 @@
+{
+  "criteria": {
+    "identity_valid": false,
+    "observed_ids": {
+      "run_id": "rnx11_20261125T023452Z_vpc2",
+      "session_id": "seasight-r-nx-11-rnx11_20261125T023452Z_vpc2",
+      "chat_id": "chat-rnx11_20261125T023452Z_vpc2",
+      "route": "vpc2",
+      "runtime_name": "managed-seasight-governance-agent-vpc2",
+      "request_ids": [],
+      "tool_call_ids": []
+    },
+    "c1_skill_events": false,
+    "c1_detail": {
+      "skill_event_types": [],
+      "skill_tools": []
+    },
+    "c2_mcp_200": false,
+    "c2_detail": {
+      "knowledge_search_calls": 0,
+      "as_of": "2024-03-01",
+      "success_results": []
+    },
+    "c3_citation_or_refusal": false,
+    "c3_detail": {
+      "citations": [],
+      "structured_citations": [],
+      "refusal_detected": false,
+      "answer_chars": 0
+    },
+    "c4_derives_from_mcp": false,
+    "c4_detail": {
+      "derive_hits": [],
+      "citation_checks": [],
+      "refusal_basis": false
+    },
+    "tool_call_count": 0,
+    "frame_count": 0,
+    "run_verdict": "not_completed",
+    "window": {
+      "start": "2026-11-25T02:35:16.866895+00:00",
+      "end": "2026-11-25T02:35:17.505523+00:00"
+    }
+  },
+  "correlation": {
+    "c5": false,
+    "reason": "SSH/log collection failed: TimeoutError: timed out",
+    "journal_lines": [],
+    "nginx_lines": [],
+    "trace": {
+      "http_status": 0,
+      "error": "not collected"
+    }
+  },
+  "runner": {
+    "source": "existing_raw_frames",
+    "run_id": "rnx11_20261125T023452Z_vpc2",
+    "route": "vpc2"
+  },
+  "config_error": null,
+  "screenshots": {
+    "ok": false,
+    "reason": "not supplied"
+  }
+}

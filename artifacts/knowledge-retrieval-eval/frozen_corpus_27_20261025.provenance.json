@@ -1,0 +1,118 @@
+{
+  "artifact_type": "frozen_retrieval_corpus_provenance",
+  "snapshot": "artifacts/knowledge-retrieval-eval/frozen_corpus_27_20261025.json",
+  "ontology_version_id": "ont_20261025131815_936b3738",
+  "benchmark_built_at": "2026-10-25T15:49:23.222149+00:00",
+  "counts": {
+    "documents": 27,
+    "nodes": 100,
+    "relations": 200
+  },
+  "archive_dump_byte_matches": {
+    "assets.json": true,
+    "versions.json": true,
+    "nodes.json": true,
+    "relations.json": true
+  },
+  "sources": [
+    {
+      "path": "papers/pakdd2027/artifact_anon.zip",
+      "sha256": "1afad722453e95a027abacbfbf8cb1068a60140d5285f0c1f20c75c5f5053761",
+      "bytes": 265531
+    },
+    {
+      "path": "artifacts/knowledge-retrieval-eval/benchmark.json",
+      "sha256": "baf972af6769721fb2430b9cf583a99f8d3ba032f94b94fcc21cdb5055d4c8e7",
+      "bytes": 112230
+    },
+    {
+      "path": "artifacts/open-data-eval/corpus/manifest.json",
+      "sha256": "b22aa797f005896c78a68f1ec3bdd3854214b0f413c5a5f498ec1074923cdf91",
+      "bytes": 13804
+    },
+    {
+      "path": "artifacts/open-data-eval/corpus/extra_sources.json",
+      "sha256": "e2abb3faec6df56017391383d6d126b0c7f869356e6c8baa7cc61ff3468b746f",
+      "bytes": 6135
+    },
+    {
+      "path": "backend/db/init/03_seed_knowledge_demo.sql",
+      "sha256": "9bfd3e16b9de3501d84a6cae4d0e4f40a00db90f3580b2ff21470ab55b830218",
+      "bytes": 34884
+    },
+    {
+      "path": "artifacts/real-industry-data/knowledge-e2e-trace.json",
+      "sha256": "2fc6ddb6f40e378143955947409f6c02305c45c6e13079a0b07f5ac7b2c88976",
+      "bytes": 37652
+    },
+    {
+      "path": "papers/pakdd2027/artifact_anon/artifacts/db_dump/assets.json",
+      "sha256": "86432444ae902d714d654bce0932d556a8b33238f9b0121d66c615d66b8ae0c7",
+      "bytes": 4093
+    },
+    {
+      "path": "papers/pakdd2027/artifact_anon/artifacts/db_dump/versions.json",
+      "sha256": "6d8baf08afa2635d8b1902b0288f538ab1570f2fa5a59e3b13c0e473125359c0",
+      "bytes": 36311
+    },
+    {
+      "path": "papers/pakdd2027/artifact_anon/artifacts/db_dump/nodes.json",
+      "sha256": "2d9040c911afd3287155ae22aebecbea6ef533d04e0afbf453012b87c94b41d4",
+      "bytes": 60175
+    },
+    {
+      "path": "papers/pakdd2027/artifact_anon/artifacts/db_dump/relations.json",
+      "sha256": "24f8567b7588db2d530c5b2ebdde7fbcda42318d999f463796076906aadfe7ea",
+      "bytes": 343641
+    },
+    {
+      "path": "scripts/build_retrieval_benchmark.py",
+      "sha256": "9fa8478dfa4d7ff7017133ababcdacec38f2e5149dff4bf05f26502d9068345a",
+      "bytes": 9063
+    }
+  ],
+  "document_metadata_sources": {
+    "KA-DEMO-DATASET-001": "backend/db/init/03_seed_knowledge_demo.sql",
+    "KA-DEMO-EVENT-001": "backend/db/init/03_seed_knowledge_demo.sql",
+    "KA-DEMO-IMAGE-001": "backend/db/init/03_seed_knowledge_demo.sql",
+    "KA-DEMO-MONITOR-001": "backend/db/init/03_seed_knowledge_demo.sql",
+    "KA-DEMO-POLICY-001": "backend/db/init/03_seed_knowledge_demo.sql",
+    "KA-DEMO-TELEMETRY-001": "backend/db/init/03_seed_knowledge_demo.sql",
+    "OD-NOAA-MICROPLASTICS-2026": "artifacts/real-industry-data/knowledge-e2e-trace.json",
+    "OD-SEA-EX-01": "artifacts/open-data-eval/corpus/OD-SEA-EX-01.txt",
+    "OD-SEA-EX-02": "artifacts/open-data-eval/corpus/OD-SEA-EX-02.txt",
+    "OD-SEA-EX-03": "artifacts/open-data-eval/corpus/OD-SEA-EX-03.txt",
+    "OD-SEA-EX-04": "artifacts/open-data-eval/corpus/OD-SEA-EX-04.txt",
+    "OD-SEA-EX-05": "artifacts/open-data-eval/corpus/OD-SEA-EX-05.txt",
+    "OD-SEA-EX-06": "artifacts/open-data-eval/corpus/OD-SEA-EX-06.txt",
+    "OD-SEA-EX-07": "artifacts/open-data-eval/corpus/OD-SEA-EX-07.txt",
+    "OD-SEA-EX-08": "artifacts/open-data-eval/corpus/OD-SEA-EX-08.txt",
+    "OD-SEA-EX-09": "artifacts/open-data-eval/corpus/OD-SEA-EX-09.txt",
+    "OD-SEA-EX-10": "artifacts/open-data-eval/corpus/OD-SEA-EX-10.txt",
+    "OD-SEA-EX-11": "artifacts/open-data-eval/corpus/OD-SEA-EX-11.txt",
+    "OD-SEA-EX-12": "artifacts/open-data-eval/corpus/OD-SEA-EX-12.txt",
+    "OD-SEA-PERMIT-2022-01": "artifacts/open-data-eval/corpus/OD-SEA-PERMIT-2022-01.txt",
+    "OD-SEA-STD-2025-01": "artifacts/open-data-eval/corpus/OD-SEA-STD-2025-01.txt",
+    "OD-SEA-STD-2025-02": "artifacts/open-data-eval/corpus/OD-SEA-STD-2025-02.txt",
+    "OD-SEA-STD-2026-02": "artifacts/open-data-eval/corpus/OD-SEA-STD-2026-02.txt",
+    "OD-SEA-STD-2026-03": "artifacts/open-data-eval/corpus/OD-SEA-STD-2026-03.txt",
+    "OD-SEA-STD-2026-04": "artifacts/open-data-eval/corpus/OD-SEA-STD-2026-04.txt",
+    "OD-SEA-STD-2026-05": "artifacts/open-data-eval/corpus/OD-SEA-STD-2026-05.txt",
+    "OD-SEA-STD-2026-06": "artifacts/open-data-eval/corpus/OD-SEA-STD-2026-06.txt"
+  },
+  "node_review_status_reconstruction": "db_dump/nodes.json omits review_status. Each of the 100 single2 items maps uniquely by title_hint + gold source_asset_id to one of the 100 nodes; the archived benchmark builder only emits single2 after review_status == approved. This is a reproducible reconstruction, not an independently exported node-status column. Frozen entity item IDs also exhibit truncated nod_2026-0 prefix collisions, so IDs alone were not used.",
+  "text_verification": {
+    "public_documents_exact_text_match": 20,
+    "demo_versions_exact_sql_literal_match": 6,
+    "noaa_versions_exact_trace_match": 1
+  },
+  "boundary": "Rebuilds the frozen 2026-10-25 development corpus for current production-function recomputation. It is not a new test split, independent benchmark, field result, or ontology-efficiency experiment.",
+  "self_test": {
+    "status": "passed",
+    "mutations_detected": [
+      "missing gold asset",
+      "unapproved node",
+      "missing relation endpoint"
+    ]
+  }
+}

@@ -781,7 +781,7 @@ class EdgeSimulator:
                 "count": 1,
                 "max_confidence": det["confidence"],
             },
-            "evidence_url": None,
+            "evidence_key": None,
             "model_version": self.inference_conf.get("model_version", "det_v0.1.0"),
             "seq": seq,
         }

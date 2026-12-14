@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-09-22T16:37:10.097Z",
+  "generated_at": "2026-11-24T14:38:38.041Z",
   "frontend": "http://127.0.0.1:5174",
   "backend": "http://127.0.0.1:8001",
-  "task_id": "task_2738e9b15d1a",
+  "task_id": "tsk_demo_0003",
   "history_task_id": "tsk_demo_0001",
   "passed": true,
   "runtime_errors": [],
@@ -10,10 +10,10 @@
     {
       "name": "admin 工单卡入口与完整控制闭环",
       "passed": true,
-      "task_id": "task_2738e9b15d1a",
+      "task_id": "tsk_demo_0003",
       "final_state": "done",
-      "route_points": 21,
-      "log_entries": 37,
+      "route_points": 19,
+      "log_entries": 35,
       "desktop_audit": {
         "viewport": {
           "width": 1440,
@@ -24,7 +24,7 @@
         "outsideViewport": [],
         "clippedText": []
       },
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\browser-acceptance\\13-simulation-admin-desktop.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\browser-acceptance\\13-simulation-admin-desktop.png"
     },
     {
       "name": "历史轨迹只读且控制禁用",
@@ -40,7 +40,7 @@
         "outsideViewport": [],
         "clippedText": []
       },
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\browser-acceptance\\14-simulation-history-readonly.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\browser-acceptance\\14-simulation-history-readonly.png"
     },
     {
       "name": "移动端无横向溢出且核心区域可见",
@@ -55,7 +55,7 @@
         "outsideViewport": [],
         "clippedText": []
       },
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\browser-acceptance\\15-simulation-mobile.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\browser-acceptance\\15-simulation-mobile.png"
     },
     {
       "name": "viewer 权限下仿真控制按钮全部禁用",
@@ -70,7 +70,7 @@
         "outsideViewport": [],
         "clippedText": []
       },
-      "screenshot": "C:\\Users\\Liii\\Desktop\\seahawk\\artifacts\\browser-acceptance\\16-simulation-viewer-readonly.png"
+      "screenshot": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\artifacts\\browser-acceptance\\16-simulation-viewer-readonly.png"
     }
   ]
 }

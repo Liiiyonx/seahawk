@@ -9,15 +9,12 @@
           :class="[`toast--${t.type}`, { 'toast--hidden': !t.visible }]"
           role="alert"
         >
-          <!-- 图标 -->
           <span class="toast__icon" aria-hidden="true">
-            <template v-if="t.type === 'success'">✓</template>
-            <template v-else-if="t.type === 'error'">✕</template>
-            <template v-else-if="t.type === 'warning'">⚠</template>
-            <template v-else-if="t.type === 'loading'">
-              <span class="toast__spinner"></span>
-            </template>
-            <template v-else>ℹ</template>
+            <CheckCircle2 v-if="t.type === 'success'" :size="19" />
+            <XCircle v-else-if="t.type === 'error'" :size="19" />
+            <AlertTriangle v-else-if="t.type === 'warning'" :size="19" />
+            <LoaderCircle v-else-if="t.type === 'loading'" class="toast__spinner" :size="19" />
+            <Info v-else :size="19" />
           </span>
           
           <!-- 内容 -->
@@ -37,14 +34,13 @@
             </div>
           </div>
           
-          <!-- 关闭按钮 -->
           <button
             v-if="t.type !== 'loading'"
             class="toast__close"
             aria-label="关闭通知"
             @click="removeToast(t.id)"
           >
-            ×
+            <X :size="15" aria-hidden="true" />
           </button>
         </div>
       </TransitionGroup>
@@ -53,6 +49,7 @@
 </template>
 
 <script setup>
+import { AlertTriangle, CheckCircle2, Info, LoaderCircle, X, XCircle } from 'lucide-vue-next'
 import { toastList, removeToast } from '@/utils/toast'
 
 function handleAction(toast, action) {
@@ -64,81 +61,71 @@ function handleAction(toast, action) {
 <style scoped>
 .toast-container {
   position: fixed;
-  top: 80px;
-  right: 20px;
+  top: calc(76px + env(safe-area-inset-top, 0px));
+  right: max(20px, env(safe-area-inset-right, 0px));
   z-index: 9999;
   display: flex;
   flex-direction: column;
   gap: 10px;
   pointer-events: none;
-  max-width: min(400px, calc(100vw - 40px));
+  width: min(380px, calc(100vw - 40px));
 }
 
 .toast {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--bg-panel, #1a1f2e);
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(16px);
+  gap: 11px;
+  padding: 13px 13px 13px 15px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, var(--glass-sheen), transparent 48%), var(--glass-bg);
+  box-shadow: var(--shadow-floating), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
   pointer-events: auto;
-  min-width: 280px;
+  min-width: 0;
   max-width: 100%;
-  transition: all 0.3s ease;
+  transition: opacity 0.22s var(--ease), transform 0.38s var(--ease);
 }
 
 .toast--hidden {
   opacity: 0;
-  transform: translateX(100%);
-}
-
-.toast--success {
-  border-left: 3px solid var(--c-success, #34c759);
-}
-
-.toast--error {
-  border-left: 3px solid var(--c-danger, #ff3b30);
-}
-
-.toast--warning {
-  border-left: 3px solid var(--c-warn, #ff9500);
-}
-
-.toast--info {
-  border-left: 3px solid var(--c-primary, #007aff);
-}
-
-.toast--loading {
-  border-left: 3px solid var(--c-primary, #007aff);
+  transform: translate3d(18px, 0, 0) scale(0.97);
 }
 
 .toast__icon {
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
+  border-radius: 10px;
 }
 
-.toast--success .toast__icon { color: var(--c-success, #34c759); }
-.toast--error .toast__icon { color: var(--c-danger, #ff3b30); }
-.toast--warning .toast__icon { color: var(--c-warn, #ff9500); }
-.toast--info .toast__icon { color: var(--c-primary, #007aff); }
-.toast--loading .toast__icon { color: var(--c-primary, #007aff); }
+.toast--success .toast__icon {
+  color: var(--c-success);
+  background: color-mix(in srgb, var(--c-success) 13%, transparent);
+}
+
+.toast--error .toast__icon {
+  color: var(--c-danger);
+  background: color-mix(in srgb, var(--c-danger) 13%, transparent);
+}
+
+.toast--warning .toast__icon {
+  color: var(--c-warn);
+  background: color-mix(in srgb, var(--c-warn) 13%, transparent);
+}
+
+.toast--info .toast__icon,
+.toast--loading .toast__icon {
+  color: var(--c-primary);
+  background: color-mix(in srgb, var(--c-primary) 13%, transparent);
+}
 
 .toast__spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-top-color: currentColor;
-  border-radius: 50%;
-  animation: toast-spin 0.8s linear infinite;
+  animation: toast-spin 0.9s linear infinite;
 }
 
 @keyframes toast-spin {
@@ -148,91 +135,122 @@ function handleAction(toast, action) {
 .toast__body {
   flex: 1;
   min-width: 0;
+  padding-top: 3px;
 }
 
 .toast__message {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-main, #fff);
-  word-break: break-word;
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
 .toast__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 11px;
 }
 
 .toast__action {
-  padding: 5px 12px;
-  border: 1px solid var(--c-primary, #007aff);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--c-primary, #007aff);
-  font-size: 12px;
+  min-height: 34px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--c-primary) 12%, transparent);
+  color: var(--c-primary);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.18s var(--ease-spring), background var(--dur-fast) var(--ease);
 }
 
 .toast__action:hover {
-  background: var(--c-primary, #007aff);
-  color: #fff;
+  background: color-mix(in srgb, var(--c-primary) 18%, transparent);
+}
+
+.toast__action:active {
+  transform: scale(var(--press-scale));
 }
 
 .toast__close {
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
+  margin: -2px -3px 0 0;
+  border: 0;
+  border-radius: 50%;
   background: transparent;
-  color: var(--text-dim, #8e8e93);
-  font-size: 16px;
+  color: var(--text-dim);
   cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.2s;
+  transition: transform 0.18s var(--ease-spring), color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
 }
 
 .toast__close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text-main, #fff);
+  background: var(--bg-fill);
+  color: var(--text-main);
 }
 
-/* 动画 */
+.toast__close:active {
+  transform: scale(0.9);
+}
+
 .toast-enter-active,
 .toast-leave-active {
-  transition: all 0.3s ease;
+  transition: opacity 0.22s var(--ease), transform 0.38s var(--ease);
 }
 
-.toast-enter-from {
-  opacity: 0;
-  transform: translateX(100%);
-}
-
+.toast-enter-from,
 .toast-leave-to {
   opacity: 0;
-  transform: translateX(100%);
+  transform: translate3d(24px, 0, 0) scale(0.96);
 }
 
 .toast-move {
-  transition: transform 0.3s ease;
+  transition: transform 0.38s var(--ease);
 }
 
-/* 移动端适配 */
-@media (max-width: 640px) {
+@media (max-width: 640px), (pointer: coarse) {
   .toast-container {
     top: auto;
-    bottom: 100px;
-    right: 16px;
-    left: 16px;
-    max-width: none;
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    width: auto;
   }
-  
+
   .toast {
-    min-width: 0;
     width: 100%;
+    border-radius: 20px;
+  }
+
+  .toast__action,
+  .toast__close {
+    min-height: var(--touch-target);
+  }
+
+  .toast__close {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+
+  .toast-enter-from,
+  .toast-leave-to {
+    transform: translate3d(0, 16px, 0) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .toast {
+    background: var(--bg-panel);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 </style>

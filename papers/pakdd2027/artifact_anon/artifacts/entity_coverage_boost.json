@@ -1,0 +1,565 @@
+{
+  "registration": "entity-coverage-boost-20261104",
+  "signal": "asset registered text contains the query's entity string (whitespace-normalized substring)",
+  "signal_coverage": {
+    "single2": {
+      "n": 100,
+      "gold_covered": 96,
+      "multi_covered": 90
+    }
+  },
+  "single2_lexgraph_before": {
+    "n": 100,
+    "hit@1": 0.6,
+    "hit@3": 0.87,
+    "hit@5": 0.93,
+    "mrr": 0.7398
+  },
+  "single2_lexgraph_after_boost": {
+    "n": 100,
+    "hit@1": 0.74,
+    "hit@3": 0.92,
+    "hit@5": 0.95,
+    "mrr": 0.8316
+  },
+  "single2_flips": [
+    {
+      "id": "entity-nod_2026-0-2",
+      "entity": "hysjgyc",
+      "rank_before": 2,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-STD-2026-06"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-6",
+      "entity": "中华人民共和国海洋环境保护法",
+      "rank_before": 4,
+      "rank_after": 3,
+      "gold": [
+        "OD-SEA-EX-02"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-7",
+      "entity": "中华人民共和国生态环境法典",
+      "rank_before": 3,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-STD-2026-02"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-10",
+      "entity": "企望湾外远海倾倒区",
+      "rank_before": 3,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-EX-03"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-14",
+      "entity": "入河入海排污口监督管理技术指南",
+      "rank_before": 2,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-EX-06"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-16",
+      "entity": "兴化湾外倾倒区",
+      "rank_before": 2,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-EX-05"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-31",
+      "entity": "政许",
+      "rank_before": 5,
+      "rank_after": 2,
+      "gold": [
+        "OD-SEA-PERMIT-2022-01"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-48",
+      "entity": "海警局",
+      "rank_before": 4,
+      "rank_after": 3,
+      "gold": [
+        "OD-SEA-EX-04"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-51",
+      "entity": "物海洋",
+      "rank_before": 4,
+      "rank_after": 3,
+      "gold": [
+        "OD-SEA-STD-2026-06"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-53",
+      "entity": "环境保护法",
+      "rank_before": 2,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-STD-2025-01"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-56",
+      "entity": "生态环境标准",
+      "rank_before": 2,
+      "rank_after": 5,
+      "gold": [
+        "OD-SEA-STD-2025-01"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-57",
+      "entity": "生态环境法典",
+      "rank_before": 5,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-STD-2026-02"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-63",
+      "entity": "碣石湾外倾倒区",
+      "rank_before": 2,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-EX-05"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-64",
+      "entity": "福宁湾外倾倒区",
+      "rank_before": 3,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-EX-08"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-66",
+      "entity": "第3",
+      "rank_before": 8,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-STD-2025-01"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-70",
+      "entity": "组织",
+      "rank_before": 3,
+      "rank_after": 2,
+      "gold": [
+        "OD-SEA-STD-2025-01"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-72",
+      "entity": "莱州湾外远海倾倒区",
+      "rank_before": 3,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-EX-03"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-74",
+      "entity": "象山石浦檀头山倾倒区",
+      "rank_before": 3,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-EX-04"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-78",
+      "entity": "面反馈",
+      "rank_before": 2,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-STD-2025-01"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-79",
+      "entity": "鳌江口倾倒区",
+      "rank_before": 2,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-EX-08"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-84",
+      "entity": "入海排污口规范化建设",
+      "rank_before": 2,
+      "rank_after": 1,
+      "gold": [
+        "OD-SEA-EX-06"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-86",
+      "entity": "国家海洋环境监测中心",
+      "rank_before": 6,
+      "rank_after": 2,
+      "gold": [
+        "OD-SEA-EX-11"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-93",
+      "entity": "流域海域生态环境监督管理局",
+      "rank_before": 1,
+      "rank_after": 2,
+      "gold": [
+        "OD-SEA-EX-01"
+      ]
+    },
+    {
+      "id": "entity-nod_2026-0-94",
+      "entity": "海洋倾倒区",
+      "rank_before": 3,
+      "rank_after": 4,
+      "gold": [
+        "OD-SEA-EX-03"
+      ]
+    }
+  ],
+  "entity_e1_before": {
+    "n": 100,
+    "hit@1": 0.65,
+    "hit@3": 0.86,
+    "hit@5": 0.98,
+    "mrr": 0.7737
+  },
+  "entity_e1_after_boost": {
+    "n": 100,
+    "hit@1": 0.77,
+    "hit@3": 0.92,
+    "hit@5": 0.98,
+    "mrr": 0.8513
+  },
+  "entity_e1_flips": [
+    {
+      "id": "entity-nod_2026-0-6-e1",
+      "entity": "中华人民共和国海洋环境保护法",
+      "rank_before": 4,
+      "rank_after": 3
+    },
+    {
+      "id": "entity-nod_2026-0-7-e1",
+      "entity": "中华人民共和国生态环境法典",
+      "rank_before": 3,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-10-e1",
+      "entity": "企望湾外远海倾倒区",
+      "rank_before": 4,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-14-e1",
+      "entity": "入河入海排污口监督管理技术指南",
+      "rank_before": 2,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-16-e1",
+      "entity": "兴化湾外倾倒区",
+      "rank_before": 2,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-51-e1",
+      "entity": "物海洋",
+      "rank_before": 5,
+      "rank_after": 3
+    },
+    {
+      "id": "entity-nod_2026-0-53-e1",
+      "entity": "环境保护法",
+      "rank_before": 2,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-55-e1",
+      "entity": "生态环境损害鉴定评估技术指南",
+      "rank_before": 2,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-56-e1",
+      "entity": "生态环境标准",
+      "rank_before": 2,
+      "rank_after": 5
+    },
+    {
+      "id": "entity-nod_2026-0-57-e1",
+      "entity": "生态环境法典",
+      "rank_before": 5,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-63-e1",
+      "entity": "碣石湾外倾倒区",
+      "rank_before": 2,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-64-e1",
+      "entity": "福宁湾外倾倒区",
+      "rank_before": 4,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-72-e1",
+      "entity": "莱州湾外远海倾倒区",
+      "rank_before": 4,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-74-e1",
+      "entity": "象山石浦檀头山倾倒区",
+      "rank_before": 3,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-79-e1",
+      "entity": "鳌江口倾倒区",
+      "rank_before": 3,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-84-e1",
+      "entity": "入海排污口规范化建设",
+      "rank_before": 2,
+      "rank_after": 1
+    },
+    {
+      "id": "entity-nod_2026-0-86-e1",
+      "entity": "国家海洋环境监测中心",
+      "rank_before": 5,
+      "rank_after": 2
+    },
+    {
+      "id": "entity-nod_2026-0-93-e1",
+      "entity": "流域海域生态环境监督管理局",
+      "rank_before": 1,
+      "rank_after": 2
+    }
+  ],
+  "router_after_boost_on_graph_side": {
+    "before": {
+      "n": 301,
+      "hit@1": 0.7475,
+      "hit@3": 0.9468,
+      "hit@5": 0.9701,
+      "mrr": 0.848
+    },
+    "after": {
+      "n": 301,
+      "hit@1": 0.794,
+      "hit@3": 0.9635,
+      "hit@5": 0.9767,
+      "mrr": 0.8784
+    },
+    "flips": [
+      {
+        "id": "entity-nod_2026-0-2",
+        "entity": "hysjgyc",
+        "rank_before": 2,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-STD-2026-06"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-6",
+        "entity": "中华人民共和国海洋环境保护法",
+        "rank_before": 4,
+        "rank_after": 3,
+        "gold": [
+          "OD-SEA-EX-02"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-7",
+        "entity": "中华人民共和国生态环境法典",
+        "rank_before": 3,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-STD-2026-02"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-10",
+        "entity": "企望湾外远海倾倒区",
+        "rank_before": 3,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-EX-03"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-14",
+        "entity": "入河入海排污口监督管理技术指南",
+        "rank_before": 2,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-EX-06"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-16",
+        "entity": "兴化湾外倾倒区",
+        "rank_before": 2,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-EX-05"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-31",
+        "entity": "政许",
+        "rank_before": 5,
+        "rank_after": 2,
+        "gold": [
+          "OD-SEA-PERMIT-2022-01"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-48",
+        "entity": "海警局",
+        "rank_before": 4,
+        "rank_after": 3,
+        "gold": [
+          "OD-SEA-EX-04"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-51",
+        "entity": "物海洋",
+        "rank_before": 4,
+        "rank_after": 3,
+        "gold": [
+          "OD-SEA-STD-2026-06"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-53",
+        "entity": "环境保护法",
+        "rank_before": 2,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-STD-2025-01"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-56",
+        "entity": "生态环境标准",
+        "rank_before": 2,
+        "rank_after": 5,
+        "gold": [
+          "OD-SEA-STD-2025-01"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-57",
+        "entity": "生态环境法典",
+        "rank_before": 5,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-STD-2026-02"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-63",
+        "entity": "碣石湾外倾倒区",
+        "rank_before": 2,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-EX-05"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-64",
+        "entity": "福宁湾外倾倒区",
+        "rank_before": 3,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-EX-08"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-66",
+        "entity": "第3",
+        "rank_before": 8,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-STD-2025-01"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-70",
+        "entity": "组织",
+        "rank_before": 3,
+        "rank_after": 2,
+        "gold": [
+          "OD-SEA-STD-2025-01"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-72",
+        "entity": "莱州湾外远海倾倒区",
+        "rank_before": 3,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-EX-03"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-74",
+        "entity": "象山石浦檀头山倾倒区",
+        "rank_before": 3,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-EX-04"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-78",
+        "entity": "面反馈",
+        "rank_before": 2,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-STD-2025-01"
+        ]
+      },
+      {
+        "id": "entity-nod_2026-0-79",
+        "entity": "鳌江口倾倒区",
+        "rank_before": 2,
+        "rank_after": 1,
+        "gold": [
+          "OD-SEA-EX-08"
+        ]
+      }
+    ]
+  }
+}

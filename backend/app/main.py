@@ -19,6 +19,8 @@ import time
 from contextlib import asynccontextmanager
 from typing import Any, AsyncGenerator
 
+import httpx
+
 # ★ Windows 上 aiomqtt（基于 paho-mqtt）依赖事件循环的 add_reader/add_writer，
 #   而 Windows 默认的 ProactorEventLoop 不支持这两个 API（抛 NotImplementedError），
 #   导致 MQTT 客户端永远连不上、表现为「Operation timed out」。
@@ -36,6 +38,7 @@ from app.core.config import settings, validate_production_settings
 from app.core.deps import close_redis, get_redis
 from app.db.session import dispose_engine
 from app.middleware.response import register_exception_handlers, trace_id_middleware
+from app.services.ai.contracts import sanitize_ai_health
 
 
 #: ACK 判重水位启动恢复的超时上界（秒）。
@@ -292,6 +295,42 @@ def create_app() -> FastAPI:
 
         return deps
 
+    async def probe_ai_service() -> dict[str, Any]:
+        """探测独立 AI 服务；模型不可用必须显式进入 degraded。"""
+        url = f"{settings.ai_service_url.rstrip('/')}/infer/health"
+        timeout = max(0.5, min(float(settings.ai_timeout_seconds), 3.0))
+        unavailable: dict[str, Any] = {
+            "status": "unavailable",
+            "mode": "unavailable",
+            "reason": "无法连接 AI 推理服务",
+            "reachable": False,
+            "http_status": None,
+        }
+        try:
+            async with httpx.AsyncClient(timeout=timeout, trust_env=False) as client:
+                response = await client.get(url)
+        except (httpx.HTTPError, OSError) as exc:
+            unavailable["reason"] = f"{type(exc).__name__}: {exc}"
+            return unavailable
+
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = None
+        if not isinstance(payload, dict):
+            unavailable.update(
+                reason=f"AI 健康检查响应不可解析（HTTP {response.status_code}）",
+                http_status=response.status_code,
+            )
+            return unavailable
+
+        sanitized = sanitize_ai_health(payload, include_proxy_fields=True)
+        sanitized.update(
+            reachable=True,
+            http_status=response.status_code,
+        )
+        return sanitized
+
     # ---------- 健康检查 ----------
     @app.get("/health", tags=["系统"], summary="存活检查")
     async def health() -> dict:
@@ -302,9 +341,17 @@ def create_app() -> FastAPI:
         """
         from app.ws.manager import ws_manager
 
-        deps = await probe_dependencies()
+        deps, ai_service = await asyncio.gather(
+            probe_dependencies(),
+            probe_ai_service(),
+        )
         bad = [k for k, v in deps.items() if v != "ok"]
-        status = "ok" if not bad else ("degraded" if len(bad) < len(deps) else "down")
+        if len(bad) == len(deps):
+            status = "down"
+        elif bad or ai_service.get("status") != "ok":
+            status = "degraded"
+        else:
+            status = "ok"
 
         # ACK 判重水位恢复结果（WP-14E）：启动时从 t_task_ack 重建的观测值。
         # 顶层字段、不进入 dependencies —— 不影响三档 status 语义（既有
@@ -317,6 +364,7 @@ def create_app() -> FastAPI:
             "env": settings.app_env,
             "ws_connections": ws_manager.connection_count,
             "dependencies": deps,
+            "ai_service": ai_service,
             "ack_recovery": ack_recovery,
         }
 

@@ -51,9 +51,8 @@ export const useRealtimeStore = defineStore('realtime', () => {
     },
   })
 
-  // 同步 realtime.js 的连接状态
-  ws.connected && null
   const wsConnected = ws.connected
+  const wsState = ws.state
 
   function startRealtime() {
     ws.connect()
@@ -180,7 +179,7 @@ export const useRealtimeStore = defineStore('realtime', () => {
   return {
     // state
     stats, recentEvents, devices, robots, heatmap, taskFeed, telemetryFeed,
-    loading, error, wsConnected, connected,
+    loading, error, wsConnected, wsState, connected,
     // derived
     onlineDevices, onlineRobots,
     // actions

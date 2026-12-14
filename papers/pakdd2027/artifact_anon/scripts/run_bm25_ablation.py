@@ -24,8 +24,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BENCH = ROOT / "artifacts" / "knowledge-retrieval-eval" / "benchmark.json"
-OUT = ROOT / "artifacts" / "knowledge-retrieval-eval" / "bm25_ablation.json"
+BENCH = ROOT / "artifacts" / "benchmark.json"
+OUT = ROOT / "artifacts" / "bm25_ablation.json"
 API_BASE = "http://127.0.0.1:18000/api/v1"
 CHUNK_CHARS = 800
 TOP_K = 8

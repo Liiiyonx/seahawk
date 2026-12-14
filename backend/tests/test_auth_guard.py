@@ -25,6 +25,7 @@ from app.core.deps import (
     CurrentUser,
     decode_access_token,
     get_current_user,
+    require_authenticated,
     require_operator,
 )
 from app.core.exceptions import AppException
@@ -105,7 +106,7 @@ class TestProductionPasswordFallback:
         monkeypatch.setattr(auth_module.settings, "app_env", "production")
         assert auth_module._verify_password("admin123456", malformed_demo_hash) is False
 
-    def test_development_keeps_demo_fallback(
+    def test_development_also_fails_closed(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         malformed_demo_hash = (
@@ -113,10 +114,15 @@ class TestProductionPasswordFallback:
             "this-is-intentionally-not-a-valid-bcrypt-hash"
         )
         monkeypatch.setattr(auth_module.settings, "app_env", "development")
-        assert auth_module._verify_password("admin123456", malformed_demo_hash) is True
+        assert auth_module._verify_password("admin123456", malformed_demo_hash) is False
 
 
 class TestRequireOperator:
+    def test_authenticated_rejects_anonymous(self) -> None:
+        with pytest.raises(AppException) as exc:
+            asyncio.run(require_authenticated(CurrentUser("anonymous", "viewer", None)))
+        assert exc.value.http_status == 401
+
     def test_rejects_viewer(self) -> None:
         with pytest.raises(AppException):
             asyncio.run(require_operator(CurrentUser("v", "viewer", None)))
@@ -128,6 +134,12 @@ class TestRequireOperator:
     def test_rejects_approver(self) -> None:
         with pytest.raises(AppException):
             asyncio.run(require_operator(CurrentUser("approver", "approver", None)))
+
+    def test_rejects_operator_without_scope(self) -> None:
+        with pytest.raises(AppException) as exc:
+            asyncio.run(require_operator(CurrentUser("op", "operator", None)))
+        assert exc.value.http_status == 403
+        assert "辖区" in exc.value.message
 
     def test_allows_operator(self) -> None:
         u = asyncio.run(require_operator(CurrentUser("op", "operator", "马鼻镇")))

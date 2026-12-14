@@ -18,7 +18,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.deps import CurrentUser, get_current_user
+from app.core.deps import CurrentUser, require_authenticated
 from app.core.exceptions import ApiResponse, AppException, ErrorCode
 from app.db.session import get_session
 from app.models.chat import ChatMessage, ChatSession
@@ -118,7 +118,7 @@ async def post_chat(
     expert: str | None = Form(default=None),
     images: list[UploadFile] | None = File(default=None),
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """一轮对话：文字 + 0..n 张图片（可选 expert 指定专家人设直聊）。
 
@@ -153,7 +153,7 @@ async def post_chat(
 )
 async def list_sessions(
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     rows = (
         (
@@ -178,7 +178,7 @@ async def list_sessions(
 async def create_session(
     payload: ChatSessionCreate,
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     chat_session = ChatSession(
         session_id=new_session_id(),
@@ -201,7 +201,7 @@ async def list_messages(
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=200),
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     await _get_owned_session(session, session_id, user)
     total = int(
@@ -247,7 +247,7 @@ async def list_messages(
 async def delete_session(
     session_id: str,
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     chat_session = await _get_owned_session(session, session_id, user)
     # 显式删消息再删会话：FK 虽有 ON DELETE CASCADE，但 SQLite 测试库默认

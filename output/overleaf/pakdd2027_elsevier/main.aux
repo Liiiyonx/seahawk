@@ -1,0 +1,111 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\emailauthor{2653980933@qq.com}{\textbf {Yongxiang Li}}
+\citation{beir,dpr}
+\Newlabel{a}{a}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{2}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{2}{Introduction}{section.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Contributions}{2}{section*.1}\protected@file@percent }
+\citation{bm25}
+\citation{dpr,realm}
+\citation{monobert}
+\citation{rrf}
+\citation{beir}
+\citation{dacrema2019}
+\citation{legalbench}
+\citation{adaptiverag}
+\citation{selfroute}
+\citation{ltrr}
+\citation{graphrag}
+\citation{lightrag}
+\citation{hipporag,hipporag2}
+\citation{zhu2024llmkg,pan2024roadmap}
+\citation{hallucination-survey}
+\citation{lewis-rag,rag-survey}
+\citation{fullcite}
+\citation{lmknow,kadavath}
+\citation{selfrag}
+\citation{abstentionbench}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{3}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{2}{3}{Related Work}{section.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Hybrid retrieval}{3}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Adaptive and routed retrieval}{3}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{KG-augmented retrieval and abstention}{4}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Corpus and Evidence-Audited Ontology}{4}{section.3}\protected@file@percent }
+\newlabel{sec:ontology}{{3}{4}{Corpus and Evidence-Audited Ontology}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Corpus}{4}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Ontology construction with mandatory citations}{4}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Deterministic evidence audit}{4}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:audit-method}{{3.3}{4}{Deterministic evidence audit}{subsection.3.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Evidence audit of the published ontology (27 assets, 100 nodes, 200 relations): as extracted, and after flagged citations and node names are repaired in review (Sect.~\ref {sec:audit-method}).}}{5}{table.1}\protected@file@percent }
+\newlabel{tab:audit}{{1}{5}{Evidence audit of the published ontology (27 assets, 100 nodes, 200 relations): as extracted, and after flagged citations and node names are repaired in review (Sect.~\ref {sec:audit-method})}{table.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Benchmark composition (frozen run). Gold answers are constructed deterministically from the ontology and asset tables; zero model calls. Extension sets (100 second-template entity, 81 paraphrased-title, 42 additional refusal questions) run through the same harness (Sects.~\ref {sec:results},~\ref {sec:route}). Parenthesized type IDs match the released benchmark files.}}{5}{table.2}\protected@file@percent }
+\newlabel{tab:bench}{{2}{5}{Benchmark composition (frozen run). Gold answers are constructed deterministically from the ontology and asset tables; zero model calls. Extension sets (100 second-template entity, 81 paraphrased-title, 42 additional refusal questions) run through the same harness (Sects.~\ref {sec:results},~\ref {sec:route}). Parenthesized type IDs match the released benchmark files}{table.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}A Type-Stratified Benchmark}{5}{section.4}\protected@file@percent }
+\newlabel{sec:bench}{{4}{5}{A Type-Stratified Benchmark}{section.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces The six configurations.}}{6}{table.3}\protected@file@percent }
+\newlabel{tab:configs}{{3}{6}{The six configurations}{table.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Experimental Setup}{6}{section.5}\protected@file@percent }
+\newlabel{sec:configs}{{5}{6}{Experimental Setup}{section.5}{}}
+\citation{bge-m3}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Main results on the 306-question benchmark (frozen run). Per type: hit@1 / hit@5 / MRR over ranked assets. Bold marks the best value in each column (ties bolded); the significance of the highlighted contrasts is reported in Table~\ref {tab:sig}.}}{7}{table.4}\protected@file@percent }
+\newlabel{tab:main}{{4}{7}{Main results on the 306-question benchmark (frozen run). Per type: hit@1 / hit@5 / MRR over ranked assets. Bold marks the best value in each column (ties bolded); the significance of the highlighted contrasts is reported in Table~\ref {tab:sig}}{table.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Selected paired Wilcoxon signed-rank tests over per-question reciprocal rank (two-sided; zeros dropped). Full matrix in the artifact.}}{7}{table.5}\protected@file@percent }
+\newlabel{tab:sig}{{5}{7}{Selected paired Wilcoxon signed-rank tests over per-question reciprocal rank (two-sided; zeros dropped). Full matrix in the artifact}{table.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Metrics}{7}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Implementation details}{7}{section*.6}\protected@file@percent }
+\citation{beir}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Results}{8}{section.6}\protected@file@percent }
+\newlabel{sec:results}{{6}{8}{Results}{section.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{F1: No configuration wins across query types}{8}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{F2: Dense retrieval with cross-encoder reranking ranks significantly last on every type.}{8}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{F3: Fusion is a strong single system, not a free lunch}{8}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{F4: Organic corpus growth is not benign---a live replication}{8}{section*.10}\protected@file@percent }
+\citation{adaptiverag}
+\@writefile{toc}{\contentsline {paragraph}{F5: Robustness extensions bound the findings to query style}{9}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Error analysis and headroom}{9}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}A Two-System Router and Abstention}{10}{section.7}\protected@file@percent }
+\newlabel{sec:route}{{7}{10}{A Two-System Router and Abstention}{section.7}{}}
+\@writefile{toc}{\contentsline {paragraph}{The rule router captures the oracle}{10}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Abstention: no safe cutoff, and cutoffs do not transfer}{10}{section*.14}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Rule-router confusion (answerable queries): routing decision by query type. Routing is correct when title queries go to BM25 and the rest to the graph retriever: 280/301 (93.0\%).}}{11}{table.6}\protected@file@percent }
+\newlabel{tab:confusion}{{6}{11}{Rule-router confusion (answerable queries): routing decision by query type. Routing is correct when title queries go to BM25 and the rest to the graph retriever: 280/301 (93.0\%)}{table.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Abstention with a powered refusal pool: top-1 score distributions per configuration, AUC of score-based refusal, and the Youden-optimal in-sample cutoff (accuracy); no cutoff transfers (Sect.~\ref {sec:route}).}}{11}{table.7}\protected@file@percent }
+\newlabel{tab:refuse}{{7}{11}{Abstention with a powered refusal pool: top-1 score distributions per configuration, AUC of score-based refusal, and the Youden-optimal in-sample cutoff (accuracy); no cutoff transfers (Sect.~\ref {sec:route})}{table.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Discussion and Limitations}{11}{section.8}\protected@file@percent }
+\newlabel{sec:limits}{{8}{11}{Discussion and Limitations}{section.8}{}}
+\@writefile{toc}{\contentsline {paragraph}{Threats to validity}{11}{section*.15}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Top-1 score ranges for answerable vs.\ refusal queries (log scale; Table~\ref {tab:refuse} data; blue band = 5th--100th percentile of answerable scores; Lex+Graph's minimum is 0---triangle at the floor). The refusal range nests inside the band and above its 5th percentile (Lex+Graph), pokes into the band's low end (BM25, inversion), or brackets its left tail (Dense+Rerank): no clean boundary.}}{12}{figure.1}\protected@file@percent }
+\newlabel{fig:refuse}{{1}{12}{Top-1 score ranges for answerable vs.\ refusal queries (log scale; Table~\ref {tab:refuse} data; blue band = 5th--100th percentile of answerable scores; Lex+Graph's minimum is 0---triangle at the floor). The refusal range nests inside the band and above its 5th percentile (Lex+Graph), pokes into the band's low end (BM25, inversion), or brackets its left tail (Dense+Rerank): no clean boundary}{figure.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Conclusion}{12}{section.9}\protected@file@percent }
+\newlabel{sec:conclusion}{{9}{12}{Conclusion}{section.9}{}}
+\bibcite{beir}{{1}{}{{}}{{}}}
+\bibcite{dpr}{{2}{}{{}}{{}}}
+\bibcite{bm25}{{3}{}{{}}{{}}}
+\bibcite{realm}{{4}{}{{}}{{}}}
+\bibcite{monobert}{{5}{}{{}}{{}}}
+\bibcite{rrf}{{6}{}{{}}{{}}}
+\bibcite{dacrema2019}{{7}{}{{}}{{}}}
+\bibcite{legalbench}{{8}{}{{}}{{}}}
+\bibcite{ltrr}{{9}{}{{}}{{}}}
+\bibcite{abstentionbench}{{10}{}{{}}{{}}}
+\bibcite{fullcite}{{11}{}{{}}{{}}}
+\bibcite{adaptiverag}{{12}{}{{}}{{}}}
+\bibcite{selfroute}{{13}{}{{}}{{}}}
+\bibcite{graphrag}{{14}{}{{}}{{}}}
+\bibcite{lightrag}{{15}{}{{}}{{}}}
+\bibcite{hipporag}{{16}{}{{}}{{}}}
+\bibcite{hipporag2}{{17}{}{{}}{{}}}
+\bibcite{zhu2024llmkg}{{18}{}{{}}{{}}}
+\bibcite{pan2024roadmap}{{19}{}{{}}{{}}}
+\bibcite{hallucination-survey}{{20}{}{{}}{{}}}
+\bibcite{lewis-rag}{{21}{}{{}}{{}}}
+\bibcite{rag-survey}{{22}{}{{}}{{}}}
+\bibcite{lmknow}{{23}{}{{}}{{}}}
+\bibcite{kadavath}{{24}{}{{}}{{}}}
+\bibcite{selfrag}{{25}{}{{}}{{}}}
+\bibcite{bge-m3}{{26}{}{{}}{{}}}
+\providecommand\NAT@force@numbers{}\NAT@force@numbers
+\gdef \@abspage@last{15}

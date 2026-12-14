@@ -1,0 +1,315 @@
+{
+  "artifact_type": "citation_audit_real_model_qa",
+  "generated_at": "2026-11-15T09:23:58+08:00",
+  "backend": "http://127.0.0.1:18002",
+  "llm_endpoint": "https://api.modelarts-maas.com/v1 (GLM-5.3, ModelArts MaaS 共享端点)",
+  "note": "citation_audit 为引用支持校验（确定性）；traceability 为证据逐字回溯资产版本",
+  "results": [
+    {
+      "question": "2023年连江县累计清理海漂垃圾多少？",
+      "http": 200,
+      "elapsed_s": 1.5,
+      "channel": "llm",
+      "search_mode": "ontology_graph",
+      "insufficient_evidence": true,
+      "model": "deepseek-chat",
+      "cited_indexes": [
+        1,
+        3
+      ],
+      "answer": "提供的检索证据中未包含2023年连江县海漂垃圾累计清理量的数据，无法给出该数值。现有证据仅涉及连江县海漂垃圾巡查处置流程（发现泡沫塑料聚集后启动岸线巡查、核实位置范围与漂移方向、生成打捞任务并进入回收处置环节）[c:1]，以及马鼻镇近24小时演示监测汇总（泡沫垃圾14件、泡沫塑料10.8千克、废弃渔具4件）[c:3]，均非2023年全年累计清理量。",
+      "n_hits": 8,
+      "citation_audit": {
+        "status": "partial",
+        "support_ratio": 0.6667,
+        "verifiable_claims": 3,
+        "supported_claims": 2,
+        "negative_claims": 1,
+        "negative_claim_samples": [
+          "提供的检索证据中未包含2023年连江县海漂垃圾累计清理量的数据，无法给出该数值。"
+        ],
+        "verifiable_claim_samples": [
+          {
+            "claim": "现有证据仅涉及连江县海漂垃圾巡查处置流程（发现泡沫塑料聚集后启动岸线巡查、核实位置范围与漂移方向、生成打捞任务并进入回收处置环节）",
+            "supported": true
+          },
+          {
+            "claim": "，以及马鼻镇近24小时演示监测汇总（泡沫垃圾14件、泡沫塑料10.8千克、废弃渔具4件）",
+            "supported": true
+          },
+          {
+            "claim": "，均非2023年全年累计清理量。",
+            "supported": false
+          }
+        ],
+        "entries": [
+          {
+            "index": 1,
+            "referenced_in_text": true,
+            "in_cited_list": true,
+            "claims": [
+              "提供的检索证据中未包含2023年连江县海漂垃圾累计清理量的数据，无法给出该数值。",
+              "现有证据仅涉及连江县海漂垃圾巡查处置流程（发现泡沫塑料聚集后启动岸线巡查、核实位置范围与漂移方向、生成打捞任务并进入回收处置环节）"
+            ],
+            "support": "lexical",
+            "support_score": 0.7586
+          },
+          {
+            "index": 3,
+            "referenced_in_text": true,
+            "in_cited_list": true,
+            "claims": [
+              "，以及马鼻镇近24小时演示监测汇总（泡沫垃圾14件、泡沫塑料10.8千克、废弃渔具4件）"
+            ],
+            "support": "verbatim",
+            "support_score": 0.9474
+          }
+        ],
+        "consistency": {
+          "markers_missing_from_cited_list": [],
+          "cited_but_unreferenced": []
+        },
+        "downgraded": false,
+        "downgrade_reason": null,
+        "traceability": {
+          "all_evidence_traceability": {
+            "total": 8,
+            "verbatim_found": 8,
+            "ratio": 1.0,
+            "checks": [
+              {
+                "index": 1,
+                "asset_version_id": "KAV-DEMO-POLICY-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 2,
+                "asset_version_id": "kav_20261114173745_a0d8490a",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 3,
+                "asset_version_id": "KAV-DEMO-MONITOR-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 4,
+                "asset_version_id": "kav_20261114173807_ccaeeed7",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 5,
+                "asset_version_id": "kav_20261114173829_f2eeb657",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 6,
+                "asset_version_id": "KAV-DEMO-DATASET-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 7,
+                "asset_version_id": "KAV-DEMO-IMAGE-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 8,
+                "asset_version_id": "kav_20261023161637_6c58a366",
+                "verbatim_in_asset_version": true
+              }
+            ]
+          },
+          "cited_evidence_traceability": {
+            "total": 2,
+            "verbatim_found": 2,
+            "ratio": 1.0,
+            "checks": [
+              {
+                "index": 1,
+                "asset_version_id": "KAV-DEMO-POLICY-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 3,
+                "asset_version_id": "KAV-DEMO-MONITOR-001-V1",
+                "verbatim_in_asset_version": true
+              }
+            ]
+          },
+          "note": "对外主指标为 cited_evidence_traceability(回答实际引用的证据的回溯率);all_evidence_traceability 仅描述模型可见证据整体质量"
+        }
+      }
+    },
+    {
+      "question": "泡沫浮球升级改造的数量是多少？",
+      "http": 200,
+      "elapsed_s": 1.4,
+      "channel": "llm",
+      "search_mode": "ontology_graph",
+      "insufficient_evidence": true,
+      "model": "deepseek-chat",
+      "cited_indexes": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "answer": "提供的检索证据中未包含泡沫浮球升级改造数量的任何数据，无法给出具体数量。 [c:4][c:5][c:6][c:7] 现有证据仅涉及泡沫塑料聚集事件、泡沫垃圾识别、海漂垃圾巡查处置流程及监测汇总，均未提及泡沫浮球升级改造的统计口径或数量。 [c:4][c:5][c:6][c:7]",
+      "n_hits": 8,
+      "citation_audit": {
+        "status": "no_verifiable_claims",
+        "support_ratio": null,
+        "verifiable_claims": 0,
+        "supported_claims": 0,
+        "negative_claims": 2,
+        "negative_claim_samples": [
+          "提供的检索证据中未包含泡沫浮球升级改造数量的任何数据，无法给出具体数量。",
+          "现有证据仅涉及泡沫塑料聚集事件、泡沫垃圾识别、海漂垃圾巡查处置流程及监测汇总，均未提及泡沫浮球升级改造的统计口径或数量。"
+        ],
+        "verifiable_claim_samples": [],
+        "entries": [
+          {
+            "index": 4,
+            "referenced_in_text": true,
+            "in_cited_list": true,
+            "claims": [
+              "提供的检索证据中未包含泡沫浮球升级改造数量的任何数据，无法给出具体数量。",
+              "现有证据仅涉及泡沫塑料聚集事件、泡沫垃圾识别、海漂垃圾巡查处置流程及监测汇总，均未提及泡沫浮球升级改造的统计口径或数量。"
+            ],
+            "support": "negative_claim",
+            "support_score": 0.0
+          },
+          {
+            "index": 5,
+            "referenced_in_text": true,
+            "in_cited_list": true,
+            "claims": [
+              "提供的检索证据中未包含泡沫浮球升级改造数量的任何数据，无法给出具体数量。",
+              "现有证据仅涉及泡沫塑料聚集事件、泡沫垃圾识别、海漂垃圾巡查处置流程及监测汇总，均未提及泡沫浮球升级改造的统计口径或数量。"
+            ],
+            "support": "negative_claim",
+            "support_score": 0.0
+          },
+          {
+            "index": 6,
+            "referenced_in_text": true,
+            "in_cited_list": true,
+            "claims": [
+              "提供的检索证据中未包含泡沫浮球升级改造数量的任何数据，无法给出具体数量。",
+              "现有证据仅涉及泡沫塑料聚集事件、泡沫垃圾识别、海漂垃圾巡查处置流程及监测汇总，均未提及泡沫浮球升级改造的统计口径或数量。"
+            ],
+            "support": "negative_claim",
+            "support_score": 0.0
+          },
+          {
+            "index": 7,
+            "referenced_in_text": true,
+            "in_cited_list": true,
+            "claims": [
+              "提供的检索证据中未包含泡沫浮球升级改造数量的任何数据，无法给出具体数量。",
+              "现有证据仅涉及泡沫塑料聚集事件、泡沫垃圾识别、海漂垃圾巡查处置流程及监测汇总，均未提及泡沫浮球升级改造的统计口径或数量。"
+            ],
+            "support": "negative_claim",
+            "support_score": 0.0
+          }
+        ],
+        "consistency": {
+          "markers_missing_from_cited_list": [],
+          "cited_but_unreferenced": []
+        },
+        "downgraded": false,
+        "downgrade_reason": null,
+        "traceability": {
+          "all_evidence_traceability": {
+            "total": 8,
+            "verbatim_found": 8,
+            "ratio": 1.0,
+            "checks": [
+              {
+                "index": 1,
+                "asset_version_id": "kav_20261114173745_a0d8490a",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 2,
+                "asset_version_id": "kav_20261114173807_ccaeeed7",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 3,
+                "asset_version_id": "kav_20261114173829_f2eeb657",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 4,
+                "asset_version_id": "KAV-DEMO-EVENT-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 5,
+                "asset_version_id": "KAV-DEMO-IMAGE-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 6,
+                "asset_version_id": "KAV-DEMO-POLICY-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 7,
+                "asset_version_id": "KAV-DEMO-MONITOR-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 8,
+                "asset_version_id": "kav_20261025120420_250478b2",
+                "verbatim_in_asset_version": true
+              }
+            ]
+          },
+          "cited_evidence_traceability": {
+            "total": 4,
+            "verbatim_found": 4,
+            "ratio": 1.0,
+            "checks": [
+              {
+                "index": 4,
+                "asset_version_id": "KAV-DEMO-EVENT-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 5,
+                "asset_version_id": "KAV-DEMO-IMAGE-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 6,
+                "asset_version_id": "KAV-DEMO-POLICY-001-V1",
+                "verbatim_in_asset_version": true
+              },
+              {
+                "index": 7,
+                "asset_version_id": "KAV-DEMO-MONITOR-001-V1",
+                "verbatim_in_asset_version": true
+              }
+            ]
+          },
+          "note": "对外主指标为 cited_evidence_traceability(回答实际引用的证据的回溯率);all_evidence_traceability 仅描述模型可见证据整体质量"
+        }
+      }
+    },
+    {
+      "question": "船舶漏油事故应当如何处置？",
+      "http": 200,
+      "elapsed_s": 1.8,
+      "channel": "degraded",
+      "search_mode": "ontology_graph",
+      "insufficient_evidence": true,
+      "model": "deepseek-chat",
+      "cited_indexes": [],
+      "answer": "模型调用失败，以下为检索通道返回的原始证据（未生成模型结论，不作为政策依据）：\n[c:1] 中华人民共和国生态环境法典（海洋污染防治条款摘录）：...物质污水、废气等污染物，废弃物，压载水和沉积物及其他有害物质。船舶应当按照国家规定采取有效措施，对压载水和沉积物进行处理处置，严格防控引入外来有害生物。从事船舶污染物、废弃物接收和船舶清舱、洗舱作业活动的，应当具备相应的接收处理能力。 【第三百八十一条·船舶海洋污染防治】船舶应当配备相应的防污设备和器材。船舶的材\n[c:2] 2019年中国生态环境状况公报（官方全文PDF·区域级解析）：...text〕用汽柴油，实现车用柴油、普通柴油、部分船舶用油“三油并轨”。积极 〔p5-r58:text〕做好重污染天气应急处置。积极推进大气重污染成因与治理攻关项目，在 〔p5-r59:text〕“2+26”城市、汾渭平原和雄安新区推广“一市一策”驻点跟踪研究工作 〔p5-r60:text〕模式。积极推进温室气体与\n[c:3] 2018年中国生态环境状况公报（官方全文PDF·区域级解析）：...剂量均 〔p48-r1803:text〕远低于国家规定的剂量限值。 〔p48-r1804:text〕核燃料循环设施和废物处置设施周围环 〔p48-r1805:text〕境电离辐射 中核兰州铀浓缩有限公司、中核 〔p48-r1806:text〕陕西铀浓缩有限公司、中核北方核燃料元件 〔p48-r1807:text〕\n[c:4] 连江县海漂垃圾巡查处置指南（演示样本）：连江县海漂垃圾巡查处置指南（演示样本） 连江县海漂垃圾巡查处置演示流程：海漂垃圾包括泡沫垃圾、泡沫塑料和废弃渔具等类型。发现泡沫塑料聚集后，责任区域应启动岸线巡查，核实位置、范围和漂移方向，再生成打捞任务。打捞任务完成后进入回收处置环节。马鼻镇和黄岐渔港应记录潮汐、风向和风速，作为判断漂浮垃圾来源、漂移路径和作业窗口的\n[c:5] 2020年中国生态环境状况公报（官方全文PDF·区域级解析）：...辐射剂量均 〔p48-r1503:text〕远低于国家规定的限值。 〔p48-r1504:text〕核燃料循环设施和废物处置设施周围环 〔p48-r1505:text〕境电离辐射 中核兰州铀浓缩有限公司、中核 〔p48-r1506:text〕陕西铀浓缩有限公司、中核北方核燃料元件有 〔p48-r1507:text",
+      "n_hits": 8,
+      "citation_audit": null
+    }
+  ]
+}

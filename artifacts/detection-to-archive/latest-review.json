@@ -1,0 +1,11 @@
+{
+  "event_id": "evt_e2e_20261206155845_7bc02190",
+  "decision": "approved",
+  "review_required": false,
+  "review_decision": "approved",
+  "status": "new",
+  "reviewed_by": "admin",
+  "reviewed_at": "2026-12-06T07:58:45.308235Z",
+  "review_note": "端到端验收：检测候选经人工复核确认，进入派单",
+  "task_id": "tsk_20261206_516f04"
+}

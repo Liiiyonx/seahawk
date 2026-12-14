@@ -1,0 +1,97 @@
+# 隔离的第二域知识栈（PAKDD 2027 第二监管域 pilot 复制）
+# 只隔离语料状态（postgres/redis 全新卷）；MQTT/MinIO/go2rtc/ai 复用主栈，
+# 它们不承载知识语料，与语料口径无关。
+# 用法：docker compose -f deploy/docker-compose.fire.yml up -d
+#   端口：backend 18001 / postgres 5433 / redis 6381
+#   停止并彻底清空：docker compose -f deploy/docker-compose.fire.yml down -v
+name: seasight-fire
+
+services:
+  postgres:
+    image: postgis/postgis:14-3.3
+    container_name: seasight-fire-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: seasight
+      POSTGRES_USER: seasight
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在 .env 中设置 POSTGRES_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - fire_postgres_data:/var/lib/postgresql/data
+      - ../backend/db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seasight -d seasight"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [fire]
+
+  redis:
+    image: redis:7-alpine
+    container_name: seasight-fire-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - fire_redis_data:/data
+    ports:
+      - "6381:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [fire]
+
+  backend:
+    image: seasight-backend:latest
+    container_name: seasight-fire-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      DEBUG: "true"
+      SECRET_KEY: ${SECRET_KEY:?请在 .env 中设置 SECRET_KEY}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: seasight
+      POSTGRES_USER: seasight
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      MQTT_HOST: emqx
+      MQTT_PORT: 1883
+      MQTT_USERNAME: ${MQTT_USERNAME:-backend_service}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+      # 与主栈(seasight-backend)区分,避免 EMQX 同 id 互踢
+      MQTT_CLIENT_ID: seasight-fire-backend
+      MQTT_TOPIC_PREFIX: marine-fire
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
+      MINIO_BUCKET_EVENTS: events
+      STREAM_BASE_URL: http://go2rtc:1984
+      AI_SERVICE_URL: http://ai-service:8081
+      CORS_ORIGINS: http://localhost:5173
+      AGENT_REQUIRE_APPROVAL_FOR_WRITE: "true"
+      BACKGROUND_WORKERS_ENABLED: "false"
+      KNOWLEDGE_LLM_ENABLED: "false"
+    ports:
+      - "18001:8000"
+    networks: [fire, seasight]
+
+volumes:
+  fire_postgres_data:
+  fire_redis_data:
+
+networks:
+  fire:
+    driver: bridge
+  seasight:
+    name: seasight_seasight
+    external: true

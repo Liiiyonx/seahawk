@@ -1,0 +1,47 @@
+{
+  "registration": "R-KN-07-learned-router",
+  "run_at": "2026-10-26T00:42:16.069130+00:00",
+  "design": "logistic regression on runtime-computable features [title_cover, nodes_matched, q_len]; label = which system ranks gold higher; 5-fold stratified CV, out-of-fold routed metrics; no category feature used",
+  "label_balance": {
+    "to_bm25": 62,
+    "to_graph": 239
+  },
+  "route_accuracy_vs_system_choice": {
+    "learned": 0.8173,
+    "rule": 0.7409
+  },
+  "overall": {
+    "rule_router": {
+      "hit@1": 0.7475,
+      "hit@5": 0.9701,
+      "mrr": 0.848
+    },
+    "learned_router": {
+      "hit@1": 0.6877,
+      "hit@5": 0.9369,
+      "mrr": 0.7953
+    },
+    "per_type_oracle": {
+      "hit@1": 0.7608,
+      "hit@5": 0.9701,
+      "mrr": 0.8546
+    },
+    "singles": {
+      "bm25": {
+        "hit@1": 0.6877,
+        "hit@5": 0.9269,
+        "mrr": 0.7827
+      },
+      "lex_graph": {
+        "hit@1": 0.6578,
+        "hit@5": 0.9302,
+        "mrr": 0.7748
+      }
+    }
+  },
+  "wilcoxon_rule_vs_learned_rr": {
+    "p": 7.855975956016703e-06,
+    "mean_rr_diff": 0.05267
+  },
+  "coefs_note": "coefficients vary per fold; feature importance via CV scores only"
+}

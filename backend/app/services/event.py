@@ -17,9 +17,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.exceptions import AppException, ErrorCode
 from app.core.geo import nearest_township
-from app.models.event import Event, EventStatus, WasteClass
+from app.models.event import Event, EventStatus, WasteClass, is_dispatch_ready
 from app.repositories import DeviceRepository, EventRepository
 from app.schemas import EventIngest, EventIngestResult
+from app.services.model_classes import ModelClassMappingError, map_model_class
 
 
 class EventService:
@@ -47,23 +48,23 @@ class EventService:
         QoS 1 会重复投递，所以判重是必需的，不是可选优化。
         """
         # ---------- 幂等判重 ----------
-        if await self.events.exists_by_device_seq(payload.device_id, payload.seq):
+        duplicate = await self.events.get_by_device_seq(payload.device_id, payload.seq)
+        if duplicate is not None:
             logger.info(
                 f"[事件] 重复上报 device={payload.device_id} seq={payload.seq}，忽略"
             )
-            return EventIngestResult(
-                accepted=True,
-                event_id=payload.event_id,
+            return self._result_for_event(
+                duplicate,
                 duplicate=True,
-                message="重复上报（device_id+seq 已存在），已忽略",
+                message="重复上报（device_id+seq 已存在），返回既有事件状态",
             )
 
-        if await self.events.get_by_event_id(payload.event_id) is not None:
-            return EventIngestResult(
-                accepted=True,
-                event_id=payload.event_id,
+        duplicate_by_id = await self.events.get_by_event_id(payload.event_id)
+        if duplicate_by_id is not None:
+            return self._result_for_event(
+                duplicate_by_id,
                 duplicate=True,
-                message="重复上报（event_id 已存在），已忽略",
+                message="重复上报（event_id 已存在），返回既有事件状态",
             )
 
         # ---------- 校验设备 ----------
@@ -74,17 +75,43 @@ class EventService:
                 message=f"设备 {payload.device_id} 未注册",
             )
 
+        # 模型类别与平台类别不是同一契约。未知类别必须 fail closed，
+        # 不能在事件入口静默归入 other 后直接派单。
+        native_class = payload.aggregate.model_class or payload.aggregate.main_class
+        try:
+            mapping = map_model_class(native_class)
+        except ModelClassMappingError as exc:
+            raise AppException(
+                code=ErrorCode.PARAM_INVALID,
+                message=str(exc),
+                http_status=400,
+            ) from exc
+        if mapping.main_class != payload.aggregate.main_class:
+            raise AppException(
+                code=ErrorCode.PARAM_INVALID,
+                message=(
+                    f"模型类别 {mapping.model_class!r} 按规则 "
+                    f"{mapping.rule} 应映射为 {mapping.main_class!r}，"
+                    f"与上报平台类别 {payload.aggregate.main_class!r} 冲突"
+                ),
+                http_status=409,
+            )
+
         # ---------- 落库 ----------
         event = await self.events.create(
             event_id=payload.event_id,
             device_id=payload.device_id,
             event_time=payload.timestamp,
             location=f"SRID=4326;POINT({payload.location.lng} {payload.location.lat})",
-            main_class=payload.aggregate.main_class,
+            main_class=mapping.main_class,
             det_count=payload.aggregate.count,
             max_confidence=payload.aggregate.max_confidence,
-            evidence_url=payload.evidence_url,
+            evidence_key=payload.evidence_key,
             model_version=payload.model_version or settings.ai_model_version,
+            model_class=mapping.model_class,
+            class_mapping_rule=mapping.rule,
+            class_mapping_version=mapping.version,
+            review_required=mapping.review_required,
             seq=payload.seq,
             status=EventStatus.NEW,
             township=nearest_township(payload.location.lng, payload.location.lat),
@@ -100,7 +127,7 @@ class EventService:
         # ---------- 投递派单队列 ----------
         # 只有调用方没有同步派单时才入队；同步派单入口必须传 False，
         # 否则同一事件会被 dispatch_consumer 再派一次。
-        if enqueue_dispatch:
+        if enqueue_dispatch and is_dispatch_ready(event):
             await self._enqueue_dispatch(event)
 
         logger.info(
@@ -108,11 +135,32 @@ class EventService:
             f"设备={event.device_id} 数量={event.det_count}"
         )
 
+        return self._result_for_event(
+            event,
+            duplicate=False,
+            message="事件已受理",
+        )
+
+    @staticmethod
+    def _result_for_event(
+        event: Event,
+        *,
+        duplicate: bool,
+        message: str,
+    ) -> EventIngestResult:
         return EventIngestResult(
             accepted=True,
             event_id=event.event_id,
-            duplicate=False,
-            message="事件已受理",
+            duplicate=duplicate,
+            status=event.status,
+            review_required=event.review_required,
+            review_decision=event.review_decision,
+            model_class=event.model_class,
+            main_class=event.main_class,
+            class_mapping_rule=event.class_mapping_rule,
+            class_mapping_version=event.class_mapping_version,
+            has_evidence=event.has_evidence,
+            message=message,
         )
 
     async def _enqueue_dispatch(self, event: Event) -> None:
@@ -152,21 +200,18 @@ class EventService:
         hours: int = 24,
         grid_size: int = 500,
         main_class: str | None = None,
+        township: str | None = None,
     ) -> list[dict[str, Any]]:
         """热力图聚合数据。"""
         return await self.events.heatmap_aggregate(
-            hours=hours, grid_size=grid_size, main_class=main_class
+            hours=hours,
+            grid_size=grid_size,
+            main_class=main_class,
+            township=township,
         )
 
     async def event_lnglat(self, event: Event) -> tuple[float | None, float | None]:
         """读取事件经纬度。"""
-        from sqlalchemy import select
+        from app.services.dispatch import _parse_point
 
-        stmt = select(func.ST_X(event.location), func.ST_Y(event.location))
-        row = (await self.session.execute(stmt)).first()
-        if row is None:
-            return None, None
-        return (
-            float(row[0]) if row[0] is not None else None,
-            float(row[1]) if row[1] is not None else None,
-        )
+        return _parse_point(event.location) or (None, None)

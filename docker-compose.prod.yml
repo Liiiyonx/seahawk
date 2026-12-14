@@ -198,6 +198,8 @@ services:
       STREAM_BASE_URL: http://go2rtc:1984
       STREAM_PUBLIC_BASE_URL: ${STREAM_PUBLIC_BASE_URL:-}
       AI_SERVICE_URL: http://ai-service:8081
+      AI_RELOAD_TOKEN: ${AI_RELOAD_TOKEN:?set AI_RELOAD_TOKEN in .env.production}
+      AI_INFERENCE_TIMEOUT_SECONDS: ${AI_INFERENCE_TIMEOUT_SECONDS:-30}
       CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS to the public HTTPS origin}
       TZ: Asia/Shanghai
     volumes:
@@ -212,7 +214,10 @@ services:
       # 挂到根目录 /edge 是刻意的：这些模块用 `Path(__file__).parents[4]` 反推仓库根，
       # 在容器内 /app/app/api/v1/xx.py 往上四级正好是 `/`，与 artifacts 的定位口径一致。
       - ./edge:/edge:ro
-    networks: [private]
+    networks:
+      private:
+        aliases:
+          - oceanus-backend
 
   ai-service:
     build:
@@ -224,9 +229,15 @@ services:
       - ./backend/app/services/ai:/app/ai:ro
     environment:
       AI_MODEL_PATH: /ml/models/best.onnx
+      AI_MODEL_MANIFEST: /ml/models/model_manifest.json
+      AI_MODEL_DIR: ${AI_MODEL_DIR:-/ml/models}
+      AI_FALLBACK_MODEL_PATH: ${AI_FALLBACK_MODEL_PATH:-}
+      AI_ALLOW_STUB: ${AI_ALLOW_STUB:-false}
+      AI_RELOAD_TOKEN: ${AI_RELOAD_TOKEN:?set AI_RELOAD_TOKEN in .env.production}
       AI_MODEL_VERSION: ${AI_MODEL_VERSION:-det_v0.1.0}
       AI_CONF_THRESHOLD: "0.25"
       AI_IOU_THRESHOLD: "0.45"
+      AI_INPUT_SIZE: "640"
       TZ: Asia/Shanghai
     networks: [private]
 
@@ -239,7 +250,7 @@ services:
       backend:
         condition: service_healthy
     environment:
-      SEASIGHT_API_BASE_URL: http://backend:8000/api/v1
+      SEASIGHT_API_BASE_URL: http://oceanus-backend:8000/api/v1
       SEASIGHT_API_TOKEN: ${SEASIGHT_API_TOKEN:-}
       SEASIGHT_API_USERNAME: ${SEASIGHT_API_USERNAME:-}
       SEASIGHT_API_PASSWORD: ${SEASIGHT_API_PASSWORD:-}
@@ -267,6 +278,7 @@ services:
         VITE_TMAP_PROXY_URL: ${VITE_TMAP_PROXY_URL:-}
         VITE_BASE_PATH: ${VITE_BASE_PATH:-/}
         # 登录页演示账号面板；值来自服务器 .env.production，留空则面板不渲染。
+        VITE_DEMO_PANEL: ${VITE_DEMO_PANEL:-false}
         VITE_DEMO_ACCOUNTS: ${VITE_DEMO_ACCOUNTS:-}
     restart: unless-stopped
     depends_on:

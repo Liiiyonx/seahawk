@@ -29,7 +29,7 @@ from app.core.config import settings
 from app.core.exceptions import NoRobotAvailableError
 from app.core.geo import nearest_township
 from app.models.device import Device
-from app.models.event import Event, EventStatus
+from app.models.event import Event, EventStatus, is_dispatch_ready
 from app.models.task import Task, TaskPriority, TaskStatus
 from app.repositories import DeviceRepository, EventRepository, TaskRepository
 
@@ -172,7 +172,8 @@ async def finalize_dispatch(task: Task) -> None:
             "event_id": task.event_id,
             "robot_id": task.robot_id,
             "status": task.status,
-        }
+        },
+        township=task.township,
     )
 
 
@@ -193,16 +194,32 @@ class DispatchEngine:
     # ------------------------------------------------------------------
     # 主入口
     # ------------------------------------------------------------------
-    async def dispatch_for_event(self, event: Event) -> Task | None:
+    async def dispatch_for_event(
+        self,
+        event: Event,
+        *,
+        preferred_robot_id: str | None = None,
+    ) -> Task | None:
         """为一条事件尝试派单。
 
         返回创建的 Task；若合并到已有任务则返回该任务；
         若该事件已有在途任务则返回 None。
 
+        `preferred_robot_id` 只表达“优先选择”而不是跳过校验：
+        机器人必须仍在候选集内，且在线、电量、仓容、辖区与距离全部合格。
+        候选若已变化，宁可不派也不能把任务发给不可用设备。
+
         ★ 无可用机器人时**抛** `NoRobotAvailableError`（不是返回 None），
         调用方须 try/except 捕获，否则异常会一路穿到 HTTP 层变成 500。
         """
-        # ---------- 前置：防重复派单 ----------
+        # ---------- 前置：复核门禁与防重复派单 ----------
+        if not is_dispatch_ready(event):
+            logger.info(
+                f"[派单] 事件 {event.event_id} 未通过派单门禁"
+                f"（status={event.status}, review_required={event.review_required}），跳过"
+            )
+            return None
+
         if await self.tasks.has_active_task_for_event(event.event_id):
             logger.info(f"[派单] 事件 {event.event_id} 已有在途任务，跳过")
             return None
@@ -215,7 +232,10 @@ class DispatchEngine:
             return merged
 
         # ---------- 五步筛选 ----------
-        robot = await self._select_robot(event)
+        robot = await self._select_robot(
+            event,
+            preferred_robot_id=preferred_robot_id,
+        )
         if robot is None:
             logger.warning(f"[派单] 事件 {event.event_id} 无可用机器人，保持待派单")
             raise NoRobotAvailableError("当前无满足条件的可用机器人（在线/电量/仓容）")
@@ -248,7 +268,12 @@ class DispatchEngine:
             radius_m=settings.dispatch_merge_radius_meters,
         )
 
-    async def _select_robot(self, event: Event) -> Device | None:
+    async def _select_robot(
+        self,
+        event: Event,
+        *,
+        preferred_robot_id: str | None = None,
+    ) -> Device | None:
         """五步筛选的前三步：可用性过滤 → 距离排序 → 类别匹配加权。
 
         锚点是**事件**坐标 —— `find_nearest_available_robots` 用 event_id
@@ -257,6 +282,7 @@ class DispatchEngine:
         return await self._select_robot_at_point(
             event_id=event.event_id,
             event=event,
+            preferred_robot_id=preferred_robot_id,
         )
 
     async def _select_robot_at_point(
@@ -267,6 +293,7 @@ class DispatchEngine:
         lat: float | None = None,
         event: Event | None = None,
         exclude_robot_ids: set[str] | None = None,
+        preferred_robot_id: str | None = None,
     ) -> Device | None:
         """选机器人的**唯一实现**：从候选池挑一台。
 
@@ -326,6 +353,17 @@ class DispatchEngine:
             usable.append((device, distance, weight))
 
         if not usable:
+            return None
+
+        # 显式偏好也必须重新通过上面的在线/电量/仓容/距离/候选校验。
+        # 这防止 Agent 使用旧快照把任务派给刚刚离线或已满仓的机器人。
+        if preferred_robot_id is not None:
+            for device, _distance, _weight in usable:
+                if device.device_id == preferred_robot_id:
+                    return device
+            logger.warning(
+                f"[派单] 偏好机器人 {preferred_robot_id} 已不在可用候选集，拒绝派单"
+            )
             return None
 
         # 排序：类别匹配优先（0 优于 1），其次距离最近
@@ -476,7 +514,11 @@ class DispatchEngine:
         await self.transition(task, TaskStatus.PENDING, remark="ACK 超时，重新派单")
         return True
 
-    async def assign_pending_tasks(self, limit: int = 10) -> list[Task]:
+    async def assign_pending_tasks(
+        self,
+        limit: int = 10,
+        township: str | None = None,
+    ) -> list[Task]:
         """扫描待派单对象并尝试补派（补派 API 与定时任务调用）。
 
         扫描**两类**对象，两类都要覆盖：
@@ -491,7 +533,11 @@ class DispatchEngine:
         两类共用同一处收尾（见下方注释），调用方无需区分来源。
         """
         created: list[Task] = []
-        events = await self.events.recent_for_dispatch(limit=limit)
+        events = (
+            await self.events.recent_for_dispatch(limit=limit, township=township)
+            if township
+            else await self.events.recent_for_dispatch(limit=limit)
+        )
         for event in events:
             if await self.tasks.has_active_task_for_event(event.event_id):
                 continue
@@ -505,7 +551,11 @@ class DispatchEngine:
         # ★ 第二类：人工建单产生的「无事件待派单工单」。
         #   放在第一类之后，让事件派单优先占用机器人 —— 事件由摄像头自动
         #   发现、有明确的时空证据；人工建单是平台判读后的补充指令。
-        created.extend(await self._assign_unassigned_pending(limit=limit))
+        created.extend(
+            await self._assign_unassigned_pending(limit=limit, township=township)
+            if township
+            else await self._assign_unassigned_pending(limit=limit)
+        )
 
         # ★ 收尾（下发 + 推送）必须在循环**之后**统一做：
         #   放在循环内的话，一旦后面的事件抛异常触发 rollback，
@@ -514,7 +564,11 @@ class DispatchEngine:
             await finalize_dispatch(task)
         return created
 
-    async def _assign_unassigned_pending(self, limit: int = 10) -> list[Task]:
+    async def _assign_unassigned_pending(
+        self,
+        limit: int = 10,
+        township: str | None = None,
+    ) -> list[Task]:
         """把 `status='pending' AND robot_id IS NULL` 的工单派出去。
 
         ★ 为什么不复用 `dispatch_for_event`：
@@ -527,7 +581,11 @@ class DispatchEngine:
         `assigned_at` 重置、机器人 `meta.current_task_id`），
         确保工单无论是自动派还是补派出去的，字段状态都一致。
         """
-        tasks = await self.tasks.list_unassigned_pending(limit=limit)
+        tasks = (
+            await self.tasks.list_unassigned_pending(limit=limit, township=township)
+            if township
+            else await self.tasks.list_unassigned_pending(limit=limit)
+        )
         if not tasks:
             return []
 
@@ -586,7 +644,7 @@ class DispatchEngine:
             return False
 
         event = await self.events.get_by_event_id(task.event_id)
-        if event is None:
+        if event is None or not is_dispatch_ready(event):
             return False
 
         robot = await self._select_robot(event)

@@ -6,6 +6,22 @@
  * 组件拿到的直接就是 data，不用每处都写 .data.data。
  */
 import axios from 'axios'
+import { clearAuth, getToken } from '@/utils/auth'
+
+let authExpiryNotified = false
+
+function isLoginRequest(url = '') {
+  return /\/auth\/login(?:[/?]|$)/.test(String(url))
+}
+
+function notifyAuthExpired() {
+  clearAuth()
+  if (authExpiryNotified) return
+  authExpiryNotified = true
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('oceanus:auth-expired'))
+  }
+}
 
 const http = axios.create({
   baseURL: `${import.meta.env.BASE_URL}api/v1`,
@@ -17,7 +33,7 @@ const http = axios.create({
 http.interceptors.request.use((config) => {
   // 令牌由登录接口签发，后端从 Authorization 头验签解析角色。
   // 不传 X-User/X-Role：那些是前端可伪造的字段，不能作为权限依据。
-  const token = localStorage.getItem('seasight_token')
+  const token = getToken()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -35,18 +51,25 @@ http.interceptors.response.use(
     }
 
     if (body.code === 0) {
+      authExpiryNotified = false
       return body.data
+    }
+
+    if (body.code === 1003 && !isLoginRequest(response.config?.url)) {
+      notifyAuthExpired()
     }
 
     // 业务错误：统一抛出，由调用方 catch
     const err = new Error(body.message || '请求失败')
     err.code = body.code
     err.traceId = body.trace_id
+    err.data = body.data
     return Promise.reject(err)
   },
   (error) => {
     const status = error.response?.status
     const payload = error.response?.data
+    const requestUrl = error.config?.url || ''
 
     // ★ 后端即便在 4xx/5xx 上也带业务信封（{code,message,trace_id}），
     //   它的 message 比这里的兜底文案精确得多，优先采用。
@@ -57,6 +80,10 @@ http.interceptors.response.use(
       payload && typeof payload === 'object' && typeof payload.message === 'string'
         ? payload.message.trim()
         : ''
+
+    if ((status === 401 || payload?.code === 1003) && !isLoginRequest(requestUrl)) {
+      notifyAuthExpired()
+    }
 
     let message = serverMessage || error.message
 
@@ -73,6 +100,7 @@ http.interceptors.response.use(
     err.status = status
     err.code = payload?.code
     err.traceId = payload?.trace_id
+    err.data = payload?.data
     return Promise.reject(err)
   },
 )

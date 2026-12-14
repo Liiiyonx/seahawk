@@ -15,6 +15,16 @@ export const eventsApi = {
     return http.get(`/events/${eventId}`)
   },
 
+  /** 证据帧（鉴权 Blob；后端不会返回对象存储地址） */
+  evidence(eventId) {
+    return http.get(`/events/${eventId}/evidence`, { responseType: 'blob' })
+  },
+
+  /** 人工复核模型类别映射：approved 批准 / rejected 拒绝 */
+  review(eventId, payload) {
+    return http.post(`/events/${eventId}/review`, payload)
+  },
+
   /** 人工更新事件状态（忽略误报 / 确认清理） */
   updateStatus(eventId, payload) {
     return http.patch(`/events/${eventId}`, payload)
@@ -174,6 +184,11 @@ export const authApi = {
   me() {
     return http.get('/auth/me')
   },
+
+  /** 为每一次 WebSocket 建连签发一次性、短时有效的票据 */
+  createWsTicket() {
+    return http.post('/auth/ws-ticket')
+  },
 }
 
 // ---------- AI（智能体 + 图片分析） ----------
@@ -183,6 +198,11 @@ export const aiApi = {
     return http.get('/ai/agents')
   },
 
+  /** 独立 ONNX 服务的真实模型模式、版本、SHA-256 与不可用原因 */
+  modelStatus() {
+    return http.get('/ai/model-status')
+  },
+
   /** 图片分析（OpenCV 检测） */
   analyzeImage(file) {
     const fd = new FormData()
@@ -190,6 +210,21 @@ export const aiApi = {
     return http.post('/ai/analyze-image', fd, {
       headers: { 'Content-Type': 'multipart/form-data' },
     })
+  },
+
+  /** 图片分析（真实 ONNX 推理代理，CPU 首轮推理可能超过默认超时） */
+  detectImage(file) {
+    const fd = new FormData()
+    fd.append('file', file)
+    return http.post('/ai/detect', fd, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+    })
+  },
+
+  /** 受控热加载；控制令牌只在后端代理中注入，不出浏览器 */
+  reloadModel(payload = {}) {
+    return http.post('/ai/model/reload', payload, { timeout: 60000 })
   },
 }
 

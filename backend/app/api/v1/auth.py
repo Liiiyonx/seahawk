@@ -11,7 +11,6 @@
 
 from __future__ import annotations
 
-import hmac
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends
@@ -20,11 +19,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.deps import CurrentUser, get_current_user
+from app.core.deps import CurrentUser, get_redis_dep, require_authenticated
 from app.core.exceptions import ApiResponse, AppException, ErrorCode
 from app.db.session import get_session
 from app.models.misc import User, UserRole
 from app.schemas import LoginRequest
+from app.services.ws_ticket import WsTicketError, issue_ws_ticket
 
 router = APIRouter()
 
@@ -89,7 +89,7 @@ async def login(
 
 
 @router.get("/me", summary="当前用户信息")
-async def me(user: CurrentUser = Depends(get_current_user)):
+async def me(user: CurrentUser = Depends(require_authenticated)):
     return ApiResponse.ok(
         {
             "username": user.username,
@@ -100,9 +100,33 @@ async def me(user: CurrentUser = Depends(get_current_user)):
     )
 
 
+@router.post("/ws-ticket", summary="签发一次性 WebSocket 票据")
+async def create_ws_ticket(
+    user: CurrentUser = Depends(require_authenticated),
+    redis=Depends(get_redis_dep),
+):
+    """为当前登录用户签发短时、一次性实时通道票据。"""
+    try:
+        issued = await issue_ws_ticket(
+            redis,
+            user,
+            ttl_seconds=settings.ws_ticket_ttl_seconds,
+        )
+    except WsTicketError as exc:
+        raise AppException(
+            code=ErrorCode.SERVICE_UNAVAILABLE,
+            message=str(exc),
+            http_status=503,
+        ) from exc
+    return ApiResponse.ok(
+        {"ticket": issued.ticket, "expires_in": issued.expires_in},
+        message="票据已签发",
+    )
+
+
 @router.get("/users", summary="用户列表（管理员）")
 async def list_users(
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
     session: AsyncSession = Depends(get_session),
 ):
     if not user.is_admin:
@@ -136,45 +160,15 @@ async def list_users(
 # 密码与令牌
 # ----------------------------------------------------------------------
 def _verify_password(plain: str, hashed: str) -> bool:
-    """校验密码。
-
-    开发环境允许在 bcrypt 依赖异常时回退到种子演示账号，便于无依赖启动；
-    生产环境绝不接受硬编码密码，以免依赖故障意外放大为认证绕过。
-    """
+    """校验密码；密码组件异常时失败关闭，绝不使用硬编码口令兜底。"""
     try:
         from passlib.context import CryptContext
 
         ctx = CryptContext(schemes=["bcrypt"], deprecated="auto")
         return ctx.verify(plain, hashed)
     except Exception:   # noqa: BLE001
-        if settings.app_env == "production":
-            logger.error("[认证] 密码校验组件不可用，生产环境拒绝降级")
-            return False
-        # 降级：种子数据中的演示账号
-        fallback = {
-            "admin": "admin123456",
-            "operator": "operator123456",
-            "viewer": "viewer123456",
-        }
-        for name, pwd in fallback.items():
-            if hashed.startswith("$2b$") and _demo_hash_match(hashed, name):
-                return hmac.compare_digest(plain, pwd)
+        logger.error("[认证] 密码校验组件不可用，拒绝本次登录")
         return False
-
-
-_DEMO_USER_BY_HASH_PREFIX = {
-    "LQv3c1yqBWVHxkd0LHAkCO": "admin",
-    "EixZaYVK1fsbw1ZfbX3OXe": "operator",
-    "Vc6V8u7BqC5rP7p3mLjXtu": "viewer",
-}
-
-
-def _demo_hash_match(hashed: str, name: str) -> bool:
-    """演示账号哈希前缀比对（依赖缺失时的兜底）。"""
-    for prefix, user_name in _DEMO_USER_BY_HASH_PREFIX.items():
-        if hashed.startswith(f"$2b$12${prefix}") and user_name == name:
-            return True
-    return False
 
 
 def _issue_token(username: str, role: str, township_scope: str | None = None) -> str:

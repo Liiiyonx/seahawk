@@ -6,6 +6,8 @@
 
 import * as THREE from 'three'
 import { lngLatToScene, seaWaveHeight } from './TerrainLayer.js'
+import { HullDynamics, seaWaveSlope } from './PhysicsTwin.js'
+import { hasValidCoord } from '@/utils/format'
 
 // 船体状态配色
 const VESSEL_COLORS = {
@@ -728,12 +730,42 @@ function createArmStationModel() {
 /**
  * 船体管理器类
  */
+/**
+ * 释放单艘船的几何/材质。太阳能板、尾流、履带纹理是全局共享的，
+ * 这里刻意不碰 texture —— Material.dispose() 本身也不会释放 map。
+ */
+function disposeVesselGroup(group) {
+  const geometries = new Set()
+  const materials = new Set()
+  group.traverse((obj) => {
+    if (obj.isCSS2DObject && obj.element) obj.element.remove()
+    if (obj.geometry) geometries.add(obj.geometry)
+    const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : []
+    for (const mat of mats) materials.add(mat)
+  })
+  for (const geometry of geometries) geometry.dispose()
+  for (const material of materials) material.dispose()
+}
+
+/**
+ * 整场销毁（组件卸载/重建）时调用：共享纹理已随场景释放，
+ * 必须把模块级缓存清空，否则重建后新船会绑定到已销毁的纹理。
+ */
+export function disposeSharedVesselTextures() {
+  sharedSolarTexture?.dispose()
+  sharedSolarTexture = null
+  sharedWakeTexture?.dispose()
+  sharedWakeTexture = null
+  sharedTreadTexture?.dispose()
+  sharedTreadTexture = null
+}
+
 export class VesselManager {
   /**
    * @param {THREE.Scene} scene
    * @param {Object} [options]
    * @param {Function} [options.sampleHeight] 世界坐标 (x,z) → 地形高度（米），
-   *   用于把落在岸上的船体抬到地形之上（否则模型会被山体埋掉）
+   *   用于履带车与岸基机械臂贴地，并拒绝把船体放到陆地上
    */
   constructor(scene, options = {}) {
     this.scene = scene
@@ -742,20 +774,15 @@ export class VesselManager {
     this.waveTime = 0
   }
 
-  /** 船体基准高度：海面最低 25m；陆地上的船抬到地形之上；履带车贴地 */
+  /** 船体基准高度：海面最低 25m；岸上船体不渲染；履带车贴地 */
   baseYFor(x, z, chassis = 'boat') {
     const ground = this.sampleHeight ? this.sampleHeight(x, z) : 0
     if (chassis === 'tracked' || chassis === 'arm') {
       // 贴地单位（履带车 / 岸基机械臂工位）：贴地 +2 留一点余量防陷
       return ground + 2
     }
-    let base = 25
-    if (ground > 3) {
-      // +70：船模在水线处的原点面向下还有约 60m 船体（scale=200），
-      // 只抬 45m 时船底会扎进地表约 15m（实测观感"半埋"）；+70 留 10m 余量
-      base = Math.max(base, ground + 70)
-    }
-    return base
+    if (ground > 3) return null
+    return 25
   }
   
   /**
@@ -768,9 +795,9 @@ export class VesselManager {
     
     for (const robot of robots) {
       const id = robot.robot_id
-      if (!id) continue
+      if (!id || !hasValidCoord(robot.lng, robot.lat, robot)) continue
       seen.add(id)
-      
+
       const existing = this.vessels.get(id)
       if (existing) {
         this.updateVessel(existing, robot, decision)
@@ -780,7 +807,7 @@ export class VesselManager {
     }
     
     // 移除已不存在的船
-    for (const [id, vessel] of this.vessels) {
+    for (const id of this.vessels.keys()) {
       if (!seen.has(id)) {
         this.removeVessel(id)
       }
@@ -790,10 +817,11 @@ export class VesselManager {
   createVessel(robot, decision) {
     const type = robot.chassis === 'tracked' ? 'tracked'
       : (robot.chassis === 'arm' ? 'arm' : 'boat')
-    const model = createVesselModel({ type })
-    const { x, z } = lngLatToScene(robot.lng || 119.86, robot.lat || 26.35)
+    const { x, z } = lngLatToScene(Number(robot.lng), Number(robot.lat))
     const baseY = this.baseYFor(x, z, robot.chassis)
-    
+    if (baseY == null) return
+    const model = createVesselModel({ type })
+
     model.group.position.set(x, baseY, z)
     model.group.userData = {
       type: 'vessel',
@@ -827,8 +855,12 @@ export class VesselManager {
     vessel.data = { ...vessel.data, ...robot }
     
     // 更新目标位置（平滑移动）
-    const { x, z } = lngLatToScene(robot.lng || 119.86, robot.lat || 26.35)
+    const { x, z } = lngLatToScene(Number(robot.lng), Number(robot.lat))
     vessel.baseY = this.baseYFor(x, z, robot.chassis)
+    if (vessel.baseY == null) {
+      this.removeVessel(vessel.id)
+      return
+    }
     vessel.targetPos.set(x, vessel.baseY, z)
     
     // 更新目标朝向
@@ -876,6 +908,7 @@ export class VesselManager {
     const vessel = this.vessels.get(id)
     if (vessel) {
       this.scene.remove(vessel.model.group)
+      disposeVesselGroup(vessel.model.group)
       this.vessels.delete(id)
     }
   }
@@ -933,15 +966,23 @@ export class VesselManager {
         vessel.lastX = px
         vessel.lastZ = pz
       } else {
-        // 波浪起伏（波幅 ~±23m；基线抬高保证浪谷时船底也不穿海面；
-        // 落在岸上的坐标由 baseY 抬到地形之上）
+        // 升沉骑波面（波幅 ~±23m；基线抬高保证浪谷时船底也不穿海面）
         const waveH = this.waveHeight(model.group.position.x, model.group.position.z, time)
         model.group.position.y = vessel.baseY + waveH * 0.6
-        // 随浪摇摆
-        const rollAmp = isMoving ? 0.05 : 0.022
-        const pitchAmp = isMoving ? 0.035 : 0.016
-        model.group.rotation.z = Math.sin(time * 1.25) * rollAmp
-        model.group.rotation.x = Math.sin(time * 0.95 + 1.4) * pitchAmp
+        // 物理姿态（PhysicsTwin 三自由度）：目标横摇/纵摇由波面坡度 + 航速纵倾
+        // + 作业扰动决定，经二阶弹簧-阻尼响应 —— 与波面同相且有相位滞后，
+        // 不再是脱离波形的 sin 假摆动
+        if (!vessel.hull) vessel.hull = new HullDynamics()
+        const slope = seaWaveSlope(model.group.position.x, model.group.position.z, time)
+        const attitude = vessel.hull.step(dt, time, {
+          slopeGx: slope.gx,
+          slopeGz: slope.gz,
+          heading: model.group.rotation.y,
+          speed: isMoving ? 3.2 : 0,
+          working: vessel.data.status === 'collecting',
+        })
+        model.group.rotation.z = attitude.roll
+        model.group.rotation.x = attitude.pitch
       }
       
       // 平滑转向（最短弧）

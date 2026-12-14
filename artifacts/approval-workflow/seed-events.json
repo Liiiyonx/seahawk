@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-12-06T08:04:55.608915+00:00",
+  "note": "审批控制流验收种子事件；非现场证据。前两批曾用于排除后台补派与任务合并干扰，最终证据以最后一批为准。",
+  "events": [
+    {
+      "event_id": "evt_approval_seed_20261206160105_1",
+      "status": "new",
+      "review_required": false,
+      "main_class": "foam",
+      "model_class": "foam",
+      "seed": true
+    },
+    {
+      "event_id": "evt_approval_seed_20261206160105_2",
+      "status": "new",
+      "review_required": false,
+      "main_class": "foam",
+      "model_class": "foam",
+      "seed": true
+    },
+    {
+      "event_id": "evt_approval_seed_20261206160239_3",
+      "status": "new",
+      "review_required": false,
+      "main_class": "foam",
+      "model_class": "foam",
+      "seed": true
+    },
+    {
+      "event_id": "evt_approval_seed_20261206160239_4",
+      "status": "new",
+      "review_required": false,
+      "main_class": "foam",
+      "model_class": "foam",
+      "seed": true
+    },
+    {
+      "event_id": "evt_approval_seed_20261206160329_5",
+      "status": "new",
+      "review_required": false,
+      "main_class": "foam",
+      "model_class": "foam",
+      "seed": true
+    },
+    {
+      "event_id": "evt_approval_seed_20261206160329_6",
+      "status": "new",
+      "review_required": false,
+      "main_class": "foam",
+      "model_class": "foam",
+      "seed": true
+    },
+    {
+      "event_id": "evt_approval_seed_20261206160455_7",
+      "status": "new",
+      "review_required": false,
+      "main_class": "foam",
+      "model_class": "foam",
+      "seed": true
+    },
+    {
+      "event_id": "evt_approval_seed_20261206160455_8",
+      "status": "new",
+      "review_required": false,
+      "main_class": "foam",
+      "model_class": "foam",
+      "seed": true
+    }
+  ]
+}

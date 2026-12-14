@@ -7,8 +7,8 @@ import asyncio
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from loguru import logger
 
-from app.core.config import settings
-from app.core.deps import decode_access_token
+from app.core.deps import get_redis
+from app.services.ws_ticket import WsTicketError, consume_ws_ticket
 from app.ws.manager import ws_manager
 
 router = APIRouter()
@@ -33,20 +33,30 @@ async def ws_alerts(websocket: WebSocket) -> None:
     心跳：客户端每 25 秒发 {"type":"ping"}，服务端回 pong；
     服务端 60 秒收不到任何消息则主动发 heartbeat 探测。
     """
-    token = websocket.query_params.get("token")
-    user = decode_access_token(token)
+    ticket = websocket.query_params.get("ticket")
+    try:
+        user = await consume_ws_ticket(await get_redis(), ticket)
+    except WsTicketError as exc:
+        logger.error(f"[WS] 票据存储不可用，拒绝连接：{exc}")
+        await websocket.close(code=1011, reason="ticket store unavailable")
+        return
+    except Exception as exc:  # noqa: BLE001
+        logger.error(f"[WS] 票据校验异常，拒绝连接：{exc}")
+        await websocket.close(code=1011, reason="ticket store unavailable")
+        return
 
-    # 浏览器 WebSocket 不能设置 Authorization 头，因此用 query token。
-    # 开发环境保留匿名连接以便浏览器验收；生产环境必须拒绝无效令牌，
-    # 否则公网任何人都能持续读取实时告警流。
-    if settings.app_env == "production" and user is None:
+    if user is None:
         logger.warning(
-            f"[WS] 拒绝未认证连接 client={websocket.client.host if websocket.client else '-'}"
+            f"[WS] 拒绝无效票据 client={websocket.client.host if websocket.client else '-'}"
         )
         await websocket.close(code=4401, reason="authentication required")
         return
+    if user.role == "operator" and not (user.township_scope or "").strip():
+        logger.warning("[WS] operator 未绑定辖区，拒绝连接")
+        await websocket.close(code=4403, reason="operator scope required")
+        return
 
-    await ws_manager.connect(websocket)
+    await ws_manager.connect(websocket, user)
     try:
         # 先发一条欢迎消息，确认通道可用
         await websocket.send_json(

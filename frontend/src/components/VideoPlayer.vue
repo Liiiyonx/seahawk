@@ -7,7 +7,7 @@
       muted
       autoplay
       playsinline
-      @playing="playing = true"
+      @playing="onPlaying"
       @pause="playing = false"
       @waiting="buffering = true"
       @canplay="buffering = false"
@@ -15,10 +15,10 @@
     ></video>
 
     <!-- 未播放时的占位 -->
-    <div v-if="!playing" class="player__mask">
+    <div v-if="!playing" class="player__mask" @click="manualPlay">
       <div class="player__mask-icon">◉</div>
       <div class="player__mask-text">{{ statusText }}</div>
-      <button v-if="streamUrl" class="player__retry" @click="play">重新连接</button>
+      <button v-if="streamUrl" class="player__retry" @click.stop="manualPlay">重新连接</button>
     </div>
 
     <!-- 顶部信息条 -->
@@ -97,6 +97,59 @@ const boxArea = reactive({ w: 0, h: 0 })
 
 let player = null
 let resizeObserver = null
+let disposed = false
+
+// ---------- 自动重连 ----------
+// 演示现场摄像头/go2rtc 掉线是常态：失败后静默黑屏最伤观感。
+// 指数退避重连（2s → 4s → … → 30s），成功后计数归零；
+// 自动播放被浏览器拦截时不做退避重试（必须用户手势），避免无意义刷屏。
+const RETRY_BASE_MS = 2000
+const RETRY_MAX_MS = 30000
+const RETRY_MAX_ATTEMPTS = 5 // 无媒体服务器时不无限刷请求；仍保留手动重连
+let retryTimer = null
+let retryAttempt = 0
+
+function clearRetry() {
+  if (retryTimer) {
+    clearTimeout(retryTimer)
+    retryTimer = null
+  }
+}
+
+function scheduleReconnect(reason) {
+  if (disposed || !props.streamUrl || retryTimer) return
+  if (retryAttempt >= RETRY_MAX_ATTEMPTS) {
+    errorMsg.value = `${reason}，已停止自动重连，可点击「重新连接」`
+    return
+  }
+  const delay = Math.min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** retryAttempt)
+  retryAttempt += 1
+  errorMsg.value = `${reason}，${Math.round(delay / 1000)} 秒后自动重连（第 ${retryAttempt} 次）`
+  retryTimer = setTimeout(() => {
+    retryTimer = null
+    play()
+  }, delay)
+}
+
+function manualPlay() {
+  retryAttempt = 0
+  play()
+}
+
+function friendlyStreamError(errorType) {
+  const type = String(errorType || '')
+  if (/network/i.test(type)) return '视频源离线'
+  if (/media/i.test(type)) return '视频流数据异常'
+  return '视频流已中断'
+}
+
+function onPlaying() {
+  playing.value = true
+  buffering.value = false
+  retryAttempt = 0
+  clearRetry()
+  errorMsg.value = ''
+}
 
 // ---------- 停滞看门狗 ----------
 // 实测：go2rtc 播放本地 mp4 时每 20 秒一次文件循环，FLV 时间戳跳变累积
@@ -193,6 +246,7 @@ function destroy() {
 }
 
 function play() {
+  clearRetry()
   destroy()
   errorMsg.value = ''
 
@@ -224,11 +278,19 @@ function play() {
 
     // mpegts.js emits network/demux failures as an "error" event. EventEmitter
     // treats an unhandled "error" event as fatal, so subscribe before load().
-    player.on(mpegts.Events.ERROR, (errorType, errorDetail) => {
-      const detail = [errorType, errorDetail].filter(Boolean).join(' / ')
-      errorMsg.value = detail ? `视频流连接失败：${detail}` : '视频流连接失败'
+    const currentPlayer = player
+    currentPlayer.on(mpegts.Events.ERROR, (errorType) => {
+      const reason = friendlyStreamError(errorType)
+      errorMsg.value = reason
       playing.value = false
       buffering.value = false
+      // 在事件回调里直接 destroy 会拆掉正在派发的 player；延迟一拍再清理并退避重连。
+      // 若这期间用户/看门狗已重建播放器（player !== currentPlayer），这次旧错误不再生效。
+      setTimeout(() => {
+        if (disposed || player !== currentPlayer) return
+        destroy()
+        scheduleReconnect(reason)
+      }, 0)
     })
 
     player.attachMediaElement(videoEl.value)
@@ -236,8 +298,9 @@ function play() {
 
     const p = player.play()
     if (p && typeof p.catch === 'function') {
-      p.catch((err) => {
-        // 自动播放被拦截是常见情况，给出可点按的提示
+      p.catch(() => {
+        // 自动播放被拦截是常见情况；若网络错误/退避提示已经写下，不要覆盖它
+        if (disposed || player !== currentPlayer || errorMsg.value) return
         errorMsg.value = '点击画面开始播放'
         playing.value = false
       })
@@ -249,11 +312,33 @@ function play() {
 }
 
 // 流地址或设备任一变化都要重连；合并成一个 watcher 避免两处各挂一份
-watch([() => props.streamUrl, () => props.deviceId], play)
+watch([() => props.streamUrl, () => props.deviceId], () => {
+  retryAttempt = 0
+  play()
+})
+
+function onOnline() {
+  if (!playing.value && props.streamUrl) {
+    clearRetry()
+    retryAttempt = 0
+    play()
+  }
+}
+
+// 浏览器会把后台标签页里的 MSE 播放暂停；切回前台时若仍停在
+// “点击画面开始播放”，直接重建一次播放器，避免大屏切回后一直黑着。
+function onVisibilityChange() {
+  if (document.visibilityState !== 'visible') return
+  if (disposed || playing.value || !props.streamUrl) return
+  play()
+}
 
 onMounted(() => {
+  disposed = false
   play()
   startWatchdog()
+  window.addEventListener('online', onOnline)
+  document.addEventListener('visibilitychange', onVisibilityChange)
   // 容器尺寸决定检测框落位：宫格切换、侧栏开合、窗口缩放都会改它
   if (rootEl.value && typeof ResizeObserver !== 'undefined') {
     boxArea.w = rootEl.value.clientWidth || 0
@@ -269,6 +354,10 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  disposed = true
+  clearRetry()
+  window.removeEventListener('online', onOnline)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
   stopWatchdog()
   if (resizeObserver) {
     resizeObserver.disconnect()
@@ -309,6 +398,7 @@ defineExpose({ play, destroy })
   background: rgba(5, 9, 14, 0.86);
   padding: 16px;
   text-align: center;
+  cursor: pointer;
 }
 
 .player__mask-icon {

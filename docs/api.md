@@ -130,7 +130,7 @@ Agent 人工审批，不具备工单创建、状态更新或补派权限。
     { "class": "foam", "confidence": 0.91, "bbox": [412, 288, 468, 331] }
   ],
   "aggregate": { "main_class": "foam", "count": 3, "max_confidence": 0.91 },
-  "evidence_url": null,
+  "evidence_key": null,
   "model_version": "det_v0.1.0",
   "seq": 123
 }
@@ -189,13 +189,16 @@ Agent 人工审批，不具备工单创建、状态更新或补派权限。
   "main_class_label": "泡沫类",
   "det_count": 5,
   "max_confidence": 0.91,
-  "evidence_url": null,
+  "has_evidence": false,
   "model_version": "det_v0.1.0",
   "status": "new",
   "status_label": "待处理",
   "created_at": "2026-09-17T23:23:45+08:00"
 }
 ```
+
+事件证据不返回桶名、对象键或预签名 URL。`has_evidence` 仅表示存在私有证据，
+实际图片必须经登录、角色与辖区校验后从 `/events/{event_id}/evidence` 读取。
 
 ### GET `/events/heatmap` — 热力图聚合
 

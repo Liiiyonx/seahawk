@@ -65,7 +65,7 @@ const BASE_MODES = [
 ]
 
 const GCJ_AXIS = 6378245
-const GCJ_EE = 0.00669342162296594323
+const GCJ_EE = 0.00669342162296594
 const PI = Math.PI
 
 const mapEl = ref(null)

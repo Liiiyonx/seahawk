@@ -27,7 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "http://127.0.0.1:18000/api/v1"
-DEFAULT_OUT = ROOT / "artifacts" / "ontology-evidence-audit" / "latest.json"
+DEFAULT_OUT = ROOT / "artifacts" / "ontology_audit.json"
 
 
 def get(path: str):

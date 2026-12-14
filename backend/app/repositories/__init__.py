@@ -183,6 +183,20 @@ class EventRepository:
         )
         return result.scalar_one_or_none()
 
+    async def get_by_event_id_for_update(self, event_id: str) -> Event | None:
+        """读取并锁定事件行，供人工复核串行裁决。
+
+        复核存在“两个操作员同时看到待复核，再分别批准/拒绝”的竞态。
+        仅靠先查后写会让后提交者覆盖先提交者，故复核入口必须使用
+        数据库行锁，使冲突决定可靠地返回 409。
+        """
+        result = await self.session.execute(
+            select(Event)
+            .where(Event.event_id == event_id)
+            .with_for_update()
+        )
+        return result.scalar_one_or_none()
+
     async def exists_by_device_seq(self, device_id: str, seq: int) -> bool:
         """判重：同一设备同一序号是否已存在（防 MQTT 重传重复派单）。"""
         result = await self.session.execute(
@@ -191,6 +205,20 @@ class EventRepository:
             )
         )
         return int(result.scalar_one()) > 0
+
+    async def get_by_device_seq(self, device_id: str, seq: int) -> Event | None:
+        """按设备序号取既有事件。
+
+        幂等响应的 ``event_id`` 必须来自数据库，而不是重复请求体。
+        同一设备序号若被错误地换了 event_id 重放，返回请求体 ID 会让
+        调用方认为新事件已受理，实际库里仍是另一条记录。
+        """
+        result = await self.session.execute(
+            select(Event).where(
+                and_(Event.device_id == device_id, Event.seq == seq)
+            )
+        )
+        return result.scalar_one_or_none()
 
     async def list_events(
         self,
@@ -233,6 +261,7 @@ class EventRepository:
         hours: int = 24,
         grid_size: int = 500,
         main_class: str | None = None,
+        township: str | None = None,
     ) -> list[dict[str, Any]]:
         """热力图网格聚合。
 
@@ -248,6 +277,8 @@ class EventRepository:
         conditions = [Event.event_time >= since, Event.status != EventStatus.IGNORED]
         if main_class:
             conditions.append(Event.main_class == main_class)
+        if township:
+            conditions.append(Event.township == township)
 
         subq = (
             select(
@@ -302,16 +333,22 @@ class EventRepository:
         rows = await self.session.execute(stmt)
         return {r[0] for r in rows.all() if r[0] is not None}
 
-    async def recent_for_dispatch(self, limit: int = 20) -> list[Event]:
-        """取最近待派单的高优先级事件。"""
+    async def recent_for_dispatch(
+        self,
+        limit: int = 20,
+        township: str | None = None,
+    ) -> list[Event]:
+        """取最近待派单的高优先级事件，可选按辖区收窄。"""
+        conditions = [
+            Event.status == EventStatus.NEW,
+            Event.review_required.is_(False),
+            Event.main_class.in_(WasteClass.HIGH_PRIORITY),
+        ]
+        if township:
+            conditions.append(Event.township == township)
         stmt = (
             select(Event)
-            .where(
-                and_(
-                    Event.status == EventStatus.NEW,
-                    Event.main_class.in_(WasteClass.HIGH_PRIORITY),
-                )
-            )
+            .where(and_(*conditions))
             .order_by(Event.event_time.asc())   # 先到先处理
             .limit(limit)
         )
@@ -422,13 +459,59 @@ class TaskRepository:
         rows = await self.session.execute(stmt)
         return list(rows.scalars().all())
 
+    async def latest_active_task_ids_by_robot(
+        self,
+        robot_ids: list[str] | None = None,
+    ) -> dict[str, str]:
+        """一次查询返回每台机器人最新的活跃任务 ID。
+
+        排序与 ``list_active_tasks_for_robot`` 保持一致：created_at DESC,
+        id DESC。使用窗口函数避免设备列表产生 N+1 查询。
+        """
+        if robot_ids is not None and not robot_ids:
+            return {}
+
+        row_number = func.row_number().over(
+            partition_by=Task.robot_id,
+            order_by=(Task.created_at.desc(), Task.id.desc()),
+        ).label("row_number")
+        ranked = (
+            select(
+                Task.robot_id.label("robot_id"),
+                Task.task_id.label("task_id"),
+                row_number,
+            )
+            .where(
+                Task.robot_id.is_not(None),
+                Task.status.in_(TaskStatus.ACTIVE),
+            )
+        )
+        if robot_ids is not None:
+            ranked = ranked.where(Task.robot_id.in_(robot_ids))
+
+        ranked_subquery = ranked.subquery()
+        stmt = select(
+            ranked_subquery.c.robot_id,
+            ranked_subquery.c.task_id,
+        ).where(ranked_subquery.c.row_number == 1)
+        rows = await self.session.execute(stmt)
+        return {
+            str(robot_id): str(task_id)
+            for robot_id, task_id in rows.all()
+            if robot_id is not None and task_id is not None
+        }
+
     async def list_by_status(self, status: str, limit: int = 50) -> list[Task]:
         """按状态取任务（供 ACK 超时回退与换车重派扫描）。"""
         stmt = select(Task).where(Task.status == status).limit(limit)
         rows = await self.session.execute(stmt)
         return list(rows.scalars().all())
 
-    async def list_unassigned_pending(self, limit: int = 50) -> list[Task]:
+    async def list_unassigned_pending(
+        self,
+        limit: int = 50,
+        township: str | None = None,
+    ) -> list[Task]:
         """取「待派单 **且** 没有机器人」的工单 —— 补派扫描用。
 
         ★ 两个条件缺一不可，`robot_id IS NULL` 不是冗余：
@@ -444,9 +527,12 @@ class TaskRepository:
         排序：先紧急（priority 数值小，见 `TaskPriority`）后创建时间 ——
         与事件补派的「先到先处理」保持一致的语义。
         """
+        conditions = [Task.status == TaskStatus.PENDING, Task.robot_id.is_(None)]
+        if township:
+            conditions.append(Task.township == township)
         stmt = (
             select(Task)
-            .where(and_(Task.status == TaskStatus.PENDING, Task.robot_id.is_(None)))
+            .where(and_(*conditions))
             .order_by(Task.priority.asc(), Task.created_at.asc())
             .limit(limit)
         )

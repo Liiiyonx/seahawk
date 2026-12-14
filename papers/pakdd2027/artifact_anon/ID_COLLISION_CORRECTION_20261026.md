@@ -18,7 +18,8 @@
 3. `scripts/run_bm25_ablation.py`、`scripts/compute_significance.py`、
    `scripts/run_router_eval.py`（新增：两系统规则路由器）全部重跑。
 4. 受污染旧产物保留：`eval_306_snapshot_collided.json`、`bm25_ablation_collided.json`、
-   `eval_190_v1_collided.json`。
+   `eval_190_v1_collided.json`、`eval_306_run1_20261026.json`（306 题第一轮污染运行，
+   yaml v2 段数字的来源）、`benchmark_ids_collided_20261026.json`。
 
 ## 更正前后对照（hit@5，冻结快照）
 

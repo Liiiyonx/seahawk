@@ -20,6 +20,7 @@ stats 服务于「大屏实时」，reports 服务于「治理报表」，
 
 from __future__ import annotations
 
+from collections import Counter
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, Query
@@ -27,8 +28,9 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_session
-from app.core.deps import CurrentUser, get_current_user
+from app.core.deps import CurrentUser, require_authenticated
 from app.core.exceptions import ApiResponse
+from app.core.scope import ScopePolicy
 from app.models.event import Event, WasteClass
 from app.models.task import Task, TaskStatus
 from app.repositories import DeviceRepository, EventRepository, TaskRepository
@@ -166,7 +168,7 @@ def safe_ratio(numerator: float | int, denominator: float | int) -> float | None
 @router.get("/dashboard", summary="大屏顶部指标卡")
 async def dashboard_stats(
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """大屏实时指标：事件数、工单数、机器人状态、累计清理量。
 
@@ -180,17 +182,19 @@ async def dashboard_stats(
     task_repo = TaskRepository(session)
     device_repo = DeviceRepository(session)
 
-    township = user.township_scope if user.role == "operator" else None
+    scope = ScopePolicy(user)
+    township = scope.township
     now = datetime.now()
     window_start = now - timedelta(hours=24)
 
     event_count_24h = await event_repo.count_since(hours=24, township=township)
     task_counts = await task_repo.count_by_status(township=township)
-    device_counts = await device_repo.count_by_status()
     collected = await task_repo.sum_collected_weight(township=township)
     done_24h = await task_repo.done_count_since(hours=24, township=township)
 
-    robots = await device_repo.list_robots()
+    devices = scope.filter_devices(await device_repo.list_devices())
+    device_counts = Counter(device.status for device in devices)
+    robots = [device for device in devices if device.device_type == "robot"]
     robots_online = sum(1 for d in robots if d.status == "online")
     robots_total = len(robots)
 
@@ -220,7 +224,7 @@ async def dashboard_stats(
 async def class_distribution(
     hours: int = Query(24, ge=1, le=720),
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """按垃圾类别统计事件数（饼图数据源）。
 
@@ -228,7 +232,7 @@ async def class_distribution(
     `CLASS_DISTRIBUTION_METRIC`。
     """
     since = datetime.now() - timedelta(hours=hours)
-    township = user.township_scope if user.role == "operator" else None
+    township = ScopePolicy(user).township
     conditions = [Event.event_time >= since]
     if township:
         conditions.append(Event.township == township)
@@ -255,14 +259,14 @@ async def class_distribution(
 async def event_trend(
     hours: int = Query(24, ge=1, le=168),
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """近 N 小时事件趋势折线图数据源。
 
     数据完整性（WP-07）：口径 / 分母 / 时间窗 / 来源见 `EVENT_TREND_METRIC`。
     """
     since = datetime.now() - timedelta(hours=hours)
-    township = user.township_scope if user.role == "operator" else None
+    township = ScopePolicy(user).township
     bucket = func.date_trunc("hour", Event.event_time).label("bucket")
 
     conditions = [Event.event_time >= since]
@@ -289,6 +293,7 @@ async def notifications(
     hours: int = Query(24, ge=1, le=720),
     limit: int = Query(50, ge=1, le=200),
     session: AsyncSession = Depends(get_session),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """最近告警与工单动态的合并时间线，供顶栏通知铃铛使用。
 
@@ -298,9 +303,11 @@ async def notifications(
     数据完整性（WP-07）：口径 / 分母 / 时间窗 / 来源见
     `NOTIFICATIONS_METRIC`。
     """
+    scope = ScopePolicy(user)
+    township = scope.township
     since = datetime.now() - timedelta(hours=hours)
 
-    ev_rows = await session.execute(
+    event_stmt = (
         select(
             Event.event_id,
             Event.main_class,
@@ -312,8 +319,11 @@ async def notifications(
         .order_by(Event.event_time.desc())
         .limit(limit)
     )
+    if township:
+        event_stmt = event_stmt.where(Event.township == township)
+    ev_rows = await session.execute(event_stmt)
 
-    tk_rows = await session.execute(
+    task_stmt = (
         select(
             Task.task_id,
             Task.status,
@@ -324,6 +334,9 @@ async def notifications(
         .order_by(Task.updated_at.desc())
         .limit(limit)
     )
+    if township:
+        task_stmt = task_stmt.where(Task.township == township)
+    tk_rows = await session.execute(task_stmt)
 
     items: list[dict] = []
     for event_id, main_class, event_time, device_id, status in ev_rows.all():

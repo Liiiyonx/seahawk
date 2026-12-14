@@ -10,6 +10,30 @@
 import * as THREE from 'three'
 import { lngLatToScene } from './TerrainLayer.js'
 
+const EVENT_COLORS = {
+  foam: 0xff9500,
+  plastic: 0x007aff,
+  fishing_gear: 0xff3b30,
+  other: 0x8e8e93,
+}
+
+function eventColor(mainClass) {
+  return EVENT_COLORS[mainClass] || EVENT_COLORS.other
+}
+
+function disposeGroupAssets(group) {
+  const geometries = new Set()
+  const materials = new Set()
+  group.traverse((obj) => {
+    if (obj.isCSS2DObject && obj.element) obj.element.remove()
+    if (obj.geometry) geometries.add(obj.geometry)
+    const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : []
+    for (const mat of mats) materials.add(mat)
+  })
+  for (const geometry of geometries) geometry.dispose()
+  for (const material of materials) material.dispose()
+}
+
 export class InteractionLayer {
   /**
    * @param {THREE.Camera} camera
@@ -263,7 +287,7 @@ export class EventMarkerManager {
       }
     }
     
-    for (const [id, marker] of this.markers) {
+    for (const id of this.markers.keys()) {
       if (!seen.has(id)) {
         this.removeMarker(id)
       }
@@ -275,13 +299,7 @@ export class EventMarkerManager {
     group.name = 'event-marker'
     
     // 事件颜色（按垃圾类别）
-    const colorMap = {
-      foam: 0xff9500,
-      plastic: 0x007aff,
-      fishing_gear: 0xff3b30,
-      other: 0x8e8e93,
-    }
-    const color = colorMap[event.main_class] || 0x8e8e93
+    const color = eventColor(event.main_class)
     
     // 垂直光柱：165km 场景下小浮标不可见，光柱是远距定位的主要视觉锚点。
     // 颜色 ×3 + 提高不透明度 → 叠加亮度越过泛光阈值，远看是一根"发光的针"
@@ -353,19 +371,44 @@ export class EventMarkerManager {
       ring,
       light,
       beam,
+      buoy,
+      colorHex: color,
       data: { ...event },
     })
   }
   
   updateMarker(marker, event) {
-    marker.data = { ...marker.data, ...event }
-    // 可添加位置更新逻辑
+    const previous = marker.data
+    marker.data = { ...previous, ...event }
+
+    // 位置更新：事件经纬度变化时，光柱/浮标必须跟着走；
+    // 之前只合并数据不动 group，地图上会出现"事件已移动但点还钉在旧坐标"的假象。
+    if (event.lng != null || event.lat != null) {
+      const { x, z } = lngLatToScene(
+        Number(event.lng ?? previous.lng ?? 119.86),
+        Number(event.lat ?? previous.lat ?? 26.35),
+      )
+      marker.group.position.set(x, 0, z)
+    }
+
+    // 类别变化时同步光柱/浮标/光环颜色（HDR 增益重新乘，不能累乘）
+    const nextColor = eventColor(event.main_class ?? previous.main_class)
+    if (nextColor !== marker.colorHex) {
+      marker.colorHex = nextColor
+      marker.beam.material.color.setHex(nextColor).multiplyScalar(3.0)
+      marker.ring.material.color.setHex(nextColor).multiplyScalar(1.5)
+      marker.buoy.material.color.setHex(nextColor)
+    }
+
+    // 交互层透传的是 group.userData.eventData，必须同步，否则点开还是旧数据
+    marker.group.userData.eventData = marker.data
   }
   
   removeMarker(id) {
     const marker = this.markers.get(id)
     if (marker) {
       this.scene.remove(marker.group)
+      disposeGroupAssets(marker.group)
       this.markers.delete(id)
     }
   }

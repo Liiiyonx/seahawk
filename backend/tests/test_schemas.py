@@ -30,7 +30,7 @@ def valid_payload(**overrides) -> dict:
             {"class": "foam", "confidence": 0.91, "bbox": [412, 288, 468, 331]},
         ],
         "aggregate": {"main_class": "foam", "count": 1, "max_confidence": 0.91},
-        "evidence_url": None,
+        "evidence_key": None,
         "model_version": "det_v0.1.0",
         "seq": 123,
     }
@@ -50,9 +50,36 @@ class TestHappyPath:
         event = EventIngest(**valid_payload(detections=[]))
         assert event.detections == []
 
-    def test_evidence_url_optional(self) -> None:
-        event = EventIngest(**valid_payload(evidence_url=None))
-        assert event.evidence_url is None
+    def test_evidence_key_optional(self) -> None:
+        event = EventIngest(**valid_payload(evidence_key=None))
+        assert event.evidence_key is None
+
+    def test_evidence_key_accepts_relative_object_key(self) -> None:
+        event = EventIngest(
+            **valid_payload(evidence_key="events/2026/11/22/evt-001.webp")
+        )
+        assert event.evidence_key == "events/2026/11/22/evt-001.webp"
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "https://minio.example/events/a.jpg",
+            "/events/a.jpg",
+            "\\events\\a.jpg",
+            "events\\a.jpg",
+            "events/../a.jpg",
+            "events//a.jpg",
+        ],
+    )
+    def test_evidence_key_rejects_non_object_key(self, value: str) -> None:
+        with pytest.raises(ValidationError):
+            EventIngest(**valid_payload(evidence_key=value))
+
+    def test_legacy_evidence_url_is_rejected_instead_of_silently_dropped(self) -> None:
+        with pytest.raises(ValidationError):
+            EventIngest(
+                **valid_payload(evidence_url="https://minio.example/events/a.jpg")
+            )
 
     def test_model_version_optional(self) -> None:
         payload = valid_payload()

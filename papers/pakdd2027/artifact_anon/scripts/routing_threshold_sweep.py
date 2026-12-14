@@ -6,8 +6,9 @@ tuned on the benchmark? Answer by sweeping it: for each threshold t in
 [0.1 .. 0.9], route every question by recomputing the deterministic
 title-coverage signal (same bigram function as run_router_eval.py) and
 evaluate the routed system from the frozen per-item rankings
-(bm25_ablation.json / eval_306_snapshot.json). No model calls, fully
-deterministic, no reruns needed.
+(bm25_ablation.json / eval_306_snapshot.json); titles come from the
+released DB export (db_dump/assets.json). No model calls, no network,
+fully deterministic, no reruns needed.
 
 Writes routing_threshold_sweep.json with per-threshold overall and per-type
 metrics, plus the argmax threshold.
@@ -16,20 +17,14 @@ from __future__ import annotations
 
 import json
 import re
-import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EVAL = ROOT / "artifacts" / "knowledge-retrieval-eval"
+EVAL = ROOT / "artifacts"
 OUT = EVAL / "routing_threshold_sweep.json"
-API = "http://127.0.0.1:18000/api/v1"
+DUMP = EVAL / "db_dump"
 THRESHOLDS = [round(0.1 * i, 1) for i in range(1, 10)]
-
-
-def get(path: str):
-    with urllib.request.urlopen(API + path, timeout=60) as r:
-        return json.loads(r.read().decode("utf-8"))["data"]
 
 
 def bigrams(s: str) -> set[str]:
@@ -65,9 +60,8 @@ def main() -> int:
     bm25 = json.loads((EVAL / "bm25_ablation.json").read_text(encoding="utf-8"))
     items = [i for i in bench["items"] if i["category"] != "refuse"]
 
-    titles = {}
-    for a in get("/knowledge/assets?page=1&page_size=100").get("items", []):
-        titles[a["asset_id"]] = a.get("title", "")
+    titles = {a["asset_id"]: a.get("title", "")
+              for a in json.loads((DUMP / "assets.json").read_text(encoding="utf-8"))}
     title_bigrams = {aid: bigrams(t) for aid, t in titles.items() if t}
 
     covers = {}

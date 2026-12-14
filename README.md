@@ -1,5 +1,10 @@
 # 探海灵眸 Oceanus
 
+> **See the sea, govern it accountable** — an auditable governance agent for marine debris in aquaculture zones.
+> 看懂一片海，护好一方湾 —— 面向养殖区海漂垃圾的可审计治理智能体。
+
+![docs](https://img.shields.io/badge/docs-叙事基线%20%2B%20口径红线-2f80ed) ![eval](https://img.shields.io/badge/eval-27%E9%A1%B9%E5%9C%BA%E6%99%AF%E8%AF%84%E6%B5%8B-16a34a) ![sim](https://img.shields.io/badge/sim-物理数字孪生%20%2B%20执行仿真-9333ea) ![ip](https://img.shields.io/badge/IP-5%E8%BD%AF%E8%91%97%20%2B%202%E5%9C%A8%E6%8A%95%E8%AE%BA%E6%96%87-e11d48)
+
 > **看懂一片海，护好一方湾** —— 面向养殖区海漂垃圾的**可审计治理智能体**
 
 **主角是治理智能体，不是"一套系统"。** 它不是"识别垃圾的软件"，而是一个会**规划、调用工具、被策略守卫拦住、请人审批、并留下可回放审计轨迹**的治理智能体；机器人只是它可替换的作业端。
@@ -23,7 +28,7 @@
 > 入站 HTTP 访问使用独立 Bearer Token。知识登记、本体审核、检索和决策追溯
 > 均不依赖机器人。
 
-本项目参加「数启海洋·智创未来」连江县首届创新创业大赛（赛道一：海洋科创，主攻方向③海上智能装备与无人系统）。
+当前参赛定位为**华为 ICT 大赛 2026—2027 创新赛赛道三：ModelEngine Nexent 可进化决策智能体**。连江县创新创业大赛仅作为项目历史延伸，不替代本次参赛赛道和材料口径。
 
 ---
 
@@ -108,10 +113,11 @@
 | 前端 | Vue 3 + Vite + ECharts | 政务项目生态成熟 |
 | 视频播放 | mpegts.js | HTTP-FLV 低延迟播放（flv.js 已停维护） |
 | 地图 | 天地图 API | 政务合规友好 |
-| 检测（当前主链路） | OpenCV 5（背景建模 + 颜色/形状规则） | **零数据依赖**，纯 CPU，当场可调参，见 `edge/detector/` |
-| 检测（并行通道 · 亮点②） | YOLO-World 开放词汇零样本 | **可现场加词**：评委说一个词，改词表即出新类，不重训不重启；已在公开漂浮垃圾基准独立测试集上给出真实数字（见 `docs/competitions/public-floatwaste-benchmark.md`），`detector.backend: world` |
+| 检测（平台 AI 交付模型） | YOLO11s + ONNX Runtime，640 输入 | 真实单类 `litter` 检测；受控映射为 `other` 且强制人工复核，未知类别失败关闭；模型缺失默认不可用，见 `ml/models/model_manifest.json` |
+| 检测（边缘并行 / 兜底） | OpenCV 5（背景建模 + 颜色/形状规则） | **零数据依赖**，纯 CPU，适合连续帧和低算力边缘场景，当场可调参，见 `edge/detector/`；本地检测精度尚未评测 |
+| 检测（开放词汇通道 · 亮点②） | YOLO-World 零样本 | **可现场加词**：评委说一个词，改词表即出新类，不重训不重启；是公开基准中低召回的补充通道，不作为主告警精度承诺，见 `docs/competitions/public-floatwaste-benchmark.md` |
 | 双通道对照页 | `/vision-compare` | 定性展示两条通道各自在什么条件下有效（单图 / 连续帧两个 regime），数据由 `make vision-compare-export` 实测导出 |
-| 检测（有监督对照） | YOLO11 + ONNX Runtime / TensorRT | 已在同一公开基准上微调并评测（数字见上）；接口与主链路一致，可无缝替换 |
+| 检测（有监督对照） | YOLO11 + ONNX Runtime / TensorRT | 随包 `ml/models/best.onnx` 已通过指纹、形状与真实 Runtime 推理验收；原生单类 `litter` 按版本 `1` 的受控规则映射为 `other` 并强制人工复核，未知类别失败关闭；四类原生精度尚未验收 |
 | 容器 | Docker Compose | 单机一键起全套 |
 
 ## 四、快速开始
@@ -232,7 +238,9 @@ make test-edge         # 边缘 86 项：时序校验 11 项（单帧不确认�
 # 真实边缘程序自检：合成海面跑通「检测 → 时序 → 报文」全链路
 make test-cv-selftest  # 200 帧 / 原始检测 599 / 确认事件 3 / 时序抑制率 76%（该自检口径，非识别精度；两种口径见 §六）
 
-# 全量 pytest（2026-09-22：1061 通过 / 0 跳过 / 0 失败；含 MQTT、Agent、
+# 2026-11-21 真实 PostgreSQL/PostGIS 历史基线：1137 通过 / 0 跳过 /
+# 0 失败 / 0 错误，143.614 秒。2026-11-22 v4 本地回归数字另见测试报告，
+# 不与真实数据库基线混写。含 MQTT、Agent、
 # 契约、数据完整性和感知口径测试，
 # 事件上报响应契约、派单引擎加权与优先级真源、派单收尾三步、
 # Redis Streams PEL 回收、静态守卫、健康检查降级语义、
@@ -278,6 +286,10 @@ make ontology-llm-eval
 # 检索-生成问答轨迹采集（确定性脚本客户端；--real 用真实端点）
 make knowledge-llm-qa-trace
 
+# 306 题冻结校准报告离线统计审计（不读数据库或 .env，先自证再生成报告）
+python scripts/analyze_calibration_report.py --self-test
+python scripts/analyze_calibration_report.py
+
 # Agent 真实状态端到端验收（WP-18，E2：真实 HTTP/权限/PostgreSQL/审批/
 # 幂等/进程重启只读回放；使用合成事件，脚本只操作自己启动的 8011 后端）
 .\.venv-analysis\Scripts\python.exe scripts\agent_real_state_acceptance.py
@@ -300,12 +312,14 @@ make knowledge-llm-qa-trace
 | `make check-contract` | **MQTT/枚举契约漂移** | 订阅了却路由不到、状态映射漏一项、类别枚举五处不一致 |
 | `make check-data` | **训练数据完整性** | 图片缺标签（训练静默少用样本，指标对不上）、类别索引越界 |
 | `make test-cv-selftest` | **真实识别链路** | 检测器和时序校验器没接上、报文契约漂移、合成海面上检不出目标 |
-> `stub` 模式让三组能在没有模型时并行开发，代价是端到端测试跑的是
+> 这是开发阶段的历史设计记录：早期 `stub` 模式让三组在没有模型时并行开发，
+> 代价是端到端测试跑的是
 > stub 而不是真实推理。所以 `_postprocess` 曾经只支持一种模型输出格式，
 > 换成 EfficientNMS 导出就会抛 `ValueError` —— 而所有测试都是绿的。
 > 破法是**用构造的假张量**去覆盖真实形状（见
 > `tests/test_ai_postprocess.py` 的 `TestPostprocessNmsBakedFormat`），
-> 不能指望端到端。
+> 并额外用真实 ONNX 服务验收覆盖加载、推理和后端代理。当前交付默认
+> `AI_ALLOW_STUB=false`，模型缺失时进入 `unavailable`，不会自动返回模拟框。
 >
 > **更恶劣的一类：整个协议层不被测试覆盖。**
 > `make smoke` 只打 HTTP 接口，压根不经过 MQTT。于是这一层长期零覆盖，
@@ -498,26 +512,26 @@ seahawk/
 | 调度指令流 | 平台 → 机器人 | MQTT |
 | 作业回传流 | 机器人 → 平台 | MQTT + 对象存储 |
 
-**识别可以不准，但绝不能是假的。** 检测走 OpenCV 传统视觉（见 `edge/detector/README.md`）：召回不如 YOLO，但**零数据依赖、纯 CPU、阈值当场可调**，误报由时序校验压制。当前有两个已复现的“时序链路误报抑制率”，但它们来自不同输入集，不能相互替代，也不能作为检测精度报出：
+**识别可以不准，但绝不能是假的。** 平台 AI 服务默认加载当前交付的 YOLO11s ONNX 模型；边缘 OpenCV 是零数据依赖、纯 CPU、可当场调参的连续帧并行/兜底通道，两者不能混报指标。OpenCV 通道的误报由时序校验压制。当前有两个已复现的“时序链路误报抑制率”，但它们来自不同输入集，不能相互替代，也不能作为检测精度报出：
 
 | 场景 / 指标 | 分子 / 分母 | 输入集 | 为什么不同 |
 | --- | --- | --- | --- |
 | **合成海面自检：76.0%** | `(599 条 fed - 144 条 absorbed) / 599 = 455 / 599 = 75.96%` | 200 帧合成海面自检：599 条原始检测，3 个确认事件 | 该合成流几乎全是瞬态噪声，稳定目标吸收的检测较少，时序过滤能消掉更大比例 |
 | **模拟器三场景：42%~43%** | `suppressed / fed`；demo 为 `2451 / 5772 = 42.5%` | 模拟器 demo / stress / regression 的混合目标与噪声流 | 稳定目标贡献更多 `absorbed` 检测，噪声占比低于 76% 场景，因此抑制率较低 |
 
-两者都是同一条时序链路的误报抑制指标，定义为“被时序过滤的检测数 / 输入检测数”；不是检测 precision、recall、识别准确率或现场泛化精度。`76.0%` 的来源为 `edge/main.py` 运行期汇总和 `edge/detector/test_metrics.py`；“3 个确认事件”只是输出结果，不在分子中。`42%~43%` 的来源为 `edge/simulator/simulator.py` 的三场景汇总。宁可要一个能演示真实画面、评委可以现场调参的朴素方案，也不要一个跑在 stub 上、用 MD5 造假检测框的"完整系统"。
+两者都是同一条时序链路的误报抑制指标，定义为“被时序过滤的检测数 / 输入检测数”；不是检测 precision、recall、识别准确率或现场泛化精度。`76.0%` 的来源为 `edge/main.py` 运行期汇总和 `edge/detector/test_metrics.py`；“3 个确认事件”只是输出结果，不在分子中。`42%~43%` 的来源为 `edge/simulator/simulator.py` 的三场景汇总。当前交付模型禁止自动模拟；模拟只允许在人工显式设置 `AI_ALLOW_STUB=true` 的调试模式中出现，并必须标注 `simulated=true`。
 
 **感知精度：已有真实数字，但仍分通道分场景。** `not_evaluated` 只对**连江本地**的 OpenCV 通道成立（该通道依赖连续帧建背景模型，不适用于静态图测试集，且本地独立测试集尚未采集）。**神经网络通道**已在**第三方公开漂浮垃圾基准 SC-FloatWaste** 的独立测试集（官方 `val` 划分 400 张 / 1,490 框，覆盖印尼 Citarum 流域、澳大利亚 NSW、塔斯马尼亚 Hobart）上给出真实 mAP：
 
 | 通道 | mAP@0.5 | mAP@0.5:0.95 | best-F1 |
 | --- | ---: | ---: | ---: |
 | 开放词汇零样本（出货词表，imgsz=960） | 0.1432 | 0.0930 | 0.2702 |
-| **YOLO11s 微调**（印尼 600 张训练 60 轮，imgsz=1280） | **0.5135** | **0.3444** | **0.5376** |
+| **交付 YOLO11s ONNX**（seed0，imgsz=640，FP32） | **0.4782** | **0.2995** | **0.5174** |
 
-分区域（**训练集只来自 Indonesia，NSW/Hobart 为完全跨域**）：Indonesia 0.7229 ／ Hobart 0.4029 ／ NSW 0.3341。★ **一个诚实的负面发现**：训到第 14 轮时跨域 NSW 是 0.4431，训满 60 轮后降到 0.3341，同期训练域从 0.6271 升到 0.7229 —— **延长训练提升同域精度但牺牲跨域泛化；域适配要靠多区域数据，不能靠多训**。方法与全部数字见 `docs/competitions/public-floatwaste-benchmark.md`，产物见 `artifacts/metrics/public_floatwaste_*.json`。
+交付 ONNX 的分区域 mAP@0.5（**训练集只来自 Indonesia，NSW/Hobart 为完全跨域**）：Indonesia 0.5803 ／ Hobart 0.5515 ／ NSW 0.3264。另有一个历史 PyTorch `1280` 单运行结果（mAP@0.5 `0.4820`）和三种子研究汇总（mAP@0.5 `0.4913±0.0121`），它们与当前 ONNX `640` 不是同一交付指标，不得混写。方法与全部数字见 `docs/competitions/public-floatwaste-benchmark.md`，当前 ONNX 产物报告见 `artifacts/metrics/public_floatwaste_yolo11_onnx640_seed0_best.json`。
 
-★★ 该数字是**公开数据集**上的独立评测，**不是连江现场验证、不是本项目设备实测精度**；OpenCV 通道的本地精度仍为 `not_evaluated`；`76%` 与这些数字无关，禁止混用。
-★ 模型选择完全在 `val` 分集完成（按 val mAP@0.5 取第 48 轮），**测试集只用于报告，未参与任何调参**。
+★★ 该数字是**公开数据集**上的独立评测，**不是连江现场验证、不是本项目设备实测精度**；OpenCV 通道的本地精度仍为 `not_evaluated`；`76%` 与这些数字无关，禁止混用。当前 ONNX 模型原生只有 `litter` 一类，进入平台时仅按 `class_mapping.json` 的版本 1 规则映射为 `other` 并强制 `review_required=true`；这不代表原生四类识别能力。
+★ 模型选择在本项目从官方 train 划分中隔离出的本地 `val` 分集完成（最佳轮次随导出配置记录于模型 manifest），对外测试使用官方 val 的确定性 400 图子集，未参与训练或调参；历史 PyTorch 1280 的轮次不得套用到当前 ONNX 640 产物。
 
 **权限必须来自服务端签名，不能信任前端填的头。** 四类角色（admin / operator / approver / viewer）由登录签发的签名令牌承载，后端从 `Authorization: Bearer` 验签解析；`require_operator` 挂在三个写接口上（创建任务 / 更新状态 / 补派），匿名、approver 与 viewer 只读；`approver` 只能决定 Agent 人工审批。曾经的身份识别读 `X-User`/`X-Role` 请求头——那是前端自己填的，改一下 localStorage 就能把自己提权成 admin，「有权限」其实是「没权限」。相关守卫见 `tests/test_auth_guard.py`。
 
@@ -580,14 +594,44 @@ $env:PYTHONIOENCODING='utf-8'
 
 自证逐项结果写入 `scripts/selftest_result.txt`（运行产物，已 gitignore）。
 
-### 9.4 测试口径（2026-09-22 复现）
+### 9.4 测试口径
 
-- 全量 `pytest -q`：**1061 passed / 0 skipped / 0 failed / 1 warning**，收敛于 91.63 秒。
+- **2026-11-21 真实 PostgreSQL/PostGIS 历史基线：** 全量 `pytest -q` 为
+  **1137 passed / 0 skipped / 0 failed / 0 errors**，耗时 143.614 秒。该数字
+  保留为真实数据库终验基线，不替代 2026-11-22 v4 本地回归口径。
+- 原 17 项数据库跳过项已在真实 PostgreSQL/PostGIS 环境中全部执行并通过；证据为 `artifacts/backend-db-real/full-suite-with-db.log` 与 `full-suite-with-db-pytest.xml`。
 - WP-17 浏览器集成验收：**15/15 通过**（真实登录 + 六页真实读取 + CSV + viewer 403 + MQTT 降级；仅 3 个 Agent 场景受控拦截并标注 `mocked`），报告见 `artifacts/browser-acceptance/latest.json`。
 - WP-17 受控故障演练：**4/4 组、127/127 用例通过**，报告见 `artifacts/fault-acceptance/latest.json`。
 - WP-18 Agent 真实状态端到端验收：**129/129 通过**（真实 HTTP/登录权限/PostgreSQL/工单事件/WRITE 审批/幂等/重启只读回放；合成事件、进程内 Runtime），报告见 `artifacts/agent-real-state-acceptance/latest.json`。
 - 范围包括 backend、Agent Runtime、契约与数据完整性、edge 指标口径和 ml 评测脚本测试。
 - 健康降级测试固定使用无监听端口，工作区有 Redis/PostgreSQL 时也不会再跳过“全挂”断言。
-- 剩余 1 条 warning 为 Starlette `TestClient` 对 `anyio.abc.BlockingPortal` 的第三方弃用告警。
+- 运行时 warning 只记录环境或依赖告警，不抵消失败、跳过和证据边界。
 - **连江本地**感知独立测试集仍为空，`artifacts/metrics/opencv_latest.json` 对 OpenCV 通道为 `not_evaluated`；不得用测试全绿或 42%~76% 时序链路误报抑制率替代真实检测精度。
 - **神经网络通道**（开放词汇零样本 / YOLO11 微调）已在**第三方公开漂浮垃圾基准**独立测试集上评测出真实数字，见 `docs/competitions/public-floatwaste-benchmark.md`；该数字必须带“公开数据集、非连江现场”限定语。
+
+---
+
+## 引用与许可 / Citation & License
+
+若本项目支撑了您的研究或工程，请引用：
+
+```bibtex
+@misc{oceanus2026,
+  title        = {Oceanus: An Auditable LLM Governance Agent for Marine Debris Response in Aquaculture Zones},
+  author       = {Li, Yongxiang and others},
+  howpublished = {Under review at IEEE OCEANS 2027},
+  year         = {2026}
+}
+```
+
+- 代码基线的开源许可以仓库 `LICENSE` 文件为准；第三方代码、YOLO/Ultralytics 模型、数据集与平台商标不自动适用 MIT，详见 `THIRD_PARTY_NOTICES.md`。未标注部分默认保留所有权利，学术引用欢迎、商用请先完成许可复核。
+- **引用请勿写"国内首个"类断言**——前置检索已证明该断言不可辩护（见 README 顶部口径红线）。
+
+## 工程文档索引 / Engineering Docs
+
+| 文档 | 内容 |
+| --- | --- |
+| `docs/mqtt-topics.md` | MQTT 主题总表与 QoS 动机 |
+| `docs/interface-authority.md` | **帧格式 / ACK 账本 / 超时重派权威定义** |
+| `parameters/usv-hydrodynamics.json` | 双浮筒 USV 动力学参数（数字孪生物理输入） |
+| `项目文档/探海灵眸_治理智能体叙事基线.md` | 叙事基线与口径红线 |

@@ -86,7 +86,7 @@ async def dispatch_consumer() -> None:
     处理失败进入死信 stream 供人工排查。
     """
     from app.core.exceptions import NoRobotAvailableError
-    from app.models.event import EventStatus
+    from app.models.event import is_dispatch_ready
     from app.models.task import TaskStatus
     from app.repositories import EventRepository, TaskRepository
     from app.services.dispatch import DispatchEngine, finalize_dispatch
@@ -134,7 +134,7 @@ async def dispatch_consumer() -> None:
             ):
                 await _process_entry(
                     redis, entry_id, fields, stream, group,
-                    DispatchEngine, EventRepository, EventStatus,
+                    DispatchEngine, EventRepository,
                 )
 
             # ---------- 再阻塞读取新消息（block=5000ms 便于响应取消）----------
@@ -152,7 +152,7 @@ async def dispatch_consumer() -> None:
             for _stream_name, entries in messages:
                 for entry_id, fields in entries:
                     await _process_entry(
-                        redis, entry_id, fields, stream, group, DispatchEngine, EventRepository, EventStatus
+                        redis, entry_id, fields, stream, group, DispatchEngine, EventRepository
                     )
 
         except asyncio.CancelledError:
@@ -177,7 +177,6 @@ async def _process_entry(
     group: str,
     DispatchEngine,
     EventRepository,
-    EventStatus,
 ) -> None:
     """处理单条队列消息。"""
     from app.core.exceptions import NoRobotAvailableError
@@ -193,7 +192,7 @@ async def _process_entry(
             repo = EventRepository(session)
             event = await repo.get_by_event_id(event_id)
 
-            if event is None or event.status != EventStatus.NEW:
+            if event is None or not is_dispatch_ready(event):
                 # 事件不存在或已处理，直接 ACK
                 await redis.xack(stream, group, entry_id)
                 return
@@ -232,7 +231,7 @@ async def pending_dispatcher() -> None:
     每 30 秒扫描一次，把新事件派给新上线的机器人。
     """
     from app.core.exceptions import NoRobotAvailableError
-    from app.models.event import EventStatus
+    from app.models.event import EventStatus, is_dispatch_ready
     from app.models.task import TaskStatus
     from app.repositories import EventRepository, TaskRepository
     from app.services.dispatch import DispatchEngine, finalize_dispatch
@@ -301,7 +300,11 @@ async def pending_dispatcher() -> None:
                 try:
                     async with session_factory() as session:
                         event = await EventRepository(session).get_by_event_id(event_id)
-                        if event is None or event.status != EventStatus.NEW:
+                        if (
+                            event is None
+                            or event.status != EventStatus.NEW
+                            or not is_dispatch_ready(event)
+                        ):
                             continue
                         engine = DispatchEngine(session)
                         task = await engine.dispatch_for_event(event)

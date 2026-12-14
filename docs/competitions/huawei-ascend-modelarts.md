@@ -20,8 +20,9 @@
 - 后端探测：服务启动时调用 `onnxruntime.get_available_providers()`，
   按 `TensorrtExecutionProvider` → `CUDAExecutionProvider` → `CPUExecutionProvider`
   的顺序挑选可用项装配 `InferenceSession`，并把实际选中的 provider 写进 `/infer/health`。
-- 失败姿态：模型文件不存在或加载抛错时，服务降级为 `stub` 模式并**继续启动**，
-  平台侧仍可独立联调，不会因为算法侧没就绪而全线不可用。
+- 失败姿态：模型文件不存在或清单/Runtime 校验失败时，服务进入
+  `unavailable` 并失败关闭，不自动返回模拟框。只有人工显式设置
+  `AI_ALLOW_STUB=true` 才允许红色标识的接口调试模式。
 
 因此"换成昇腾"在代码层的动作 = **换一个带 CANN 执行提供者的 onnxruntime 运行时**。
 这是本文其它部分成立的前提。
@@ -42,11 +43,14 @@
 导出与自检：
 
 ```bash
-# 导出 ONNX（固定 batch=1 / opset17 / simplify）
-python ml/scripts/export_onnx.py --weights runs/seasight/stage2/weights/best.pt
+# 导出 ONNX（固定 batch=1 / imgsz=640 / opset17 / strict manifest）
+.venv\Scripts\python.exe ml\scripts\export_onnx.py `
+  --weights D:\seahawk-work\runs\floatwaste_seed0\weights\best.pt `
+  --target onnx --imgsz 640 --opset 17 --manifest ml\models\model_manifest.json
 
 # 只验证已导出的 ONNX 能否正常推理（检查输出形状、opset 兼容性）
-python ml/scripts/export_onnx.py --verify model.onnx
+.venv\Scripts\python.exe ml\scripts\export_onnx.py `
+  --verify ml\models\best.onnx --manifest ml\models\model_manifest.json
 ```
 
 ATC 转换示例（**方案级命令，未在本机执行**）：

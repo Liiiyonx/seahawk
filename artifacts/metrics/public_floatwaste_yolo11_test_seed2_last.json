@@ -1,0 +1,201 @@
+{
+  "schema_version": "1.0",
+  "status": "evaluated",
+  "not_evaluated_reasons": [],
+  "command": "python ml/scripts/evaluate_public_litter.py --manifest-dir ml/datasets/manifests_public --split test --channel yolo11 --weights D:/seahawk-work/runs/floatwaste_seed2/weights/last.pt --imgsz 1280 --device 0 --label-space litter --conf 0.001 --max-det 300 --tag floatwaste_test_yolo11s_seed2_last_maxdet300 --output artifacts/metrics/public_floatwaste_yolo11_test_seed2_last.json",
+  "date": "2026-11-20T00:44:28+08:00",
+  "label_space": "litter",
+  "iou_thresholds": [
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "metrics": {
+    "per_class": {
+      "litter": {
+        "status": "evaluated",
+        "gt_boxes": 1490,
+        "detections": 67289,
+        "mAP50": 0.5008,
+        "mAP50_95": 0.3276,
+        "ap_by_iou": {
+          "0.5": 0.5008,
+          "0.55": 0.4698,
+          "0.6": 0.4487,
+          "0.65": 0.4292,
+          "0.7": 0.4043,
+          "0.75": 0.3675,
+          "0.8": 0.308,
+          "0.85": 0.2235,
+          "0.9": 0.1171,
+          "0.95": 0.007
+        },
+        "best_f1": {
+          "confidence_threshold": 0.6081,
+          "precision": 0.571,
+          "recall": 0.494,
+          "f1": 0.5297,
+          "tp": 736,
+          "fp": 553,
+          "fn": 754,
+          "status": "evaluated"
+        },
+        "at_conf_0.25": {
+          "status": "evaluated",
+          "confidence_threshold": 0.25,
+          "precision": 0.2942,
+          "recall": 0.6658,
+          "f1": 0.4081,
+          "tp": 992,
+          "fp": 2380,
+          "fn": 498
+        },
+        "at_conf_0.10": {
+          "status": "evaluated",
+          "confidence_threshold": 0.1,
+          "precision": 0.1871,
+          "recall": 0.7369,
+          "f1": 0.2985,
+          "tp": 1098,
+          "fp": 4769,
+          "fn": 392
+        },
+        "at_conf_0.05": {
+          "status": "evaluated",
+          "confidence_threshold": 0.05,
+          "precision": 0.1369,
+          "recall": 0.7859,
+          "f1": 0.2332,
+          "tp": 1171,
+          "fp": 7384,
+          "fn": 319
+        }
+      }
+    },
+    "by_region": {
+      "Hobart": {
+        "images": 146,
+        "gt_boxes": 436,
+        "detections": 30589,
+        "litter": {
+          "status": "evaluated",
+          "mAP50": 0.4761,
+          "gt_boxes": 436,
+          "detections": 30589,
+          "best_f1": {
+            "confidence_threshold": 0.6631,
+            "precision": 0.5921,
+            "recall": 0.4128,
+            "f1": 0.4865,
+            "tp": 180,
+            "fp": 124,
+            "fn": 256,
+            "status": "evaluated"
+          }
+        }
+      },
+      "Indonesia": {
+        "images": 90,
+        "gt_boxes": 850,
+        "detections": 6690,
+        "litter": {
+          "status": "evaluated",
+          "mAP50": 0.7191,
+          "gt_boxes": 850,
+          "detections": 6690,
+          "best_f1": {
+            "confidence_threshold": 0.3302,
+            "precision": 0.745,
+            "recall": 0.6188,
+            "f1": 0.6761,
+            "tp": 526,
+            "fp": 180,
+            "fn": 324,
+            "status": "evaluated"
+          }
+        }
+      },
+      "NSW": {
+        "images": 164,
+        "gt_boxes": 204,
+        "detections": 30010,
+        "litter": {
+          "status": "evaluated",
+          "mAP50": 0.3571,
+          "gt_boxes": 204,
+          "detections": 30010,
+          "best_f1": {
+            "confidence_threshold": 0.7422,
+            "precision": 0.4722,
+            "recall": 0.5,
+            "f1": 0.4857,
+            "tp": 102,
+            "fp": 114,
+            "fn": 102,
+            "status": "evaluated"
+          }
+        }
+      }
+    },
+    "headline": {
+      "mAP50": 0.5008,
+      "mAP50_95": 0.3276
+    }
+  },
+  "dataset": {
+    "manifest_dir": "ml\\datasets\\manifests_public",
+    "manifest_path": "ml\\datasets\\manifests_public\\test_floatwaste_2024.yaml",
+    "manifest_name": "test_2024_floatwaste_val_subset",
+    "split": "test",
+    "status": "ready",
+    "data_type": "real",
+    "evidence_level": "E3",
+    "isolation": {
+      "method": "physical",
+      "physical_note": "独立目录树 ml/datasets/public_floatwaste/images/test（与 images/train、 images/val 物理分离）；且按数据集官方划分隔离：test 全部来自官方 val， train/val 全部来自官方 train。评测脚本只读本目录。",
+      "logical_rule": "官方划分不相交；本清单不参与任何训练/调参。region 取自文件名前缀 <region>__<stem>，用于分区域（跨域）分层统计。"
+    },
+    "source": {
+      "device": "第三方公开数据集 SC-FloatWaste（HuggingFace OliviaWuYJ/sc-floatwaste； Zenodo DOI 10.5281/zenodo.21934286；CC BY 4.0）—— 现场摄像头与视频抽帧",
+      "region": "Indonesia（Citarum 流域）/ Australia NSW / Australia Tasmania Hobart",
+      "date_range": [
+        "2021-10-01",
+        "2024-11-01"
+      ],
+      "license": "CC BY 4.0；引用 Wu, Yujiao et al. FloatWaste benchmark"
+    },
+    "description": "SC-FloatWaste 官方 val 划分的确定性子集 400 张（Indonesia 90 / NSW 164 / Hobart 146）， 1,490 个真值框。用于评测开放词汇零样本通道与有监督微调通道。 E3 指底层影像为真实场景数据，不是本项目设备的现场验证。",
+    "sample_size": 400,
+    "images_root": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\ml\\datasets\\public_floatwaste\\images\\test",
+    "labels_root": "D:\\C_drive_archive_20260925\\moved\\seahawk_desktop\\ml\\datasets\\public_floatwaste\\labels\\test"
+  },
+  "channel": {
+    "channel": "yolo11",
+    "kind": "supervised_finetuned",
+    "model": "YOLO11",
+    "weights": "D:\\seahawk-work\\runs\\floatwaste_seed2\\weights\\last.pt",
+    "weights_sha256": "60f6cb87876d9b1a95a8c9a745e1c0e5fbea37a22b65e082d485e3cc49bedc23",
+    "names": [
+      "litter"
+    ],
+    "imgsz": 1280,
+    "conf_floor": 0.001,
+    "device": "0"
+  },
+  "denominators": {
+    "images": 400,
+    "gt_boxes": 1490,
+    "detections": 67289,
+    "images_missing": 0
+  },
+  "elapsed_seconds": 81.7,
+  "claim_boundary": "本结果是**第三方公开数据集**（SC-FloatWaste，非连江海域、非本项目设备）上的独立测试集精度。只能表述为『在公开漂浮垃圾基准上的独立评测精度』；不得表述为『连江现场验证』『真实海域验证』或『本项目设备实测精度』。开放词汇通道为零样本，未使用本测试集训练或调参。",
+  "tag": "floatwaste_test_yolo11s_seed2_last_maxdet300"
+}

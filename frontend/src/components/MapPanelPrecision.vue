@@ -50,81 +50,83 @@
           </filter>
         </defs>
 
-        <rect width="1000" height="700" fill="url(#precision-water)" />
-        <path
-          d="M-30 112C120 58 258 84 374 146S650 252 1030 172"
-          fill="none"
-          stroke="#ffffff"
-          stroke-opacity="0.22"
-          stroke-width="1.2"
-        />
-        <path
-          d="M-34 196C116 142 250 170 370 228S664 332 1038 246"
-          fill="none"
-          stroke="#9fc5dd"
-          stroke-opacity="0.16"
-        />
-
-        <path class="offline-map__coast" :d="lianjiangOutline" />
-        <path
-          class="offline-map__land"
-          :d="lianjiangOutline"
-          filter="url(#precision-shadow)"
-        />
-
-        <g v-if="layerEnabled('heat')" class="offline-map__heat">
-          <circle
-            v-for="cell in localHeat"
-            :key="cell.key"
-            :cx="cell.x"
-            :cy="cell.y"
-            :r="cell.radius"
-            :fill="cell.color"
-            :fill-opacity="cell.opacity"
-          />
-        </g>
-
-        <g v-if="layerEnabled('cameras')">
-          <circle
-            v-for="marker in localCameras"
-            :key="marker.id"
-            :cx="marker.x"
-            :cy="marker.y"
-            r="5.5"
-            :fill="marker.color"
+        <g :transform="offlineTransform">
+          <rect width="1000" height="700" fill="url(#precision-water)" />
+          <path
+            d="M-30 112C120 58 258 84 374 146S650 252 1030 172"
+            fill="none"
             stroke="#ffffff"
-            stroke-width="1.6"
+            stroke-opacity="0.22"
+            stroke-width="1.2"
           />
-        </g>
-
-        <g v-if="layerEnabled('robots')">
-          <circle
-            v-for="marker in localRobots"
-            :key="marker.id"
-            :cx="marker.x"
-            :cy="marker.y"
-            r="7"
-            :fill="marker.color"
-            stroke="#ffffff"
-            stroke-width="1.6"
+          <path
+            d="M-34 196C116 142 250 170 370 228S664 332 1038 246"
+            fill="none"
+            stroke="#9fc5dd"
+            stroke-opacity="0.16"
           />
-        </g>
 
-        <g v-if="layerEnabled('events')">
-          <circle
-            v-for="marker in localEvents"
-            :key="marker.id"
-            :cx="marker.x"
-            :cy="marker.y"
-            r="4.5"
-            :fill="marker.color"
-            stroke="#ffffff"
-            stroke-width="1.5"
+          <path class="offline-map__coast" :d="lianjiangOutline" />
+          <path
+            class="offline-map__land"
+            :d="lianjiangOutline"
+            filter="url(#precision-shadow)"
           />
-        </g>
 
-        <text class="offline-map__water-label" x="700" y="560">黄岐湾</text>
-        <text class="offline-map__ocean-label" x="865" y="625">东 海</text>
+          <g v-if="layerEnabled('heat')" class="offline-map__heat">
+            <circle
+              v-for="cell in localHeat"
+              :key="cell.key"
+              :cx="cell.x"
+              :cy="cell.y"
+              :r="cell.radius"
+              :fill="cell.color"
+              :fill-opacity="cell.opacity"
+            />
+          </g>
+
+          <g v-if="layerEnabled('cameras')">
+            <circle
+              v-for="marker in localCameras"
+              :key="marker.id"
+              :cx="marker.x"
+              :cy="marker.y"
+              r="5.5"
+              :fill="marker.color"
+              stroke="#ffffff"
+              stroke-width="1.6"
+            />
+          </g>
+
+          <g v-if="layerEnabled('robots')">
+            <circle
+              v-for="marker in localRobots"
+              :key="marker.id"
+              :cx="marker.x"
+              :cy="marker.y"
+              r="7"
+              :fill="marker.color"
+              stroke="#ffffff"
+              stroke-width="1.6"
+            />
+          </g>
+
+          <g v-if="layerEnabled('events')">
+            <circle
+              v-for="marker in localEvents"
+              :key="marker.id"
+              :cx="marker.x"
+              :cy="marker.y"
+              r="4.5"
+              :fill="marker.color"
+              stroke="#ffffff"
+              stroke-width="1.5"
+            />
+          </g>
+
+          <text class="offline-map__water-label" x="700" y="560">黄岐湾</text>
+          <text class="offline-map__ocean-label" x="865" y="625">东 海</text>
+        </g>
       </svg>
 
       <div v-if="mapMode !== 'loading'" class="map-tools">
@@ -196,6 +198,7 @@ import { computed, onMounted, onUnmounted, reactive, ref, shallowRef, watch } fr
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { classColor, classLabel, CLASS_ORDER } from '@/utils/constants'
+import { hasValidCoord } from '@/utils/format'
 import lianjiangGeo from '@/assets/lianjiang-350122.json'
 
 const props = defineProps({
@@ -221,7 +224,7 @@ const ESRI_LABELS_URL =
   'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'
 
 const GCJ_AXIS = 6378245
-const GCJ_EE = 0.00669342162296594323
+const GCJ_EE = 0.00669342162296594
 const PI = Math.PI
 
 const mapEl = ref(null)
@@ -231,7 +234,6 @@ const baseMode = ref('satellite')
 const offlineReason = ref('高清影像暂不可用')
 const selectedMarker = ref(null)
 const localZoom = ref(1)
-const localPan = reactive({ x: 0, y: 0 })
 
 let satelliteLayer = null
 let earthLayer = null
@@ -354,7 +356,7 @@ const maxHeatDensity = computed(() =>
 )
 
 const localHeat = computed(() =>
-  (props.heatmap || []).map((cell, index) => {
+  (props.heatmap || []).filter(validLatLng).map((cell, index) => {
     const ratio = Math.min(1, (Number(cell.density) || 0) / maxHeatDensity.value)
     return {
       key: `${cell.lng}-${cell.lat}-${index}`,
@@ -406,7 +408,7 @@ function markerRows(type, item) {
 
 const localCameras = computed(() =>
   (props.devices || [])
-    .filter((device) => device.device_type !== 'robot')
+    .filter((device) => device.device_type !== 'robot' && validLatLng(device))
     .map((device) => ({
       id: device.device_id,
       ...projectLngLat(Number(device.lng), Number(device.lat)),
@@ -417,7 +419,7 @@ const localCameras = computed(() =>
 )
 
 const localRobots = computed(() =>
-  (props.robots || []).map((robot) => ({
+  (props.robots || []).filter(validLatLng).map((robot) => ({
     id: robot.robot_id,
     ...projectLngLat(Number(robot.lng), Number(robot.lat)),
     // 与在线图层共用同一套配色（含派单决策高亮），离线态不能是另一套口径
@@ -428,7 +430,7 @@ const localRobots = computed(() =>
 )
 
 const localEvents = computed(() =>
-  (props.events || []).map((event, index) => ({
+  (props.events || []).filter(validLatLng).map((event, index) => ({
     id: event.event_id || `event-${index}`,
     ...projectLngLat(Number(event.lng), Number(event.lat)),
     color: classColor(event.main_class),
@@ -440,12 +442,7 @@ const localEvents = computed(() =>
 const offlineTransform = computed(() => {
   const centerX = MAP_WIDTH / 2
   const centerY = MAP_HEIGHT / 2
-  return [
-    `translate(${localPan.x} ${localPan.y})`,
-    `translate(${centerX} ${centerY})`,
-    `scale(${localZoom.value})`,
-    `translate(${-centerX} ${-centerY})`,
-  ].join(' ')
+  return `translate(${centerX} ${centerY}) scale(${localZoom.value}) translate(${-centerX} ${-centerY})`
 })
 
 function layerEnabled(key) {
@@ -453,9 +450,7 @@ function layerEnabled(key) {
 }
 
 function validLatLng(item) {
-  const lng = Number(item.lng)
-  const lat = Number(item.lat)
-  return Number.isFinite(lng) && Number.isFinite(lat) && lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90
+  return hasValidCoord(item?.lng, item?.lat, item)
 }
 
 function outsideChina(lng, lat) {
@@ -938,8 +933,6 @@ function changeOfflineZoom(delta) {
 
 function resetOfflineView() {
   localZoom.value = 1
-  localPan.x = 0
-  localPan.y = 0
   selectedMarker.value = null
 }
 
@@ -948,13 +941,23 @@ function resetOfflineView() {
 // 盯签名则内容没变就不动手，变了也交给增量同步去改。
 const overlaySignature = computed(() =>
   [
-    (props.heatmap || []).map((c) => `${c.lng},${c.lat},${c.density}`).join('|'),
-    (props.devices || []).map((d) => `${d.device_id},${d.lng},${d.lat},${d.status}`).join('|'),
+    (props.heatmap || [])
+      .map((c) => `${c.lng},${c.lat},${c.density},${c.location_available ?? ''}`)
+      .join('|'),
+    (props.devices || [])
+      .map((d) => `${d.device_id},${d.lng},${d.lat},${d.status},${d.location_available ?? ''}`)
+      .join('|'),
     (props.robots || [])
-      .map((r) => `${r.robot_id},${r.lng},${r.lat},${r.status},${r.battery},${r.decision_role || ''}`)
+      .map(
+        (r) =>
+          `${r.robot_id},${r.lng},${r.lat},${r.status},${r.battery},${r.decision_role || ''},${r.location_available ?? ''}`,
+      )
       .join('|'),
     (props.events || [])
-      .map((e) => `${e.event_id},${e.lng},${e.lat},${e.main_class},${e.det_count},${e.max_confidence}`)
+      .map(
+        (e) =>
+          `${e.event_id},${e.lng},${e.lat},${e.main_class},${e.det_count},${e.max_confidence},${e.location_available ?? ''}`,
+      )
       .join('|'),
   ].join('#'),
 )
@@ -1324,16 +1327,32 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 24px;
+  min-height: 24px;
   cursor: pointer;
   user-select: none;
 }
 
 .map-tools__item input {
-  width: 16px;
-  height: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
   margin: 0;
-  accent-color: #007aff;
+  border: 0;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Crect x='.5' y='.5' width='14' height='14' rx='3' fill='%23fff' stroke='%238b98a1'/%3E%3C/svg%3E") center / 15px 15px no-repeat;
   cursor: pointer;
+}
+
+.map-tools__item input:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Crect x='.5' y='.5' width='14' height='14' rx='3' fill='%23007aff' stroke='%23007aff'/%3E%3Cpath d='m3.5 7.5 2.3 2.3 5.2-5' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.map-tools__item input:focus-visible {
+  outline: 2px solid #007aff;
+  outline-offset: 2px;
+  border-radius: 5px;
 }
 
 :deep(.leaflet-container) {
@@ -1380,16 +1399,24 @@ onUnmounted(() => {
 }
 
 :deep(.leaflet-control-attribution) {
-  padding: 3px 6px;
+  min-height: 24px;
+  padding: 0 6px;
   border-radius: 7px 0 0 0;
   background: rgba(255, 255, 255, 0.72);
   color: #63717a;
   font-size: 10px;
+  line-height: 24px;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
 :deep(.leaflet-control-attribution a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  vertical-align: middle;
   color: #466879;
 }
 
@@ -1515,11 +1542,6 @@ onUnmounted(() => {
 
   .map-tools {
     font-size: 11px;
-  }
-
-  .map-tools__item input {
-    width: 15px;
-    height: 15px;
   }
 
   .map-source-badge small {

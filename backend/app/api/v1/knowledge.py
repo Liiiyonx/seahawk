@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.deps import CurrentUser, get_current_user, require_operator
+from app.core.deps import CurrentUser, require_authenticated, require_operator
 from app.core.exceptions import ApiResponse, AppException, ErrorCode
 from app.db.session import get_session
 from app.services.knowledge_llm import (
@@ -79,7 +79,7 @@ ONTOLOGY_REVIEW_ROLES = ("admin", "approver")
 
 
 async def _require_ontology_reviewer(
-    user: Annotated[CurrentUser, Depends(get_current_user)],
+    user: Annotated[CurrentUser, Depends(require_authenticated)],
 ) -> CurrentUser:
     """Ontology review and publication are approval-class operations."""
     if not (user.is_admin or user.role in ONTOLOGY_REVIEW_ROLES):
@@ -288,7 +288,7 @@ async def list_assets(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=200),
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     township = user.township_scope if user.role == "operator" else None
     items, total = await KnowledgeService(session).list_assets(
@@ -316,7 +316,7 @@ async def list_assets(
 async def get_asset(
     asset_id: str,
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     asset, versions = await KnowledgeService(session).get_asset(asset_id)
     _ensure_asset_scope(asset, user)
@@ -391,7 +391,7 @@ async def create_ontology_version(
 )
 async def list_ontology_versions(
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(get_current_user),
+    _user: CurrentUser = Depends(require_authenticated),
 ):
     versions = await KnowledgeService(session).list_ontology_versions()
     return ApiResponse.ok([_ontology_out(version) for version in versions])
@@ -405,7 +405,7 @@ async def list_ontology_versions(
 async def get_ontology_version(
     version_id: str,
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(get_current_user),
+    _user: CurrentUser = Depends(require_authenticated),
 ):
     version = await KnowledgeService(session).get_ontology_version(version_id)
     return ApiResponse.ok(_ontology_out(version))
@@ -419,7 +419,7 @@ async def get_ontology_version(
 async def list_ontology_nodes(
     version_id: str,
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(get_current_user),
+    _user: CurrentUser = Depends(require_authenticated),
 ):
     nodes = await KnowledgeService(session).list_ontology_nodes(version_id)
     return ApiResponse.ok([_node_out(node) for node in nodes])
@@ -433,7 +433,7 @@ async def list_ontology_nodes(
 async def list_ontology_relations(
     version_id: str,
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(get_current_user),
+    _user: CurrentUser = Depends(require_authenticated),
 ):
     relations = await KnowledgeService(session).list_ontology_relations(version_id)
     return ApiResponse.ok([_relation_out(relation) for relation in relations])
@@ -578,11 +578,12 @@ async def publish_ontology_version(
 async def search_knowledge(
     payload: KnowledgeSearchRequest,
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     service = KnowledgeService(session)
     # 统一 run trace（R-KN-14）：检索输入即刻定哈希，执行后记录输出；
     # 请求级校验错误（本体未发布等）不算一次 run，不留痕。
+    township_scope = user.township_scope if user.role == "operator" else None
     recorder = RunTraceRecorder(kind="search", question=payload.query, run_id=payload.run_id)
     retrieval_seq = recorder.start_step(
         "retrieval",
@@ -598,6 +599,7 @@ async def search_knowledge(
             "as_of": (
                 payload.as_of.astimezone(_BEIJING_TZ_API).isoformat() if payload.as_of else None
             ),
+            "township_scope": township_scope,
         },
         tool_version="knowledge-service",
     )
@@ -609,7 +611,7 @@ async def search_knowledge(
         as_of_info,
     ) = await service.search(
         payload,
-        township_scope=user.township_scope if user.role == "operator" else None,
+        township_scope=township_scope,
     )
     recorder.finish_step(
         retrieval_seq,
@@ -672,7 +674,7 @@ async def search_knowledge(
 async def knowledge_qa(
     payload: KnowledgeQARequest,
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     llm_client, llm_missing = build_knowledge_llm_client(system_prompt=QA_SYSTEM_PROMPT)
     if settings.knowledge_llm_enabled and llm_client is None:
@@ -777,10 +779,11 @@ async def list_decisions(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=200),
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     traces, total = await KnowledgeService(session).list_decisions(
         run_id=run_id,
+        township_scope=user.township_scope if user.role == "operator" else None,
         page=page,
         page_size=page_size,
     )
@@ -800,9 +803,18 @@ async def list_decisions(
 async def get_decision_evidence(
     trace_id: str,
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
-    _trace, evidence = await KnowledgeService(session).get_decision(trace_id)
+    trace, evidence = await KnowledgeService(session).get_decision(trace_id)
+    if (
+        user.role == "operator"
+        and dict(trace.metadata_json or {}).get("township") != user.township_scope
+    ):
+        raise AppException(
+            code=ErrorCode.FORBIDDEN,
+            message="operator 无权访问其他辖区的决策证据",
+            http_status=403,
+        )
     return ApiResponse.ok([_evidence_out(item) for item in evidence])
 
 
@@ -814,7 +826,7 @@ async def get_decision_evidence(
 async def get_run_trace(
     run_id: str,
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(get_current_user),
+    _user: CurrentUser = Depends(require_authenticated),
 ):
     trace = await load_trace(session, run_id)
     if trace is None:
@@ -850,7 +862,7 @@ async def get_run_trace(
 async def replay_run_trace(
     run_id: str,
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(get_current_user),
+    _user: CurrentUser = Depends(require_authenticated),
 ):
     report = await replay_trace(session, run_id, service=KnowledgeService(session))
     if not report.get("found"):

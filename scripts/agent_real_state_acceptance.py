@@ -22,6 +22,8 @@ Exit code is 0 only when every mandatory check passes.
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import hmac
 import json
 import os
 import socket
@@ -46,6 +48,12 @@ HOST = "127.0.0.1"
 PORT = 8011
 BASE_URL = f"http://{HOST}:{PORT}"
 CHINA_TZ = timezone(timedelta(hours=8))
+
+# HTTP 事件入口已改为 fail-closed 设备验签（见 app/services/device_auth.py）。
+# 验收脚本必须像真实设备一样签名；密钥只注入验收后端进程，不写入工作区。
+DEVICE_ID = "CAM-MABI-01"
+DEVICE_SECRET = "wp18-acceptance-device-secret-2026"
+DEVICE_HTTP_HMAC_KEYS = json.dumps({DEVICE_ID: DEVICE_SECRET}, ensure_ascii=False)
 
 DB_CONFIG = {
     "host": os.environ.get("POSTGRES_HOST", "localhost"),
@@ -107,7 +115,7 @@ class Runtime:
         name: str,
         *,
         env: dict[str, str],
-        command: list[str],关于我这个智能体的形式
+        command: list[str],
         cwd: Path,
     ) -> None:
         self.current_phase = {
@@ -235,15 +243,18 @@ def http_json(
     path: str,
     *,
     body: dict[str, Any] | None = None,
+    raw_body: bytes | None = None,
+    extra_headers: dict[str, str] | None = None,
     token: str | None = None,
     timeout: float = 20.0,
 ) -> tuple[int, Any]:
     url = BASE_URL + path
-    payload = None
-    headers = {"Accept": "application/json"}
-    if body is not None:
+    payload = raw_body
+    headers = {"Accept": "application/json", **(extra_headers or {})}
+    if payload is None and body is not None:
         payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
-        headers["Content-Type"] = "application/json"
+    if payload is not None:
+        headers.setdefault("Content-Type", "application/json")
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
@@ -330,6 +341,18 @@ def login(runtime: Runtime, username: str, password: str) -> str:
     return token
 
 
+def _device_signature(*, timestamp: str, event_id: str, body: bytes) -> str:
+    message = (
+        f"method=POST\n"
+        f"path=/api/v1/events\n"
+        f"device_id={DEVICE_ID}\n"
+        f"timestamp={timestamp}\n"
+        f"event_id={event_id}\n"
+        f"body_sha256={hashlib.sha256(body).hexdigest()}"
+    ).encode("utf-8")
+    return hmac.new(DEVICE_SECRET.encode("utf-8"), message, hashlib.sha256).hexdigest()
+
+
 def create_event(
     runtime: Runtime,
     *,
@@ -341,7 +364,7 @@ def create_event(
     event_id = f"evt_{runtime.scenario_id}_{label}"
     payload = {
         "event_id": event_id,
-        "device_id": "CAM-MABI-01",
+        "device_id": DEVICE_ID,
         "device_type": "shore_camera",
         "timestamp": datetime.now(CHINA_TZ).isoformat(timespec="seconds"),
         "location": {"lng": lng, "lat": lat},
@@ -359,11 +382,22 @@ def create_event(
         },
         "seq": seq,
     }
+    raw_body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    timestamp = str(int(time.time()))
     status, response = http_json(
         runtime,
         "POST",
         "/api/v1/events",
-        body=payload,
+        raw_body=raw_body,
+        extra_headers={
+            "X-Device-Id": DEVICE_ID,
+            "X-Device-Timestamp": timestamp,
+            "X-Device-Signature": _device_signature(
+                timestamp=timestamp,
+                event_id=event_id,
+                body=raw_body,
+            ),
+        },
     )
     runtime.check(f"event.{label}.http", status == 200, status)
     data = api_data(response, f"event.{label}", runtime)
@@ -516,9 +550,15 @@ def assert_event_dispatched(
     runtime: Runtime,
     *,
     event_id: str,
+    token: str,
     label: str,
 ) -> None:
-    status, response = http_json(runtime, "GET", f"/api/v1/events/{event_id}")
+    status, response = http_json(
+        runtime,
+        "GET",
+        f"/api/v1/events/{event_id}",
+        token=token,
+    )
     runtime.check(f"event.{label}.get_http", status == 200, status)
     data = api_data(response, f"event.{label}.get", runtime)
     runtime.check(
@@ -549,6 +589,7 @@ def start_server(runtime: Runtime, phase_name: str, *, approval: bool) -> None:
             "AGENT_PERSISTENT_REPOSITORY_ENABLED": "true",
             "AGENT_REQUIRE_APPROVAL_FOR_WRITE": "true" if approval else "false",
             "BACKGROUND_WORKERS_ENABLED": "false",
+            "DEVICE_HTTP_HMAC_KEYS": DEVICE_HTTP_HMAC_KEYS,
             "DISPATCH_MERGE_RADIUS_METERS": "0",
             "REDIS_DB": "15",
             "REDIS_STREAM_EVENTS": f"stream:events:{runtime.scenario_id}",
@@ -604,7 +645,9 @@ def start_server(runtime: Runtime, phase_name: str, *, approval: bool) -> None:
                 },
             )
         try:
-            status, response = http_json(runtime, "GET", "/health", timeout=2.0)
+            # /health 会并发探测 AI 服务，最坏 3s（settings 上限），
+            # 客户端超时必须大于探测上界，否则永远只等到 TimeoutError。
+            status, response = http_json(runtime, "GET", "/health", timeout=6.0)
             if status == 200:
                 runtime.check(
                     "server.health_http",
@@ -679,10 +722,99 @@ async def preflight_database() -> dict[str, Any]:
         migration = await conn.fetchrow(
             "SELECT version_num FROM alembic_version LIMIT 1"
         )
+        column_rows = await conn.fetch(
+            """
+            SELECT column_name
+            FROM information_schema.columns
+            WHERE table_schema = 'public'
+              AND table_name = 't_event'
+              AND column_name = ANY($1::text[])
+            ORDER BY column_name
+            """,
+            ["evidence_key", "evidence_url"],
+        )
         return {
             "identity": dict(identity),
             "tables": [row["table_name"] for row in table_rows],
             "migration": migration["version_num"] if migration else None,
+            "event_columns": [row["column_name"] for row in column_rows],
+        }
+    finally:
+        await conn.close()
+
+
+async def reset_stale_acceptance_tasks() -> int:
+    """撤销上次中断验收残留的 active 任务，保证同一数据库可重复验收。
+
+    只处理 event_id 以 ``evt_wp18-`` 开头的任务；真实业务、Demo 与其他
+    测试的数据一律不动。唯一索引 uq_task_active_robot 会阻止同一机器人
+    同时拥有两条 active 任务，中断后的重跑必须先把残留任务收口。
+    """
+    import asyncpg
+
+    conn = await asyncpg.connect(
+        host=str(DB_CONFIG["host"]),
+        port=int(DB_CONFIG["port"]),
+        database=str(DB_CONFIG["database"]),
+        user=str(DB_CONFIG["user"]),
+        password=str(DB_CONFIG["password"]),
+        timeout=5,
+    )
+    try:
+        result = await conn.execute(
+            """
+            UPDATE t_task
+               SET status = 'cancelled',
+                   remark = COALESCE(remark, '') || ' [wp18 preflight reset]'
+             WHERE status NOT IN ('done', 'cancelled')
+               AND event_id LIKE 'evt_wp18-%'
+            """
+        )
+    finally:
+        await conn.close()
+    return int(str(result).rsplit(" ", 1)[-1])
+
+
+async def complete_task_fixture(task_id: str, event_id: str) -> dict[str, Any]:
+    """把阶段一工单推进到完成态，给阶段二释放机器人。
+
+    ``uq_task_active_robot`` 只允许一台机器人同时拥有一条 active 工单。
+    阶段一验证的是「派单成功」；随后用数据库收口模拟机器人完成作业，
+    让阶段二的审批派单可以在同一片区复用 RBT-001。该动作作为
+    验收夹具在证据中显式记录，不冒充 MQTT 回执链路。
+    """
+    import asyncpg
+
+    conn = await asyncpg.connect(
+        host=str(DB_CONFIG["host"]),
+        port=int(DB_CONFIG["port"]),
+        database=str(DB_CONFIG["database"]),
+        user=str(DB_CONFIG["user"]),
+        password=str(DB_CONFIG["password"]),
+        timeout=5,
+    )
+    try:
+        task = await conn.fetchrow(
+            """
+            UPDATE t_task
+               SET status = 'done', finished_at = now()
+             WHERE task_id = $1
+             RETURNING task_id, status
+            """,
+            task_id,
+        )
+        event = await conn.fetchrow(
+            """
+            UPDATE t_event
+               SET status = 'resolved'
+             WHERE event_id = $1
+             RETURNING event_id, status
+            """,
+            event_id,
+        )
+        return {
+            "task": dict(task) if task else None,
+            "event": dict(event) if event else None,
         }
     finally:
         await conn.close()
@@ -788,6 +920,8 @@ def assert_database(
     success_runs: list[str],
     event_ids: list[str],
     approval_id: str,
+    expected_task_status: dict[str, str] | None = None,
+    expected_event_status: dict[str, str] | None = None,
 ) -> None:
     runs = {row["run_id"]: row for row in evidence["runs"]}
     states = {row["run_id"]: row for row in evidence["run_states"]}
@@ -827,15 +961,36 @@ def assert_database(
             for run_id in success_runs
         },
     )
+    task_status = expected_task_status or dict.fromkeys(event_ids, "assigned")
+    event_status = expected_event_status or dict.fromkeys(event_ids, "dispatched")
     runtime.check(
         "db.tasks",
-        all(event_id in tasks and tasks[event_id]["status"] == "assigned" for event_id in event_ids),
-        {event_id: tasks.get(event_id) for event_id in event_ids},
+        all(
+            event_id in tasks
+            and tasks[event_id]["status"] == task_status[event_id]
+            for event_id in event_ids
+        ),
+        {
+            event_id: {
+                "expected": task_status[event_id],
+                "actual": tasks.get(event_id),
+            }
+            for event_id in event_ids
+        },
     )
     runtime.check(
-        "db.events_dispatched",
-        all(events.get(event_id, {}).get("status") == "dispatched" for event_id in event_ids),
-        {event_id: events.get(event_id) for event_id in event_ids},
+        "db.events_status",
+        all(
+            events.get(event_id, {}).get("status") == event_status[event_id]
+            for event_id in event_ids
+        ),
+        {
+            event_id: {
+                "expected": event_status[event_id],
+                "actual": events.get(event_id),
+            }
+            for event_id in event_ids
+        },
     )
     runtime.check(
         "db.approval_decided",
@@ -939,6 +1094,17 @@ def run() -> int:
             not missing_tables,
             {"missing": missing_tables, "present": runtime.preflight["tables"]},
         )
+        runtime.check(
+            "db.schema.event_evidence_key",
+            "evidence_key" in runtime.preflight["event_columns"],
+            runtime.preflight["event_columns"],
+        )
+        reset_count = asyncio.run(reset_stale_acceptance_tasks())
+        runtime.check(
+            "db.stale_acceptance_tasks_reset",
+            True,
+            reset_count,
+        )
 
         # Phase 1: baseline success, permissions and replay.
         start_server(runtime, "phase1-baseline", approval=False)
@@ -985,7 +1151,12 @@ def run() -> int:
             event_id=first_event,
             label="baseline",
         )
-        assert_event_dispatched(runtime, event_id=first_event, label="baseline")
+        assert_event_dispatched(
+            runtime,
+            event_id=first_event,
+            token=operator_token,
+            label="baseline",
+        )
 
         replay = start_agent(
             runtime,
@@ -1020,6 +1191,17 @@ def run() -> int:
             "viewer.write.code_1004",
             isinstance(viewer_response, dict) and viewer_response.get("code") == 1004,
             viewer_response,
+        )
+        completed_fixture = asyncio.run(
+            complete_task_fixture(first_task, first_event)
+        )
+        runtime.check(
+            "db.phase1_task_completed",
+            completed_fixture["task"] is not None
+            and completed_fixture["task"]["status"] == "done"
+            and completed_fixture["event"] is not None
+            and completed_fixture["event"]["status"] == "resolved",
+            completed_fixture,
         )
         runtime.finish_phase("passed")
         stop_server(runtime)
@@ -1094,7 +1276,12 @@ def run() -> int:
             event_id=second_event,
             label="approval",
         )
-        assert_event_dispatched(runtime, event_id=second_event, label="approval")
+        assert_event_dispatched(
+            runtime,
+            event_id=second_event,
+            token=admin_token,
+            label="approval",
+        )
         runtime.finish_phase("passed")
         stop_server(runtime)
 
@@ -1170,6 +1357,14 @@ def run() -> int:
             success_runs=[first_run, second_run],
             event_ids=[first_event, second_event],
             approval_id=approval_id,
+            expected_task_status={
+                first_event: "done",
+                second_event: "assigned",
+            },
+            expected_event_status={
+                first_event: "resolved",
+                second_event: "dispatched",
+            },
         )
         runtime.finish_phase("passed")
         stop_server(runtime)

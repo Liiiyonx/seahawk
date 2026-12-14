@@ -1,0 +1,565 @@
+;
+; Archive created at 2026-11-24 22:25:08
+;     dbname: seasight
+;     TOC Entries: 554
+;     Compression: gzip
+;     Dump Version: 1.16-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 17.11
+;     Dumped by pg_dump version: 17.11
+;
+;
+; Selected TOC Entries:
+;
+4; 3079 17493 EXTENSION - pg_trgm 
+6770; 0 0 COMMENT - EXTENSION pg_trgm 
+2; 3079 16395 EXTENSION - postgis 
+6771; 0 0 COMMENT - EXTENSION postgis 
+3; 3079 17482 EXTENSION - uuid-ossp 
+6772; 0 0 COMMENT - EXTENSION "uuid-ossp" 
+1836; 1247 36090 TYPE public agent_decision_enum seasight
+1827; 1247 36042 TYPE public agent_error_code_enum seasight
+1830; 1247 36068 TYPE public agent_memory_type_enum seasight
+1833; 1247 36080 TYPE public agent_risk_level_enum seasight
+1821; 1247 36000 TYPE public agent_run_status_enum seasight
+1824; 1247 36024 TYPE public agent_step_type_enum seasight
+1752; 1247 17582 TYPE public device_status_enum seasight
+1749; 1247 17575 TYPE public device_type_enum seasight
+1758; 1247 17600 TYPE public event_status_enum seasight
+1764; 1247 17624 TYPE public review_result_enum seasight
+1761; 1247 17610 TYPE public task_status_enum seasight
+1767; 1247 17634 TYPE public user_role_enum seasight
+1755; 1247 17590 TYPE public waste_class_enum seasight
+773; 1255 17863 FUNCTION public trg_set_updated_at() seasight
+248; 1259 30471 TABLE public alembic_version seasight
+256; 1259 36148 TABLE public t_agent_approval seasight
+6773; 0 0 COMMENT public TABLE t_agent_approval seasight
+255; 1259 36147 SEQUENCE public t_agent_approval_id_seq seasight
+6774; 0 0 SEQUENCE OWNED BY public t_agent_approval_id_seq seasight
+254; 1259 36134 TABLE public t_agent_memory seasight
+6775; 0 0 COMMENT public TABLE t_agent_memory seasight
+253; 1259 36133 SEQUENCE public t_agent_memory_id_seq seasight
+6776; 0 0 SEQUENCE OWNED BY public t_agent_memory_id_seq seasight
+250; 1259 36098 TABLE public t_agent_run seasight
+6777; 0 0 COMMENT public TABLE t_agent_run seasight
+6778; 0 0 COMMENT public COLUMN t_agent_run.status seasight
+249; 1259 36097 SEQUENCE public t_agent_run_id_seq seasight
+6779; 0 0 SEQUENCE OWNED BY public t_agent_run_id_seq seasight
+258; 1259 269457 TABLE public t_agent_run_state seasight
+6780; 0 0 COMMENT public TABLE t_agent_run_state seasight
+6781; 0 0 COMMENT public COLUMN t_agent_run_state.state_version seasight
+257; 1259 269456 SEQUENCE public t_agent_run_state_id_seq seasight
+6782; 0 0 SEQUENCE OWNED BY public t_agent_run_state_id_seq seasight
+252; 1259 36114 TABLE public t_agent_step seasight
+6783; 0 0 COMMENT public TABLE t_agent_step seasight
+6784; 0 0 COMMENT public COLUMN t_agent_step.input_hash seasight
+6785; 0 0 COMMENT public COLUMN t_agent_step.output_hash seasight
+251; 1259 36113 SEQUENCE public t_agent_step_id_seq seasight
+6786; 0 0 SEQUENCE OWNED BY public t_agent_step_id_seq seasight
+247; 1259 17852 TABLE public t_audit_log seasight
+6787; 0 0 COMMENT public TABLE t_audit_log seasight
+246; 1259 17851 SEQUENCE public t_audit_log_id_seq seasight
+6788; 0 0 SEQUENCE OWNED BY public t_audit_log_id_seq seasight
+279; 1259 696353 TABLE public t_chat_message seasight
+278; 1259 696352 SEQUENCE public t_chat_message_id_seq seasight
+6789; 0 0 SEQUENCE OWNED BY public t_chat_message_id_seq seasight
+277; 1259 696340 TABLE public t_chat_session seasight
+276; 1259 696339 SEQUENCE public t_chat_session_id_seq seasight
+6790; 0 0 SEQUENCE OWNED BY public t_chat_session_id_seq seasight
+275; 1259 556394 TABLE public t_decision_evidence seasight
+274; 1259 556393 SEQUENCE public t_decision_evidence_id_seq seasight
+6791; 0 0 SEQUENCE OWNED BY public t_decision_evidence_id_seq seasight
+273; 1259 556378 TABLE public t_decision_trace seasight
+272; 1259 556377 SEQUENCE public t_decision_trace_id_seq seasight
+6792; 0 0 SEQUENCE OWNED BY public t_decision_trace_id_seq seasight
+226; 1259 17642 TABLE public t_device seasight
+6793; 0 0 COMMENT public TABLE t_device seasight
+6794; 0 0 COMMENT public COLUMN t_device.device_id seasight
+225; 1259 17641 SEQUENCE public t_device_id_seq seasight
+6795; 0 0 SEQUENCE OWNED BY public t_device_id_seq seasight
+228; 1259 17660 TABLE public t_event seasight
+6796; 0 0 COMMENT public TABLE t_event seasight
+6797; 0 0 COMMENT public COLUMN t_event.seq seasight
+227; 1259 17659 SEQUENCE public t_event_id_seq seasight
+6798; 0 0 SEQUENCE OWNED BY public t_event_id_seq seasight
+263; 1259 556261 TABLE public t_knowledge_asset seasight
+262; 1259 556260 SEQUENCE public t_knowledge_asset_id_seq seasight
+6799; 0 0 SEQUENCE OWNED BY public t_knowledge_asset_id_seq seasight
+265; 1259 556283 TABLE public t_knowledge_asset_version seasight
+264; 1259 556282 SEQUENCE public t_knowledge_asset_version_id_seq seasight
+6800; 0 0 SEQUENCE OWNED BY public t_knowledge_asset_version_id_seq seasight
+269; 1259 556327 TABLE public t_ontology_node seasight
+268; 1259 556326 SEQUENCE public t_ontology_node_id_seq seasight
+6801; 0 0 SEQUENCE OWNED BY public t_ontology_node_id_seq seasight
+271; 1259 556352 TABLE public t_ontology_relation seasight
+270; 1259 556351 SEQUENCE public t_ontology_relation_id_seq seasight
+6802; 0 0 SEQUENCE OWNED BY public t_ontology_relation_id_seq seasight
+267; 1259 556308 TABLE public t_ontology_version seasight
+266; 1259 556307 SEQUENCE public t_ontology_version_id_seq seasight
+6803; 0 0 SEQUENCE OWNED BY public t_ontology_version_id_seq seasight
+243; 1259 17822 TABLE public t_report_daily seasight
+6804; 0 0 COMMENT public TABLE t_report_daily seasight
+242; 1259 17821 SEQUENCE public t_report_daily_id_seq seasight
+6805; 0 0 SEQUENCE OWNED BY public t_report_daily_id_seq seasight
+230; 1259 17684 TABLE public t_task seasight
+6806; 0 0 COMMENT public TABLE t_task seasight
+6807; 0 0 COMMENT public COLUMN t_task.status seasight
+260; 1259 269478 TABLE public t_task_ack seasight
+6808; 0 0 COMMENT public TABLE t_task_ack seasight
+6809; 0 0 COMMENT public COLUMN t_task_ack.outcome seasight
+6810; 0 0 COMMENT public COLUMN t_task_ack.raw_payload seasight
+259; 1259 269477 SEQUENCE public t_task_ack_id_seq seasight
+6811; 0 0 SEQUENCE OWNED BY public t_task_ack_id_seq seasight
+229; 1259 17683 SEQUENCE public t_task_id_seq seasight
+6812; 0 0 SEQUENCE OWNED BY public t_task_id_seq seasight
+232; 1259 17713 TABLE public t_track seasight
+6813; 0 0 COMMENT public TABLE t_track seasight
+231; 1259 17712 SEQUENCE public t_track_id_seq seasight
+6814; 0 0 SEQUENCE OWNED BY public t_track_id_seq seasight
+233; 1259 17720 TABLE public t_track_20260917 seasight
+234; 1259 17729 TABLE public t_track_20260918 seasight
+235; 1259 17738 TABLE public t_track_20260919 seasight
+236; 1259 17747 TABLE public t_track_20260920 seasight
+237; 1259 17756 TABLE public t_track_20260921 seasight
+238; 1259 17765 TABLE public t_track_20260922 seasight
+239; 1259 17774 TABLE public t_track_20260923 seasight
+240; 1259 17783 TABLE public t_track_20260924 seasight
+241; 1259 17792 TABLE public t_track_20260925 seasight
+261; 1259 269500 TABLE public t_track_20260926 seasight
+280; 1259 1046495 TABLE public t_track_20261009 seasight
+281; 1259 1046506 TABLE public t_track_20261010 seasight
+282; 1259 1046517 TABLE public t_track_20261011 seasight
+283; 1259 1046528 TABLE public t_track_20261012 seasight
+284; 1259 1046539 TABLE public t_track_20261013 seasight
+285; 1259 1046550 TABLE public t_track_20261014 seasight
+286; 1259 1046561 TABLE public t_track_20261015 seasight
+287; 1259 1046572 TABLE public t_track_20261016 seasight
+288; 1259 1046583 TABLE public t_track_20261017 seasight
+289; 1259 1046594 TABLE public t_track_20261018 seasight
+290; 1259 1046605 TABLE public t_track_20261019 seasight
+291; 1259 1046616 TABLE public t_track_20261020 seasight
+292; 1259 1046627 TABLE public t_track_20261021 seasight
+293; 1259 1046638 TABLE public t_track_20261022 seasight
+294; 1259 1046649 TABLE public t_track_20261023 seasight
+295; 1259 1046660 TABLE public t_track_20261024 seasight
+296; 1259 1247695 TABLE public t_track_20261120 seasight
+297; 1259 1247706 TABLE public t_track_20261121 seasight
+298; 1259 1247717 TABLE public t_track_20261122 seasight
+245; 1259 17839 TABLE public t_user seasight
+6815; 0 0 COMMENT public TABLE t_user seasight
+244; 1259 17838 SEQUENCE public t_user_id_seq seasight
+6816; 0 0 SEQUENCE OWNED BY public t_user_id_seq seasight
+5979; 0 0 TABLE ATTACH public t_track_20260917 seasight
+5980; 0 0 TABLE ATTACH public t_track_20260918 seasight
+5981; 0 0 TABLE ATTACH public t_track_20260919 seasight
+5982; 0 0 TABLE ATTACH public t_track_20260920 seasight
+5983; 0 0 TABLE ATTACH public t_track_20260921 seasight
+5984; 0 0 TABLE ATTACH public t_track_20260922 seasight
+5985; 0 0 TABLE ATTACH public t_track_20260923 seasight
+5986; 0 0 TABLE ATTACH public t_track_20260924 seasight
+5987; 0 0 TABLE ATTACH public t_track_20260925 seasight
+5988; 0 0 TABLE ATTACH public t_track_20260926 seasight
+5989; 0 0 TABLE ATTACH public t_track_20261009 seasight
+5990; 0 0 TABLE ATTACH public t_track_20261010 seasight
+5991; 0 0 TABLE ATTACH public t_track_20261011 seasight
+5992; 0 0 TABLE ATTACH public t_track_20261012 seasight
+5993; 0 0 TABLE ATTACH public t_track_20261013 seasight
+5994; 0 0 TABLE ATTACH public t_track_20261014 seasight
+5995; 0 0 TABLE ATTACH public t_track_20261015 seasight
+5996; 0 0 TABLE ATTACH public t_track_20261016 seasight
+5997; 0 0 TABLE ATTACH public t_track_20261017 seasight
+5998; 0 0 TABLE ATTACH public t_track_20261018 seasight
+5999; 0 0 TABLE ATTACH public t_track_20261019 seasight
+6000; 0 0 TABLE ATTACH public t_track_20261020 seasight
+6001; 0 0 TABLE ATTACH public t_track_20261021 seasight
+6002; 0 0 TABLE ATTACH public t_track_20261022 seasight
+6003; 0 0 TABLE ATTACH public t_track_20261023 seasight
+6004; 0 0 TABLE ATTACH public t_track_20261024 seasight
+6005; 0 0 TABLE ATTACH public t_track_20261120 seasight
+6006; 0 0 TABLE ATTACH public t_track_20261121 seasight
+6007; 0 0 TABLE ATTACH public t_track_20261122 seasight
+6065; 2604 36151 DEFAULT public t_agent_approval id seasight
+6063; 2604 36137 DEFAULT public t_agent_memory id seasight
+6056; 2604 36101 DEFAULT public t_agent_run id seasight
+6067; 2604 269460 DEFAULT public t_agent_run_state id seasight
+6060; 2604 36117 DEFAULT public t_agent_step id seasight
+6054; 2604 17855 DEFAULT public t_audit_log id seasight
+6110; 2604 696356 DEFAULT public t_chat_message id seasight
+6107; 2604 696343 DEFAULT public t_chat_session id seasight
+6103; 2604 556397 DEFAULT public t_decision_evidence id seasight
+6100; 2604 556381 DEFAULT public t_decision_trace id seasight
+6008; 2604 17645 DEFAULT public t_device id seasight
+6013; 2604 17663 DEFAULT public t_event id seasight
+6078; 2604 556264 DEFAULT public t_knowledge_asset id seasight
+6084; 2604 556286 DEFAULT public t_knowledge_asset_version id seasight
+6092; 2604 556330 DEFAULT public t_ontology_node id seasight
+6096; 2604 556355 DEFAULT public t_ontology_relation id seasight
+6088; 2604 556311 DEFAULT public t_ontology_version id seasight
+6043; 2604 17825 DEFAULT public t_report_daily id seasight
+6017; 2604 17687 DEFAULT public t_task id seasight
+6071; 2604 269481 DEFAULT public t_task_ack id seasight
+6023; 2604 17716 DEFAULT public t_track id seasight
+6050; 2604 17842 DEFAULT public t_user id seasight
+6713; 0 30471 TABLE DATA public alembic_version seasight
+5978; 0 16714 TABLE DATA public spatial_ref_sys seasight
+6721; 0 36148 TABLE DATA public t_agent_approval seasight
+6719; 0 36134 TABLE DATA public t_agent_memory seasight
+6715; 0 36098 TABLE DATA public t_agent_run seasight
+6723; 0 269457 TABLE DATA public t_agent_run_state seasight
+6717; 0 36114 TABLE DATA public t_agent_step seasight
+6712; 0 17852 TABLE DATA public t_audit_log seasight
+6744; 0 696353 TABLE DATA public t_chat_message seasight
+6742; 0 696340 TABLE DATA public t_chat_session seasight
+6740; 0 556394 TABLE DATA public t_decision_evidence seasight
+6738; 0 556378 TABLE DATA public t_decision_trace seasight
+6692; 0 17642 TABLE DATA public t_device seasight
+6694; 0 17660 TABLE DATA public t_event seasight
+6728; 0 556261 TABLE DATA public t_knowledge_asset seasight
+6730; 0 556283 TABLE DATA public t_knowledge_asset_version seasight
+6734; 0 556327 TABLE DATA public t_ontology_node seasight
+6736; 0 556352 TABLE DATA public t_ontology_relation seasight
+6732; 0 556308 TABLE DATA public t_ontology_version seasight
+6708; 0 17822 TABLE DATA public t_report_daily seasight
+6696; 0 17684 TABLE DATA public t_task seasight
+6725; 0 269478 TABLE DATA public t_task_ack seasight
+6698; 0 17720 TABLE DATA public t_track_20260917 seasight
+6699; 0 17729 TABLE DATA public t_track_20260918 seasight
+6700; 0 17738 TABLE DATA public t_track_20260919 seasight
+6701; 0 17747 TABLE DATA public t_track_20260920 seasight
+6702; 0 17756 TABLE DATA public t_track_20260921 seasight
+6703; 0 17765 TABLE DATA public t_track_20260922 seasight
+6704; 0 17774 TABLE DATA public t_track_20260923 seasight
+6705; 0 17783 TABLE DATA public t_track_20260924 seasight
+6706; 0 17792 TABLE DATA public t_track_20260925 seasight
+6726; 0 269500 TABLE DATA public t_track_20260926 seasight
+6745; 0 1046495 TABLE DATA public t_track_20261009 seasight
+6746; 0 1046506 TABLE DATA public t_track_20261010 seasight
+6747; 0 1046517 TABLE DATA public t_track_20261011 seasight
+6748; 0 1046528 TABLE DATA public t_track_20261012 seasight
+6749; 0 1046539 TABLE DATA public t_track_20261013 seasight
+6750; 0 1046550 TABLE DATA public t_track_20261014 seasight
+6751; 0 1046561 TABLE DATA public t_track_20261015 seasight
+6752; 0 1046572 TABLE DATA public t_track_20261016 seasight
+6753; 0 1046583 TABLE DATA public t_track_20261017 seasight
+6754; 0 1046594 TABLE DATA public t_track_20261018 seasight
+6755; 0 1046605 TABLE DATA public t_track_20261019 seasight
+6756; 0 1046616 TABLE DATA public t_track_20261020 seasight
+6757; 0 1046627 TABLE DATA public t_track_20261021 seasight
+6758; 0 1046638 TABLE DATA public t_track_20261022 seasight
+6759; 0 1046649 TABLE DATA public t_track_20261023 seasight
+6760; 0 1046660 TABLE DATA public t_track_20261024 seasight
+6761; 0 1247695 TABLE DATA public t_track_20261120 seasight
+6762; 0 1247706 TABLE DATA public t_track_20261121 seasight
+6763; 0 1247717 TABLE DATA public t_track_20261122 seasight
+6710; 0 17839 TABLE DATA public t_user seasight
+6817; 0 0 SEQUENCE SET public t_agent_approval_id_seq seasight
+6818; 0 0 SEQUENCE SET public t_agent_memory_id_seq seasight
+6819; 0 0 SEQUENCE SET public t_agent_run_id_seq seasight
+6820; 0 0 SEQUENCE SET public t_agent_run_state_id_seq seasight
+6821; 0 0 SEQUENCE SET public t_agent_step_id_seq seasight
+6822; 0 0 SEQUENCE SET public t_audit_log_id_seq seasight
+6823; 0 0 SEQUENCE SET public t_chat_message_id_seq seasight
+6824; 0 0 SEQUENCE SET public t_chat_session_id_seq seasight
+6825; 0 0 SEQUENCE SET public t_decision_evidence_id_seq seasight
+6826; 0 0 SEQUENCE SET public t_decision_trace_id_seq seasight
+6827; 0 0 SEQUENCE SET public t_device_id_seq seasight
+6828; 0 0 SEQUENCE SET public t_event_id_seq seasight
+6829; 0 0 SEQUENCE SET public t_knowledge_asset_id_seq seasight
+6830; 0 0 SEQUENCE SET public t_knowledge_asset_version_id_seq seasight
+6831; 0 0 SEQUENCE SET public t_ontology_node_id_seq seasight
+6832; 0 0 SEQUENCE SET public t_ontology_relation_id_seq seasight
+6833; 0 0 SEQUENCE SET public t_ontology_version_id_seq seasight
+6834; 0 0 SEQUENCE SET public t_report_daily_id_seq seasight
+6835; 0 0 SEQUENCE SET public t_task_ack_id_seq seasight
+6836; 0 0 SEQUENCE SET public t_task_id_seq seasight
+6837; 0 0 SEQUENCE SET public t_track_id_seq seasight
+6838; 0 0 SEQUENCE SET public t_user_id_seq seasight
+6261; 2606 30475 CONSTRAINT public alembic_version alembic_version_pkc seasight
+6283; 2606 36156 CONSTRAINT public t_agent_approval t_agent_approval_pkey seasight
+6276; 2606 36143 CONSTRAINT public t_agent_memory t_agent_memory_pkey seasight
+6265; 2606 36108 CONSTRAINT public t_agent_run t_agent_run_pkey seasight
+6288; 2606 269467 CONSTRAINT public t_agent_run_state t_agent_run_state_pkey seasight
+6269; 2606 36123 CONSTRAINT public t_agent_step t_agent_step_pkey seasight
+6259; 2606 17860 CONSTRAINT public t_audit_log t_audit_log_pkey seasight
+6362; 2606 696363 CONSTRAINT public t_chat_message t_chat_message_pkey seasight
+6357; 2606 696347 CONSTRAINT public t_chat_session t_chat_session_pkey seasight
+6349; 2606 556406 CONSTRAINT public t_decision_evidence t_decision_evidence_pkey seasight
+6343; 2606 556388 CONSTRAINT public t_decision_trace t_decision_trace_pkey seasight
+6179; 2606 17655 CONSTRAINT public t_device t_device_device_id_key seasight
+6181; 2606 17653 CONSTRAINT public t_device t_device_pkey seasight
+6189; 2606 17674 CONSTRAINT public t_event t_event_event_id_key seasight
+6191; 2606 17672 CONSTRAINT public t_event t_event_pkey seasight
+6307; 2606 556276 CONSTRAINT public t_knowledge_asset t_knowledge_asset_pkey seasight
+6312; 2606 556296 CONSTRAINT public t_knowledge_asset_version t_knowledge_asset_version_pkey seasight
+6327; 2606 556339 CONSTRAINT public t_ontology_node t_ontology_node_pkey seasight
+6335; 2606 556365 CONSTRAINT public t_ontology_relation t_ontology_relation_pkey seasight
+6319; 2606 556320 CONSTRAINT public t_ontology_version t_ontology_version_pkey seasight
+6248; 2606 17833 CONSTRAINT public t_report_daily t_report_daily_pkey seasight
+6296; 2606 269489 CONSTRAINT public t_task_ack t_task_ack_pkey seasight
+6201; 2606 17697 CONSTRAINT public t_task t_task_pkey seasight
+6203; 2606 17699 CONSTRAINT public t_task t_task_task_id_key seasight
+6208; 2606 17719 CONSTRAINT public t_track t_track_pkey seasight
+6211; 2606 17726 CONSTRAINT public t_track_20260917 t_track_20260917_pkey seasight
+6215; 2606 17735 CONSTRAINT public t_track_20260918 t_track_20260918_pkey seasight
+6219; 2606 17744 CONSTRAINT public t_track_20260919 t_track_20260919_pkey seasight
+6223; 2606 17753 CONSTRAINT public t_track_20260920 t_track_20260920_pkey seasight
+6227; 2606 17762 CONSTRAINT public t_track_20260921 t_track_20260921_pkey seasight
+6231; 2606 17771 CONSTRAINT public t_track_20260922 t_track_20260922_pkey seasight
+6235; 2606 17780 CONSTRAINT public t_track_20260923 t_track_20260923_pkey seasight
+6239; 2606 17789 CONSTRAINT public t_track_20260924 t_track_20260924_pkey seasight
+6243; 2606 17798 CONSTRAINT public t_track_20260925 t_track_20260925_pkey seasight
+6301; 2606 269506 CONSTRAINT public t_track_20260926 t_track_20260926_pkey seasight
+6367; 2606 1046501 CONSTRAINT public t_track_20261009 t_track_20261009_pkey seasight
+6371; 2606 1046512 CONSTRAINT public t_track_20261010 t_track_20261010_pkey seasight
+6375; 2606 1046523 CONSTRAINT public t_track_20261011 t_track_20261011_pkey seasight
+6379; 2606 1046534 CONSTRAINT public t_track_20261012 t_track_20261012_pkey seasight
+6383; 2606 1046545 CONSTRAINT public t_track_20261013 t_track_20261013_pkey seasight
+6387; 2606 1046556 CONSTRAINT public t_track_20261014 t_track_20261014_pkey seasight
+6391; 2606 1046567 CONSTRAINT public t_track_20261015 t_track_20261015_pkey seasight
+6395; 2606 1046578 CONSTRAINT public t_track_20261016 t_track_20261016_pkey seasight
+6399; 2606 1046589 CONSTRAINT public t_track_20261017 t_track_20261017_pkey seasight
+6403; 2606 1046600 CONSTRAINT public t_track_20261018 t_track_20261018_pkey seasight
+6407; 2606 1046611 CONSTRAINT public t_track_20261019 t_track_20261019_pkey seasight
+6411; 2606 1046622 CONSTRAINT public t_track_20261020 t_track_20261020_pkey seasight
+6415; 2606 1046633 CONSTRAINT public t_track_20261021 t_track_20261021_pkey seasight
+6419; 2606 1046644 CONSTRAINT public t_track_20261022 t_track_20261022_pkey seasight
+6423; 2606 1046655 CONSTRAINT public t_track_20261023 t_track_20261023_pkey seasight
+6427; 2606 1046666 CONSTRAINT public t_track_20261024 t_track_20261024_pkey seasight
+6431; 2606 1247701 CONSTRAINT public t_track_20261120 t_track_20261120_pkey seasight
+6435; 2606 1247712 CONSTRAINT public t_track_20261121 t_track_20261121_pkey seasight
+6439; 2606 1247723 CONSTRAINT public t_track_20261122 t_track_20261122_pkey seasight
+6253; 2606 17847 CONSTRAINT public t_user t_user_pkey seasight
+6255; 2606 17849 CONSTRAINT public t_user t_user_username_key seasight
+6285; 2606 36158 CONSTRAINT public t_agent_approval uq_agent_approval_approval_id seasight
+6278; 2606 36145 CONSTRAINT public t_agent_memory uq_agent_memory_memory_id seasight
+6267; 2606 36110 CONSTRAINT public t_agent_run uq_agent_run_run_id seasight
+6291; 2606 269469 CONSTRAINT public t_agent_run_state uq_agent_run_state_run_id seasight
+6271; 2606 36127 CONSTRAINT public t_agent_step uq_agent_step_run_no seasight
+6273; 2606 36125 CONSTRAINT public t_agent_step uq_agent_step_step_id seasight
+6364; 2606 696365 CONSTRAINT public t_chat_message uq_chat_message_message_id seasight
+6359; 2606 696349 CONSTRAINT public t_chat_session uq_chat_session_session_id seasight
+6351; 2606 556408 CONSTRAINT public t_decision_evidence uq_decision_evidence_evidence_id seasight
+6353; 2606 556410 CONSTRAINT public t_decision_evidence uq_decision_evidence_trace_rank seasight
+6345; 2606 556390 CONSTRAINT public t_decision_trace uq_decision_trace_trace_id seasight
+6193; 2606 17676 CONSTRAINT public t_event uq_event_device_seq seasight
+6309; 2606 556278 CONSTRAINT public t_knowledge_asset uq_knowledge_asset_asset_id seasight
+6314; 2606 556300 CONSTRAINT public t_knowledge_asset_version uq_knowledge_version_asset_no seasight
+6316; 2606 556298 CONSTRAINT public t_knowledge_asset_version uq_knowledge_version_version_id seasight
+6329; 2606 556341 CONSTRAINT public t_ontology_node uq_ontology_node_node_id seasight
+6331; 2606 556343 CONSTRAINT public t_ontology_node uq_ontology_node_version_name seasight
+6337; 2606 556369 CONSTRAINT public t_ontology_relation uq_ontology_relation_edge seasight
+6339; 2606 556367 CONSTRAINT public t_ontology_relation uq_ontology_relation_relation_id seasight
+6321; 2606 556324 CONSTRAINT public t_ontology_version uq_ontology_version_name_no seasight
+6323; 2606 556322 CONSTRAINT public t_ontology_version uq_ontology_version_version_id seasight
+6250; 2606 17835 CONSTRAINT public t_report_daily uq_report_daily seasight
+6298; 2606 269491 CONSTRAINT public t_task_ack uq_task_ack_command_id seasight
+6279; 1259 36165 INDEX public idx_agent_approval_decision seasight
+6280; 1259 36166 INDEX public idx_agent_approval_requested seasight
+6281; 1259 36164 INDEX public idx_agent_approval_run seasight
+6274; 1259 36146 INDEX public idx_agent_memory_scope seasight
+6262; 1259 36112 INDEX public idx_agent_run_created seasight
+6286; 1259 269476 INDEX public idx_agent_run_state_version seasight
+6263; 1259 36111 INDEX public idx_agent_run_status seasight
+6256; 1259 17861 INDEX public idx_audit_created seasight
+6257; 1259 17862 INDEX public idx_audit_user seasight
+6360; 1259 696371 INDEX public idx_chat_message_session seasight
+6354; 1259 696351 INDEX public idx_chat_session_updated seasight
+6355; 1259 696350 INDEX public idx_chat_session_username seasight
+6346; 1259 556417 INDEX public idx_decision_evidence_asset seasight
+6347; 1259 556416 INDEX public idx_decision_evidence_trace seasight
+6340; 1259 556392 INDEX public idx_decision_trace_created seasight
+6341; 1259 556391 INDEX public idx_decision_trace_run seasight
+6175; 1259 17656 INDEX public idx_device_location seasight
+6176; 1259 17657 INDEX public idx_device_status seasight
+6177; 1259 17658 INDEX public idx_device_type seasight
+6182; 1259 17680 INDEX public idx_event_class seasight
+6183; 1259 17678 INDEX public idx_event_location seasight
+6184; 1259 17679 INDEX public idx_event_status seasight
+6185; 1259 17677 INDEX public idx_event_time seasight
+6186; 1259 17682 INDEX public idx_event_time_class seasight
+6187; 1259 17681 INDEX public idx_event_township seasight
+6303; 1259 556280 INDEX public idx_knowledge_asset_region seasight
+6304; 1259 556279 INDEX public idx_knowledge_asset_type_status seasight
+6305; 1259 556281 INDEX public idx_knowledge_asset_updated seasight
+6310; 1259 556306 INDEX public idx_knowledge_version_asset seasight
+6324; 1259 556349 INDEX public idx_ontology_node_name seasight
+6325; 1259 556350 INDEX public idx_ontology_node_review seasight
+6332; 1259 556375 INDEX public idx_ontology_relation_source seasight
+6333; 1259 556376 INDEX public idx_ontology_relation_target seasight
+6317; 1259 556325 INDEX public idx_ontology_version_status seasight
+6245; 1259 17836 INDEX public idx_report_date seasight
+6246; 1259 17837 INDEX public idx_report_township seasight
+6292; 1259 269498 INDEX public idx_task_ack_device_seq seasight
+6293; 1259 269499 INDEX public idx_task_ack_outcome seasight
+6294; 1259 269497 INDEX public idx_task_ack_task seasight
+6194; 1259 17708 INDEX public idx_task_created seasight
+6195; 1259 17707 INDEX public idx_task_event seasight
+6196; 1259 17706 INDEX public idx_task_robot seasight
+6197; 1259 17705 INDEX public idx_task_status seasight
+6198; 1259 17709 INDEX public idx_task_target seasight
+6199; 1259 17710 INDEX public idx_task_township seasight
+6205; 1259 17811 INDEX public idx_track_location seasight
+6206; 1259 17801 INDEX public idx_track_robot_time seasight
+6251; 1259 17850 INDEX public idx_user_role seasight
+6209; 1259 17812 INDEX public t_track_20260917_location_idx seasight
+6212; 1259 17802 INDEX public t_track_20260917_robot_id_recorded_at_idx seasight
+6213; 1259 17813 INDEX public t_track_20260918_location_idx seasight
+6216; 1259 17803 INDEX public t_track_20260918_robot_id_recorded_at_idx seasight
+6217; 1259 17814 INDEX public t_track_20260919_location_idx seasight
+6220; 1259 17804 INDEX public t_track_20260919_robot_id_recorded_at_idx seasight
+6221; 1259 17815 INDEX public t_track_20260920_location_idx seasight
+6224; 1259 17805 INDEX public t_track_20260920_robot_id_recorded_at_idx seasight
+6225; 1259 17816 INDEX public t_track_20260921_location_idx seasight
+6228; 1259 17806 INDEX public t_track_20260921_robot_id_recorded_at_idx seasight
+6229; 1259 17817 INDEX public t_track_20260922_location_idx seasight
+6232; 1259 17807 INDEX public t_track_20260922_robot_id_recorded_at_idx seasight
+6233; 1259 17818 INDEX public t_track_20260923_location_idx seasight
+6236; 1259 17808 INDEX public t_track_20260923_robot_id_recorded_at_idx seasight
+6237; 1259 17819 INDEX public t_track_20260924_location_idx seasight
+6240; 1259 17809 INDEX public t_track_20260924_robot_id_recorded_at_idx seasight
+6241; 1259 17820 INDEX public t_track_20260925_location_idx seasight
+6244; 1259 17810 INDEX public t_track_20260925_robot_id_recorded_at_idx seasight
+6299; 1259 269508 INDEX public t_track_20260926_location_idx seasight
+6302; 1259 269507 INDEX public t_track_20260926_robot_id_recorded_at_idx seasight
+6365; 1259 1046503 INDEX public t_track_20261009_location_idx seasight
+6368; 1259 1046502 INDEX public t_track_20261009_robot_id_recorded_at_idx seasight
+6369; 1259 1046514 INDEX public t_track_20261010_location_idx seasight
+6372; 1259 1046513 INDEX public t_track_20261010_robot_id_recorded_at_idx seasight
+6373; 1259 1046525 INDEX public t_track_20261011_location_idx seasight
+6376; 1259 1046524 INDEX public t_track_20261011_robot_id_recorded_at_idx seasight
+6377; 1259 1046536 INDEX public t_track_20261012_location_idx seasight
+6380; 1259 1046535 INDEX public t_track_20261012_robot_id_recorded_at_idx seasight
+6381; 1259 1046547 INDEX public t_track_20261013_location_idx seasight
+6384; 1259 1046546 INDEX public t_track_20261013_robot_id_recorded_at_idx seasight
+6385; 1259 1046558 INDEX public t_track_20261014_location_idx seasight
+6388; 1259 1046557 INDEX public t_track_20261014_robot_id_recorded_at_idx seasight
+6389; 1259 1046569 INDEX public t_track_20261015_location_idx seasight
+6392; 1259 1046568 INDEX public t_track_20261015_robot_id_recorded_at_idx seasight
+6393; 1259 1046580 INDEX public t_track_20261016_location_idx seasight
+6396; 1259 1046579 INDEX public t_track_20261016_robot_id_recorded_at_idx seasight
+6397; 1259 1046591 INDEX public t_track_20261017_location_idx seasight
+6400; 1259 1046590 INDEX public t_track_20261017_robot_id_recorded_at_idx seasight
+6401; 1259 1046602 INDEX public t_track_20261018_location_idx seasight
+6404; 1259 1046601 INDEX public t_track_20261018_robot_id_recorded_at_idx seasight
+6405; 1259 1046613 INDEX public t_track_20261019_location_idx seasight
+6408; 1259 1046612 INDEX public t_track_20261019_robot_id_recorded_at_idx seasight
+6409; 1259 1046624 INDEX public t_track_20261020_location_idx seasight
+6412; 1259 1046623 INDEX public t_track_20261020_robot_id_recorded_at_idx seasight
+6413; 1259 1046635 INDEX public t_track_20261021_location_idx seasight
+6416; 1259 1046634 INDEX public t_track_20261021_robot_id_recorded_at_idx seasight
+6417; 1259 1046646 INDEX public t_track_20261022_location_idx seasight
+6420; 1259 1046645 INDEX public t_track_20261022_robot_id_recorded_at_idx seasight
+6421; 1259 1046657 INDEX public t_track_20261023_location_idx seasight
+6424; 1259 1046656 INDEX public t_track_20261023_robot_id_recorded_at_idx seasight
+6425; 1259 1046668 INDEX public t_track_20261024_location_idx seasight
+6428; 1259 1046667 INDEX public t_track_20261024_robot_id_recorded_at_idx seasight
+6429; 1259 1247703 INDEX public t_track_20261120_location_idx seasight
+6432; 1259 1247702 INDEX public t_track_20261120_robot_id_recorded_at_idx seasight
+6433; 1259 1247714 INDEX public t_track_20261121_location_idx seasight
+6436; 1259 1247713 INDEX public t_track_20261121_robot_id_recorded_at_idx seasight
+6437; 1259 1247725 INDEX public t_track_20261122_location_idx seasight
+6440; 1259 1247724 INDEX public t_track_20261122_robot_id_recorded_at_idx seasight
+6289; 1259 269475 INDEX public uq_agent_run_state_idem_key seasight
+6204; 1259 17711 INDEX public uq_task_active_event seasight
+6441; 0 0 INDEX ATTACH public t_track_20260917_location_idx seasight
+6442; 0 0 INDEX ATTACH public t_track_20260917_pkey seasight
+6443; 0 0 INDEX ATTACH public t_track_20260917_robot_id_recorded_at_idx seasight
+6444; 0 0 INDEX ATTACH public t_track_20260918_location_idx seasight
+6445; 0 0 INDEX ATTACH public t_track_20260918_pkey seasight
+6446; 0 0 INDEX ATTACH public t_track_20260918_robot_id_recorded_at_idx seasight
+6447; 0 0 INDEX ATTACH public t_track_20260919_location_idx seasight
+6448; 0 0 INDEX ATTACH public t_track_20260919_pkey seasight
+6449; 0 0 INDEX ATTACH public t_track_20260919_robot_id_recorded_at_idx seasight
+6450; 0 0 INDEX ATTACH public t_track_20260920_location_idx seasight
+6451; 0 0 INDEX ATTACH public t_track_20260920_pkey seasight
+6452; 0 0 INDEX ATTACH public t_track_20260920_robot_id_recorded_at_idx seasight
+6453; 0 0 INDEX ATTACH public t_track_20260921_location_idx seasight
+6454; 0 0 INDEX ATTACH public t_track_20260921_pkey seasight
+6455; 0 0 INDEX ATTACH public t_track_20260921_robot_id_recorded_at_idx seasight
+6456; 0 0 INDEX ATTACH public t_track_20260922_location_idx seasight
+6457; 0 0 INDEX ATTACH public t_track_20260922_pkey seasight
+6458; 0 0 INDEX ATTACH public t_track_20260922_robot_id_recorded_at_idx seasight
+6459; 0 0 INDEX ATTACH public t_track_20260923_location_idx seasight
+6460; 0 0 INDEX ATTACH public t_track_20260923_pkey seasight
+6461; 0 0 INDEX ATTACH public t_track_20260923_robot_id_recorded_at_idx seasight
+6462; 0 0 INDEX ATTACH public t_track_20260924_location_idx seasight
+6463; 0 0 INDEX ATTACH public t_track_20260924_pkey seasight
+6464; 0 0 INDEX ATTACH public t_track_20260924_robot_id_recorded_at_idx seasight
+6465; 0 0 INDEX ATTACH public t_track_20260925_location_idx seasight
+6466; 0 0 INDEX ATTACH public t_track_20260925_pkey seasight
+6467; 0 0 INDEX ATTACH public t_track_20260925_robot_id_recorded_at_idx seasight
+6468; 0 0 INDEX ATTACH public t_track_20260926_location_idx seasight
+6469; 0 0 INDEX ATTACH public t_track_20260926_pkey seasight
+6470; 0 0 INDEX ATTACH public t_track_20260926_robot_id_recorded_at_idx seasight
+6471; 0 0 INDEX ATTACH public t_track_20261009_location_idx seasight
+6472; 0 0 INDEX ATTACH public t_track_20261009_pkey seasight
+6473; 0 0 INDEX ATTACH public t_track_20261009_robot_id_recorded_at_idx seasight
+6474; 0 0 INDEX ATTACH public t_track_20261010_location_idx seasight
+6475; 0 0 INDEX ATTACH public t_track_20261010_pkey seasight
+6476; 0 0 INDEX ATTACH public t_track_20261010_robot_id_recorded_at_idx seasight
+6477; 0 0 INDEX ATTACH public t_track_20261011_location_idx seasight
+6478; 0 0 INDEX ATTACH public t_track_20261011_pkey seasight
+6479; 0 0 INDEX ATTACH public t_track_20261011_robot_id_recorded_at_idx seasight
+6480; 0 0 INDEX ATTACH public t_track_20261012_location_idx seasight
+6481; 0 0 INDEX ATTACH public t_track_20261012_pkey seasight
+6482; 0 0 INDEX ATTACH public t_track_20261012_robot_id_recorded_at_idx seasight
+6483; 0 0 INDEX ATTACH public t_track_20261013_location_idx seasight
+6484; 0 0 INDEX ATTACH public t_track_20261013_pkey seasight
+6485; 0 0 INDEX ATTACH public t_track_20261013_robot_id_recorded_at_idx seasight
+6486; 0 0 INDEX ATTACH public t_track_20261014_location_idx seasight
+6487; 0 0 INDEX ATTACH public t_track_20261014_pkey seasight
+6488; 0 0 INDEX ATTACH public t_track_20261014_robot_id_recorded_at_idx seasight
+6489; 0 0 INDEX ATTACH public t_track_20261015_location_idx seasight
+6490; 0 0 INDEX ATTACH public t_track_20261015_pkey seasight
+6491; 0 0 INDEX ATTACH public t_track_20261015_robot_id_recorded_at_idx seasight
+6492; 0 0 INDEX ATTACH public t_track_20261016_location_idx seasight
+6493; 0 0 INDEX ATTACH public t_track_20261016_pkey seasight
+6494; 0 0 INDEX ATTACH public t_track_20261016_robot_id_recorded_at_idx seasight
+6495; 0 0 INDEX ATTACH public t_track_20261017_location_idx seasight
+6496; 0 0 INDEX ATTACH public t_track_20261017_pkey seasight
+6497; 0 0 INDEX ATTACH public t_track_20261017_robot_id_recorded_at_idx seasight
+6498; 0 0 INDEX ATTACH public t_track_20261018_location_idx seasight
+6499; 0 0 INDEX ATTACH public t_track_20261018_pkey seasight
+6500; 0 0 INDEX ATTACH public t_track_20261018_robot_id_recorded_at_idx seasight
+6501; 0 0 INDEX ATTACH public t_track_20261019_location_idx seasight
+6502; 0 0 INDEX ATTACH public t_track_20261019_pkey seasight
+6503; 0 0 INDEX ATTACH public t_track_20261019_robot_id_recorded_at_idx seasight
+6504; 0 0 INDEX ATTACH public t_track_20261020_location_idx seasight
+6505; 0 0 INDEX ATTACH public t_track_20261020_pkey seasight
+6506; 0 0 INDEX ATTACH public t_track_20261020_robot_id_recorded_at_idx seasight
+6507; 0 0 INDEX ATTACH public t_track_20261021_location_idx seasight
+6508; 0 0 INDEX ATTACH public t_track_20261021_pkey seasight
+6509; 0 0 INDEX ATTACH public t_track_20261021_robot_id_recorded_at_idx seasight
+6510; 0 0 INDEX ATTACH public t_track_20261022_location_idx seasight
+6511; 0 0 INDEX ATTACH public t_track_20261022_pkey seasight
+6512; 0 0 INDEX ATTACH public t_track_20261022_robot_id_recorded_at_idx seasight
+6513; 0 0 INDEX ATTACH public t_track_20261023_location_idx seasight
+6514; 0 0 INDEX ATTACH public t_track_20261023_pkey seasight
+6515; 0 0 INDEX ATTACH public t_track_20261023_robot_id_recorded_at_idx seasight
+6516; 0 0 INDEX ATTACH public t_track_20261024_location_idx seasight
+6517; 0 0 INDEX ATTACH public t_track_20261024_pkey seasight
+6518; 0 0 INDEX ATTACH public t_track_20261024_robot_id_recorded_at_idx seasight
+6519; 0 0 INDEX ATTACH public t_track_20261120_location_idx seasight
+6520; 0 0 INDEX ATTACH public t_track_20261120_pkey seasight
+6521; 0 0 INDEX ATTACH public t_track_20261120_robot_id_recorded_at_idx seasight
+6522; 0 0 INDEX ATTACH public t_track_20261121_location_idx seasight
+6523; 0 0 INDEX ATTACH public t_track_20261121_pkey seasight
+6524; 0 0 INDEX ATTACH public t_track_20261121_robot_id_recorded_at_idx seasight
+6525; 0 0 INDEX ATTACH public t_track_20261122_location_idx seasight
+6526; 0 0 INDEX ATTACH public t_track_20261122_pkey seasight
+6527; 0 0 INDEX ATTACH public t_track_20261122_robot_id_recorded_at_idx seasight
+6538; 2620 269511 TRIGGER public t_device set_updated_at_device seasight
+6539; 2620 269512 TRIGGER public t_task set_updated_at_task seasight
+6540; 2620 269513 TRIGGER public t_task_ack set_updated_at_task_ack seasight
+6530; 2606 36159 FK CONSTRAINT public t_agent_approval fk_agent_approval_run seasight
+6531; 2606 269470 FK CONSTRAINT public t_agent_run_state fk_agent_run_state_run seasight
+6529; 2606 36128 FK CONSTRAINT public t_agent_step fk_agent_step_run seasight
+6537; 2606 696366 FK CONSTRAINT public t_chat_message fk_chat_message_session seasight
+6536; 2606 556411 FK CONSTRAINT public t_decision_evidence fk_decision_evidence_trace seasight
+6533; 2606 556301 FK CONSTRAINT public t_knowledge_asset_version fk_knowledge_version_asset seasight
+6534; 2606 556344 FK CONSTRAINT public t_ontology_node fk_ontology_node_version seasight
+6535; 2606 556370 FK CONSTRAINT public t_ontology_relation fk_ontology_relation_version seasight
+6532; 2606 269492 FK CONSTRAINT public t_task_ack fk_task_ack_task seasight
+6528; 2606 17700 FK CONSTRAINT public t_task t_task_event_id_fkey seasight

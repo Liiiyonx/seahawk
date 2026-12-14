@@ -11,14 +11,13 @@ of Huawei's official ``managed_agents_client`` protocol:
     compression disabled; watchdog.initialized + connection.ack then chat.send.
 
 Credentials are read from ``SEASIGHT_AGENTARTS_ENV`` (default
-``D:/VeriCall_data/secrets/seasight_agentarts.env``, never committed).
+``D:/VeriCall_data/secrets/seasight_agentarts.env``, never committed) or the
+process environment. Credential values are never included in evidence.
 
-Evidence is written to
-``artifacts/nexent-platform-acceptance/evidence/hosted-qa-<UTC date>/``:
-``hosted-ws-run-frames.json`` (all frames, masked), ``hosted-ws-answer.txt``,
-and a console verdict.  A run only counts as complete when a non-empty final
-answer arrives -- keepalive-only or model-timeout text is recorded as
-``not_completed`` with the observed reason.
+Evidence is written to a unique run directory and includes ``run_id``,
+``session_id``, ``chat_id``, all frames and the final answer. A run only counts
+as complete after a successful terminal frame with a non-empty answer that does
+not contain a model/runtime error.
 
 Usage:
     python scripts/rnx08_hosted_qa_run.py                # standard question
@@ -61,8 +60,18 @@ EXIT_NOT_CONFIGURED = 2
 
 
 def load_secret_env(path: str) -> dict[str, str]:
-    values: dict[str, str] = {}
-    for raw_line in Path(path).read_text(encoding="utf-8").splitlines():
+    values = {
+        key: os.environ.get(key, "")
+        for key in (
+            "SEASIGHT_AGENTARTS_API_KEY",
+            "SEASIGHT_AGENTARTS_ENDPOINT",
+            "SEASIGHT_AGENTARTS_RUNTIME_NAME",
+        )
+    }
+    env_path = Path(path)
+    if not env_path.is_file():
+        return values
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
         line = raw_line.strip()
         if not line or line.startswith("#"):
             continue
@@ -70,7 +79,9 @@ def load_secret_env(path: str) -> dict[str, str]:
         if "=" not in line:
             continue
         key, _, value = line.partition("=")
-        values[key.strip()] = value.strip().strip('"').strip("'")
+        key = key.strip()
+        if key in values and not values[key]:
+            values[key] = value.strip().strip('"').strip("'")
     return values
 
 
@@ -97,11 +108,14 @@ async def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     os.environ["_RNX08_KEY"] = api_key
 
     ws_url = f"wss://{endpoint}/runtimes/{runtime_name}/ws"
-    session_id = f"seasight-rnx08-{int(time.time() * 1000)}"
-    chat_id = f"chat-{session_id}"
+    run_id = args.run_id or str(uuid.uuid4())
+    session_id = args.session_id or f"seasight-{args.acceptance_id.lower()}-{run_id}"
+    chat_id = f"chat-{run_id}"
     user_id = "user_default"
     channel_id = "officeclaw"
     question = args.question or STANDARD_QUESTION
+    route = args.route or "unspecified"
+    started_at = datetime.now(timezone.utc).isoformat()
 
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -113,9 +127,12 @@ async def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
 
     frames: list[dict[str, Any]] = []
     log: list[str] = []
+    request_ids: list[str] = []
     reply = ""
     verdict = "not_completed"
+    terminal_error = False
     close_reason = ""
+    stage = "ack"
 
     def send_frame(frame: dict[str, Any]) -> str:
         return json.dumps(frame, ensure_ascii=False)
@@ -132,21 +149,45 @@ async def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             )
         log.append("ws open")
     except Exception as exc:
-        print(f"[failed] WebSocket 握手失败: {exc}")
-        return EXIT_INCOMPLETE, {
-            "ok": False, "stage": "handshake", "error": str(exc),
+        error = mask(f"{type(exc).__name__}: {exc}")
+        print(f"[failed] WebSocket 握手失败: {error}")
+        summary = _summarize([], "", "not_completed", f"handshake: {error}", [])
+        summary.update({
+            "run_id": run_id,
+            "session_id": session_id,
+            "chat_id": chat_id,
+            "request_ids": [],
+            "acceptance_id": args.acceptance_id,
+            "question": question,
+            "route": route,
+            "stage": "handshake",
+            "error_type": type(exc).__name__,
+            "started_at": started_at,
+            "ended_at": datetime.now(timezone.utc).isoformat(),
             "ws_url_host": endpoint,
-        }
+            "runtime_name": runtime_name,
+        })
+        return EXIT_INCOMPLETE, summary
 
     started = time.monotonic()
 
     async def deadline_left() -> float:
         return args.max_seconds - (time.monotonic() - started)
 
+    async def receive_frame() -> str:
+        remaining = await deadline_left()
+        if remaining <= 0:
+            raise TimeoutError
+        return await asyncio.wait_for(ws.recv(), timeout=remaining)
+
     try:
         # 1) 等 connection.ack
         acked = False
-        async for raw in ws:
+        while True:
+            try:
+                raw = await receive_frame()
+            except TimeoutError:
+                break
             frame = json.loads(raw)
             frames.append(frame)
             if (
@@ -155,29 +196,47 @@ async def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             ):
                 acked = True
                 break
-            if await deadline_left() <= 0:
-                break
         if not acked:
-            close_reason = "no connection.ack within budget"
-            return EXIT_INCOMPLETE, await asyncio.to_thread(_summarize, frames, reply, verdict, close_reason, log)
+            summary = _summarize(frames, reply, verdict, "no connection.ack within budget", log)
+            summary.update({
+                "run_id": run_id,
+                "session_id": session_id,
+                "chat_id": chat_id,
+                "request_ids": request_ids,
+                "acceptance_id": args.acceptance_id,
+                "question": question,
+                "route": route,
+                "stage": "ack",
+                "started_at": started_at,
+                "ended_at": datetime.now(timezone.utc).isoformat(),
+                "ws_url_host": endpoint,
+                "runtime_name": runtime_name,
+            })
+            return EXIT_INCOMPLETE, summary
         log.append("ack -> send query")
 
         # 2) chat.send
+        stage = "chat_send"
+        request_id = str(uuid.uuid4())
+        request_ids.append(request_id)
         await ws.send(send_frame({
-            "request_id": str(uuid.uuid4()),
+            "request_id": request_id,
             "channel_id": channel_id,
-            "session_id": "session_default",
+            "session_id": session_id,
             "chat_id": chat_id,
             "req_method": "chat.send",
             "params": {"query": question, "mode": "agent.plan", "interactive_ask": True},
-            "metadata": {"user_id": user_id},
+            "metadata": {"user_id": user_id, "run_id": run_id},
             "is_stream": True,
             "timestamp": time.time(),
         }))
 
         # 3) 收帧直到 chat.final/done/error 或预算耗尽
-        async for raw in ws:
-            if await deadline_left() <= 0:
+        stage = "chat"
+        while True:
+            try:
+                raw = await receive_frame()
+            except TimeoutError:
                 close_reason = "budget exhausted"
                 log.append("deadline hit")
                 break
@@ -202,6 +261,7 @@ async def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                     else (delta if isinstance(delta, str) else "")
                 )
                 if frame.get("response_kind") == "e2a.error":
+                    terminal_error = True
                     close_reason = str(body.get("message", "e2a error"))
                     log.append(f"e2a.error: {close_reason}")
                     break
@@ -223,7 +283,7 @@ async def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                 await ws.send(send_frame({
                     "request_id": str(uuid.uuid4()),
                     "channel_id": channel_id,
-                    "session_id": "session_default",
+                    "session_id": session_id,
                     "chat_id": chat_id,
                     "req_method": "chat.resume" if is_perm else "chat.user_answer",
                     "params": {
@@ -242,11 +302,12 @@ async def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                 reply += text
                 print(text, end="", flush=True)
             if event in ("chat.final", "chat.done", "chat.error"):
-                verdict = "completed" if reply.strip() else "not_completed"
+                terminal_error = event == "chat.error"
+                verdict = "completed" if reply.strip() and not terminal_error else "not_completed"
                 log.append(f"terminal frame: {event}")
                 break
             if frame.get("is_complete") or frame.get("type") == "done":
-                verdict = "completed" if reply.strip() else "not_completed"
+                verdict = "completed" if reply.strip() and not terminal_error else "not_completed"
                 log.append("done frame")
                 break
     except Exception as exc:  # noqa: BLE001
@@ -262,8 +323,16 @@ async def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     summary = _summarize(frames, reply, verdict, close_reason or f"closed after {elapsed}s", log)
     summary.update(
         {
+            "run_id": run_id,
             "session_id": session_id,
+            "chat_id": chat_id,
+            "request_ids": request_ids,
+            "acceptance_id": args.acceptance_id,
             "question": question,
+            "route": route,
+            "stage": stage,
+            "started_at": started_at,
+            "ended_at": datetime.now(timezone.utc).isoformat(),
             "duration_s": elapsed,
             "ws_url_host": endpoint,
             "runtime_name": runtime_name,
@@ -285,8 +354,17 @@ def _summarize(
         event = frame.get("event") or (frame.get("payload") or {}).get("event_type") or ""
         key = f"{kind}.{event}" if event else kind
         event_types[key] = event_types.get(key, 0) + 1
-    model_error_pattern = "模型调用异常" in reply or "请求超时" in reply
-    if verdict != "completed" and model_error_pattern:
+    model_error_pattern = any(
+        marker in reply
+        for marker in ("模型调用异常", "请求超时", "模型调用失败", "运行时异常", "sandbox 启动失败")
+    )
+    frame_error = any(
+        frame.get("response_kind") == "e2a.error"
+        or frame.get("type") == "error"
+        or (frame.get("payload") or {}).get("event_type") == "chat.error"
+        for frame in frames
+    )
+    if model_error_pattern or frame_error:
         verdict = "model_error"
     return {
         "ok": verdict == "completed",
@@ -300,31 +378,28 @@ def _summarize(
     }
 
 
-def save_evidence(summary: dict[str, Any]) -> Path:
-    # 目录带运行序号与 verdict：同日多次运行互不覆写
-    # （教训：hosted-qa-2026-10-24/ 曾被同日早停运行覆写，R-NX-08 完成运行的
-    # 2254 字答案帧丢失——2026-11-15 复核发现并在 yaml 加更正注记）
+def save_evidence(summary: dict[str, Any], out_dir: Path | None = None) -> Path:
     now = datetime.now(timezone.utc)
-    date = now.strftime("%Y-%m-%d")
-    run_stamp = now.strftime("%H%M%S")
-    out_dir = (
-        ROOT
-        / "artifacts"
-        / "nexent-platform-acceptance"
-        / "evidence"
-        / f"hosted-qa-{date}"
-        / f"{run_stamp}-{summary.get('verdict', 'run')}"
-    )
+    if out_dir is None:
+        date = now.strftime("%Y-%m-%d")
+        run_stamp = now.strftime("%H%M%S")
+        out_dir = (
+            ROOT
+            / "artifacts"
+            / "nexent-platform-acceptance"
+            / "evidence"
+            / f"hosted-qa-{date}"
+            / f"{run_stamp}-{summary.get('verdict', 'run')}"
+        )
     out_dir.mkdir(parents=True, exist_ok=True)
     frames_path = out_dir / "hosted-ws-run-frames.json"
     document = {
-        "acceptance_id": "R-NX-08",
         "platform": "huawei-agentarts-hosted",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": now.isoformat(),
         **{k: v for k, v in summary.items()},
     }
     frames_path.write_text(
-        json.dumps(document, ensure_ascii=False, indent=1), encoding="utf-8"
+        mask(json.dumps(document, ensure_ascii=False, indent=1)), encoding="utf-8"
     )
     answer_path = out_dir / "hosted-ws-answer.txt"
     answer_path.write_text(
@@ -338,22 +413,24 @@ def main() -> int:
     parser.add_argument("--secret-env", default=DEFAULT_SECRET_ENV)
     parser.add_argument("--question", default="")
     parser.add_argument("--max-seconds", type=int, default=840)
+    parser.add_argument("--acceptance-id", default="R-NX-08")
+    parser.add_argument("--run-id", default="")
+    parser.add_argument("--session-id", default="")
+    parser.add_argument("--out-dir", default="")
+    parser.add_argument("--route", choices=("a1", "vpc2"), default="")
     args = parser.parse_args()
-
-    if not Path(args.secret_env).exists():
-        print(f"[not-configured] 密钥文件不存在: {args.secret_env}")
-        return EXIT_NOT_CONFIGURED
 
     code, summary = asyncio.run(run(args))
     if not summary:
         return code
-    out_dir = save_evidence(summary)
+    out_dir = save_evidence(summary, Path(args.out_dir) if args.out_dir else None)
     print()
     print("=" * 46)
     print(f"verdict: {summary.get('verdict')}")
     print(f"frames: {summary.get('frame_count')} | duration: {summary.get('duration_s')}s")
     print(f"events: {summary.get('event_types')}")
-    print(f"evidence: {out_dir}")
+    print(f"run_id: {summary.get('run_id')}")
+    print(f"EVIDENCE_DIR={out_dir}")
     return code
 
 

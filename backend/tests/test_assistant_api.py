@@ -436,10 +436,10 @@ async def test_session_owner_isolation(
 
 
 # ----------------------------------------------------------------------
-# 权限：viewer / 匿名均可对话（工具全只读）
+# 权限：登录 viewer 可对话；匿名请求必须在业务层之前被拒绝
 # ----------------------------------------------------------------------
 @pytest.mark.asyncio
-async def test_viewer_and_anonymous_can_chat(
+async def test_viewer_can_chat_but_anonymous_is_rejected(
     assistant_api: tuple[AsyncClient, dict[str, Any]],
 ) -> None:
     client, identity = assistant_api
@@ -449,7 +449,8 @@ async def test_viewer_and_anonymous_can_chat(
 
     act_as(identity, username="anonymous", role="viewer")
     resp2 = await client.post("/api/v1/assistant/chat", data={"text": "统计一下"})
-    assert resp2.json()["code"] == 0
+    assert resp2.status_code == 401
+    assert resp2.json()["code"] == 1003
 
 
 # ----------------------------------------------------------------------

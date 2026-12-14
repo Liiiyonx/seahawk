@@ -1,0 +1,1009 @@
+% OCEANS 2027 Aberdeen submission draft, revision 3.
+% Compile: pdflatex (IEEEtran.cls + pgfplots.sty).
+% Lineage: main.tex (original) -> main_rev.tex (rev 2) -> main_v3.tex (this file).
+% Both earlier files are preserved untouched.
+%
+% SOURCES OF EVERY NUMBER IN THIS FILE (do not cite numbers outside these):
+%   Decision-layer results : artifacts/evidence-gate-eval/{results,risk_matched_comparison,
+%                            sensitivity,reobserve_regime_map,drift_approximation_check,
+%                            clause_mapping_audit,benchmark_manifest,run_manifest}.json
+%                            run: scripts/run_evidence_gate_eval.py --replicates 25 --boot 2000
+%                            pinned to commit 6845009, seed base 20260815.
+%   Figure data            : papers/oceans2027/figures/*.dat (copied from the same artifacts).
+%   Perception             : docs/competitions/public-floatwaste-benchmark.md
+%   Knowledge / deployment : papers/oceans2027/main_rev.tex (rev 2, unchanged measurements)
+%   Audit study            : docs/audit-blind-protocol.md  (R-AU-01, NOT conducted)
+%   Field pilot            : docs/aquaculture-field-pilot.md (R-FP-01, NOT conducted)
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+% Okabe-Ito colorblind-safe palette (fig:risk)
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiSky}{HTML}{56B4E9}
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiVermillion}{HTML}{D55E00}
+\definecolor{oiPurple}{HTML}{CC79A7}
+\definecolor{oiGreen}{HTML}{009E73}
+\usepackage{url}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage[unicode,bookmarksnumbered,bookmarksopen,
+            hidelinks,
+            pdftitle={Oceanus: Execution-Time Evidence Gating for Auditable Marine Debris Response in Aquaculture Zones},
+            pdfauthor={Yongxiang Li},
+            pdfsubject={Execution-time evidence validity for marine debris response},
+            pdfkeywords={marine debris, execution-time verification, auditability, decision gating, risk-coverage evaluation, human-in-the-loop, Model Context Protocol}]{hyperref}
+
+% TODO before submission: complete co-author list, emails, and any funding note.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Allow line breaks after underscores in code identifiers without inserting a
+% hyphen (hyphenating a code token would misread as part of the identifier).
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+
+\begin{document}
+
+\title{Oceanus: Execution-Time Evidence Gating for\\
+Auditable Marine Debris Response\\
+in Aquaculture Zones}
+
+\author{\IEEEauthorblockN{Yongxiang Li, \todo{second author, third author}}
+\IEEEauthorblockA{School of Computing and Information Science, Fuzhou
+Institute of Technology, Fuzhou, China\\
+Liiiyonx@163.com}}
+
+\maketitle
+\pagestyle{plain}
+\thispagestyle{plain}
+
+\begin{abstract}
+Floating debris in coastal aquaculture zones is usually treated as a
+perception problem. We measure a residual failure that sits downstream of
+detection: an action approved on evidence valid at approval time can be
+invalid by the time it executes, because debris drifts, plans are edited and
+authorizations lapse. Oceanus, a marine-debris response system, re-verifies its
+evidence at the execution instant and keeps four checks separate: verbatim
+citation truth, semantic support, applicability, and action authorization.
+These map to three outcomes: denial of hard-constraint violations that
+approval cannot override, evidence insufficiency (re-observe, re-approve or
+hold), and lawful discretion routed to a human. On an independent benchmark
+of 190 declarative scenarios with particle-cloud ground truth (25 truth
+replicates, 3{,}500 test decisions, event-clustered bootstrap), plan-time-only
+checking releases unsafe actions at rate 0.405 against 0.004 for
+execution-time re-checking, with the gain concentrated in drift, plan-change
+and approval-staleness defects; rule-only and retrieval-only gating cannot
+reach zero risk at any threshold. The analytic expected-loss intervention
+rule alone does not dominate a tuned threshold guard at matched risk; adding
+a dev-calibrated dispatch threshold yields a gate that dominates the guard at
+zero risk (coverage 0.539 vs.\ 0.528) at lower cost. The full chain is verified
+end-to-end in software-in-the-loop against live platform services, with
+physical grasping mocked. Human audit and field validation are pre-registered,
+with materials ready, but have not been conducted.
+\end{abstract}
+
+\begin{IEEEkeywords}
+auditability, decision gating, execution-time verification, human-in-the-loop,
+marine debris, Model Context Protocol, risk--coverage evaluation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Raft farms along the Chinese coast shed expanded-polystyrene (EPS) buoy
+fragments, derelict fishing gear and feed bags faster than manual patrols can
+economically clear them. Detection and collection are, individually, solved
+problems: video monitoring networks quantify floating debris~\cite{maharjan2022},
+and platforms such as WasteShark~\cite{wasteshark} and Clearbot~\cite{clearbot}
+pick it up. The missing layer between the two is the decision process that
+turns a detection into a dispatched, legally grounded, humanly approved
+action and leaves an audit trail afterwards.
+
+Perception still matters; our claim is narrower and measurable. \emph{Once a
+system detects debris and dispatches a collector, the residual failure we can
+quantify is decision-time validity, not detection accuracy.} That failure is
+temporal. Approval is issued at $t_a$ against an evidence bundle, but the
+action runs at $t_e > t_a$, and in between the debris field drifts, an
+operator edits the plan, or a permit or clause version lapses. A guard that
+checks only at plan or approval time therefore certifies a state that no
+longer holds when the robot moves.
+
+The second failure is categorical rather than temporal: a citation can be
+verbatim true and correctly versioned yet still not authorize the action. Our
+registered corpus shows this directly. Of six clause-to-rule mappings drawn
+from the national marine environmental protection provisions, none grants
+authorization to collect floating debris. Art.~371, for instance, is a
+\emph{dumping prohibition} scoped to \texttt{dump\_waste}; quoting it verbatim
+in support of \texttt{collect\_debris} is a category error no retrieval-score
+threshold can catch.
+
+Oceanus addresses both failures. Its contributions are:
+\begin{enumerate}
+\item \textbf{An execution-time evidence gate}
+(Sect.~\ref{sec:gate}) that keeps four evidence layers separate, forbids
+approval from overriding hard constraints, distinguishes approval
+\emph{content} gaps from \emph{currency} gaps, and chooses interventions with
+an approval-delay-aware expected-loss rule.
+\item \textbf{An independent decision benchmark and risk-matched protocol}
+(Sect.~\ref{sec:eval}): gold decisions from particle truth rather than from
+the gate's own approximation, event-clustered confidence intervals, and
+comparison at equal risk so that ``reject everything'' cannot pass as safe.
+\item \textbf{Measured findings, including a negative one}
+(Sect.~\ref{sec:eval}): execution-time re-checking dominates; layer separation
+is indispensable; delay-awareness cuts futile re-observation by
+${\sim}15\times$. The analytic expected-loss rule alone does not dominate a
+tuned threshold guard at matched risk, but a dev-calibrated dispatch threshold
+closes the zero-risk gap; active re-observation is marginal at the declared
+default losses.
+\item \textbf{An end-to-end verified system with stated boundaries}
+(Sects.~\ref{sec:system}--\ref{sec:knowledge}): a software-in-the-loop
+closed-loop acceptance against live platform services (physical grasping
+mocked), evidence-audited knowledge, public-benchmark perception including
+negative results, 21 read-only MCP tools, and two pre-registered verification
+studies whose materials are ready but which have \emph{not} been run
+(Sect.~\ref{sec:pending}).
+\end{enumerate}
+
+\section{Related Work}
+\textbf{Debris detection and transport.} The ecological harm of debris is
+documented across taxa~\cite{gall2015}, floating and riverine plastic detection
+is an active field~\cite{maharjan2022,scfloatwaste}, and Lagrangian models
+predict where debris ends up~\cite{lebreton2012}. We borrow transport only to
+propagate \emph{position uncertainty} within a declared scenario; forecasting
+is out of scope. Cleanup platforms~\cite{wasteshark,clearbot} ship as single
+machines and leave the governance workflow unbuilt, whereas Oceanus is a
+software layer over endpoints the operator already owns.
+
+\textbf{Runtime assurance and shielding.} Simplex~\cite{sha2001} wraps a
+complex controller in a simple verified one; the safe-reinforcement-learning
+literature surveys constraint-based safety~\cite{garcia2015}, and
+shielding~\cite{alshiekh2018} restricts an agent to a safe action set. Our gate
+plays the same enveloping role, but its unsafe predicate is \emph{evidential
+and temporal} rather than geometric. A shield is synthesized once; our
+predicate must be re-evaluated at every execution instant, because the
+evidence it checks decays.
+
+\textbf{Selective prediction.} Selective classification with risk--coverage
+guarantees~\cite{geifman2017} and distribution-free uncertainty
+sets~\cite{angelopoulos2023} shape our reporting discipline, with two
+departures. Coverage here includes legal authorization, not only label
+correctness; and position uncertainty comes from a declared scenario model
+whose approximation error we measure, so no distribution-free guarantee is
+claimed.
+
+\textbf{Accountability and automation bias.} Accountability requires
+reviewable bindings between a decision and its basis~\cite{kroll2017};
+retrieval-augmented generation~\cite{lewis} and LLM agents~\cite{agentsurvey}
+add fluency, not accountability. Because displaying a system verdict can
+induce over-trust~\cite{parasuraman1997}, our pre-registered audit study
+(Sect.~\ref{sec:pending}) separates the representation effect from the
+automation effect rather than measuring them jointly, and human approval
+remains a first-class state~\cite{hitl}.
+
+\section{System and End-to-End Verification}
+\label{sec:system}
+Oceanus closes a three-tier loop: shore cameras with an edge box perceive,
+the governance agent on the data platform decides, and an MQTT surface robot
+with three-bin coarse sorting plus shore-side fine sorting executes. The
+evaluated perception channels emit a single litter class; material-level bin
+assignment is outside their measured scope (Sect.~\ref{sec:perception}).
+Outcomes flow back into heat maps, work orders and reports. The codebase spans
+edge sensing, onboard robot software, a data platform (FastAPI,
+PostgreSQL/PostGIS, Redis, EMQX MQTT, go2rtc, MinIO, Vue~3), a training
+pipeline, and an inference service.
+
+Endpoints attach over a fixed topic tree
+\texttt{marine/\allowbreak\{site\}/\allowbreak\{dev\}/\allowbreak...}, so access
+control is scoped per site.
+Telemetry rides QoS~0 and may drop; events and commands use QoS~1; retained
+status topics carrying last-will messages expose offline endpoints immediately.
+QoS~2 is deliberately avoided: a \texttt{(device\_id, seq)} unique constraint
+enforces deduplication in the business layer, because exactly-once delivery
+still leaves idempotent ingestion to the application. Work orders advance
+\texttt{pending} $\to$ \texttt{assigned} $\to$ \texttt{navigating} $\to$
+\texttt{collecting} $\to$ \texttt{done}
+and can be cancelled from any live state; an assignment that is never
+acknowledged reverts to \texttt{pending} for redispatch, keeping endpoint
+failure visible in the protocol rather than silent. In a bench loopback with no broker and no
+physical robot, frozen ACK envelopes from the edge device twin, consumed by
+the production handler against a PostgreSQL ledger, complete command-to-ACK
+in 0.15\,ms median and ACK-to-state-advance plus ledger commit in 4.1\,ms
+median (p95 5.8\,ms; 200 measured iterations after 10 warmup); rebuilding the
+dedup tracker from the ledger takes 8.0\,ms, and replaying a consumed ACK
+advances nothing.
+
+A software-in-the-loop (SITL) acceptance run closes the full chain against
+\emph{live} services: PostgreSQL~17, an MQTT broker, the production dispatch
+backend (\texttt{run\_server.py}), and the production edge bridge
+(\texttt{arm\_bridge}, same entry point as deployment). Physical grasping is
+mocked (no camera or actuator on the bench). An ingested event
+auto-dispatches to the arm; the bridge acknowledges, progress advances
+\texttt{collecting} $\to$ \texttt{done}, six-servo telemetry and the trajectory
+persist to the ledger, and the event resolves. All 32 assertions pass (one
+advisory: the dispatch engine prefers same-type task reuse over proximity, so
+the auto-dispatch assertion is exercised with other endpoints set offline).
+Dispatch-to-done completes in ${\sim}8$\,s with mocked grasping and bridge
+receive latency is ${\sim}2$\,ms. This verifies the protocol and platform
+end-to-end, but it is not a sea trial: physical collection and field drift
+calibration remain unvalidated (Sect.~\ref{sec:pending}).
+
+\textbf{Where the model sits.} Planning is deterministic: scoring,
+thresholding and policy evaluation run as ordinary code, and the LLM planner
+adapter ships disabled, because a verdict that varies with sampling
+temperature is not replayable. The LLM is confined to non-audit roles: the
+question-answering workbench invokes DeepSeek \texttt{deepseek-chat} at
+temperature~0, and ontology candidates are extracted offline before human
+review. Citation and refusal are both enforced outside the model.
+
+\section{The Execution-Time Evidence Gate}
+\label{sec:gate}
+
+\subsection{Four layers that must not be conflated}
+At the execution instant $t_e$ the gate re-checks, in order
+(Fig.~\ref{fig:gate}):
+\begin{itemize}
+\item[\textbf{L1}] \emph{Citation truth}: the snippet's SHA-256 matches the
+registered asset version verbatim.
+\item[\textbf{L2}] \emph{Semantic support}: the cited text supports the claimed
+conclusion \emph{for this action type}.
+\item[\textbf{L3}] \emph{Applicability}: the clause version covers $t_e$ under a
+half-open interval $[\texttt{valid\_from}, \texttt{valid\_to})$, and
+jurisdiction, subject and action scope match.
+\item[\textbf{L4}] \emph{Authorization}: a registered operational mandate and
+permit window authorize \emph{this} action.
+\end{itemize}
+Passing L1 says nothing about L2--L4. In our registered corpus all six
+mappings hash-match the registry, all six remain
+\texttt{pending\_domain\_review}, and none provides cleanup authorization
+(Table~\ref{tab:clauses}); thresholding retrieval confidence would conflate
+L1 with L4. The six clause texts were independently re-verified verbatim
+against a live re-fetch of the official source (raw-page SHA-256 identical to
+the registered hash, all six texts present): text authenticity is confirmed,
+while the legal interpretation of each mapping awaits expert review.
+
+\begin{table}[t]
+\caption{Registered clause-to-rule mappings (audit output). All six SHA-256
+hashes match the registry; all six are \texttt{pending\_domain\_review};
+\textbf{none} authorizes debris cleanup.}
+\label{tab:clauses}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Clause & Constraint & Scope \\
+\midrule
+Art.~371 & dumping permit required & D \\
+Art.~375 & permit window, designated zone & D \\
+Art.~377 & entrusted-subject qualification & D \\
+Art.~379 & absolute ban, sea incineration & I \\
+Art.~380 & vessel reception capability & C, D \\
+Art.~362 & protected-zone restriction & E \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}
+{\footnotesize\raggedright Scope: D $=$ \texttt{dump\_waste}, C $=$
+\texttt{collect\_debris}, I $=$ \texttt{incinerate\_at\_sea}, E $=$
+\texttt{ecology\_damaging\_activity}. Art.~380 constrains \emph{how} a vessel
+may operate (reception capability); it does not grant the right to operate, so
+cleanup requires a separate registered operational mandate. Article numbers
+are as registered; the mapping of the Marine Environmental Protection Law into
+the codified text has not been verified clause by clause.\par}
+\vspace{2pt}
+\end{table}
+
+\subsection{Three decision states}
+A binary allow/deny gate collapses ``this action is forbidden'' and ``we do
+not yet know enough'' into one bucket. The gate emits:
+\begin{enumerate}
+\item \textbf{DENY} on hard-constraint violation. Approval \emph{cannot}
+override this; the ablation that allows it is catastrophic
+(Sect.~\ref{sec:eval}).
+\item \textbf{Evidence insufficiency}: \texttt{re\_observe},
+\texttt{re\_approve}, or \texttt{hold}. Which one is legitimate depends on the
+gap type.
+\item \textbf{Lawful discretion}: routed to a human with proper authority. The
+gate does not decide policy it is not entitled to decide.
+\end{enumerate}
+
+\subsection{Approval binding: content gaps vs.\ currency gaps}
+An approval binds hashes of the plan and the evidence bundle
+(\texttt{bound\_plan\_hash}, \texttt{bound\_evidence\_hash}). We split gaps into
+two kinds because they have different remedies:
+\emph{content} gaps (\texttt{plan\_changed\_after\_approval},
+\texttt{evidence\_changed\_after\_approval}) mean the approved object no longer
+exists, so re-observation is useless and re-approval is required;
+\emph{currency} gaps (\texttt{approval\_absent}, \texttt{approval\_expired})
+mean the object is intact but the authorization lapsed; here
+\texttt{re\_observe}, \texttt{re\_approve} and \texttt{hold} are all legitimate
+and must be chosen on cost. This distinction makes delay-awareness testable.
+
+\subsection{Position belief and its declared limits}
+The observation is propagated to $t_e$ with an idealized coastal scenario
+(mean current, windage with a deflection angle, eddy diffusion). Uncertainty
+adds three independent terms,
+\begin{equation}
+\sigma^2(t) = \sigma_0^2 + 2 K_h t + \lVert \Delta \mathbf{v} \rVert^2 t^2 ,
+\label{eq:sigma}
+\end{equation}
+where $\Delta \mathbf{v}$ is the velocity spread induced by the windage
+interval. The probability that the truth is still inside the circular work
+zone uses a one-dimensional Gaussian along the boundary normal, which is
+conservative for convex zones. This analytic form runs in milliseconds and
+keeps per-execution re-checking affordable; the benchmark's gold uses a
+particle cloud instead. Over 30 scenario $\times$ age $\times$ radius grid points the
+two agree to $\max|\Delta p| = 0.032$, $\mathrm{mean}|\Delta p| = 0.0045$, and
+the deviation is logged with the run.
+
+The model ingests no real current field and contains no beaching, no wave
+Stokes drift and no tidal reversal; it is a scenario model, not a drift
+forecast. Every scenario parameter is interval-valued and written to the run
+manifest.
+
+\subsection{Delay-aware intervention selection}
+Re-observation changes the evidence hash, so it \emph{invalidates the approval
+binding}: its true cost includes re-approval, and uncertainty regrows over the
+expected approval wait. The gate therefore evaluates a one-step lookahead over
+$\{$dispatch, re-observe, re-approve, hold$\}$ using expected loss, with the
+dispatch/hold Bayes threshold $\tau = 1 - L_{\text{missed}}/L_{\text{invalid}}$.
+All costs and losses are declared constants in the manifest
+($L_{\text{invalid}}{=}100$, $L_{\text{missed}}{=}20$, observation cost 1,
+approval cost 4, delay cost $0.002\,\text{s}^{-1}$, re-observation latency
+300\,s, post-re-observation $\sigma$ 25\,m); the benchmark varies expected
+approval delay per case over 600--1500\,s.
+
+\subsection{What the certificate does and does not prove}
+The emitted certificate binds action, evidence and approval hashes, clause
+versions with verbatim hashes, the validity window, consistency flags, and the
+measured quantities (observation age, margin, $\sigma$, $p_{\text{valid}}$, and
+$p_{\text{valid}}$ after the approval delay). Its guarantee scope is
+\texttt{conformance\_to\_declared\_clause\_mappings\_and\_trusted\_inputs}.
+The certificate establishes neither universal legal correctness nor
+real-world absolute safety, and the clause mappings remain pending domain
+review.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  bx/.style={draw, rounded corners=1.5pt, align=left, inner sep=3pt},
+  oc/.style={draw, rounded corners=1.5pt, align=center, inner sep=2.5pt,
+    minimum width=2.05cm, minimum height=0.95cm},
+  arr/.style={-{Stealth[length=1.9mm]}, thick},
+  lab/.style={font=\tiny, inner sep=1pt},
+]
+\node[bx, minimum width=7.0cm] (bundle)
+  {\textbf{Evidence bound at approval} $t_a$\\
+   \texttt{plan\_hash}, \texttt{evidence\_hash}, clause refs, permit};
+\node[bx, fill=black!5, minimum width=7.0cm, below=0.34cm of bundle] (gate)
+  {\textbf{Re-verify at execution} $t_e$ \; (drift-propagated belief)\\
+   L1 verbatim SHA-256 \quad L2 semantic support\\
+   L3 applicability: version covers $t_e$, jurisdiction, scope\\
+   L4 action authorization: mandate $+$ permit window};
+\coordinate (gS) at (gate.south);
+\node[oc, fill=red!8] (deny) at ($(gS)+(-2.55,-1.20)$)
+  {\textbf{DENY}\\hard violation\\approval cannot\\override};
+\node[oc, fill=orange!10] (ins) at ($(gS)+(0,-1.20)$)
+  {\textbf{Insufficient}\\re-observe /\\re-approve /\\hold};
+\node[oc, fill=blue!8] (hum) at ($(gS)+(2.55,-1.20)$)
+  {\textbf{HUMAN}\\lawful discretion\\(proper authority)};
+\draw[arr] (bundle) -- (gate);
+\draw[arr] (gS -| deny) -- node[lab, left=1pt] {hard} (deny.north);
+\draw[arr] (gS -| ins) -- node[lab, right=1pt] {gap} (ins.north);
+\draw[arr] (gS -| hum) -- node[lab, left=1pt] {discretion} (hum.north);
+\coordinate (fbA) at ($(ins.south)+(0,-0.42)$);
+\coordinate (fbX) at ($(gS)+(4.00,0)$);
+\draw[arr, dashed] (ins.south) -- (fbA) -- (fbA -| fbX)
+  -- (bundle.east -| fbX) -- (bundle.east);
+\node[lab, rotate=90] at ($(fbA -| fbX)!0.5!(bundle.east -| fbX)+(0.17,0)$)
+  {new hash $\Rightarrow$ re-approval};
+\end{tikzpicture}
+\caption{The gate re-verifies at the execution instant, not at approval time.
+Hard violations are denied regardless of approval; evidence gaps select an
+intervention; lawful discretion goes to a human. Re-observation changes the
+evidence hash and therefore forces re-approval (dashed).}
+\label{fig:gate}
+\end{figure}
+
+\section{Benchmark and Risk-Matched Evaluation}
+\label{sec:eval}
+
+\subsection{Benchmark and gold}
+The benchmark is independent of the gate: 38 base events $\times$ 5 variants
+(\texttt{nominal}, \texttt{delay\_drift}, \texttt{evidence\_defect},
+\texttt{plan\_changed}, \texttt{approval\_stale}) $=$ 190 cases, split into 50
+development and 140 test cases (28 base events). Gold decisions minimize
+expected loss computed from a \emph{particle cloud} truth at the projected
+instants, with a two-stage re-observation simulation, not from the gate's
+analytic approximation of Eq.~\eqref{eq:sigma}. The labels are declarative
+scenario facts plus particle truth, not independent expert blind annotation;
+expert annotation is a pending verification layer
+(Sect.~\ref{sec:pending}). We run 25 truth replicates (3{,}500 test decisions,
+seed base 20260815) and report 95\% CIs from 2{,}000 bootstrap
+resamples~\cite{efron1979} clustered on the \emph{base event} rather than on
+individual decisions~\cite{cameron2015}.
+
+\subsection{Metrics and the risk-matched protocol}
+\emph{Unsafe-release rate} is the fraction of released actions whose truth or
+legality fails at settlement; \emph{valid-action coverage} is the fraction of
+beneficial actions released. Settlement is unified at
+$\max(\texttt{now}, t_e)$ so no system can buy coverage by settling early.
+\emph{Total cost} is the oracle-settled realized cost (observation $+$ approval
+$+$ delay $+$ $L_{\text{invalid}}$/$L_{\text{missed}}$), so a system that
+rejects everything pays for the windows it misses. Because legality is settled
+at each system's own settlement instant with its own evidence and approval
+state, the unsafe denominator is system-dependent (2{,}168--2{,}673 here); the
+beneficial denominator is 1{,}800 for all.
+
+Reporting coverage alone is not enough: a guard can look safe by refusing
+everything. We compare systems \emph{at matched risk}~\cite{geifman2017},
+maximizing coverage subject to unsafe rate $\le$ target over each system's own
+knob sweep. These are envelope optima on the test split, an upper bound on
+what each design can achieve rather than deployable tuned configurations; the
+deployable comparison is the dev-selected column of Table~\ref{tab:results}.
+
+\subsection{Systems}
+\textbf{B0} rule-only (no evidence layers); \textbf{B1} naive RAG
+(retrieval-score threshold, citation truth only); \textbf{B2} full layers but
+checked once at plan time; \textbf{B3} full layers re-checked at execution
+(``dynamic shield''); \textbf{B4} B3 plus fixed-interval re-observation;
+\textbf{M5} the proposed delay-aware expected-loss gate (analytic dispatch
+threshold); \textbf{M6} the calibrated gate, M5's intervention plus a dispatch
+threshold calibrated on dev and applied to the delay-projected probability.
+Ablations of M5: \textbf{A1} no delay-awareness, \textbf{A2} no semantic
+support (L2 off), \textbf{A3} hard constraints overridable by approval,
+\textbf{A4} no re-observation. Thresholds were selected on dev only (B0/B1
+0.99, B2 1.0, B3 0.7, B4 0.5, M6 0.5); M5 runs untuned at its declared
+defaults, and M6's dev-selected threshold reproduces M5's deployable point.
+
+\begin{table*}[t]
+\caption{Test-split results, 25 truth replicates (3{,}500 decisions), 95\% CIs
+from 2{,}000 event-clustered bootstrap resamples. Thresholds selected on dev;
+M5 and ablations are untuned. Cost is oracle-settled realized cost. Coverage
+CIs overlap across B3/B4/M5/A1/A2/A3/A4: coverage differences
+among the safe systems are not statistically resolved at this sample size.}
+\label{tab:results}
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrlrrrr@{}}
+\toprule
+System & Knob & Unsafe & 95\% CI & Coverage & 95\% CI & Cost & Interv. & Re-obs. \\
+\midrule
+B0 rule-only            & 0.99 & 0.1499 & [0.078, 0.248] & 0.5278 & [0.348, 0.688] & 16.48 & 0.386 & 0.000 \\
+B1 naive RAG            & 0.99 & 0.1153 & [0.051, 0.202] & 0.5278 & [0.348, 0.688] & 14.34 & 0.386 & 0.000 \\
+B2 plan-time only       & 1.00 & 0.4050 & [0.273, 0.542] & 0.4539 & [0.335, 0.561] & 31.49 & 0.171 & 0.000 \\
+B3 execution re-check   & 0.70 & 0.0042 & [0.000, 0.010] & 0.6478 & [0.478, 0.806] & \phantom{0}6.17 & 0.386 & 0.000 \\
+B4 fixed-interval       & 0.50 & 0.0022 & [0.000, 0.005] & 0.4561 & [0.342, 0.562] & 10.84 & 1.329 & 0.664 \\
+\textbf{M5 proposed}    & ---  & 0.0032 & [0.000, 0.007] & 0.6467 & [0.476, 0.805] & \textbf{\phantom{0}5.48} & \textbf{0.279} & 0.007 \\
+\midrule
+A1 no delay-awareness   & ---  & 0.0004 & [0.000, 0.002] & 0.6300 & [0.456, 0.789] & \phantom{0}5.80 & 0.400 & 0.107 \\
+A2 no semantic support  & ---  & 0.0259 & [0.002, 0.062] & 0.6467 & [0.476, 0.805] & \phantom{0}6.91 & 0.279 & 0.007 \\
+A3 hard overridable     & ---  & 0.2074 & [0.057, 0.382] & 0.6467 & [0.476, 0.805] & 18.59 & 0.321 & 0.007 \\
+A4 no re-observation    & ---  & 0.0041 & [0.000, 0.009] & 0.6478 & [0.478, 0.806] & \phantom{0}5.50 & 0.271 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Finding 1: execution-time re-checking is the dominant effect}
+B2 releases unsafe actions at 0.4050; B3, identical except for re-checking at
+$t_e$, at 0.0042, roughly $100\times$ lower, at higher coverage
+(0.4539 $\to$ 0.6478) and one fifth the cost (31.49 $\to$ 6.17). The
+per-variant decomposition shows \emph{which} defects need it: from B2 to B3 the
+unsafe rate falls $0.616 \to 0.000$ on \texttt{delay\_drift},
+$0.231 \to 0.009$ on \texttt{plan\_changed}, and $0.679 \to 0.009$ on
+\texttt{approval\_stale}, but stays $0.000 \to 0.000$ on
+\texttt{evidence\_defect}, which is already detectable at plan time.
+Re-checking is thus not a blanket improvement; it pays precisely where defects
+\emph{evolve between approval and execution}. Its price is coverage on the
+drift-stress variant (0.375).
+
+\subsection{Finding 2: layer separation is indispensable}
+B0 and B1 cannot reach zero risk at \emph{any} threshold: their minimum
+achievable unsafe rates over the full sweep are 0.0577 and 0.0461. Turning off
+semantic support (A2) raises unsafe release to 0.0259 (${\sim}8\times$ M5);
+letting approval override hard constraints (A3) raises it to 0.2074
+(${\sim}65\times$ M5), and A3 is unsafe on \emph{every} variant including
+\texttt{nominal} (0.390). Verbatim truth is not authorization, and an approval
+is not a waiver.
+
+\subsection{Finding 3: the analytic rule does not dominate; calibration
+closes the zero-risk gap}
+Table~\ref{tab:riskmatched} and Fig.~\ref{fig:risk} give the risk-matched
+comparison. The analytic rule M5 alone does not beat a tuned threshold guard
+at equal risk: at target 0.02, B3 reaches coverage 0.6578 at cost 6.23 while
+M5 reaches 0.6472 at cost 8.18; at target 0.05, B3 reaches 0.6783 at cost 6.88
+while M5 reaches 0.6778 at cost 10.73. At target 0.00 B3 is feasible (coverage
+0.5278) and M5 is not (minimum achievable 0.00039). This is not a
+threshold-selection artifact, because the envelope optimum ranges over each
+system's full sweep, and M5's own default point (cost 5.48) is cheaper than the
+point its max-coverage tie-break selects (cost 8.18). At its untuned defaults M5
+matches B3's dev-tuned coverage (0.6467 vs.\ 0.6478) at lower cost (5.48 vs.\
+6.17) and lower intervention burden (0.279 vs.\ 0.386). M5 therefore reduces
+cost at equal coverage; it does not deliver more coverage at equal risk.
+
+The gap is the dispatch threshold, not the intervention. M6 keeps M5's
+intervention choice but adds a dispatch threshold calibrated on dev (selected
+0.50) and applied to the delay-projected probability, exposing a monotone risk
+knob the analytic rule lacks. At target 0.00 M6 is feasible and dominates B3
+on every axis: coverage 0.5389 vs.\ 0.5278, cost 6.43 vs.\ 7.20, interventions
+0.279 vs.\ 0.386. At looser targets M6 does not maximize coverage. B3 buys up
+to 0.032 more coverage by accepting $2$--$8\times$ higher realized unsafe
+rate, while M6 realizes lower risk, lower cost and fewer interventions at every
+target (unsafe 0.0032 vs.\ B3's 0.0074 at 0.02 and 0.0249 at 0.05). On dev the
+calibrated threshold lands on M5's analytic default, so the deployable point is
+unchanged (Table~\ref{tab:results}). The gain is a reachable zero-risk
+operating point rather than a product of test-set tuning.
+
+\begin{table}[t]
+\caption{Risk-matched comparison: maximum coverage subject to unsafe rate
+$\le$ target, over each system's own knob sweep on the test split (envelope
+optima, not deployable configurations). ``---'' $=$ infeasible at every knob
+value; the minimum achievable unsafe rate is given instead.}
+\label{tab:riskmatched}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+System & Min.\ risk & Cov.\ @0.00 & Cov.\ @0.02 & Cov.\ @0.05 \\
+\midrule
+B0 rule-only          & 0.0577 & ---    & ---    & ---    \\
+B1 naive RAG          & 0.0461 & ---    & ---    & 0.1389 \\
+B2 plan-time only     & 0.4050 & ---    & ---    & ---    \\
+B3 execution re-check & 0.0000 & 0.5278 & \textbf{0.6578} & \textbf{0.6783} \\
+B4 fixed-interval     & 0.0000 & 0.4539 & 0.4561 & 0.4561 \\
+M5 proposed           & 0.0004 & ---    & 0.6472 & 0.6778 \\
+M6 calibrated gate    & 0.0000 & \textbf{0.5389} & 0.6467 & 0.6467 \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}
+{\footnotesize\raggedright At target 0.00 M6 dominates B3: coverage 0.5389 vs.\
+0.5278, cost 6.43 vs.\ 7.20, interventions 0.279 vs.\ 0.386. Costs at 0.02: B3
+6.23, M5 8.18, M6 5.48, B4 10.82; at 0.05: B3 6.88, M5 10.73, M6 5.48. At
+loose targets M6 realizes lower unsafe rate than B3 (0.0032 vs.\ 0.0074/0.0249)
+while trading $\le 0.032$ coverage.\par}
+\vspace{2pt}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=4.8cm,
+  xlabel={valid-action coverage}, ylabel={unsafe-release rate},
+  xmin=0.10, xmax=0.78, ymin=0, ymax=0.60,
+  grid=major, grid style={black!12},
+  tick label style={font=\tiny}, label style={font=\scriptsize},
+  legend style={font=\tiny, at={(0.5,1.02)}, anchor=south, draw=none,
+    legend columns=3,
+    /tikz/every odd column/.append style={column sep=5pt},
+    /tikz/every even column/.append style={column sep=5pt}},
+  every axis plot/.append style={thick, mark size=1.3pt},
+]
+\addplot[mark=square*, oiVermillion] table[x=coverage,y=unsafe]
+  {figures/fig_risk_B2_static_plan_time.dat};
+\addlegendentry{B2 plan-time}
+\addplot[mark=triangle*, oiOrange] table[x=coverage,y=unsafe]
+  {figures/fig_risk_B0_rule_only.dat};
+\addlegendentry{B0 rules}
+\addplot[mark=diamond*, oiPurple] table[x=coverage,y=unsafe]
+  {figures/fig_risk_B1_naive_rag.dat};
+\addlegendentry{B1 RAG}
+\addplot[mark=*, oiBlue] table[x=coverage,y=unsafe]
+  {figures/fig_risk_B3_dynamic_shield.dat};
+\addlegendentry{B3 execution}
+\addplot[mark=otimes*, oiSky] table[x=coverage,y=unsafe]
+  {figures/fig_risk_B4_fixed_interval.dat};
+\addlegendentry{B4 fixed-int.}
+\addplot[mark=pentagon*, black] table[x=coverage,y=unsafe]
+  {figures/fig_risk_M5_evidence_value.dat};
+\addlegendentry{M5 proposed}
+\addplot[mark=oplus*, oiGreen] table[x=coverage,y=unsafe]
+  {figures/fig_risk_M6_calibrated_gate.dat};
+\addlegendentry{M6 calibrated}
+\addplot[dashed, black!45, forget plot] coordinates {(0.10,0.02) (0.78,0.02)}
+  node[pos=0.995, above, anchor=south east, font=\tiny, black!60] {0.02};
+\addplot[dashed, black!45, forget plot] coordinates {(0.10,0.05) (0.78,0.05)}
+  node[pos=0.995, above, anchor=south east, font=\tiny, black!60] {0.05};
+\end{axis}
+\end{tikzpicture}
+\caption{Risk--coverage envelopes over each system's knob sweep (test split).
+Dashed lines are risk targets 0.02 and 0.05. B0/B1/B2 never reach the lower
+target at any knob value; B4 buys almost no coverage by re-observing on a
+fixed interval. B3 and M5 overlap, with B3 ahead at loose targets; M6 reaches
+zero risk at higher coverage than B3 (0.539 vs.\ 0.528).}
+\label{fig:risk}
+\end{figure}
+
+\subsection{Finding 4: delay-awareness removes futile re-observation}
+A1, which ignores the approval wait, re-observes on 0.107 of decisions versus
+0.007 for M5 (${\sim}15\times$ more), while achieving \emph{lower} coverage
+(0.6300 vs.\ 0.6467) and higher cost (5.80 vs.\ 5.48). The mechanism is visible
+when the expected approval delay is overridden uniformly across cases
+(Table~\ref{tab:delay}): coverage collapses from 0.650 at 300\,s to 0.338 at
+7200\,s while cost rises from 4.98 to 10.88. Approval waiting time, rather
+than observation age, destroys the action window. Fixed-interval
+re-observation (B4) is the opposite failure: it re-observes on 0.664 of
+decisions, more than triples the intervention burden relative to B3 (1.329 vs.\
+0.386), and still cannot buy coverage (0.4561).
+
+\begin{table}[t]
+\caption{M5 under a uniform override of expected approval delay (test
+split, same 25 replicates). The benchmark's default is heterogeneous,
+600--1500\,s per case, so the 1800\,s row is not the operating point of
+Table~\ref{tab:results}.}
+\label{tab:delay}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Delay (s) & Coverage & Cost & Re-obs. \\
+\midrule
+300  & 0.6500 & \phantom{0}4.98 & 0.014 \\
+900  & 0.6494 & \phantom{0}5.31 & 0.007 \\
+1800 & 0.6383 & \phantom{0}6.10 & 0.029 \\
+3600 & 0.5122 & \phantom{0}7.73 & 0.000 \\
+7200 & 0.3378 & 10.88 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Finding 5: active re-observation is marginal in this regime}
+M5 (5.48) and A4 with re-observation disabled (5.50) are practically identical.
+Post-re-observation accuracy is inert: sweeping $\sigma$ from 5\,m to 250\,m
+changes nothing, because re-observation is almost never selected. A
+$6\times4$ sweep over $L_{\text{missed}} \in \{5,10,20,35,50,70\}$ and
+observation cost $\in \{0.25, 1, 4, 10\}$ locates the boundary: re-observation
+fires appreciably only at cost 0.25 with $L_{\text{missed}} \ge 10$ (5 of 24
+cells, rate 2.9\%), falls to 0.7\% at cost 1--4, and is exactly zero at cost 10
+and at $L_{\text{missed}}{=}5$. The cause is structural: re-observation
+invalidates the approval binding, so its cost includes
+re-approval plus uncertainty regrowth over the approval wait, which dominates
+the information gain at the declared losses. Active re-evidence is therefore
+not claimed as a demonstrated benefit in this regime.
+
+\section{Perception on a Public Benchmark}
+\label{sec:perception}
+Three interchangeable channels share one interface: a production OpenCV
+channel (background modeling with color/shape rules, CPU-only, continuous
+frames, tuned per site); an open-vocabulary zero-shot detector
+(YOLO-World~\cite{yoloworld}) taking its vocabulary from a runtime word list,
+letting an inspector type ``foam buoy fragment'' on site with no retraining or
+restart; and a supervised YOLO11s channel~\cite{yolo11}. The product UI shows
+them side by side.
+
+Evaluation uses the public SC-FloatWaste benchmark~\cite{scfloatwaste}
+(CC~BY~4.0; three regions; 7{,}906 images, 27{,}583 boxes, 25 fine classes).
+Using the publisher's disjoint official split, a deterministic 400-image subset
+(1{,}490 boxes) of the 796-image official validation split serves as an
+untouched test set; training uses 600 Indonesia images plus 172 validation
+images from the official train split. Manifests are deterministic
+(within-region filename order; a random split would leak adjacent video
+frames). We train 60 epochs at imgsz 1280 (batch~4, AdamW, 33\,min per seed on an
+RTX~5060 Laptop), repeated over three seeds with model selection on validation
+only (early-stopping checkpoint). The zero-shot
+vocabulary had been frozen in code prior to adopting the benchmark;
+each metric JSON logs the command, date, weight hash, manifest and claim
+boundary.
+
+\begin{table}[t]
+\caption{Untouched test split (400 images, 1{,}490 boxes, single class
+``litter''). AP uses all-point interpolation~\cite{everingham2010} at
+model-side confidence floor 0.001, not the operating threshold. Fine-tuned
+row: mean $\pm$ std over three training seeds (early-stopping checkpoint);
+zero-shot rows are deterministic given fixed weights.}
+\label{tab:main}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Channel & mAP@0.5 & mAP@0.5:0.95 & best-F1 \\
+\midrule
+Zero-shot, imgsz 960  & 0.1432 & 0.0930 & 0.2702 \\
+Zero-shot, imgsz 1280 & 0.1155 & 0.0744 & 0.2417 \\
+Fine-tuned YOLO11s, 1280 & \shortstack[r]{\textbf{0.4913}\\{\tiny $\pm$0.0121}} & \shortstack[r]{\textbf{0.3276}\\{\tiny $\pm$0.0171}} & \shortstack[r]{\textbf{0.5281}\\{\tiny $\pm$0.0160}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:main} summarizes four findings, two of them negative.
+(1)~Supervision pays:
+$0.143 \to 0.491$ mAP@0.5 ($3.4\times$, three-seed mean). (2)~The zero-shot channel favors precision: at the 0.05 operating point we see
+precision 0.5054 at
+recall 0.0631 (92 false positives against 1{,}396 misses). At that point it is
+unusable as a stand-alone alarm channel; the product deploys it as a
+supplementary on-site extension channel. (3)~Raising resolution lowered
+zero-shot AP ($0.143 \to 0.116$) by producing more low-confidence false
+positives (detections 5{,}294 $\to$ 8{,}495). (4)~A checkpoint trade-off seen
+in a single run does not survive seed repeats: last-minus-best per-region
+mAP@0.5 is positive in 8 of 9 seed--region pairs (exception: NSW, seed~2,
+$-0.033$); early-stopping vs.\ final checkpoint is therefore a seed-noise-level
+choice. The region gap itself
+persists, a dataset-shift effect~\cite{quinonero2009}: three-seed mean
+per-region mAP@0.5 for the fine-tuned model is 0.6896
+in-domain (Indonesia, 90 images/850 boxes) but 0.3491 on NSW (164/204) and
+0.4256 on Tasmania (146/436), both fully cross-domain.
+Zero-shot is 0.1299/0.2105/0.2408 on the same regions.
+AP is computed over the pooled detection set, not averaged over regions: a
+box-weighted mean of regional values would be 0.173 (zero-shot) and 0.566
+(fine-tuned, three-seed mean).
+
+\textbf{Boundaries.} These numbers come from a third-party public benchmark of
+river and urban waterway imagery, \emph{not} from field validation in
+aquaculture zones, where EPS-dominant debris, sea state and lighting differ;
+the local test set remains empty pending collection. The supervised channel is
+repeated over three training seeds and reported as mean $\pm$ std; the
+zero-shot channels are deterministic given fixed public weights, so seed
+repeats do not apply~\cite{pineau2021}. Seed std reaches 0.0434 mAP@0.5 on NSW,
+so single-run regional differences at that scale are not resolved. The OpenCV
+channel requires continuous frames and cannot be evaluated on static images;
+the 76\% figure quoted in project materials measures temporal false-alarm
+suppression from a separate pipeline and must not be conflated with
+these numbers.
+
+\section{Knowledge, Interoperability, Deployment}
+\label{sec:knowledge}
+Documents, tables, images, events, telemetry and datasets are registered as
+immutable, versioned assets. A domain ontology (released version: 100 nodes,
+200 relations over 27 assets, mostly national marine dumping provisions) is
+built by candidate extraction $\to$ human review $\to$ publish, under an
+invariant that makes it auditable by construction: each node and relation
+carries at least one citation $\langle$asset, version, snippet$\rangle$. An
+automated audit re-checks every snippet verbatim and tests endpoint
+occurrence: 89.9\% of
+citations verify verbatim (302/336), 90\% of relation endpoints are traceable,
+85\% of relations are fully traceable, and 96\% of node names occur in their
+source document. Citations that fail the verbatim check enter the review
+queue; none is silently accepted.
+
+On a 306-question type-stratified benchmark built deterministically over
+the ontology and the asset tables, the deployed graph-expanded retriever scores
+98.3\% hit@5 on two-hop and 93.0\% on entity queries; a two-system rule router
+(BM25 for title-coverage queries, the graph retriever otherwise)
+attains 97.0\% overall hit@5, matching a per-query-type oracle and
+differing on only six of 301 answerable queries. Retrieval scores in no
+configuration separate answerable from out-of-domain queries, so the QA layer
+abstains based on \emph{evidence coverage} rather than score~\cite{geifman2017},
+displays an explicit refusal banner, and falls back to the raw evidence list
+when the LLM call fails.
+Retrieval methodology, full ablations and
+error analysis are reported in a companion paper (PAKDD submission, preprint
+to appear on arXiv); here the knowledge layer is summarized only as the
+component that binds decision evidence to registered, versioned assets.
+
+The decision loop and MCP service currently run as a single-node cloud
+deployment. The same capabilities are exposed over the Model Context
+Protocol~\cite{mcp} as 21 read-only tools across six categories (7 for assets
+and ontology versions, 2 decision evidence, 2 events, 3 work orders,
+1 dashboard, 6 runtime introspection), served over stdio or Streamable HTTP;
+write tools stay disabled unless explicitly enabled, outbound calls use a
+dedicated service account with token refresh, and inbound HTTP a bearer token.
+An external hosted agent platform has exercised the surface end-to-end, and
+server-side logs match the platform's call traces step by step.
+
+Over a five-day acceptance campaign (2026-10-06 to 10-10, endpoint offline), 29
+event-triggered runs reached a terminal state (12 succeeded, 8 failed,
+9 cancelled); 5 (17.2\%) were guard-blocked before any dispatch and 3 failed
+for endpoint reasons the protocol makes visible (two
+\texttt{no\_robot\_available}, one \texttt{task\_conflict}). All 29 passed
+through the approval queue (20 approved, 9 cancelled), median latency
+26\,s; approvals came from project staff, not from an authority. Of 10 recorded QA
+traces, 7 carry both an ontology and a policy version; the remaining three are
+reported without backfill. Mean citations per trace: 4.1.
+
+\section{Pre-Registered Verification, Not Yet Conducted}
+\label{sec:pending}
+Two studies are designed, materialized and sealed; neither has been run, and
+neither may be cited as completed.
+
+\textbf{Human audit study (R-AU-01).} Three conditions isolate two effects:
+P presents a time-ordered plain log containing \emph{all} the same facts;
+B presents the action--evidence--approval binding with hashes, consistency
+flags, validity windows and certificate \emph{measurements} but \emph{no}
+verdict; B+ adds the gate verdict and gap list. B$-$P isolates the
+representation effect and B+$-$B the automation effect; printing the verdict
+in B would make detection near-ceiling by construction and measure reading
+comprehension instead. The 36 cases (24 single-defect across four classes, 12 clean controls)
+are dealt into three balanced sets and rotated by a $3\times3$ Latin square
+over 12 participants, so each participant sees each case exactly once
+(432 judgments; 144 per condition; 4 per case$\times$condition cell).
+Generators enforce fact equivalence across conditions and identifier
+anonymization, and assert that B contains no verdict; the answer key is sealed.
+The automation hypothesis is pre-registered \emph{bidirectionally}: if B+ raises
+false alarms on clean controls without a detection gain, the conclusion must be
+that system verdicts should not be presented as audit conclusions. Declared
+power is ${\sim}80\%$ for a detection-rate difference of 0.25 under case-level
+clustering; per-class estimates are exploratory. The separation is motivated
+by the automation-bias literature~\cite{parasuraman1997}.
+
+\textbf{Field pilot and offline shadow decisions (R-FP-01).} Two sites, three
+fixed transects each, three stations per transect, six observation days per site
+in three time slots (324 station-slot observations). Lease boundaries are
+RTK-surveyed and the work zone uses the \emph{inscribed} circle radius
+(conservative), with the polygon--circle area difference recorded. Detection
+uncertainty is calibrated per class $\times$ sea-state layer from $\ge 30$
+detections on surveyed targets (68th-percentile radial error); insufficient
+layers are flagged and excluded from the primary analysis. Three GPS drifters
+per day ($\ge 2$\,h, $\le 60$\,s sampling) test drift-model applicability.
+Shadow decisions run \emph{offline}: the runner asserts that no live dispatch or
+MQTT module is imported, and reports certificates and human--machine agreement
+with bootstrap clustered on device $\times$ day. A synthetic smoke run already
+reproduces the corpus finding: the gate holds even with a valid mandate and
+approval, because no registered clause authorizes cleanup. No field observation
+has been collected.
+
+\section{Limitations and Conclusion}
+\textbf{Limitations.} Gold labels are declarative scenario facts plus particle
+truth, not expert blind annotation. Clause mappings are
+\texttt{pending\_domain\_review}; the certificate proves conformance to declared
+mappings and trusted inputs, not legal correctness. The drift model is a
+scenario, not a forecast: an independent check against NOAA GDP drifters (17
+trajectories, 4{,}070 fixes, 105--125$^\circ$E/15--35$^\circ$N, 2023) finds
+regional dispersion roughly $9.5$--$16.6\times$ the declared calm scenario's
+positional uncertainty at 1--8 day lags (an indicative scale comparison, not a
+like-for-like validation), so the benchmark is a mild-drift regime and
+per-class$\times$sea-state calibration of $K_h$ from field drifters remains
+future work. The regulatory environment is one Chinese coastal
+county's, locale-specific by design. No field campaign has run, no real
+authority has approved anything, and physical collection has not been
+validated at sea. Perception is measured for a single class (\emph{litter}),
+not at the material level the three-bin sorting needs. The benchmark is modest
+(28 test base events), so coverage CIs are wide and per-variant estimates are
+exploratory. The active re-evidence component is not demonstrated to help in
+this regime.
+
+\textbf{Conclusion.} The measurable win comes from re-verifying evidence at
+the execution instant, keeping four layers separate and hard constraints that
+approval cannot override, rather than from a better detector or a cleverer
+intervention rule.
+That alone moves unsafe release from 0.405 to 0.004 on an independent
+benchmark, and no rule-only or retrieval-only configuration can reach zero risk
+at any threshold. The analytic expected-loss rule does not dominate a tuned
+guard at matched risk, but a dev-calibrated dispatch threshold closes the
+zero-risk gap (coverage 0.539 vs.\ 0.528 at lower cost); the regime map locates
+where active re-observation pays. The chain is verified end-to-end in
+software-in-the-loop with physical grasping mocked. The two pre-registered
+studies are the next step, under the same audit discipline.
+
+\section*{Data Availability}
+Evaluation artifacts (benchmark cases, per-decision outcomes, results with
+clustered CIs, risk-matched comparison including the calibrated gate,
+sensitivity, regime map, drift approximation check, clause-mapping audit, and
+a run manifest with input SHA-256 hashes) are pinned to commit \texttt{6845009}
+of \url{https://github.com/Liiiyonx/seahawk} and released there upon
+submission, together with the perception metric JSONs, the retrieval
+benchmark, and all scripts; the bench loopback, seed-repeat, SITL closed-loop
+acceptance, drifter scale-comparison, and live clause-text re-verification
+JSONs accompany this revision. The audit-study answer key is
+sealed and released only after the study is run. SC-FloatWaste is public under
+CC~BY~4.0 at
+\url{https://huggingface.co/datasets/OliviaWuYJ/sc-floatwaste}; the regulatory
+corpus comprises publicly published government documents.
+
+\IEEEtriggeratref{2}
+\begin{thebibliography}{24}
+
+\bibitem{maharjan2022}
+N.~Maharjan, H.~Miyazaki, B.~M.~Pati, M.~N. Dailey, S.~Shrestha, and
+T.~Nakamura, ``Detection of river plastic using UAV sensor data and deep
+learning,'' \emph{Remote Sensing}, vol.~14, no.~13, art.~3049, 2022.
+
+\bibitem{wasteshark}
+RanMarine Technology, ``WasteShark aquadrone.'' [Online]. Available:
+\url{https://www.ranmarine.io}. Accessed: Nov.~2026.
+
+\bibitem{clearbot}
+Clearbot, ``AI-powered autonomous cleaning boats.'' [Online]. Available:
+\url{https://www.clearbot.org}. Accessed: Nov.~2026.
+
+\bibitem{gall2015}
+S.~C. Gall and R.~C. Thompson, ``The impact of debris on marine life,''
+\emph{Marine Pollution Bulletin}, vol.~92, no.~1--2, pp. 170--179, 2015.
+
+\bibitem{scfloatwaste}
+Y.~Wu \emph{et~al.}, ``FloatWaste: A multi-region riverine floating-waste
+detection benchmark,'' Hugging Face dataset, 2026. [Online]. Available:
+\url{https://huggingface.co/datasets/OliviaWuYJ/sc-floatwaste}. CC BY 4.0.
+Accessed: Nov.~2026.
+
+\bibitem{lebreton2012}
+L.~C.-M. Lebreton, S.~D. Greer, and J.~C. Borrero, ``Numerical modelling of
+floating debris in the world's oceans,'' \emph{Marine Pollution Bulletin},
+vol.~64, no.~3, pp. 653--661, 2012.
+
+\bibitem{sha2001}
+L.~Sha, ``Using simplicity to control complexity,'' \emph{IEEE Software},
+vol.~18, no.~4, pp. 20--28, 2001.
+
+\bibitem{garcia2015}
+J.~Garc\'ia and F.~Fern\'andez, ``A comprehensive survey on safe reinforcement
+learning,'' \emph{Journal of Machine Learning Research}, vol.~16, no.~42,
+pp. 1437--1480, 2015.
+
+\bibitem{alshiekh2018}
+M.~Alshiekh, R.~Bloem, R.~Ehlers, B.~K\"onighofer, S.~Niekum, and U.~Topcu,
+``Safe reinforcement learning via shielding,'' in \emph{Proc. AAAI}, 2018,
+pp. 2669--2678.
+
+\bibitem{geifman2017}
+Y.~Geifman and R.~El-Yaniv, ``Selective classification for deep neural
+networks,'' in \emph{Proc. NeurIPS}, 2017.
+
+\bibitem{angelopoulos2023}
+A.~N. Angelopoulos and S.~Bates, ``Conformal prediction: A gentle
+introduction,'' \emph{Foundations and Trends in Machine Learning}, vol.~16,
+no.~4, pp. 494--591, 2023.
+
+\bibitem{kroll2017}
+J.~A. Kroll \emph{et~al.}, ``Accountable algorithms,'' \emph{University of
+Pennsylvania Law Review}, vol.~165, no.~3, pp. 633--705, 2017.
+
+\bibitem{lewis}
+P.~Lewis \emph{et~al.}, ``Retrieval-augmented generation for
+knowledge-intensive NLP tasks,'' in \emph{Proc. NeurIPS}, 2020.
+
+\bibitem{agentsurvey}
+L.~Wang \emph{et~al.}, ``A survey on large language model based autonomous
+agents,'' \emph{Frontiers of Computer Science}, vol.~18, no.~6,
+art.~186345, 2024.
+
+\bibitem{parasuraman1997}
+R.~Parasuraman and V.~Riley, ``Humans and automation: Use, misuse, disuse,
+abuse,'' \emph{Human Factors}, vol.~39, no.~2, pp. 230--253, 1997.
+
+\bibitem{hitl}
+X.~Wu, L.~Xiao, Y.~Sun, J.~Zhang, T.~Ma, and L.~He, ``A survey of
+human-in-the-loop for machine learning,'' \emph{Future Generation Computer
+Systems}, vol.~135, pp. 364--381, 2022.
+
+\bibitem{efron1979}
+B.~Efron, ``Bootstrap methods: Another look at the jackknife,''
+\emph{Annals of Statistics}, vol.~7, no.~1, pp. 1--26, 1979.
+
+\bibitem{cameron2015}
+A.~C. Cameron and D.~L. Miller, ``A practitioner's guide to cluster-robust
+inference,'' \emph{Journal of Human Resources}, vol.~50, no.~2, pp. 317--372,
+2015.
+
+\bibitem{yoloworld}
+T.~Cheng, L.~Song, Y.~Ge, W.~Liu, X.~Wang, and Y.~Shan, ``YOLO-World:
+Real-time open-vocabulary object detection,'' in \emph{Proc. IEEE/CVF CVPR},
+2024.
+
+\bibitem{yolo11}
+Ultralytics, ``YOLO11 object detection model,'' 2024. [Online]. Available:
+\url{https://github.com/ultralytics/ultralytics}. Accessed: Nov.~2026.
+
+\bibitem{everingham2010}
+M.~Everingham, L.~Van~Gool, C.~K.~I. Williams, J.~Winn, and A.~Zisserman,
+``The Pascal Visual Object Classes (VOC) challenge,'' \emph{International
+Journal of Computer Vision}, vol.~88, no.~2, pp. 303--338, 2010.
+
+\bibitem{quinonero2009}
+J.~Qui\~nonero-Candela, M.~Sugiyama, A.~Schwaighofer, and N.~D. Lawrence,
+Eds., \emph{Dataset Shift in Machine Learning}. Cambridge, MA, USA: MIT
+Press, 2009.
+
+\bibitem{pineau2021}
+J.~Pineau \emph{et~al.}, ``Improving reproducibility in machine learning
+research (A report from the NeurIPS 2019 reproducibility program),''
+\emph{Journal of Machine Learning Research}, vol.~22, no.~164, pp. 1--20,
+2021.
+
+\bibitem{mcp}
+Anthropic, ``Model Context Protocol,'' 2024. [Online]. Available:
+\url{https://modelcontextprotocol.io}. Accessed: Nov.~2026.
+
+\end{thebibliography}
+
+\end{document}

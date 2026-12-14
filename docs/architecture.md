@@ -264,6 +264,10 @@ HTTP 备用通道 `POST /events` 走同一套：`ingest(enqueue_dispatch=False)`
           事件表 + 工单表 + 轨迹表 三处一致
 ```
 
+> 上图中的 `evidence_url` 属于机械臂**任务结果回传契约**，不是事件证据字段。
+> 平台事件证据统一使用相对对象键 `evidence_key`，由后端鉴权代理读取；
+> 旧事件字段 `evidence_url` 会被严格 schema 拒绝。
+
 ### 第 5 步 · 数据沉淀
 
 - `t_track` 按日分区记录轨迹点（每 5 秒一个点）
@@ -315,7 +319,7 @@ Streams 相比 pub/sub 的关键优势：**有 ACK 与 pending list**。pub/sub 
 
 独立成服务后，算法组可以热加载模型（`POST /infer/reload`）而不影响平台服务，平台组调接口时也不需要环境里有 onnxruntime 与 GPU 驱动。
 
-**同时提供 stub 模式**：模型文件不存在时返回确定性的模拟结果（基于图片字节哈希），保证平台组在没有模型的情况下也能独立调试全链路。
+**默认失败关闭**：模型文件或严格清单校验失败时返回 `unavailable`，不自动生成模拟检测框。开发联调如需 stub，必须人工显式设置 `AI_ALLOW_STUB=true`，响应会标记 `simulated=true`。
 
 ### 6.5 为什么 WebSocket 之外还要 30 秒轮询兜底
 

@@ -1,0 +1,249 @@
+{
+  "generated_at": "2026-12-06T08:05:01.513Z",
+  "evidence_level": "E1",
+  "evidence_type": "real API approval workflow",
+  "mocked": false,
+  "base_url": "http://127.0.0.1:18002",
+  "scope_note": "真实登录、真实数据库和真实 API；不代表真实设备动作、现场审批制度或外部用户试点。",
+  "checks": [
+    {
+      "name": "环境预检",
+      "passed": true,
+      "at": "2026-12-06T08:05:03.838Z",
+      "health_http": 200
+    },
+    {
+      "name": "operator 真实登录",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.026Z",
+      "username": "operator",
+      "role": "operator",
+      "township_scope": "马鼻镇"
+    },
+    {
+      "name": "approver 真实登录",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.218Z",
+      "username": "approver",
+      "role": "approver",
+      "township_scope": "马鼻镇"
+    },
+    {
+      "name": "admin 真实登录",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.406Z",
+      "username": "admin",
+      "role": "admin",
+      "township_scope": null
+    },
+    {
+      "name": "运行时审批策略已生效",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.411Z",
+      "state": "idle",
+      "require_approval_for_write": true,
+      "approval_risk_levels": [
+        "write",
+        "device_command",
+        "sensitive"
+      ],
+      "model_available": false,
+      "rule_mode": true
+    },
+    {
+      "name": "选取真实待处理事件",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.464Z",
+      "available_new_events": 2,
+      "operator_scope_new_events": 2,
+      "candidates": [
+        "evt_approval_seed_20261206160455_8",
+        "evt_approval_seed_20261206160455_7"
+      ]
+    },
+    {
+      "name": "有写权限账号发起 run 并停在 waiting_approval",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.543Z",
+      "event_id": "evt_approval_seed_20261206160455_8",
+      "run_id": "run_b54c2be88d7c",
+      "approval_id": "apr_6abfbaf6dbbe",
+      "start_role": "operator",
+      "attempted": [
+        {
+          "event_id": "evt_approval_seed_20261206160455_8",
+          "run_id": "run_b54c2be88d7c",
+          "status": "waiting_approval"
+        }
+      ]
+    },
+    {
+      "name": "approver 审批队列可见",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.551Z",
+      "approval_id": "apr_6abfbaf6dbbe",
+      "requested_action": "task.create_or_merge：提交清理工单的建单/合并意图",
+      "risk_level": "write",
+      "requested_by": "operator"
+    },
+    {
+      "name": "operator 决定被真实拒绝",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.566Z",
+      "http_status": 403,
+      "code": 1004,
+      "message": "当前账号无审批权限（需要 admin 或 approver）"
+    },
+    {
+      "name": "approver 通过后 run 恢复并完成派单",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.709Z",
+      "event_id": "evt_approval_seed_20261206160455_8",
+      "run_id": "run_b54c2be88d7c",
+      "approval_id": "apr_6abfbaf6dbbe",
+      "task_id": "tsk_20261206_eb56a3",
+      "status": "succeeded",
+      "error_code": null,
+      "termination_reason": "succeeded",
+      "terminal_step": {
+        "step_id": "stp_cb23cc955cda",
+        "run_id": "run_b54c2be88d7c",
+        "step_no": 13,
+        "step_type": "terminal",
+        "decision_summary": "run 成功，正常终止",
+        "tool_name": null,
+        "tool_version": null,
+        "input_hash": null,
+        "output_hash": null,
+        "status": "succeeded",
+        "latency_ms": 0,
+        "error_code": null,
+        "created_at": "2026-12-06T08:05:04.645766Z",
+        "role": null
+      },
+      "decision": "approved",
+      "decided_by": "approver",
+      "started_by_role": "operator"
+    },
+    {
+      "name": "审批项不可重复决定",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.722Z",
+      "http_status": 200,
+      "code": 6003,
+      "message": "审批 apr_6abfbaf6dbbe 已决策（approved），不可重复决定"
+    },
+    {
+      "name": "另一条 run 进入等待审批",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.773Z",
+      "event_id": "evt_approval_seed_20261206160455_7",
+      "run_id": "run_d0fe0cbfbc62",
+      "approval_id": "apr_14355676a626",
+      "start_role": "operator"
+    },
+    {
+      "name": "admin 拒绝后安全终止且不派单",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.791Z",
+      "event_id": "evt_approval_seed_20261206160455_7",
+      "run_id": "run_d0fe0cbfbc62",
+      "approval_id": "apr_14355676a626",
+      "status": "failed",
+      "error_code": "approval_rejected",
+      "decision": "rejected",
+      "decided_by": "admin",
+      "task_id": null
+    },
+    {
+      "name": "审批决定与发起动作可审计",
+      "passed": true,
+      "at": "2026-12-06T08:05:04.805Z",
+      "operator_start": {
+        "id": 535,
+        "action": "agent_run_start",
+        "target_id": "run_b54c2be88d7c"
+      },
+      "approver_decision": {
+        "id": 537,
+        "action": "agent_approval_decide",
+        "target_id": "apr_6abfbaf6dbbe"
+      },
+      "admin_decision": {
+        "id": 539,
+        "action": "agent_approval_decide",
+        "target_id": "apr_14355676a626"
+      }
+    }
+  ],
+  "evidence": {
+    "runtime": {
+      "state": "idle",
+      "require_approval_for_write": true,
+      "approval_risk_levels": [
+        "write",
+        "device_command",
+        "sensitive"
+      ],
+      "model_available": false,
+      "rule_mode": true
+    },
+    "approved": {
+      "event_id": "evt_approval_seed_20261206160455_8",
+      "run_id": "run_b54c2be88d7c",
+      "approval_id": "apr_6abfbaf6dbbe",
+      "task_id": "tsk_20261206_eb56a3",
+      "status": "succeeded",
+      "error_code": null,
+      "termination_reason": "succeeded",
+      "terminal_step": {
+        "step_id": "stp_cb23cc955cda",
+        "run_id": "run_b54c2be88d7c",
+        "step_no": 13,
+        "step_type": "terminal",
+        "decision_summary": "run 成功，正常终止",
+        "tool_name": null,
+        "tool_version": null,
+        "input_hash": null,
+        "output_hash": null,
+        "status": "succeeded",
+        "latency_ms": 0,
+        "error_code": null,
+        "created_at": "2026-12-06T08:05:04.645766Z",
+        "role": null
+      },
+      "decision": "approved",
+      "decided_by": "approver",
+      "started_by_role": "operator"
+    },
+    "rejected": {
+      "event_id": "evt_approval_seed_20261206160455_7",
+      "run_id": "run_d0fe0cbfbc62",
+      "approval_id": "apr_14355676a626",
+      "status": "failed",
+      "error_code": "approval_rejected",
+      "decision": "rejected",
+      "decided_by": "admin",
+      "task_id": null
+    },
+    "audit": {
+      "operator_start": {
+        "id": 535,
+        "action": "agent_run_start",
+        "target_id": "run_b54c2be88d7c"
+      },
+      "approver_decision": {
+        "id": 537,
+        "action": "agent_approval_decide",
+        "target_id": "apr_6abfbaf6dbbe"
+      },
+      "admin_decision": {
+        "id": 539,
+        "action": "agent_approval_decide",
+        "target_id": "apr_14355676a626"
+      }
+    }
+  },
+  "result": "passed",
+  "failure": null
+}

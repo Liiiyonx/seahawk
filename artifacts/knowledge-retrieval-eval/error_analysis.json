@@ -1,0 +1,908 @@
+{
+  "registration": "error-analysis-20261104",
+  "routing_errors": [
+    {
+      "id": "single-OD-SEA-E-0-11",
+      "category": "single",
+      "route": "single2",
+      "title_cover": 0.486,
+      "nodes_matched": 1,
+      "question": "根据关于贯彻落实《国务院办公厅关于加强入河入的有关规定，治理要求是什么？",
+      "gold": [
+        "OD-SEA-EX-01"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "single-OD-SEA-E-2-11",
+      "category": "single",
+      "route": "single2",
+      "title_cover": 0.486,
+      "nodes_matched": 1,
+      "question": "请检索与关于贯彻落实《国务院办公厅关于加强入河入有关的依据文件。",
+      "gold": [
+        "OD-SEA-EX-01"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "single-OD-SEA-P-0-0",
+      "category": "single",
+      "route": "single2",
+      "title_cover": 0.432,
+      "nodes_matched": 1,
+      "question": "根据关于生态环境部流域海域生态环境监督管理局的有关规定，治理要求是什么？",
+      "gold": [
+        "OD-SEA-PERMIT-2022-01"
+      ],
+      "rank_chosen": 2,
+      "rank_correct": 1,
+      "effect": "hurt"
+    },
+    {
+      "id": "single-OD-SEA-P-1-0",
+      "category": "single",
+      "route": "single2",
+      "title_cover": 0.432,
+      "nodes_matched": 1,
+      "question": "关于生态环境部流域海域生态环境监督管理局相关的管理文件主要讲了哪些内容？",
+      "gold": [
+        "OD-SEA-PERMIT-2022-01"
+      ],
+      "rank_chosen": 2,
+      "rank_correct": 1,
+      "effect": "hurt"
+    },
+    {
+      "id": "single-OD-SEA-P-2-0",
+      "category": "single",
+      "route": "single2",
+      "title_cover": 0.432,
+      "nodes_matched": 1,
+      "question": "请检索与关于生态环境部流域海域生态环境监督管理局有关的依据文件。",
+      "gold": [
+        "OD-SEA-PERMIT-2022-01"
+      ],
+      "rank_chosen": 2,
+      "rank_correct": 1,
+      "effect": "hurt"
+    },
+    {
+      "id": "single-OD-SEA-S-0-6",
+      "category": "single",
+      "route": "single2",
+      "title_cover": 0.406,
+      "nodes_matched": 1,
+      "question": "根据关于公开征求国家生态环境标准《生态环境损的有关规定，治理要求是什么？",
+      "gold": [
+        "OD-SEA-STD-2025-01"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "single-OD-SEA-S-1-6",
+      "category": "single",
+      "route": "single2",
+      "title_cover": 0.406,
+      "nodes_matched": 1,
+      "question": "关于公开征求国家生态环境标准《生态环境损相关的管理文件主要讲了哪些内容？",
+      "gold": [
+        "OD-SEA-STD-2025-01"
+      ],
+      "rank_chosen": 2,
+      "rank_correct": 1,
+      "effect": "hurt"
+    },
+    {
+      "id": "single-OD-SEA-S-2-6",
+      "category": "single",
+      "route": "single2",
+      "title_cover": 0.406,
+      "nodes_matched": 1,
+      "question": "请检索与关于公开征求国家生态环境标准《生态环境损有关的依据文件。",
+      "gold": [
+        "OD-SEA-STD-2025-01"
+      ],
+      "rank_chosen": 2,
+      "rank_correct": 1,
+      "effect": "hurt"
+    },
+    {
+      "id": "entity-nod_2026-0-23",
+      "category": "single2",
+      "route": "single",
+      "title_cover": 0.55,
+      "nodes_matched": 1,
+      "question": "关于崔家潞湾外远海倾倒区的管理要求是什么？请检索依据文件。",
+      "gold": [
+        "OD-SEA-EX-04"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "entity-nod_2026-0-38",
+      "category": "single2",
+      "route": "single",
+      "title_cover": 0.526,
+      "nodes_matched": 1,
+      "question": "关于海南乐东远海倾倒区的管理要求是什么？请检索依据文件。",
+      "gold": [
+        "OD-SEA-EX-08"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "entity-nod_2026-0-43",
+      "category": "single2",
+      "route": "single",
+      "title_cover": 0.5,
+      "nodes_matched": 1,
+      "question": "关于海洋倾倒在线监控技术规范的管理要求是什么？请检索依据文件。",
+      "gold": [
+        "OD-SEA-STD-2026-02"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "entity-nod_2026-0-50",
+      "category": "single2",
+      "route": "single",
+      "title_cover": 0.667,
+      "nodes_matched": 1,
+      "question": "关于滨州北部远海倾倒区的管理要求是什么？请检索依据文件。",
+      "gold": [
+        "OD-SEA-EX-09"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "entity-nod_2026-0-77",
+      "category": "single2",
+      "route": "single",
+      "title_cover": 0.762,
+      "nodes_matched": 1,
+      "question": "关于重点海域综合治理攻坚战行动方案的管理要求是什么？请检索依据文件。",
+      "gold": [
+        "OD-SEA-EX-10"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "hop2-nod_20-nod_20-nod_20-0",
+      "category": "multihop",
+      "route": "single",
+      "title_cover": 0.533,
+      "nodes_matched": 2,
+      "question": "滨州北部远海倾倒区与组织之间在治理流程上有什么关联？请检索支撑文件。",
+      "gold": [
+        "OD-SEA-EX-02",
+        "OD-SEA-EX-09",
+        "OD-SEA-STD-2025-01"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "hop2-nod_20-nod_20-nod_20-1",
+      "category": "multihop",
+      "route": "single",
+      "title_cover": 0.533,
+      "nodes_matched": 2,
+      "question": "滨州北部远海倾倒区与组织之间在治理流程上有什么关联？请检索支撑文件。",
+      "gold": [
+        "OD-SEA-EX-02",
+        "OD-SEA-EX-09",
+        "OD-SEA-STD-2025-01"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "hop2-nod_20-nod_20-nod_20-2",
+      "category": "multihop",
+      "route": "single",
+      "title_cover": 0.533,
+      "nodes_matched": 2,
+      "question": "滨州北部远海倾倒区与疏浚物之间在治理流程上有什么关联？请检索支撑文件。",
+      "gold": [
+        "OD-SEA-EX-02",
+        "OD-SEA-EX-09"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "hop2-nod_20-nod_20-nod_20-12",
+      "category": "multihop",
+      "route": "single",
+      "title_cover": 0.5,
+      "nodes_matched": 2,
+      "question": "态环境与海洋倾倒在线监控技术规范之间在治理流程上有什么关联？请检索支撑文件。",
+      "gold": [
+        "OD-SEA-PERMIT-2022-01",
+        "OD-SEA-STD-2025-01",
+        "OD-SEA-STD-2026-02"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "hop2-nod_20-nod_20-nod_20-39",
+      "category": "multihop",
+      "route": "single",
+      "title_cover": 0.543,
+      "nodes_matched": 2,
+      "question": "入河入海排污口监督管理技术指南与生态环境标准之间在治理流程上有什么关联？请检索支撑文件。",
+      "gold": [
+        "OD-SEA-EX-06",
+        "OD-SEA-STD-2025-01"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 2,
+      "effect": "help"
+    },
+    {
+      "id": "hop2-nod_20-nod_20-nod_20-73",
+      "category": "multihop",
+      "route": "single",
+      "title_cover": 0.615,
+      "nodes_matched": 2,
+      "question": "海洋倾倒在线监控技术规范与生态环境标准之间在治理流程上有什么关联？请检索支撑文件。",
+      "gold": [
+        "OD-SEA-STD-2025-01",
+        "OD-SEA-STD-2026-02"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "hop2-nod_20-nod_20-nod_20-76",
+      "category": "multihop",
+      "route": "single",
+      "title_cover": 0.6,
+      "nodes_matched": 2,
+      "question": "海洋倾倒区选划技术导则与生态环境标准之间在治理流程上有什么关联？请检索支撑文件。",
+      "gold": [
+        "OD-SEA-STD-2025-01",
+        "OD-SEA-STD-2026-03"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    },
+    {
+      "id": "hop2-nod_20-nod_20-nod_20-88",
+      "category": "multihop",
+      "route": "single",
+      "title_cover": 0.533,
+      "nodes_matched": 2,
+      "question": "关海域疏浚物与滨州北部远海倾倒区之间在治理流程上有什么关联？请检索支撑文件。",
+      "gold": [
+        "OD-SEA-EX-02",
+        "OD-SEA-EX-09"
+      ],
+      "rank_chosen": 1,
+      "rank_correct": 1,
+      "effect": "neutral"
+    }
+  ],
+  "routing_error_effects": {
+    "neutral": 15,
+    "hurt": 5,
+    "help": 1
+  },
+  "oracle_misses_top5": {
+    "single": [],
+    "single2": [
+      {
+        "id": "entity-nod_2026-0-0",
+        "rank": null,
+        "question": "关于5个倾倒区的管理要求是什么？请检索依据文件。",
+        "gold": [
+          "OD-SEA-EX-03"
+        ],
+        "top1": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-02"
+        ],
+        "title_hint": "5个倾倒区"
+      },
+      {
+        "id": "entity-nod_2026-0-11",
+        "rank": 6,
+        "question": "关于倾倒区的管理要求是什么？请检索依据文件。",
+        "gold": [
+          "OD-SEA-STD-2026-03"
+        ],
+        "top1": [
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-08"
+        ],
+        "title_hint": "倾倒区"
+      },
+      {
+        "id": "entity-nod_2026-0-18",
+        "rank": 8,
+        "question": "关于办公厅的管理要求是什么？请检索依据文件。",
+        "gold": [
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-06"
+        ],
+        "title_hint": "办公厅"
+      },
+      {
+        "id": "entity-nod_2026-0-19",
+        "rank": null,
+        "question": "关于办公厅20的管理要求是什么？请检索依据文件。",
+        "gold": [
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-02"
+        ],
+        "title_hint": "办公厅20"
+      },
+      {
+        "id": "entity-nod_2026-0-34",
+        "rank": null,
+        "question": "关于标准自2的管理要求是什么？请检索依据文件。",
+        "gold": [
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-02"
+        ],
+        "title_hint": "标准自2"
+      },
+      {
+        "id": "entity-nod_2026-0-66",
+        "rank": 8,
+        "question": "关于第3的管理要求是什么？请检索依据文件。",
+        "gold": [
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-02"
+        ],
+        "title_hint": "第3"
+      },
+      {
+        "id": "entity-nod_2026-0-86",
+        "rank": 6,
+        "question": "关于国家海洋环境监测中心的管理要求是什么？请检索依据文件。",
+        "gold": [
+          "OD-SEA-EX-11"
+        ],
+        "top1": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01"
+        ],
+        "title_hint": "国家海洋环境监测中心"
+      }
+    ],
+    "multihop": [
+      {
+        "id": "hop2-nod_20-nod_20-nod_20-81",
+        "rank": null,
+        "question": "关海域疏浚物与5个倾倒区之间在治理流程上有什么关联？请检索支撑文件。",
+        "gold": [
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03"
+        ],
+        "top1": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-02"
+        ],
+        "chain": [
+          "关海域疏浚物",
+          "倾倒需求",
+          "5个倾倒区"
+        ]
+      },
+      {
+        "id": "hop2-nod_20-nod_20-nod_20-94",
+        "rank": null,
+        "question": "关海域疏浚物与5个倾倒区之间在治理流程上有什么关联？请检索支撑文件。",
+        "gold": [
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-08"
+        ],
+        "top1": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-02"
+        ],
+        "chain": [
+          "关海域疏浚物",
+          "海南乐东远海倾倒区",
+          "5个倾倒区"
+        ]
+      }
+    ]
+  },
+  "entity_hit1_misses_lexgraph": [
+    {
+      "id": "entity-nod_2026-0-0",
+      "rank": null,
+      "entity": "5个倾倒区",
+      "gold": "OD-SEA-EX-03",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": true,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于5个倾倒区的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-2",
+      "rank": 2,
+      "entity": "hysjgyc",
+      "gold": "OD-SEA-STD-2026-06",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于hysjgyc的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-6",
+      "rank": 4,
+      "entity": "中华人民共和国海洋环境保护法",
+      "gold": "OD-SEA-EX-02",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于中华人民共和国海洋环境保护法的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-7",
+      "rank": 3,
+      "entity": "中华人民共和国生态环境法典",
+      "gold": "OD-SEA-STD-2026-02",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于中华人民共和国生态环境法典的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-10",
+      "rank": 3,
+      "entity": "企望湾外远海倾倒区",
+      "gold": "OD-SEA-EX-03",
+      "top1": "OD-SEA-EX-04",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于企望湾外远海倾倒区的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-11",
+      "rank": 6,
+      "entity": "倾倒区",
+      "gold": "OD-SEA-STD-2026-03",
+      "top1": "OD-SEA-EX-02",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于倾倒区的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-14",
+      "rank": 2,
+      "entity": "入河入海排污口监督管理技术指南",
+      "gold": "OD-SEA-EX-06",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于入河入海排污口监督管理技术指南的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-15",
+      "rank": 2,
+      "entity": "关海域疏浚物",
+      "gold": "OD-SEA-EX-02",
+      "top1": "OD-SEA-EX-03",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于关海域疏浚物的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-16",
+      "rank": 2,
+      "entity": "兴化湾外倾倒区",
+      "gold": "OD-SEA-EX-05",
+      "top1": "OD-SEA-EX-02",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于兴化湾外倾倒区的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-18",
+      "rank": 8,
+      "entity": "办公厅",
+      "gold": "OD-SEA-STD-2025-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于办公厅的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-19",
+      "rank": null,
+      "entity": "办公厅20",
+      "gold": "OD-SEA-STD-2026-02",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": true,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于办公厅20的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-26",
+      "rank": 2,
+      "entity": "态环境",
+      "gold": "OD-SEA-STD-2025-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于态环境的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-31",
+      "rank": 5,
+      "entity": "政许",
+      "gold": "OD-SEA-PERMIT-2022-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": true,
+      "question": "关于政许的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-34",
+      "rank": null,
+      "entity": "标准自2",
+      "gold": "OD-SEA-STD-2026-02",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": true,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于标准自2的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-36",
+      "rank": 2,
+      "entity": "流域海域",
+      "gold": "OD-SEA-PERMIT-2022-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于流域海域的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-39",
+      "rank": 2,
+      "entity": "海域",
+      "gold": "OD-SEA-PERMIT-2022-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": true,
+      "question": "关于海域的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-40",
+      "rank": 2,
+      "entity": "海域生态",
+      "gold": "OD-SEA-PERMIT-2022-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于海域生态的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-46",
+      "rank": 4,
+      "entity": "海洋生态环境司",
+      "gold": "OD-SEA-PERMIT-2022-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于海洋生态环境司的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-48",
+      "rank": 4,
+      "entity": "海警局",
+      "gold": "OD-SEA-EX-04",
+      "top1": "OD-SEA-EX-05",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于海警局的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-51",
+      "rank": 4,
+      "entity": "物海洋",
+      "gold": "OD-SEA-STD-2026-06",
+      "top1": "OD-SEA-PERMIT-2022-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于物海洋的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-53",
+      "rank": 2,
+      "entity": "环境保护法",
+      "gold": "OD-SEA-STD-2025-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于环境保护法的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-54",
+      "rank": 3,
+      "entity": "生态环境司",
+      "gold": "OD-SEA-STD-2025-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于生态环境司的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-56",
+      "rank": 2,
+      "entity": "生态环境标准",
+      "gold": "OD-SEA-STD-2025-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于生态环境标准的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-57",
+      "rank": 5,
+      "entity": "生态环境法典",
+      "gold": "OD-SEA-STD-2026-02",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于生态环境法典的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-58",
+      "rank": 2,
+      "entity": "生态环境监督管理局",
+      "gold": "OD-SEA-PERMIT-2022-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于生态环境监督管理局的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-61",
+      "rank": 2,
+      "entity": "监督管理",
+      "gold": "OD-SEA-PERMIT-2022-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于监督管理的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-62",
+      "rank": 2,
+      "entity": "监督管理局",
+      "gold": "OD-SEA-PERMIT-2022-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于监督管理局的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-63",
+      "rank": 2,
+      "entity": "碣石湾外倾倒区",
+      "gold": "OD-SEA-EX-05",
+      "top1": "OD-SEA-EX-02",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于碣石湾外倾倒区的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-64",
+      "rank": 3,
+      "entity": "福宁湾外倾倒区",
+      "gold": "OD-SEA-EX-08",
+      "top1": "OD-SEA-EX-02",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于福宁湾外倾倒区的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-65",
+      "rank": 3,
+      "entity": "符合相关标准",
+      "gold": "OD-SEA-EX-02",
+      "top1": "OD-SEA-EX-08",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于符合相关标准的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-66",
+      "rank": 8,
+      "entity": "第3",
+      "gold": "OD-SEA-STD-2025-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": true,
+      "question": "关于第3的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-70",
+      "rank": 3,
+      "entity": "组织",
+      "gold": "OD-SEA-STD-2025-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": true,
+      "question": "关于组织的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-72",
+      "rank": 3,
+      "entity": "莱州湾外远海倾倒区",
+      "gold": "OD-SEA-EX-03",
+      "top1": "OD-SEA-EX-04",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于莱州湾外远海倾倒区的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-74",
+      "rank": 3,
+      "entity": "象山石浦檀头山倾倒区",
+      "gold": "OD-SEA-EX-04",
+      "top1": "OD-SEA-EX-02",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于象山石浦檀头山倾倒区的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-76",
+      "rank": 2,
+      "entity": "远海倾倒区",
+      "gold": "OD-SEA-EX-02",
+      "top1": "OD-SEA-EX-08",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于远海倾倒区的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-78",
+      "rank": 2,
+      "entity": "面反馈",
+      "gold": "OD-SEA-STD-2025-01",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": false,
+      "noisy_entity": false,
+      "question": "关于面反馈的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-79",
+      "rank": 2,
+      "entity": "鳌江口倾倒区",
+      "gold": "OD-SEA-EX-08",
+      "top1": "OD-SEA-EX-02",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于鳌江口倾倒区的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-84",
+      "rank": 2,
+      "entity": "入海排污口规范化建设",
+      "gold": "OD-SEA-EX-06",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于入海排污口规范化建设的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-86",
+      "rank": 6,
+      "entity": "国家海洋环境监测中心",
+      "gold": "OD-SEA-EX-11",
+      "top1": "OD-SEA-EX-01",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于国家海洋环境监测中心的管理要求是什么？请检索依据文件。"
+    },
+    {
+      "id": "entity-nod_2026-0-94",
+      "rank": 3,
+      "entity": "海洋倾倒区",
+      "gold": "OD-SEA-EX-03",
+      "top1": "OD-SEA-EX-02",
+      "gold_absent": false,
+      "family_confusion": true,
+      "noisy_entity": false,
+      "question": "关于海洋倾倒区的管理要求是什么？请检索依据文件。"
+    }
+  ],
+  "entity_miss_summary": {
+    "n_miss": 40,
+    "gold_absent": 3,
+    "misranked": 37,
+    "family_confusion": 17,
+    "noisy_entity": 4
+  }
+}

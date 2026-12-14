@@ -9,10 +9,23 @@
 from __future__ import annotations
 
 import hashlib
+import io
+import json
+import sys
+from types import SimpleNamespace
 
 import pytest
+from fastapi.testclient import TestClient
 
-from app.services.ai.server import CLASS_NAMES, Detector, _letterbox, _nms
+from app.services.ai import server as ai_server
+from app.services.ai.server import (
+    AIUnavailableError,
+    CLASS_NAMES,
+    Detector,
+    _letterbox,
+    _nms,
+    _sha256_file,
+)
 
 
 class TestNMS:
@@ -109,31 +122,39 @@ class TestNMS:
 
 
 class TestClassNames:
-    def test_four_classes(self) -> None:
+    def test_legacy_fallback_has_four_contract_classes(self) -> None:
         assert len(CLASS_NAMES) == 4
 
-    def test_order_matches_training_config(self) -> None:
-        """★ 类别顺序必须与训练配置一致 —— 改了模型输出会全部错位。"""
+    def test_legacy_fallback_order_is_stable(self) -> None:
+        """无清单、无 ONNX metadata 时才使用旧四类兼容顺序。"""
         assert CLASS_NAMES == ["foam", "plastic", "fishing_gear", "other"]
 
 
 class TestStubMode:
-    def test_model_missing_falls_back_to_stub(self, tmp_path) -> None:
-        """模型文件不存在时应降级 stub，而不是抛异常。
-
-        这条保证平台组在没有模型的情况下也能独立调试全链路 ——
-        是三组并行开发能成立的关键。
-        """
-        detector = Detector()
+    def test_model_missing_defaults_to_unavailable(self, tmp_path) -> None:
+        """模型缺失时默认拒绝推理，不能把模拟框冒充真实结果。"""
+        detector = Detector(allow_stub=False)
         loaded = detector.load(str(tmp_path / "nonexistent.onnx"))
         assert loaded is False
-        assert detector.backend == "stub"
+        assert detector.mode == "unavailable"
+        assert detector.backend == "none"
         assert detector.loaded_at is not None
+        with pytest.raises(AIUnavailableError):
+            detector.infer(b"must not produce fake detections")
+
+    def test_model_missing_can_explicitly_enable_stub(self, tmp_path) -> None:
+        """只有显式调试开关可以进入 stub，并在原因中说明。"""
+        detector = Detector(allow_stub=True)
+        loaded = detector.load(str(tmp_path / "nonexistent.onnx"))
+        assert loaded is False
+        assert detector.mode == "stub"
+        assert detector.backend == "stub"
+        assert "AI_ALLOW_STUB" in detector.reason
 
     def test_stub_infer_is_deterministic(self) -> None:
         """同一张图必须返回相同结果 —— 否则平台组写不了断言。"""
-        detector = Detector()
-        detector.load("/definitely/not/a/real/path.onnx")   # 落入 stub 模式
+        detector = Detector(allow_stub=True)
+        detector.load("/definitely/not/a/real/path.onnx")
 
         image_bytes = b"fake jpeg content for testing"
         first = detector.infer(image_bytes)
@@ -142,7 +163,7 @@ class TestStubMode:
 
     def test_stub_infer_different_input_differs(self) -> None:
         """不同输入应返回不同结果（否则 stub 就退化成常量了）。"""
-        detector = Detector()
+        detector = Detector(allow_stub=True)
         detector.load("/definitely/not/a/real/path.onnx")
 
         a = detector.infer(b"image A")
@@ -150,7 +171,7 @@ class TestStubMode:
         assert a != b
 
     def test_stub_returns_at_least_one_detection(self) -> None:
-        detector = Detector()
+        detector = Detector(allow_stub=True)
         detector.load("/definitely/not/a/real/path.onnx")
 
         results = detector.infer(b"some image")
@@ -163,7 +184,7 @@ class TestStubMode:
         必须含 class / confidence / bbox 三个字段，
         与 docs/mqtt-topics.md 的 detections 契约一致。
         """
-        detector = Detector()
+        detector = Detector(allow_stub=True)
         detector.load("/definitely/not/a/real/path.onnx")
 
         for det in detector.infer(b"test image"):
@@ -173,12 +194,13 @@ class TestStubMode:
             assert det["class"] in CLASS_NAMES
             assert 0 <= det["confidence"] <= 1
             assert len(det["bbox"]) == 4
+            assert det["simulated"] is True
 
     def test_stub_reproducible_across_instances(self) -> None:
         """跨实例也确定 —— 用实例属性做种子会导致结果不一致。"""
-        d1 = Detector()
+        d1 = Detector(allow_stub=True)
         d1.load("/not/real.onnx")
-        d2 = Detector()
+        d2 = Detector(allow_stub=True)
         d2.load("/not/real.onnx")
 
         payload = b"same image bytes"
@@ -186,7 +208,7 @@ class TestStubMode:
 
     def test_stub_class_derived_from_hash(self) -> None:
         """验证类别确实由内容哈希决定（而非随机）。"""
-        detector = Detector()
+        detector = Detector(allow_stub=True)
         detector.load("/not/real.onnx")
 
         payload = b"deterministic test payload"
@@ -197,24 +219,343 @@ class TestStubMode:
         assert results[0]["class"] == expected_cls
 
 
+def _strict_manifest(
+    model_path,
+    *,
+    classes: list[str] | None = None,
+    input_shape: list[int] | None = None,
+    sha256: str | None = None,
+) -> dict:
+    class_names = classes or ["litter"]
+    return {
+        "schema_version": "1.0",
+        "model_id": "floatwaste-yolo11s-seed0",
+        "version": "onnx640-seed0-test",
+        "task": "object_detection",
+        "classes": class_names,
+        "input": {
+            "name": "images",
+            "shape": input_shape or [1, 3, 640, 640],
+            "color_space": "RGB",
+            "channel_order": "NCHW",
+            "normalization": "0..1",
+            "resize_policy": "letterbox",
+            "pad_value": 114,
+        },
+        "output": {
+            "name": "output0",
+            "shape": [1, 4 + len(class_names), 8400],
+            "expected_channels": 4 + len(class_names),
+        },
+        "artifact": {
+            "path": model_path.name,
+            "format": "onnx",
+            "sha256": sha256 or hashlib.sha256(model_path.read_bytes()).hexdigest(),
+        },
+    }
+
+
+def _write_manifest(tmp_path, model_path, **overrides) -> tuple[object, dict]:
+    manifest_path = tmp_path / "model_manifest.json"
+    payload = _strict_manifest(model_path, **overrides)
+    manifest_path.write_text(json.dumps(payload), encoding="utf-8")
+    return manifest_path, payload
+
+
+def _fake_session(
+    *,
+    metadata_names: str | None = "{0: 'litter'}",
+    input_shape: list[int] | None = None,
+    output_shape: list[int] | None = None,
+):
+    input_tensor = SimpleNamespace(
+        name="images",
+        shape=input_shape or [1, 3, 640, 640],
+        type="tensor(float)",
+    )
+    output_tensor = SimpleNamespace(
+        name="output0",
+        shape=output_shape or [1, 5, 8400],
+        type="tensor(float)",
+    )
+    metadata = SimpleNamespace(
+        custom_metadata_map={} if metadata_names is None else {"names": metadata_names}
+    )
+    return SimpleNamespace(
+        get_inputs=lambda: [input_tensor],
+        get_outputs=lambda: [output_tensor],
+        get_modelmeta=lambda: metadata,
+    )
+
+
+def _install_fake_ort(monkeypatch: pytest.MonkeyPatch, session) -> None:
+    fake_ort = SimpleNamespace(
+        get_available_providers=lambda: ["CPUExecutionProvider"],
+        InferenceSession=lambda *_args, **_kwargs: session,
+    )
+    monkeypatch.setitem(sys.modules, "onnxruntime", fake_ort)
+    monkeypatch.setattr(ai_server, "FALLBACK_MODEL_PATH", "")
+
+
 class TestDetectorState:
     def test_initial_state(self) -> None:
-        detector = Detector()
+        detector = Detector(allow_stub=False)
         assert detector.session is None
-        assert detector.backend == "stub"
+        assert detector.backend == "none"
+        assert detector.mode == "unavailable"
         assert detector.loaded_at is None
 
     def test_load_records_timestamp(self, tmp_path) -> None:
-        detector = Detector()
+        detector = Detector(allow_stub=False)
         detector.load(str(tmp_path / "missing.onnx"))
         assert detector.loaded_at is not None
 
     def test_reload_switches_backend(self, tmp_path) -> None:
         """重复 load 不应报错（热加载接口会反复调用）。"""
-        detector = Detector()
+        detector = Detector(allow_stub=False)
         detector.load(str(tmp_path / "missing.onnx"))
         detector.load(str(tmp_path / "also_missing.onnx"))
-        assert detector.backend == "stub"
+        assert detector.mode == "unavailable"
+
+    def test_strict_single_class_manifest_loads_real_model(
+        self,
+        tmp_path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        model = tmp_path / "best.onnx"
+        model.write_bytes(b"deterministic fake onnx payload")
+        manifest, payload = _write_manifest(tmp_path, model)
+        _install_fake_ort(monkeypatch, _fake_session())
+
+        detector = Detector(allow_stub=False, manifest_path=str(manifest))
+        assert detector.load(str(model)) is True
+        expected = hashlib.sha256(model.read_bytes()).hexdigest()
+        assert detector.mode == "real"
+        assert detector.sha256 == expected
+        assert detector.class_names == ["litter"]
+        assert detector.class_source == "manifest"
+        assert detector.manifest_contract == "strict"
+        assert detector.manifest["sha256_match"] is True
+        assert detector.manifest["version"] == payload["version"]
+        assert detector.manifest["mode"] == "real"
+        assert _sha256_file(str(model)) == expected
+
+    def test_manifest_sha_mismatch_is_rejected(
+        self,
+        tmp_path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        model = tmp_path / "best.onnx"
+        model.write_bytes(b"real bytes")
+        manifest, _ = _write_manifest(tmp_path, model, sha256="0" * 64)
+        _install_fake_ort(monkeypatch, _fake_session())
+
+        detector = Detector(allow_stub=False, manifest_path=str(manifest))
+        assert detector.load(str(model)) is False
+        assert detector.mode == "unavailable"
+        assert "SHA-256" in detector.reason
+
+    def test_corrupt_manifest_fails_closed(
+        self,
+        tmp_path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        model = tmp_path / "best.onnx"
+        model.write_bytes(b"real bytes")
+        manifest = tmp_path / "model_manifest.json"
+        manifest.write_text("{ broken json", encoding="utf-8")
+        _install_fake_ort(monkeypatch, _fake_session())
+
+        detector = Detector(allow_stub=False, manifest_path=str(manifest))
+        assert detector.load(str(model)) is False
+        assert detector.mode == "unavailable"
+        assert "模型清单准入失败" in detector.reason
+
+    def test_non_640_manifest_is_rejected(
+        self,
+        tmp_path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        model = tmp_path / "best.onnx"
+        model.write_bytes(b"real bytes")
+        manifest, _ = _write_manifest(
+            tmp_path,
+            model,
+            input_shape=[1, 3, 1280, 1280],
+        )
+        _install_fake_ort(
+            monkeypatch,
+            _fake_session(input_shape=[1, 3, 1280, 1280]),
+        )
+
+        detector = Detector(allow_stub=False, manifest_path=str(manifest))
+        assert detector.load(str(model)) is False
+        assert detector.mode == "unavailable"
+        assert "input.shape" in detector.reason
+
+    def test_manifest_classes_must_match_onnx_metadata(
+        self,
+        tmp_path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        model = tmp_path / "best.onnx"
+        model.write_bytes(b"real bytes")
+        manifest, _ = _write_manifest(tmp_path, model)
+        _install_fake_ort(
+            monkeypatch,
+            _fake_session(metadata_names="{0: 'foam'}"),
+        )
+
+        detector = Detector(allow_stub=False, manifest_path=str(manifest))
+        assert detector.load(str(model)) is False
+        assert detector.mode == "unavailable"
+        assert "metadata 类别" in detector.reason
+
+    def test_four_class_manifest_rejects_five_channel_onnx(
+        self,
+        tmp_path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        model = tmp_path / "best.onnx"
+        model.write_bytes(b"real bytes")
+        four_classes = ["foam", "plastic", "fishing_gear", "other"]
+        manifest, _ = _write_manifest(tmp_path, model, classes=four_classes)
+        _install_fake_ort(
+            monkeypatch,
+            _fake_session(
+                metadata_names="{0: 'foam', 1: 'plastic', 2: 'fishing_gear', 3: 'other'}",
+                output_shape=[1, 5, 8400],
+            ),
+        )
+
+        detector = Detector(allow_stub=False, manifest_path=str(manifest))
+        assert detector.load(str(model)) is False
+        assert detector.mode == "unavailable"
+        assert "输出形状" in detector.reason
+
+    def test_onnx_metadata_is_used_when_manifest_is_absent(
+        self,
+        tmp_path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        model = tmp_path / "best.onnx"
+        model.write_bytes(b"real bytes")
+        _install_fake_ort(monkeypatch, _fake_session())
+
+        detector = Detector(
+            allow_stub=False,
+            manifest_path=str(tmp_path / "missing.json"),
+        )
+        assert detector.load(str(model)) is True
+        assert detector.class_names == ["litter"]
+        assert detector.class_source == "onnx_metadata"
+        assert detector.manifest_contract == "legacy"
+
+    def test_legacy_four_class_fallback_still_works(
+        self,
+        tmp_path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        model = tmp_path / "best.onnx"
+        model.write_bytes(b"real bytes")
+        _install_fake_ort(
+            monkeypatch,
+            _fake_session(
+                metadata_names=None,
+                output_shape=[1, 8, 8400],
+            ),
+        )
+
+        detector = Detector(
+            allow_stub=False,
+            manifest_path=str(tmp_path / "missing.json"),
+        )
+        assert detector.load(str(model)) is True
+        assert detector.class_names == CLASS_NAMES
+        assert detector.class_source == "fallback"
+
+
+class TestAIHttpContract:
+    def test_real_health_exposes_litter_and_strict_manifest(
+        self,
+        monkeypatch,
+        tmp_path,
+    ) -> None:
+        model = tmp_path / "best.onnx"
+        model.write_bytes(b"deterministic fake onnx payload")
+        manifest, _ = _write_manifest(tmp_path, model)
+        _install_fake_ort(monkeypatch, _fake_session())
+        detector = Detector(allow_stub=False, manifest_path=str(manifest))
+        assert detector.load(str(model)) is True
+        monkeypatch.setattr(ai_server, "detector", detector)
+
+        response = TestClient(ai_server.app).get("/infer/health")
+        body = response.json()
+        assert response.status_code == 200
+        assert body["mode"] == "real"
+        assert body["classes"] == ["litter"]
+        assert body["manifest_contract"] == "strict"
+        assert body["sha256_match"] is True
+        assert "manifest" not in body
+
+    def test_unavailable_health_is_503(self, monkeypatch, tmp_path) -> None:
+        detector = Detector(allow_stub=False, manifest_path=str(tmp_path / "missing.json"))
+        detector.load(str(tmp_path / "missing.onnx"))
+        monkeypatch.setattr(ai_server, "detector", detector)
+
+        response = TestClient(ai_server.app).get("/infer/health")
+        body = response.json()
+        assert response.status_code == 503
+        assert body["status"] == "unavailable"
+        assert body["mode"] == "unavailable"
+        assert body["reason"]
+
+    def test_stub_detect_is_explicitly_simulated(self, monkeypatch, tmp_path) -> None:
+        from PIL import Image
+
+        detector = Detector(allow_stub=True, manifest_path=str(tmp_path / "missing.json"))
+        detector.load(str(tmp_path / "missing.onnx"))
+        monkeypatch.setattr(ai_server, "detector", detector)
+
+        buffer = io.BytesIO()
+        Image.new("RGB", (16, 16), (20, 80, 120)).save(buffer, format="PNG")
+
+        with TestClient(ai_server.app) as client:
+            monkeypatch.setattr(ai_server, "detector", detector)
+            response = client.post(
+                "/infer/detect",
+                files={"file": ("evidence.png", buffer.getvalue(), "image/png")},
+            )
+
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["code"] == 0
+        assert payload["data"]["mode"] == "stub"
+        assert payload["data"]["simulated"] is True
+        assert all(item["simulated"] is True for item in payload["data"]["detections"])
+
+    def test_unavailable_detect_does_not_return_boxes(self, monkeypatch, tmp_path) -> None:
+        from PIL import Image
+
+        detector = Detector(allow_stub=False, manifest_path=str(tmp_path / "missing.json"))
+        detector.load(str(tmp_path / "missing.onnx"))
+        monkeypatch.setattr(ai_server, "detector", detector)
+
+        buffer = io.BytesIO()
+        Image.new("RGB", (16, 16), (20, 80, 120)).save(buffer, format="PNG")
+
+        with TestClient(ai_server.app) as client:
+            monkeypatch.setattr(ai_server, "detector", detector)
+            response = client.post(
+                "/infer/detect",
+                files={"file": ("evidence.png", buffer.getvalue(), "image/png")},
+            )
+
+        assert response.status_code == 503
+        payload = response.json()
+        assert payload["code"] == 5001
+        assert payload["data"]["simulated"] is False
+        assert "detections" not in payload["data"]
 
 
 # ======================================================================
@@ -532,12 +873,22 @@ class TestOutputContract:
         )
         assert 0.0 <= out[0]["confidence"] <= 1.0
 
-    def test_class_always_in_enum(self) -> None:
-        """类别名必须在四类枚举内 —— 契约里 class 是 enum 字段。"""
+    def test_unknown_class_id_is_dropped_not_rewritten_to_other(self) -> None:
+        """未知索引不能静默冒充 other；丢框并暴露模型/契约错配。"""
         d = Detector()
-        # class_id=99 越界，应回落 "other" 而不是崩
         out = d._postprocess(
             [_nms_baked_output([(100, 200, 300, 400, 0.9, 99)])],
             640, 640, 0.25, 0.45, scale=1.0, pad_x=0.0, pad_y=0.0,
         )
-        assert out[0]["class"] in CLASS_NAMES
+        assert out == []
+
+    def test_single_litter_class_is_preserved(self) -> None:
+        """真实 ONNX 是原生单类 litter，不能被改写成 foam。"""
+        d = Detector()
+        d.class_names = ["litter"]
+        out = d._postprocess(
+            [_raw_output([(320, 320, 100, 80, 0, 0.9)], n_cls=1)],
+            640, 640, 0.25, 0.45, scale=1.0, pad_x=0.0, pad_y=0.0,
+        )
+        assert len(out) == 1
+        assert out[0]["class"] == "litter"

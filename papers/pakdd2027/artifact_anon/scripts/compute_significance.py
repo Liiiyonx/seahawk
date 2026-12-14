@@ -2,15 +2,15 @@
 """Pairwise Wilcoxon signed-rank tests across retrieval configurations.
 
 Inputs (read-only):
-  artifacts/knowledge-retrieval-eval/latest.json        (backend/bge/rrf/v3/routed, per_item)
-  artifacts/knowledge-retrieval-eval/bm25_ablation.json (pure BM25 no-graph, per_item)
+  artifacts/eval_306_snapshot.json (backend/bge/rrf/v3/routed, per_item)
+  artifacts/bm25_ablation.json     (pure BM25 no-graph, per_item)
 
 For every category (single / single2 / multihop) and every config pair, the
 paired sample is the per-question reciprocal rank (1/rank of the first gold
 asset, 0 if absent). Wilcoxon signed-rank, two-sided, zero differences dropped
 (scipy zero_method='wilcox'); if no non-zero difference exists, p is reported
-as None. Also writes a frozen snapshot copy of latest.json so paper numbers
-reference an immutable file, plus a paper-ready markdown main table.
+as None. Reads the immutable frozen snapshot directly, and writes a
+paper-ready markdown main table.
 """
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ from pathlib import Path
 from scipy.stats import wilcoxon
 
 ROOT = Path(__file__).resolve().parent.parent
-EVAL_DIR = ROOT / "artifacts" / "knowledge-retrieval-eval"
-LATEST = EVAL_DIR / "latest.json"
+EVAL_DIR = ROOT / "artifacts"
+LATEST = EVAL_DIR / "eval_306_snapshot.json"
 FROZEN = EVAL_DIR / "eval_306_snapshot.json"
 BM25 = EVAL_DIR / "bm25_ablation.json"
 OUT = EVAL_DIR / "significance.json"

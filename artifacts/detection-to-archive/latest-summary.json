@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-06T07:58:51.370095+00:00",
+  "evidence_level": "E2",
+  "mocked": false,
+  "chain": [
+    "real_onnx_detection",
+    "signed_device_http_ingest",
+    "human_event_review_approved",
+    "unified_dispatch",
+    "task_navigating_collecting_done",
+    "task_review_confirmed",
+    "event_resolved",
+    "csv_export",
+    "audit_trace"
+  ],
+  "state_transition_interval_seconds": 3,
+  "ai": {
+    "mode": "real",
+    "model_version": "onnx640-seed0-20261121",
+    "sha256": "1e737054e2208d9999c21ca5411e63f74712f7a10f6388245065ca61f2a9176d",
+    "classes": [
+      "litter"
+    ]
+  },
+  "image": {
+    "path": "frontend\\public\\demo\\beach-mixed-debris-4k.webp",
+    "sha256": "63b0fe5c5cb7faa4be038d7984ab76e6381678bbba011b26ddbefa3678163370",
+    "bytes": 1193996
+  },
+  "detection": {
+    "count": 18,
+    "top_model_class": "litter",
+    "top_main_class": "other",
+    "top_confidence": 0.7289,
+    "review_required": true,
+    "mapping_rule": "litter_to_other_review_required",
+    "mapping_version": "1"
+  },
+  "event": {
+    "event_id": "evt_e2e_20261206155845_7bc02190",
+    "device_id": "CAM-ANKAI-01",
+    "seq": 543925294,
+    "signed_http": true,
+    "review_required": true,
+    "review_decision": "approved",
+    "status": "resolved"
+  },
+  "task": {
+    "task_id": "tsk_20261206_516f04",
+    "robot_id": "RBT-003",
+    "timeline": [
+      {
+        "status": "assigned",
+        "label": "已派单"
+      },
+      {
+        "status": "navigating",
+        "label": "前往中"
+      },
+      {
+        "status": "collecting",
+        "label": "作业中"
+      },
+      {
+        "status": "done",
+        "label": "已完成",
+        "collected_weight": "12.5",
+        "review_result": "confirmed"
+      }
+    ],
+    "collected_weight_kg": 12.5,
+    "review_result": "confirmed"
+  },
+  "artifacts": {
+    "detection": "artifacts\\detection-to-archive\\latest-detection.json",
+    "event": "artifacts\\detection-to-archive\\latest-event.json",
+    "review": "artifacts\\detection-to-archive\\latest-review.json",
+    "task": "artifacts\\detection-to-archive\\latest-task.json",
+    "audit": "artifacts\\detection-to-archive\\latest-audit.json",
+    "csv": "artifacts\\detection-to-archive\\latest-tasks.csv",
+    "image": "artifacts\\detection-to-archive\\beach-mixed-debris-4k.webp"
+  },
+  "boundaries": [
+    "检测输入为仓库内演示图的回放，不是现场摄像头实时画面。",
+    "事件坐标借用 CAM-ANKAI-01 安装位置，不是由图像推断出的地理坐标。",
+    "设备 HTTP 签名使用本地临时测试密钥；该密钥不在仓库内。",
+    "任务执行与复核由平台 API 人工推进，未接入真实机器人运动控制与称重。",
+    "MQTT 当前不可用；派单记录与业务状态真实落库，但机器人指令未实际送达。"
+  ]
+}

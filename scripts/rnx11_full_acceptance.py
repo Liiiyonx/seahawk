@@ -1,106 +1,157 @@
 #!/usr/bin/env python3
-"""R-NX-11 全链验收编排器：平台恢复信号出现后，按 6 条验收标准自动采证并登记。
+"""R-NX-11 hosted same-trace acceptance with fail-closed C1—C6 criteria.
 
-验收标准（与 docs/competitions/hosted-same-trace-rnx11-runbook.md §4 一致）：
-  C1 同一次 run 内有 Skill 编排事件
-  C2 ≥1 次 Oceanus MCP knowledge_search 真实调用（HTTP 200）
-  C3 最终回答带 [c:n] 引用，或证据不足时明确拒答
-  C4 回答内容确实来自这次 MCP 返回结果
-  C5 平台事件时间戳与服务端 MCP/nginx 日志对应
-  C6 证据归档（帧/日志/登记 yaml）+ 控制台截图清单
-
-流水线（恢复后自动执行）：
-  WS 403→ack 探测 → ECS 健康检查（paramiko SSH；不可达则给出精确人工步骤）
-  → 托管问答一次运行（复用 rnx08 运行器，SSE/WS 帧全留痕）
-  → 帧分析（C1-C4 逐条判定）→ 服务端日志时间窗比对（C5）
-  → 全过=登记 R-NX-11_COMPLETED.yaml；任一不过=R-NX-11_ATTEMPTED.yaml（如实，
-  含逐条状态与下一步人工动作），绝不写 completed。
-
-Usage:
-    .venv/Scripts/python.exe scripts/rnx11_full_acceptance.py --loop    # 常驻轮询
-    .venv/Scripts/python.exe scripts/rnx11_full_acceptance.py --once    # 单次全链
-    .venv/Scripts/python.exe scripts/rnx11_full_acceptance.py --probe   # 仅探测
+A completed record requires one identified run, a real Skill event, a successful
+knowledge_search call with as_of=2024-03-01, a supported answer or honest refusal,
+ID-correlated server logs, and a complete sanitized evidence archive.
 """
-
 from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
+import os
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 import time
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent.parent
-SECRET_ENV = "D:/VeriCall_data/secrets/seasight_agentarts.env"
-EVIDENCE_BASE = ROOT / "artifacts" / "nexent-platform-acceptance"
-STATE = ROOT / "artifacts" / "demo-video-track3" / "rnx11_full_acceptance_state.json"
-POLL_INTERVAL_S = 300
-
-QUESTION = (
-    "连江县海漂垃圾治理的巡查处置流程是什么？请调用知识检索工具给出依据，"
-    "逐条标注引用；如果知识库中没有依据，请明确说明证据缺口。"
-)
-REFUSAL_MARKERS = ("证据不足", "证据缺口", "无法给出", "未包含", "没有依据",
-                   "知识库中没", "未收录", "无法确认", "无法提供")
-
-# 双运行时路由（R-NX-11 同轨迹候选）：
-# - a1：agent-arts-rnx10-seasight-a1 绑定 vpc3 agent（MCP 已绑定，R-NX-10 六次调用
-#   实据）；注意其版本快照内 MCP URL 已死 + 模型为过期 GLM-5.3，恢复后需控制台
-#   更新 MCP 资产端点并切 provider 后重新发布版本。
-# - vpc2：managed-seasight-governance-agent-vpc2（DeepSeek relay 链路同 R-NX-08）；
-#   MCP 绑定状态未知（编辑表单不暴露），恢复后若 C2 失败按创建流程重建绑定。
-ROUTE_A1 = "a1"
-ROUTE_VPC2 = "vpc2"
-TUNNEL_URL = "https://layout-louise-islands-biblical.trycloudflare.com/mcp"
+from typing import Any
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
     pass
 
+ROOT = Path(__file__).resolve().parent.parent
+SECRET_ENV = "D:/VeriCall_data/secrets/seasight_agentarts.env"
+EVIDENCE_BASE = ROOT / "artifacts" / "nexent-platform-acceptance"
+STATE = ROOT / "artifacts" / "demo-video-track3" / "rnx11_full_acceptance_state.json"
+POLL_INTERVAL_S = 300
+EXPECTED_AS_OF = "2024-03-01"
+QUESTION = (
+    "连江县海漂垃圾治理的巡查处置流程是什么？请调用知识检索工具给出依据，"
+    "逐条标注引用；如果知识库中没有依据，请明确说明证据缺口。"
+)
+CONFIG_FIELDS = (
+    "schema_version", "captured_at", "source", "route", "run_id", "runtime_name",
+    "runtime_id", "agent_id", "agent_name", "version", "network_mode", "skill_count",
+    "skills", "mcp_bound", "mcp_assets", "model_provider", "model_name",
+)
+RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{7,127}$")
+REFUSAL_MARKERS = (
+    "证据不足", "证据缺口", "无法给出", "未包含", "没有依据", "知识库中没",
+    "未收录", "无法确认", "无法提供",
+)
+ROUTE_A1 = "a1"
+ROUTE_VPC2 = "vpc2"
+A1_RUNTIME = "agent-arts-rnx10-seasight-a1"
+SKILL_TOOL_NAMES = {"read_skill_md", "load_skill", "execute_skill", "run_skill", "skill"}
+SECRET_KEY_NAMES = {
+    "api_key", "apikey", "authorization", "password", "secret", "token", "private_key",
+}
+
 
 def now_bj() -> str:
     return datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
 
 
+def question_for_run(run_id: str) -> str:
+    return (
+        f"{QUESTION}\n"
+        f"本次验收 run_id={run_id}。调用 knowledge_search 时必须显式传入 "
+        f"run_id={run_id} 与 as_of={EXPECTED_AS_OF}。"
+        "先加载并执行 policy-evidence-qa Skill，再检索。"
+        "正向回答逐条使用【资产ID｜版本｜条款/记录定位】引用；"
+        "证据不足时明确写“证据不足/not_evaluated”，不得编造引用。"
+    )
+
+
+def validate_run_id(run_id: str) -> str:
+    if not RUN_ID_RE.fullmatch(run_id) or ".." in run_id:
+        raise ValueError("run_id must be a unique safe identifier of 8-128 characters")
+    return run_id
+
+
+def prepare_run_dir(route: str, run_id: str, out_dir: str | Path | None) -> Path:
+    validate_run_id(run_id)
+    if out_dir:
+        path = Path(out_dir)
+        if not path.is_absolute():
+            path = ROOT / path
+    else:
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+        path = EVIDENCE_BASE / "rnx11-runs" / f"{stamp}-{route}-{run_id}"
+    path = path.resolve()
+    runs_root = (EVIDENCE_BASE / "rnx11-runs").resolve()
+    if path.parent != runs_root or not re.fullmatch(
+        rf"\d{{8}}-\d{{6}}-{re.escape(route)}-{re.escape(run_id)}", path.name
+    ):
+        raise ValueError("out-dir must be a unique <UTC>-<route>-<run_id> directory under rnx11-runs")
+    if path.exists() and any(path.iterdir()):
+        raise ValueError("out-dir already contains evidence; reuse is forbidden")
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
 def load_secret_env(path: str) -> dict[str, str]:
-    values: dict[str, str] = {}
-    try:
-        for raw_line in Path(path).read_text(encoding="utf-8").splitlines():
-            line = raw_line.strip()
-            if not line or line.startswith("#"):
-                continue
-            line = re.sub(r"^export\s+", "", line)
-            if "=" not in line:
-                continue
-            key, _, value = line.partition("=")
-            values[key.strip()] = value.strip().strip('"').strip("'")
-    except FileNotFoundError:
-        pass
+    values = dict(os.environ)
+    env_path = Path(path)
+    if not env_path.is_file():
+        return values
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        line = re.sub(r"^export\s+", "", line)
+        if "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        values.setdefault(key.strip(), value.strip().strip('"').strip("'"))
     return values
+
+
+def route_settings(route: str) -> dict[str, str]:
+    env = load_secret_env(SECRET_ENV)
+    if route == ROUTE_A1:
+        api_key = env.get("SEASIGHT_AGENTARTS_API_KEY_A1_RNX11", "")
+        runtime = A1_RUNTIME
+    else:
+        api_key = env.get("SEASIGHT_AGENTARTS_API_KEY", "")
+        runtime = env.get("SEASIGHT_AGENTARTS_RUNTIME_NAME", "")
+    return {
+        "api_key": api_key,
+        "endpoint": env.get("SEASIGHT_AGENTARTS_ENDPOINT", ""),
+        "runtime": runtime,
+    }
 
 
 def write_state(payload: dict) -> None:
     STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    STATE.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-async def probe_ws() -> str:
-    """WS 403→ack 探测（与 rnx11_ws_retry_loop.py 同判据）。"""
+def safe_error(exc: Exception, api_key: str) -> str:
+    text = str(exc)
+    if api_key:
+        text = text.replace(api_key, "***MASKED***")
+    return text[:240]
+
+
+async def probe_ws(route: str = ROUTE_VPC2) -> str:
     import websockets
 
-    env = load_secret_env(SECRET_ENV)
-    api_key = env.get("SEASIGHT_AGENTARTS_API_KEY", "")
-    endpoint = env.get("SEASIGHT_AGENTARTS_ENDPOINT", "")
-    runtime = env.get("SEASIGHT_AGENTARTS_RUNTIME_NAME", "")
+    config = route_settings(route)
+    api_key, endpoint, runtime = config["api_key"], config["endpoint"], config["runtime"]
     if not (api_key and endpoint and runtime):
         return "NOT_CONFIGURED"
     ws_url = f"wss://{endpoint}/runtimes/{runtime}/ws"
-    sid = f"seasight-rnx11-full-{int(time.time() * 1000)}"
+    sid = f"seasight-rnx11-probe-{time.time_ns()}"
     headers = {
         "Authorization": f"Bearer {api_key}",
         "x-hw-agentarts-session-id": sid,
@@ -110,404 +161,959 @@ async def probe_ws() -> str:
     }
     try:
         try:
-            ws = await websockets.connect(ws_url, additional_headers=headers, compression=None, open_timeout=25)
+            ws = await websockets.connect(
+                ws_url, additional_headers=headers, compression=None, open_timeout=25
+            )
         except TypeError:
-            ws = await websockets.connect(ws_url, extra_headers=headers, compression=None, open_timeout=25)
+            ws = await websockets.connect(
+                ws_url, extra_headers=headers, compression=None, open_timeout=25
+            )
+        async with ws:
+            while True:
+                try:
+                    raw = await asyncio.wait_for(ws.recv(), timeout=25)
+                except TimeoutError:
+                    return "FAIL_no_ack"
+                frame = json.loads(raw)
+                if frame.get("type") == "event" and frame.get("event") == "connection.ack":
+                    return "ACK_OK"
+        return "FAIL_no_ack"
     except Exception as exc:
-        return f"FAIL_{type(exc).__name__} {str(exc)[:150]}"
-    try:
-        async for raw in ws:
-            frame = json.loads(raw)
-            if frame.get("type") == "event" and frame.get("event") == "connection.ack":
-                return "ACK_OK"
-            if frame.get("type") == "event" and frame.get("event") == "watchdog.initialized":
-                continue
-    finally:
-        await ws.close()
-    return "FAIL_no_ack"
+        message = safe_error(exc, api_key)
+        match = re.search(r"(\d{3})", message)
+        return f"FAIL_{match.group(1) if match else '?'} {message}"
 
 
 def ecs_check() -> dict:
-    """ECS 健康检查（SSH）：backend/MCP/日志服务可达性 + 最近日志尾巴。"""
     env = load_secret_env(SECRET_ENV)
     host = env.get("SEASIGHT_RELAY_ECS_HOST") or env.get("SEASIGHT_ECS_HOST", "")
     user = env.get("SEASIGHT_RELAY_ECS_USER", "root")
     password = env.get("SEASIGHT_RELAY_ECS_PASSWORD", "")
     if not (host and password):
-        return {"reachable": False, "reason": "凭据文件缺少 ECS 主机/密码字段"}
+        return {"reachable": False, "reason": "ECS host/password not configured"}
     try:
         import paramiko
 
         client = paramiko.SSHClient()
         client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        client.connect(host, username=user, password=password, timeout=15, look_for_keys=False, allow_agent=False)
+        client.connect(
+            host, username=user, password=password, timeout=15,
+            look_for_keys=False, allow_agent=False,
+        )
         commands = {
-            "backend_health": "curl -s -o /dev/null -w '%{http_code}' -m 8 'http://127.0.0.1:18000/api/v1/knowledge/assets?page=1&page_size=1'",
-            "mcp_port": "curl -s -o /dev/null -w '%{http_code}' -m 8 'http://127.0.0.1:8100/mcp' -X POST -H 'Content-Type: application/json' -d '{}' || true",
+            "backend_health": "curl -s -o /dev/null -w '%{http_code}' -m 8 'http://127.0.0.1:18000/api/v1/health'",
             "mcp_service": "systemctl is-active seasight-mcp 2>/dev/null || true",
             "tunnel_service": "systemctl is-active seasight-mcp-tunnel 2>/dev/null || true",
-            "tunnel_url": "journalctl -u seasight-mcp-tunnel -n 30 --no-pager 2>/dev/null | grep -o 'https://[a-z0-9-]*\\.trycloudflare\\.com' | tail -1",
             "relay_service": "systemctl is-active seasight-model-relay 2>/dev/null || systemctl is-active seasight-relay-tls 2>/dev/null || true",
-            "mcp_log_tail": "journalctl -u seasight-mcp -n 5 --no-pager 2>/dev/null | tail -5",
-            "nginx_access_tail": "tail -3 /var/log/nginx/access.log 2>/dev/null || true",
-            "server_time": "date -u +%Y-%m-%dT%H:%M:%S%z",
         }
         results: dict[str, str] = {}
-        for name, cmd in commands.items():
-            _stdin, stdout, _stderr = client.exec_command(cmd, timeout=15)
+        for name, command in commands.items():
+            _stdin, stdout, _stderr = client.exec_command(command, timeout=15)
             results[name] = (stdout.read().decode("utf-8", "replace") or "").strip()
         client.close()
-        reachable = results.get("backend_health") == "200" or results.get("mcp_service") == "active"
-        return {"reachable": reachable, "host": host, **results}
+        return {
+            "reachable": results.get("backend_health") == "200" or results.get("mcp_service") == "active",
+            **results,
+        }
     except Exception as exc:
         return {
             "reachable": False,
-            "reason": f"{type(exc).__name__}: {str(exc)[:120]}",
-            "manual": "控制台 → 弹性云服务器 → ecs-6b91 → 开机（约 1 分钟）；开机后本脚本下一轮自动继续",
+            "reason": f"{type(exc).__name__}: {safe_error(exc, password)[:160]}",
+            "manual": "Start the ECS instance in the cloud console, then rerun acceptance.",
         }
 
 
-def _make_override_env(route: str) -> Path:
-    """按路由生成 rnx08 运行器的凭据覆盖文件（a1 用 A1 key + a1 runtime 名）。"""
-    env = load_secret_env(SECRET_ENV)
-    if route == ROUTE_A1:
-        api_key = env.get("SEASIGHT_AGENTARTS_API_KEY_A1_RNX11", "")
-        runtime = "agent-arts-rnx10-seasight-a1"
+def run_hosted_qa(
+    route: str = ROUTE_VPC2,
+    run_id: str | None = None,
+    out_dir: str | Path | None = None,
+    *,
+    prepared: bool = False,
+) -> dict[str, Any]:
+    config = route_settings(route)
+    run_id = validate_run_id(run_id or str(uuid.uuid4()))
+    if prepared and out_dir:
+        run_dir = Path(out_dir).resolve()
     else:
-        api_key = env.get("SEASIGHT_AGENTARTS_API_KEY", "")
-        runtime = env.get("SEASIGHT_AGENTARTS_RUNTIME_NAME", "")
-    tmp = ROOT / "artifacts" / "demo-video-track3" / f".rnx11_route_{route}.env"
-    tmp.write_text(
-        f"SEASIGHT_AGENTARTS_API_KEY={api_key}\n"
-        f"SEASIGHT_AGENTARTS_ENDPOINT={env.get('SEASIGHT_AGENTARTS_ENDPOINT', '')}\n"
-        f"SEASIGHT_AGENTARTS_RUNTIME_NAME={runtime}\n",
-        encoding="utf-8",
-    )
-    return tmp
-
-
-def run_hosted_qa(route: str = ROUTE_VPC2) -> tuple[int, Path | None, str]:
-    """复用 rnx08 运行器按指定路由跑一次托管问答，返回退出码/帧文件/运行时名。"""
-    env_file = _make_override_env(route)
-    env = load_secret_env(SECRET_ENV)
-    runtime_name = "agent-arts-rnx10-seasight-a1" if route == ROUTE_A1 else env.get("SEASIGHT_AGENTARTS_RUNTIME_NAME", "")
-    result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "rnx08_hosted_qa_run.py"),
-         "--secret-env", str(env_file), "--max-seconds", "840", "--question", QUESTION],
-        capture_output=True, text=True, timeout=960, encoding="utf-8", errors="replace",
-    )
-    frames = sorted(EVIDENCE_BASE.glob("evidence/hosted-qa-*/**/hosted-ws-run-frames.json"), key=lambda p: p.stat().st_mtime)
-    return result.returncode, (frames[-1] if frames else None), runtime_name
-
-
-def analyze_frames(frames_path: Path) -> dict:
-    """按 C1-C4 逐条判定（全部确定性，无主观描述）。"""
-    document = json.loads(frames_path.read_text(encoding="utf-8"))
-    frames = document.get("frames") or []
-    answer = ""
-    answer_path = frames_path.parent / "hosted-ws-answer.txt"
-    if answer_path.exists():
-        answer = answer_path.read_text(encoding="utf-8")
-    # 兜底：答案文件过短（历史运行器早停）时从帧重建（chat.delta/final 的 content）
-    if len(answer.strip()) < 200:
-        rebuilt = []
-        for frame in frames:
-            if not frame.get("response_kind"):
-                continue
-            body = frame.get("body") or {}
-            if not isinstance(body, dict):
-                continue
-            if frame.get("is_final"):
-                rebuilt.append(str((body.get("result") or {}).get("content") or ""))
-            else:
-                delta = body.get("delta")
-                if isinstance(delta, str):
-                    rebuilt.append(delta)
-                elif isinstance(delta, dict):
-                    rebuilt.append(str(delta.get("content") or ""))
-        rebuilt_text = "".join(rebuilt)
-        if len(rebuilt_text.strip()) > len(answer.strip()):
-            answer = rebuilt_text
-
-    tool_calls: dict[str, dict] = {}
-    skill_events: list[str] = []
-    for frame in frames:
-        body = frame.get("body")
-        delta = body.get("delta") if isinstance(body, dict) else None
-        if not isinstance(delta, dict):
-            continue
-        event_type = delta.get("event_type") or ""
-        timestamp = frame.get("timestamp") or ""
-        if event_type in ("chat.tool_call", "chat.tool_update"):
-            tool_name = str(delta.get("tool_name") or "")
-            entry = tool_calls.setdefault(str(delta.get("tool_call_id") or tool_name), {
-                "tool_name": tool_name,
-                "arguments": delta.get("arguments"),
-                "timestamps": [],
-                "results": [],
-            })
-            entry["timestamps"].append(timestamp)
-        elif event_type == "chat.tool_result":
-            call_id = str(delta.get("tool_call_id") or "")
-            result_text = str(delta.get("result") or "")
-            entry = tool_calls.setdefault(call_id, {"tool_name": delta.get("tool_name") or "?", "arguments": None, "timestamps": [], "results": []})
-            entry["results"].append({"timestamp": timestamp, "text": result_text[:2000]})
-        elif event_type and "skill" in str(event_type).lower():
-            skill_events.append(event_type)
-
-    # C1：Skill 编排事件（read_skill_md 工具或 skill 事件类型）
-    skill_tool_calls = [c for c in tool_calls.values() if "skill" in str(c.get("tool_name", "")).lower()]
-    c1 = bool(skill_events or skill_tool_calls)
-
-    # C2：≥1 次 knowledge_search 调用且有成功结果
-    ks_calls = [c for c in tool_calls.values() if str(c.get("tool_name")) == "knowledge_search"]
-    ks_success = []
-    for call in ks_calls:
-        for res in call.get("results") or []:
-            text = res.get("text") or ""
-            ok = ("success=True" in text) or ('"code":0' in text) or ('"code": 0' in text) or ("HTTP 200" in text) or ("total" in text)
-            if ok:
-                ks_success.append({"timestamp": res.get("timestamp"), "snippet": text[:300]})
-    c2 = bool(ks_success)
-
-    # C3：回答带 [c:n] 或明确拒答
-    citations = sorted({int(m) for m in re.findall(r"\[c:(\d+)\]", answer)})
-    refusal = any(marker in answer for marker in REFUSAL_MARKERS)
-    c3 = bool(citations) or (refusal and bool(answer.strip()))
-
-    # C4：回答内容来自 MCP 返回——从 knowledge_search 结果取特征片段回查答案
-    derive_hits: list[str] = []
-    if ks_calls:
-        for call in ks_calls:
-            for res in call.get("results") or []:
-                text = res.get("text") or ""
-                # 取结果里较长的片段（≥14 字符的连续中文/字母数字段）回查答案
-                for piece in re.findall(r"[\u4e00-\u9fffA-Za-z0-9_\-/%.]{14,}", text):
-                    if piece in answer:
-                        derive_hits.append(piece[:60])
-                        break
-    c4 = bool(derive_hits) if ks_calls else False
-
+        run_dir = prepare_run_dir(route, run_id, out_dir)
+    if not all(config.values()):
+        return {
+            "route": route, "run_id": run_id, "run_dir": run_dir,
+            "frames_path": None, "error": "NOT_CONFIGURED",
+        }
+    child_env = dict(os.environ)
+    child_env.update({
+        "SEASIGHT_AGENTARTS_API_KEY": config["api_key"],
+        "SEASIGHT_AGENTARTS_ENDPOINT": config["endpoint"],
+        "SEASIGHT_AGENTARTS_RUNTIME_NAME": config["runtime"],
+    })
+    command = [
+        sys.executable, str(ROOT / "scripts" / "rnx08_hosted_qa_run.py"),
+        "--acceptance-id", "R-NX-11", "--run-id", run_id,
+        "--out-dir", str(run_dir), "--max-seconds", "840",
+        "--route", route, "--question", question_for_run(run_id),
+    ]
+    try:
+        result = subprocess.run(
+            command, env=child_env, capture_output=True, text=True, timeout=960,
+            encoding="utf-8", errors="replace",
+        )
+    except subprocess.TimeoutExpired:
+        (run_dir / "runner-timeout.json").write_text(json.dumps({
+            "acceptance_id": "R-NX-11", "run_id": run_id, "route": route,
+            "stage": "runner_timeout", "recorded_at": datetime.now(timezone.utc).isoformat(),
+        }, indent=2), encoding="utf-8")
+        return {
+            "route": route, "run_id": run_id, "run_dir": run_dir,
+            "frames_path": None, "error": "runner_timeout",
+        }
+    frames_path = run_dir / "hosted-ws-run-frames.json"
+    document = json.loads(frames_path.read_text(encoding="utf-8")) if frames_path.is_file() else {}
     return {
-        "c1_skill_events": c1,
-        "c1_detail": {"skill_event_types": skill_events, "skill_tools": [c.get("tool_name") for c in skill_tool_calls]},
-        "c2_mcp_200": c2,
-        "c2_detail": {"knowledge_search_calls": len(ks_calls), "success_results": ks_success[:3]},
-        "c3_citation_or_refusal": c3,
-        "c3_detail": {"citations": citations, "refusal_detected": refusal, "answer_chars": len(answer)},
-        "c4_derives_from_mcp": c4,
-        "c4_detail": {"derive_hits": derive_hits[:5]},
-        "tool_call_count": len(tool_calls),
-        "tool_timeline": [
-            {"timestamp": ts, "tool": call.get("tool_name")}
-            for call in tool_calls.values()
-            for ts in call.get("timestamps")[:3]
-        ][:20],
-        "frame_count": len(frames),
-        "run_verdict": document.get("verdict"),
-        "window": _run_window(frames),
+        "route": route,
+        "run_id": run_id,
+        "run_dir": run_dir,
+        "frames_path": frames_path if frames_path.is_file() else None,
+        "runtime": config["runtime"],
+        "exit_code": result.returncode,
+        "runner_verdict": document.get("verdict"),
+        "runner_stage": document.get("stage"),
+        "runner_tail": ((result.stdout or "") + (result.stderr or ""))[-1500:],
     }
 
 
-def _run_window(frames: list) -> dict | None:
-    stamps = [f.get("timestamp") for f in frames if f.get("timestamp")]
+def parse_timestamp(value: Any) -> datetime | None:
+    if value is None:
+        return None
+    try:
+        if isinstance(value, (int, float)) or str(value).replace(".", "", 1).isdigit():
+            return datetime.fromtimestamp(float(value), tz=timezone.utc)
+        text = str(value).strip().replace("Z", "+00:00")
+        parsed = datetime.fromisoformat(text)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def _run_window(frames: list[dict[str, Any]]) -> dict[str, str] | None:
+    stamps = [parsed for frame in frames if (parsed := parse_timestamp(frame.get("timestamp")))]
     if not stamps:
         return None
-    return {"start": min(stamps), "end": max(stamps)}
+    return {"start": min(stamps).isoformat(), "end": max(stamps).isoformat()}
 
 
-def correlate_server_logs(window: dict | None) -> dict:
-    """C5：平台工具事件时间戳 vs ECS 服务端日志（journalctl --utc + nginx）。"""
+def _event_payload(frame: dict[str, Any]) -> dict[str, Any]:
+    body = frame.get("body")
+    if isinstance(body, dict) and isinstance(body.get("delta"), dict):
+        return body["delta"]
+    payload = frame.get("payload")
+    return payload if isinstance(payload, dict) else {}
+
+
+def _text(value: Any) -> str:
+    if isinstance(value, str):
+        return value
+    if value is None:
+        return ""
+    return json.dumps(value, ensure_ascii=False, default=str)
+
+
+def _find_as_of(value: Any) -> str:
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if str(key).lower() in {"as_of", "asof"}:
+                return str(item)
+            found = _find_as_of(item)
+            if found:
+                return found
+    elif isinstance(value, list):
+        for item in value:
+            found = _find_as_of(item)
+            if found:
+                return found
+    elif isinstance(value, str):
+        match = re.search(r'["\']?as_of["\']?\s*[:=]\s*["\']?([0-9]{4}-[0-9]{2}-[0-9]{2})', value, re.I)
+        if match:
+            return match.group(1)
+    return ""
+
+
+def _successful_result(text: str) -> bool:
+    stripped = text.strip()
+    try:
+        parsed = json.loads(stripped)
+    except json.JSONDecodeError:
+        parsed = None
+    if parsed is not None:
+        stack = [parsed]
+        while stack:
+            item = stack.pop()
+            if isinstance(item, dict):
+                if item.get("success") is True or item.get("ok") is True:
+                    return True
+                if item.get("code") in (0, "0", 200, "200"):
+                    return True
+                if str(item.get("status", "")).lower() in {"ok", "success", "completed"}:
+                    return True
+                if item.get("http_status") in (200, "200"):
+                    return True
+                stack.extend(item.values())
+            elif isinstance(item, list):
+                stack.extend(item)
+        return False
+    return bool(
+        re.search(r"\bsuccess\s*[:=]\s*True\b", stripped, re.I)
+        or re.search(r'["\']code["\']\s*:\s*0\b', stripped)
+        or re.search(r"\bHTTP(?:/\d(?:\.\d)?)?\s+200\b", stripped, re.I)
+    )
+
+
+def _rebuild_answer(frames: list[dict[str, Any]]) -> str:
+    deltas: list[str] = []
+    finals: list[str] = []
+    for frame in frames:
+        if not frame.get("response_kind"):
+            continue
+        body = frame.get("body") or {}
+        if not isinstance(body, dict):
+            continue
+        if frame.get("is_final"):
+            result = body.get("result") or {}
+            if isinstance(result, dict):
+                finals.append(str(result.get("content") or ""))
+        else:
+            delta = body.get("delta")
+            if isinstance(delta, str):
+                deltas.append(delta)
+            elif isinstance(delta, dict):
+                deltas.append(str(delta.get("content") or ""))
+    return "".join(finals) if any(finals) else "".join(deltas)
+
+
+def _result_payload(value: Any) -> Any:
+    if isinstance(value, str):
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError:
+            return value
+    return value
+
+
+def _has_evidence_gap(value: Any) -> bool:
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except json.JSONDecodeError:
+            return bool(re.search(r"no (?:results|matches)|0 (?:results|hits)|证据不足|未收录", value, re.I))
+    if isinstance(value, dict):
+        for key in ("results", "items", "hits"):
+            if key in value and isinstance(value[key], list) and not value[key]:
+                return True
+        if value.get("total") in (0, "0"):
+            return True
+        if value.get("as_of_notice") and not any(
+            isinstance(value.get(key), list) and value[key] for key in ("results", "items", "hits")
+        ):
+            return True
+        return any(_has_evidence_gap(item) for item in value.values())
+    if isinstance(value, list):
+        if not value:
+            return True
+        return any(_has_evidence_gap(item) for item in value)
+    return False
+
+
+def analyze_frames(frames_path: Path, expected_ids: dict[str, str] | None = None) -> dict[str, Any]:
+    document = json.loads(frames_path.read_text(encoding="utf-8"))
+    frames = document.get("frames") or []
+    answer_path = frames_path.parent / "hosted-ws-answer.txt"
+    answer = answer_path.read_text(encoding="utf-8") if answer_path.is_file() else ""
+    if not answer.strip():
+        answer = _rebuild_answer(frames)
+
+    tool_calls: dict[str, dict[str, Any]] = {}
+    skill_events: list[str] = []
+    for frame in frames:
+        payload = _event_payload(frame)
+        event_type = str(payload.get("event_type") or "")
+        timestamp = frame.get("timestamp")
+        call_id = str(payload.get("tool_call_id") or payload.get("id") or "")
+        if event_type in {"chat.tool_call", "chat.tool_update"} and call_id:
+            entry = tool_calls.setdefault(call_id, {
+                "tool_name": "", "arguments": None, "timestamps": [], "results": [],
+            })
+            entry["tool_name"] = str(payload.get("tool_name") or entry["tool_name"])
+            if payload.get("arguments") is not None:
+                entry["arguments"] = _result_payload(payload.get("arguments"))
+            entry["timestamps"].append(timestamp)
+        elif event_type == "chat.tool_result" and call_id:
+            entry = tool_calls.setdefault(call_id, {
+                "tool_name": str(payload.get("tool_name") or "?"),
+                "arguments": None, "timestamps": [], "results": [],
+            })
+            if not entry["tool_name"] or entry["tool_name"] == "?":
+                entry["tool_name"] = str(payload.get("tool_name") or "?")
+            entry["results"].append({
+                "timestamp": timestamp,
+                "text": _text(payload.get("result")),
+                "payload": _result_payload(payload.get("result")),
+            })
+        elif event_type and "skill" in event_type.lower() and any(
+            marker in event_type.lower() for marker in ("start", "load", "call", "complete", "finish")
+        ):
+            skill_events.append(event_type)
+
+    skill_tools = [
+        call for call in tool_calls.values()
+        if str(call.get("tool_name", "")).lower() in SKILL_TOOL_NAMES
+        and any(result.get("text", "").strip() for result in call.get("results") or [])
+    ]
+    c1 = bool(skill_events) or bool(skill_tools)
+
+    ks_success: list[dict[str, Any]] = []
+    for call_id, call in tool_calls.items():
+        if call.get("tool_name") != "knowledge_search":
+            continue
+        arguments = call.get("arguments")
+        if _find_as_of(arguments) != EXPECTED_AS_OF:
+            continue
+        if not isinstance(arguments, dict) or arguments.get("run_id") != document.get("run_id"):
+            continue
+        for result in call.get("results") or []:
+            if _successful_result(result.get("text", "")):
+                ks_success.append({
+                    "tool_call_id": call_id,
+                    "timestamp": result.get("timestamp"),
+                    "snippet": result.get("text", "")[:300],
+                    "payload": result.get("payload"),
+                })
+    c2 = bool(ks_success)
+
+    structured_citations = re.findall(r"【([^｜|]+)｜([^｜|]+)｜([^】]+)】", answer)
+    citations = sorted({int(value) for value in re.findall(r"\[c:(\d+)\]", answer)})
+    strong_refusal = any(marker in answer for marker in REFUSAL_MARKERS)
+    refusal = strong_refusal or (not structured_citations and not citations and "not_evaluated" in answer)
+    positive_answer = bool(structured_citations or citations) and not strong_refusal
+    honest_refusal = refusal and not structured_citations and not citations and bool(answer.strip())
+    c3 = positive_answer or honest_refusal
+
+    evidence_text = "\n".join(_text(item.get("payload")) for item in ks_success)
+    derive_hits: list[str] = []
+    citation_checks: list[dict[str, Any]] = []
+    if positive_answer:
+        for asset_id, version, locator in structured_citations:
+            parts = [part.strip() for part in (asset_id, version, locator)]
+            matched = all(part and part in evidence_text for part in parts)
+            citation_checks.append({"asset_id": parts[0], "version": parts[1], "locator": parts[2], "matched": matched})
+        for piece in re.findall(r"[\u4e00-\u9fffA-Za-z0-9_\-/%.]{14,}", evidence_text):
+            if piece in answer:
+                derive_hits.append(piece[:60])
+                break
+        structured_ok = not citation_checks or all(item["matched"] for item in citation_checks)
+        c4 = structured_ok and bool(derive_hits)
+    else:
+        c4 = honest_refusal and c2 and any(_has_evidence_gap(item.get("payload")) for item in ks_success)
+
+    expected_ids = expected_ids or {}
+    identity_fields = ("run_id", "session_id", "chat_id")
+    identity_valid = all(document.get(key) for key in identity_fields) and all(
+        not expected_ids.get(key) or document.get(key) == expected_ids[key]
+        for key in identity_fields
+    ) and document.get("acceptance_id") == "R-NX-11" and document.get("verdict") == "completed"
+    if expected_ids.get("route"):
+        identity_valid = identity_valid and document.get("route") == expected_ids["route"]
+    observed_ids = {
+        "run_id": str(document.get("run_id") or ""),
+        "session_id": str(document.get("session_id") or ""),
+        "chat_id": str(document.get("chat_id") or ""),
+        "route": str(document.get("route") or ""),
+        "runtime_name": str(document.get("runtime_name") or ""),
+        "request_ids": [str(value) for value in document.get("request_ids") or []],
+        "tool_call_ids": list(tool_calls),
+    }
+    window = _run_window(frames)
+    if not window and document.get("started_at") and document.get("ended_at"):
+        window = {"start": document["started_at"], "end": document["ended_at"]}
+    return {
+        "identity_valid": identity_valid,
+        "observed_ids": observed_ids,
+        "c1_skill_events": c1,
+        "c1_detail": {"skill_event_types": skill_events, "skill_tools": [call.get("tool_name") for call in skill_tools]},
+        "c2_mcp_200": c2,
+        "c2_detail": {"knowledge_search_calls": len(tool_calls), "as_of": EXPECTED_AS_OF, "success_results": [
+            {key: value for key, value in item.items() if key != "payload"} for item in ks_success[:3]
+        ]},
+        "c3_citation_or_refusal": c3,
+        "c3_detail": {
+            "citations": citations, "structured_citations": structured_citations,
+            "refusal_detected": refusal, "answer_chars": len(answer),
+        },
+        "c4_derives_from_mcp": c4,
+        "c4_detail": {"derive_hits": derive_hits[:5], "citation_checks": citation_checks, "refusal_basis": honest_refusal},
+        "tool_call_count": len(tool_calls),
+        "frame_count": len(frames),
+        "run_verdict": document.get("verdict"),
+        "window": window,
+    }
+
+
+def _nginx_time(line: str) -> datetime | None:
+    match = re.search(r"\[(\d{2}/[A-Za-z]{3}/\d{4}:\d{2}:\d{2}:\d{2})", line)
+    if not match:
+        return None
+    try:
+        return datetime.strptime(match.group(1), "%d/%b/%Y:%H:%M:%S").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def _journal_time(line: str) -> datetime | None:
+    match = re.search(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?", line[:80])
+    return parse_timestamp(match.group(0)) if match else None
+
+
+def match_server_logs(
+    window: dict[str, str] | None,
+    expected_ids: dict[str, Any],
+    journal_lines: list[str],
+    nginx_lines: list[str],
+) -> dict[str, Any]:
     if not window:
-        return {"c5": False, "reason": "无帧时间窗（运行未发生）"}
+        return {"c5": False, "reason": "no frame time window", "matched_lines": []}
+    start = parse_timestamp(window["start"])
+    end = parse_timestamp(window["end"])
+    if start is None or end is None:
+        return {"c5": False, "reason": "invalid frame time window", "matched_lines": []}
+    identifiers = {
+        str(expected_ids.get(key) or "")
+        for key in ("run_id", "session_id", "chat_id")
+    }
+    identifiers.update(str(value) for value in expected_ids.get("request_ids") or [])
+    identifiers.update(str(value) for value in expected_ids.get("tool_call_ids") or [])
+    identifiers.discard("")
+    matched: list[str] = []
+    for line in journal_lines:
+        stamp = _journal_time(line)
+        in_window = stamp is not None and start - timedelta(seconds=10) <= stamp <= end + timedelta(seconds=10)
+        if in_window and any(identifier in line for identifier in identifiers):
+            matched.append(line[:1000])
+    for line in nginx_lines:
+        stamp = _nginx_time(line)
+        in_window = stamp is not None and start - timedelta(seconds=10) <= stamp <= end + timedelta(seconds=10)
+        if in_window and any(identifier in line for identifier in identifiers):
+            matched.append(line[:1000])
+    return {"c5": bool(matched), "matched_lines": matched[:20], "window": window}
+
+
+def _trace_matches_run(trace_document: dict[str, Any], expected_ids: dict[str, Any], window: dict[str, str]) -> dict[str, Any]:
+    envelope = trace_document.get("trace") or {}
+    trace = envelope.get("data") if isinstance(envelope, dict) else None
+    if not isinstance(trace, dict):
+        trace = envelope
+    expected_run = str(expected_ids.get("run_id") or "")
+    created = parse_timestamp(trace.get("created_at"))
+    start = parse_timestamp(window.get("start", ""))
+    end = parse_timestamp(window.get("end", ""))
+    matched = bool(
+        expected_run and trace.get("run_id") == expected_run
+        and trace.get("kind") == "search" and trace.get("status") == "completed"
+        and trace.get("chain_hash") and isinstance(trace.get("steps"), list) and trace.get("steps")
+        and created and start and end and start - timedelta(seconds=10) <= created <= end + timedelta(seconds=10)
+    )
+    return {
+        "c5_trace": matched,
+        "trace_run_id": trace.get("run_id"),
+        "trace_kind": trace.get("kind"),
+        "trace_status": trace.get("status"),
+        "trace_created_at": trace.get("created_at"),
+    }
+
+
+def correlate_server_logs(window: dict[str, str] | None, expected_ids: dict[str, Any]) -> dict[str, Any]:
+    if not window:
+        return {"c5": False, "reason": "no frame time window", "journal_lines": [], "nginx_lines": []}
     env = load_secret_env(SECRET_ENV)
     host = env.get("SEASIGHT_RELAY_ECS_HOST") or env.get("SEASIGHT_ECS_HOST", "")
     user = env.get("SEASIGHT_RELAY_ECS_USER", "root")
     password = env.get("SEASIGHT_RELAY_ECS_PASSWORD", "")
+    if not (host and password):
+        return {"c5": False, "reason": "ECS credentials not configured", "journal_lines": [], "nginx_lines": []}
+    start = parse_timestamp(window["start"])
+    end = parse_timestamp(window["end"])
+    if start is None or end is None:
+        return {"c5": False, "reason": "invalid frame time window", "journal_lines": [], "nginx_lines": []}
+    since = (start - timedelta(seconds=30)).strftime("%Y-%m-%d %H:%M:%S")
+    until = (end + timedelta(seconds=30)).strftime("%Y-%m-%d %H:%M:%S")
+    trace_document: dict[str, Any] = {"http_status": 0, "error": "not collected"}
     try:
         import paramiko
 
         client = paramiko.SSHClient()
         client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        client.connect(host, username=user, password=password, timeout=15, look_for_keys=False, allow_agent=False)
-        since = window["start"][:19]
-        until = (datetime.fromisoformat(window["end"]) + timedelta(seconds=10)).isoformat()[:19]
-        journal_cmd = f"journalctl -u seasight-mcp --since '{since}' --until '{until}' --utc --no-pager 2>/dev/null | tail -40"
-        nginx_cmd = f"awk '$4 >= \"[{since[11:]}\"' /var/log/nginx/access.log 2>/dev/null | grep -i mcp | tail -20 || true"
-        _, j_out, _ = client.exec_command(journal_cmd, timeout=20)
-        journal = j_out.read().decode("utf-8", "replace")
-        _, n_out, _ = client.exec_command(nginx_cmd, timeout=20)
-        nginx = n_out.read().decode("utf-8", "replace")
-        _, t_out, _ = client.exec_command("date -u +%Y-%m-%dT%H:%M:%S", timeout=10)
-        server_now_utc = t_out.read().decode().strip()
+        client.connect(
+            host, username=user, password=password, timeout=15,
+            look_for_keys=False, allow_agent=False,
+        )
+        journal_cmd = f"journalctl -u seasight-mcp --since '{since}' --until '{until}' --utc --no-pager 2>/dev/null | tail -200"
+        nginx_cmd = "grep -i mcp /var/log/nginx/access.log 2>/dev/null | tail -2000 || true"
+        _stdin, journal_out, _stderr = client.exec_command(journal_cmd, timeout=20)
+        journal = journal_out.read().decode("utf-8", "replace").splitlines()
+        _stdin, nginx_out, _stderr = client.exec_command(nginx_cmd, timeout=20)
+        nginx = nginx_out.read().decode("utf-8", "replace").splitlines()
+        run_id = str(expected_ids.get("run_id") or "")
+        if RUN_ID_RE.fullmatch(run_id) and ".." not in run_id:
+            script = (ROOT / "scripts" / "rnx11_fetch_run_trace_remote.py").read_text(encoding="utf-8")
+            _stdin, trace_out, _stderr = client.exec_command(
+                f"python3 -c {shlex.quote(script)} {shlex.quote(run_id)}", timeout=45
+            )
+            raw_trace = trace_out.read().decode("utf-8", "replace").strip()
+            try:
+                trace_document = json.loads(raw_trace)
+            except json.JSONDecodeError:
+                trace_document = {"http_status": 0, "error": f"invalid trace response ({type(trace_out).__name__})"}
         client.close()
-        matched = bool(journal.strip() or nginx.strip())
+        result = match_server_logs(window, expected_ids, journal, nginx)
+        trace_result = _trace_matches_run(trace_document, expected_ids, window)
         return {
-            "c5": matched,
-            "journal_lines": journal.strip().splitlines()[-20:],
-            "nginx_lines": nginx.strip().splitlines()[-10:],
-            "server_now_utc": server_now_utc,
-            "window": window,
+            **result,
+            "c5": bool(result["c5"] or trace_result["c5_trace"]),
+            "c5_source": "backend_run_trace" if trace_result["c5_trace"] else "platform_log" if result["c5"] else "none",
+            "trace": trace_document,
+            "trace_check": trace_result,
+            "journal_lines": journal[-200:],
+            "nginx_lines": nginx[-200:],
         }
     except Exception as exc:
-        return {"c5": False, "reason": f"SSH/日志采集失败: {type(exc).__name__} {str(exc)[:120]}"}
+        return {
+            "c5": False, "reason": f"SSH/log collection failed: {type(exc).__name__}: {safe_error(exc, password)[:120]}",
+            "journal_lines": [], "nginx_lines": [], "trace": trace_document,
+        }
 
 
-def register(criteria: dict, correlation: dict, frames_path: Path | None, ecs: dict,
-             routes: list[dict] | None = None, route: str = ROUTE_VPC2) -> Path:
-    stamp = datetime.now(timezone(timedelta(hours=8)))
-    all_pass = all([
-        criteria.get("c1_skill_events"),
-        criteria.get("c2_mcp_200"),
-        criteria.get("c3_citation_or_refusal"),
-        criteria.get("c4_derives_from_mcp"),
-        correlation.get("c5"),
-    ])
-    verdict = "completed" if all_pass else "attempted"
-    path = EVIDENCE_BASE / f"R-NX-11_{verdict.upper()}_{stamp:%Y%m%d-%H%M}.yaml"
-    lines = [
-        f"# R-NX-11 托管平台同轨迹闭环验收（scripts/rnx11_full_acceptance.py 自动生成，非手写）",
-        "acceptance:",
-        f"  record_id: R-NX-11",
-        f"  recorded_at: {stamp.isoformat(timespec='seconds')}",
-        f"  verdict: {verdict}",
-        f"  route: {route}  # 双路由尝试记录见下方 routes；达标路线优先 a1(MCP已绑定) 后 vpc2",
-        "  criteria:",
-        f"    c1_skill_events: {criteria.get('c1_skill_events')}",
-        f"    c2_mcp_knowledge_search_200: {criteria.get('c2_mcp_200')}  # calls={criteria.get('c2_detail', {}).get('knowledge_search_calls')}",
-        f"    c3_citation_or_refusal: {criteria.get('c3_citation_or_refusal')}  # citations={criteria.get('c3_detail', {}).get('citations')} refusal={criteria.get('c3_detail', {}).get('refusal_detected')}",
-        f"    c4_answer_derives_from_mcp: {criteria.get('c4_derives_from_mcp')}  # hits={criteria.get('c4_detail', {}).get('derive_hits')}",
-        f"    c5_server_log_correlation: {correlation.get('c5')}",
-        "    c6_evidence_archived: true  # 本 yaml + 帧文件 + 服务端日志摘录；控制台截图按 R-NX-10 惯例人工补拍",
-        f"  run_verdict: {criteria.get('run_verdict')}",
-        f"  frame_count: {criteria.get('frame_count')}",
-        f"  frames_file: {frames_path}",
-        f"  question: {QUESTION}",
+def _contains_secret(value: Any) -> bool:
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if str(key).lower() in SECRET_KEY_NAMES and item not in (None, "", [], {}):
+                return True
+            if _contains_secret(item):
+                return True
+    elif isinstance(value, list):
+        return any(_contains_secret(item) for item in value)
+    return False
+
+
+def write_config_export(run_dir: Path, snapshot: dict[str, Any], route: str, run_id: str, started_at: str) -> dict[str, Any]:
+    if not isinstance(snapshot, dict):
+        raise ValueError("config snapshot must be a JSON object")
+    if _contains_secret(snapshot):
+        raise ValueError("config snapshot contains secret fields")
+    projected = {field: snapshot.get(field) for field in CONFIG_FIELDS}
+    projected.update({"source": snapshot.get("source") or "operator_console_export", "route": route, "run_id": run_id})
+    missing = [field for field in CONFIG_FIELDS if projected.get(field) in (None, "", [], {})]
+    if missing:
+        raise ValueError(f"config snapshot missing fields: {', '.join(missing)}")
+    if projected.get("route") != route or projected.get("network_mode") != "VPC" or not projected.get("mcp_bound"):
+        raise ValueError("config route/network/MCP binding does not satisfy R-NX-11")
+    captured = parse_timestamp(projected.get("captured_at"))
+    started = parse_timestamp(started_at)
+    if not captured or not started or abs((captured - started).total_seconds()) > 900:
+        raise ValueError("config captured_at is not from the same acceptance window")
+    if projected.get("skill_count") != len(projected.get("skills") or []):
+        raise ValueError("config skill_count does not match skills")
+    if "policy-evidence-qa" not in (projected.get("skills") or []):
+        raise ValueError("required Skill is absent from config snapshot")
+    if not projected.get("mcp_assets") or not projected.get("agent_id") or not projected.get("version"):
+        raise ValueError("config agent/MCP/version identity is incomplete")
+    path = run_dir / "config-export.json"
+    path.write_text(json.dumps(projected, ensure_ascii=False, indent=2), encoding="utf-8")
+    return projected
+
+
+def archive_screenshots(run_dir: Path, source_manifest: str | Path | None, run_id: str, started_at: str) -> dict[str, Any]:
+    if not source_manifest:
+        return {"ok": False, "reason": "screenshot manifest not supplied"}
+    source_path = Path(source_manifest).resolve()
+    source = json.loads(source_path.read_text(encoding="utf-8"))
+    if source.get("run_id") != run_id:
+        return {"ok": False, "reason": "screenshot manifest run_id mismatch"}
+    files = source.get("files")
+    if not isinstance(files, list) or not files:
+        return {"ok": False, "reason": "screenshot manifest has no files"}
+    start = parse_timestamp(started_at)
+    captured_limit = datetime.now(timezone.utc)
+    screenshot_dir = run_dir / "screenshots"
+    screenshot_dir.mkdir(parents=True, exist_ok=True)
+    archived: list[dict[str, Any]] = []
+    for index, item in enumerate(files):
+        if not isinstance(item, dict) or not item.get("path") or not item.get("captured_at"):
+            return {"ok": False, "reason": "screenshot entry lacks path/captured_at"}
+        image = (source_path.parent / item["path"]).resolve()
+        if not image.is_relative_to(source_path.parent) or not image.is_file():
+            return {"ok": False, "reason": "screenshot source path is invalid"}
+        if image.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+            return {"ok": False, "reason": "screenshot is not a supported image"}
+        captured = parse_timestamp(item["captured_at"])
+        if not start or not captured or captured < start - timedelta(seconds=5) or captured > captured_limit:
+            return {"ok": False, "reason": "screenshot captured_at is outside this run"}
+        relative = f"{index:02d}-{image.name}"
+        target = screenshot_dir / relative
+        shutil.copyfile(image, target)
+        archived.append({
+            "path": relative, "captured_at": captured.isoformat(),
+            "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+        })
+    manifest = {"run_id": run_id, "files": archived}
+    (screenshot_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "files": len(archived)}
+
+
+def verify_hash_manifest(run_dir: Path) -> dict[str, Any]:
+    manifest = run_dir / "SHA256SUMS.txt"
+    try:
+        rows = manifest.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        return {"ok": False, "reason": f"hash manifest unreadable: {type(exc).__name__}"}
+    listed: set[str] = set()
+    for row in rows:
+        match = re.fullmatch(r"([0-9a-f]{64})  (.+)", row)
+        if not match or match.group(2) == "SHA256SUMS.txt":
+            return {"ok": False, "reason": "hash manifest has an invalid row"}
+        relative = match.group(2)
+        if relative in listed:
+            return {"ok": False, "reason": "hash manifest has duplicate paths"}
+        listed.add(relative)
+        path = (run_dir / relative).resolve()
+        if not path.is_relative_to(run_dir.resolve()) or not path.is_file():
+            return {"ok": False, "reason": "hash manifest path is invalid"}
+        if hashlib.sha256(path.read_bytes()).hexdigest() != match.group(1):
+            return {"ok": False, "reason": f"hash mismatch: {relative}"}
+    actual = {
+        path.relative_to(run_dir).as_posix()
+        for path in run_dir.rglob("*")
+        if path.is_file() and path != manifest and not path.name.startswith("R-NX-11_COMPLETED_")
+        and not path.name.startswith("R-NX-11_ATTEMPTED_")
+    }
+    if actual != listed:
+        return {"ok": False, "reason": "hash manifest does not cover every archived file"}
+    return {"ok": True, "files": len(listed)}
+
+
+def write_hash_manifest(run_dir: Path) -> Path:
+    manifest = run_dir / "SHA256SUMS.txt"
+    rows = []
+    for path in sorted(run_dir.rglob("*")):
+        if path.is_file() and path != manifest:
+            rows.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(run_dir).as_posix()}")
+    manifest.write_text("\n".join(rows) + ("\n" if rows else ""), encoding="utf-8")
+    return manifest
+
+
+def evidence_complete(run_dir: Path, expected_ids: dict[str, Any]) -> dict[str, Any]:
+    required = [
+        "hosted-ws-run-frames.json", "hosted-ws-answer.txt", "rnx11-criteria-analysis.json",
+        "server-logs.txt", "backend-run-trace.json", "config-export.json",
+        "screenshots/manifest.json", "SHA256SUMS.txt",
     ]
-    if routes:
-        lines += ["  routes_tried:"]
-        for r in routes:
-            lines.append(f"    - {json.dumps(r, ensure_ascii=False, default=str)[:400]}")
-    if not all_pass:
-        lines += [
-            "  not_completed_reason: 如实登记——任一验收标准未过不得写 completed",
-            "  next_manual_steps:",
-            "    - 若 c2/c4 失败：核对 vpc2 智能体是否绑定 Oceanus MCP 资产（创建流程绑定，编辑表单不暴露）",
-            "    - 若 c5 失败：核对 ECS nginx/mcp 服务与平台事件时间窗",
-            "    - 若 ECS 不可达：开机 ecs-6b91 后重跑",
-        ]
-    if correlation.get("journal_lines"):
-        lines += ["  server_journal_tail: |"]
-        lines += [f"    {line}" for line in correlation["journal_lines"][-10:]]
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    missing = [name for name in required if not (run_dir / name).is_file()]
+    if missing:
+        return {"c6": False, "missing": missing}
+    try:
+        config = json.loads((run_dir / "config-export.json").read_text(encoding="utf-8"))
+        screenshot_manifest = json.loads((run_dir / "screenshots/manifest.json").read_text(encoding="utf-8"))
+        document = json.loads((run_dir / "hosted-ws-run-frames.json").read_text(encoding="utf-8"))
+        trace = json.loads((run_dir / "backend-run-trace.json").read_text(encoding="utf-8"))
+        analysis = json.loads((run_dir / "rnx11-criteria-analysis.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"c6": False, "reason": f"invalid evidence JSON: {type(exc).__name__}"}
+    if not all(isinstance(value, dict) for value in (
+        config, screenshot_manifest, document, trace, analysis,
+    )):
+        return {"c6": False, "reason": "evidence JSON roots must be objects"}
+    started = parse_timestamp(document.get("started_at", ""))
+    if _contains_secret(config):
+        return {"c6": False, "reason": "config export contains a non-empty secret field"}
+    missing_config = [field for field in CONFIG_FIELDS if config.get(field) in (None, "", [], {})]
+    if missing_config:
+        return {"c6": False, "reason": f"config export missing fields: {missing_config}"}
+    for field in ("runtime_name", "run_id", "route"):
+        if config.get(field) != document.get(field):
+            return {"c6": False, "reason": f"config {field} does not match run"}
+    for field in ("agent_id", "version", "runtime_id"):
+        if expected_ids.get(field) and config.get(field) != expected_ids[field]:
+            return {"c6": False, "reason": f"config {field} does not match expected identity"}
+    if config.get("network_mode") != "VPC" or not config.get("mcp_bound") or config.get("skill_count") != len(config.get("skills") or []):
+        return {"c6": False, "reason": "config network/Skill/MCP binding is incomplete"}
+    if "policy-evidence-qa" not in (config.get("skills") or []):
+        return {"c6": False, "reason": "required Skill is missing from config export"}
+    captured = parse_timestamp(config.get("captured_at"))
+    if not started or not captured or abs((captured - started).total_seconds()) > 900:
+        return {"c6": False, "reason": "config captured_at is outside the acceptance window"}
+    files = screenshot_manifest.get("files") if isinstance(screenshot_manifest, dict) else None
+    if screenshot_manifest.get("run_id") != document.get("run_id") or not isinstance(files, list) or not files:
+        return {"c6": False, "reason": "screenshot manifest identity/files invalid"}
+    checked_at = datetime.now(timezone.utc)
+    screenshots_root = (run_dir / "screenshots").resolve()
+    for item in files:
+        if not isinstance(item, dict) or not item.get("path") or not item.get("sha256") or not item.get("captured_at"):
+            return {"c6": False, "reason": "screenshot manifest entry lacks path/sha256/captured_at"}
+        screenshot = (run_dir / "screenshots" / item["path"]).resolve()
+        captured = parse_timestamp(item["captured_at"])
+        if not screenshot.is_relative_to(screenshots_root) or not screenshot.is_file():
+            return {"c6": False, "reason": "screenshot path escapes archive or file is missing"}
+        if hashlib.sha256(screenshot.read_bytes()).hexdigest() != item["sha256"]:
+            return {"c6": False, "reason": "screenshot hash mismatch"}
+        if not started or not captured or captured < started - timedelta(seconds=5) or captured > checked_at:
+            return {"c6": False, "reason": "screenshot captured_at is invalid for this run"}
+    if document.get("acceptance_id") != "R-NX-11" or document.get("verdict") != "completed":
+        return {"c6": False, "reason": "runner did not complete this same trace"}
+    if any(
+        expected_ids.get(key) and document.get(key) != expected_ids[key]
+        for key in ("run_id", "session_id", "chat_id", "route")
+    ):
+        return {"c6": False, "reason": "evidence identity mismatch"}
+    trace_ids = dict(expected_ids)
+    trace_ids.setdefault("run_id", document.get("run_id"))
+    trace_check = _trace_matches_run(trace, trace_ids, analysis.get("criteria", {}).get("window") or {})
+    if not trace_check["c5_trace"] or not analysis.get("correlation", {}).get("c5"):
+        return {"c6": False, "reason": "exact backend RunTrace correlation is missing"}
+    hashes = verify_hash_manifest(run_dir)
+    if not hashes["ok"]:
+        return {"c6": False, "reason": hashes["reason"]}
+    return {"c6": True, "missing": [], "hash_files": hashes["files"]}
+
+
+def all_criteria_pass(criteria: dict[str, Any], correlation: dict[str, Any], archive: dict[str, Any]) -> bool:
+    return all([
+        criteria.get("identity_valid"), criteria.get("c1_skill_events"),
+        criteria.get("c2_mcp_200"), criteria.get("c3_citation_or_refusal"),
+        criteria.get("c4_derives_from_mcp"), correlation.get("c5"), archive.get("c6"),
+    ])
+
+
+def register(
+    criteria: dict[str, Any], correlation: dict[str, Any], archive: dict[str, Any],
+    frames_path: Path | None, route: str, run_dir: Path, question: str,
+) -> Path:
+    stamp = datetime.now(timezone(timedelta(hours=8)))
+    passed = all_criteria_pass(criteria, correlation, archive)
+    verdict = "completed" if passed else "attempted"
+    path = run_dir / f"R-NX-11_{verdict.upper()}_{stamp:%Y%m%d-%H%M%S}.yaml"
+    manifest_hash = hashlib.sha256((run_dir / "SHA256SUMS.txt").read_bytes()).hexdigest()
+    payload = {
+        "acceptance": {
+            "record_id": "R-NX-11",
+            "recorded_at": stamp.isoformat(timespec="seconds"),
+            "verdict": verdict,
+            "route": route,
+            "run_id": criteria.get("observed_ids", {}).get("run_id"),
+            "session_id": criteria.get("observed_ids", {}).get("session_id"),
+            "chat_id": criteria.get("observed_ids", {}).get("chat_id"),
+            "criteria": {
+                "identity_valid": criteria.get("identity_valid"),
+                "c1_skill_events": criteria.get("c1_skill_events"),
+                "c2_mcp_knowledge_search_200": criteria.get("c2_mcp_200"),
+                "c3_citation_or_refusal": criteria.get("c3_citation_or_refusal"),
+                "c4_answer_derives_from_mcp": criteria.get("c4_derives_from_mcp"),
+                "c5_server_log_correlation": correlation.get("c5"),
+                "c6_evidence_archived": archive.get("c6"),
+            },
+            "frames_file": str(frames_path.relative_to(run_dir)) if frames_path else None,
+            "question": question,
+            "evidence_manifest_sha256": manifest_hash,
+            "c6_detail": archive,
+            "c5_matched_lines": correlation.get("matched_lines", []),
+            "c5_trace_check": correlation.get("trace_check"),
+        }
+    }
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     return path
 
 
-MANUAL_CHECKLIST = """
-控制台人工步骤（平台恢复后约 10-15 分钟，配合自动流水线）：
-  1. 弹性云服务器 → ecs-6b91 → 开机（若自动检测显示不可达）
-  2. AgentArts 控制台 → 智能体准备（双路由任选其一，a1 优先——MCP 已绑定）：
-     a1 路线（vpc3 agent）：MCP 资产 91c76b1e 端点更新为 ECS 隧道新 URL（若变）→
-       模型 provider 切到 DeepSeek 中转（192.168.0.230:8080/v1，GLM-5.3 MaaS 已过期）→
-       「更新版本 + 同步部署至实例」
-     vpc2 兜底：确认 5 Skill + Oceanus MCP 资产(91c76b1e) + DeepSeek provider 绑定；
-       若未绑定 MCP（编辑表单不暴露）→ 按创建流程重建绑定
-  3. 预览调试 → 提交验收问题（流水线已自动经 WS 跑同一问题，此处补控制台截图）
-  4. 截图：预览事件列表（含 MCP 调用入参/出参/时间戳）×4-6 张 → evidence/hosted-qa-<date>/<运行序号>/
-"""
-
-
-async def run_full_once() -> int:
-    write_state({"at": now_bj(), "status": "running_full"})
-    ecs = ecs_check()
-    print(f"[{now_bj()}] ECS 检查: reachable={ecs.get('reachable')} mcp={ecs.get('mcp_service')} tunnel={ecs.get('tunnel_service')} relay={ecs.get('relay_service')}")
-    if not ecs.get("reachable"):
-        write_state({"at": now_bj(), "status": "ecs_unreachable", "ecs": ecs})
-        print("[ECS 不可达]", ecs.get("manual") or ecs.get("reason"))
-        print(MANUAL_CHECKLIST)
-        return 1
-
-    # 双运行时路由：a1（MCP 已绑定）优先，vpc2 兜底；任一路 C2+C4 过即达标
-    route_results: list[dict] = []
-    best: dict | None = None
-    for route in (ROUTE_A1, ROUTE_VPC2):
-        code, frames_path, runtime_name = run_hosted_qa(route)
-        print(f"[{now_bj()}] 路线 {route}（{runtime_name}）exit={code} frames={frames_path.name if frames_path else '无'}")
-        if frames_path is None:
-            route_results.append({"route": route, "runtime": runtime_name, "error": "无帧文件"})
-            continue
-        criteria = analyze_frames(frames_path)
-        correlation = correlate_server_logs(criteria.get("window"))
-        (frames_path.parent / "rnx11-criteria-analysis.json").write_text(
-            json.dumps(
-                {"route": route, "runtime": runtime_name, "criteria": criteria,
-                 "correlation": {**{k: v for k, v in correlation.items() if k != "journal_lines"},
-                                 "journal_tail": correlation.get("journal_lines", [])}},
-                ensure_ascii=False, indent=1, default=str),
-            encoding="utf-8",
-        )
-        route_results.append({
-            "route": route, "runtime": runtime_name, "frames": str(frames_path),
-            "criteria": {k: criteria.get(k) for k in ("c1_skill_events", "c2_mcp_200", "c3_citation_or_refusal", "c4_derives_from_mcp")},
-            "c5": correlation.get("c5"), "run_verdict": criteria.get("run_verdict"),
-        })
-        c2c4 = criteria.get("c2_mcp_200") and criteria.get("c4_derives_from_mcp")
-        if best is None or (c2c4 and not (best["criteria"].get("c2_mcp_200") and best["criteria"].get("c4_derives_from_mcp"))):
-            best = {"route": route, "criteria": criteria, "correlation": correlation, "frames_path": frames_path, "runtime": runtime_name}
-        if c2c4:
-            break  # 达标路线已找到，不再跑兜底路线
-
-    if best is None:
-        write_state({"at": now_bj(), "status": "no_frames", "routes": route_results})
-        return 1
-    yaml_path = register(best["criteria"], best["correlation"], best["frames_path"], ecs, routes=route_results, route=best["route"])
+def finalize_run(
+    run_dir: Path,
+    route: str,
+    run_id: str,
+    frames_path: Path | None,
+    run: dict[str, Any],
+    question: str,
+    config_snapshot: str | Path | None = None,
+    screenshot_manifest: str | Path | None = None,
+) -> int:
+    if frames_path:
+        criteria = analyze_frames(frames_path, {"run_id": run_id, "route": route})
+    else:
+        criteria = {
+            "identity_valid": False, "c1_skill_events": False, "c2_mcp_200": False,
+            "c3_citation_or_refusal": False, "c4_derives_from_mcp": False,
+            "observed_ids": {"run_id": run_id, "route": route}, "window": None,
+        }
+    correlation = correlate_server_logs(criteria.get("window"), criteria.get("observed_ids", {}))
+    (run_dir / "server-logs.txt").write_text(
+        "\n".join(correlation.get("journal_lines", []) + correlation.get("nginx_lines", [])) + "\n",
+        encoding="utf-8",
+    )
+    (run_dir / "backend-run-trace.json").write_text(
+        json.dumps(correlation.get("trace") or {}, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    config_error = None
+    if config_snapshot:
+        try:
+            snapshot = json.loads(Path(config_snapshot).read_text(encoding="utf-8"))
+            projected = write_config_export(run_dir, snapshot, route, run_id, question_run_started(frames_path))
+            criteria.setdefault("observed_ids", {}).update({
+                field: projected.get(field) for field in ("agent_id", "version", "runtime_id")
+            })
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            config_error = str(exc)
+    screenshot_result = {"ok": False, "reason": "not supplied"}
+    if screenshot_manifest:
+        try:
+            screenshot_result = archive_screenshots(run_dir, screenshot_manifest, run_id, question_run_started(frames_path))
+        except (OSError, json.JSONDecodeError) as exc:
+            screenshot_result = {"ok": False, "reason": f"invalid screenshot source: {type(exc).__name__}"}
+    analysis_payload = {
+        "criteria": criteria, "correlation": correlation,
+        "runner": {key: str(value) if isinstance(value, Path) else value for key, value in run.items() if key != "frames_path"},
+        "config_error": config_error, "screenshots": screenshot_result,
+    }
+    (run_dir / "rnx11-criteria-analysis.json").write_text(
+        json.dumps(analysis_payload, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    write_hash_manifest(run_dir)
+    archive = evidence_complete(run_dir, criteria.get("observed_ids", {}))
+    passed = all_criteria_pass(criteria, correlation, archive)
+    yaml_path = register(criteria, correlation, archive, frames_path, route, run_dir, question)
+    verdict = "completed" if passed else "attempted"
     write_state({
-        "at": now_bj(),
-        "status": "acceptance_done",
-        "route": best["route"],
-        "routes": route_results,
-        "criteria": {k: best["criteria"].get(k) for k in ("c1_skill_events", "c2_mcp_200", "c3_citation_or_refusal", "c4_derives_from_mcp")},
-        "c5_server_log_correlation": best["correlation"].get("c5"),
-        "yaml": str(yaml_path),
+        "at": now_bj(), "status": "acceptance_done", "verdict": verdict,
+        "route": route, "run_id": run_id, "run_dir": str(run_dir), "yaml": str(yaml_path),
     })
-    print(f"[{now_bj()}] 登记: {yaml_path.name}（路线={best['route']}）")
-    print(MANUAL_CHECKLIST)
-    return 0 if yaml_path.name.startswith("R-NX-11_COMPLETED") else 1
+    print(f"[{now_bj()}] route={route} run_id={run_id} C1-C6={'PASS' if passed else 'FAIL'}")
+    print(f"[{now_bj()}] registered {yaml_path}")
+    print(f"RNX11_RESULT={yaml_path}")
+    return 0 if passed else 1
+
+
+def finalize_existing_run(
+    out_dir: str | Path,
+    config_snapshot: str | Path | None = None,
+    screenshot_manifest: str | Path | None = None,
+) -> int:
+    run_dir = Path(out_dir).resolve()
+    runs_root = (EVIDENCE_BASE / "rnx11-runs").resolve()
+    if run_dir.parent != runs_root:
+        raise ValueError("existing run must be a direct child of rnx11-runs")
+    if list(run_dir.glob("R-NX-11_COMPLETED_*.yaml")):
+        raise ValueError("completed run cannot be finalized again")
+    frames_path = run_dir / "hosted-ws-run-frames.json"
+    document = json.loads(frames_path.read_text(encoding="utf-8"))
+    run_id = validate_run_id(str(document.get("run_id") or ""))
+    route = str(document.get("route") or "")
+    if route not in (ROUTE_A1, ROUTE_VPC2) or not re.fullmatch(
+        rf"\d{{8}}-\d{{6}}-{re.escape(route)}-{re.escape(run_id)}", run_dir.name
+    ):
+        raise ValueError("existing run directory identity does not match raw frames")
+    run = {"source": "existing_raw_frames", "run_id": run_id, "route": route}
+    return finalize_run(
+        run_dir, route, run_id, frames_path, run, str(document.get("question") or question_for_run(run_id)),
+        config_snapshot=config_snapshot, screenshot_manifest=screenshot_manifest,
+    )
+
+
+async def run_full_once(
+    route: str = ROUTE_VPC2,
+    run_id: str | None = None,
+    out_dir: str | Path | None = None,
+    config_snapshot: str | Path | None = None,
+    screenshot_manifest: str | Path | None = None,
+) -> int:
+    run_id = validate_run_id(run_id or str(uuid.uuid4()))
+    run_dir = prepare_run_dir(route, run_id, out_dir)
+    question = question_for_run(run_id)
+    write_state({"at": now_bj(), "status": "running_full", "route": route, "run_id": run_id, "run_dir": str(run_dir)})
+    ecs = ecs_check()
+    if not ecs.get("reachable"):
+        (run_dir / "ecs-check.json").write_text(json.dumps(ecs, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_state({"at": now_bj(), "status": "ecs_unreachable_continuing_attempt", "route": route, "run_id": run_id, "run_dir": str(run_dir), "ecs": ecs})
+        print(f"[{now_bj()}] ECS unreachable: {ecs.get('reason', 'unknown')}; continuing handshake archive")
+
+    run = run_hosted_qa(route=route, run_id=run_id, out_dir=run_dir, prepared=True)
+    return finalize_run(
+        run_dir, route, run_id, run.get("frames_path"), run, question,
+        config_snapshot=config_snapshot, screenshot_manifest=screenshot_manifest,
+    )
+
+
+def question_run_started(frames_path: Path | None) -> str:
+    if not frames_path:
+        return datetime.now(timezone.utc).isoformat()
+    try:
+        document = json.loads(frames_path.read_text(encoding="utf-8"))
+        return str(document.get("started_at") or datetime.now(timezone.utc).isoformat())
+    except (OSError, json.JSONDecodeError):
+        return datetime.now(timezone.utc).isoformat()
 
 
 async def main() -> int:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--loop", action="store_true")
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--probe", action="store_true")
+    parser.add_argument("--attempt", action="store_true", help="archive one real attempt even when the handshake fails")
+    parser.add_argument("--finalize-existing", action="store_true", help="finalize archived raw frames without another WebSocket call")
+    parser.add_argument("--route", choices=(ROUTE_A1, ROUTE_VPC2), default=ROUTE_VPC2)
+    parser.add_argument("--run-id", default="")
+    parser.add_argument("--out-dir", default="")
+    parser.add_argument("--config-snapshot", default="")
+    parser.add_argument("--screenshot-manifest", default="")
     args = parser.parse_args()
-
-    write_state({"at": now_bj(), "mode": "loop" if args.loop else "once" if args.once else "probe", "status": "started"})
-    if args.probe:
-        result = await probe_ws()
-        write_state({"at": now_bj(), "probe": result})
-        print(f"[{now_bj()}] probe: {result[:150]}")
-        return 0 if result == "ACK_OK" else 1
+    if args.run_id:
+        validate_run_id(args.run_id)
+    if args.attempt and not args.once:
+        parser.error("--attempt requires --once")
+    if args.finalize_existing and not args.out_dir:
+        parser.error("--finalize-existing requires --out-dir")
+    if args.loop and (args.run_id or args.out_dir):
+        parser.error("--loop must allocate a fresh run_id/out-dir for every retry")
+    mode = "loop" if args.loop else "once" if args.once else "probe"
+    write_state({"at": now_bj(), "mode": mode, "status": "started", "route": args.route, "run_id": args.run_id or None})
+    if args.finalize_existing:
+        return finalize_existing_run(
+            args.out_dir, config_snapshot=args.config_snapshot or None,
+            screenshot_manifest=args.screenshot_manifest or None,
+        )
+    if args.probe or args.attempt:
+        if args.probe:
+            result = await probe_ws(args.route)
+            write_state({"at": now_bj(), "probe": result, "route": args.route})
+            print(f"probe: {result[:180]}")
+            return 0 if result == "ACK_OK" else 1
+        return await run_full_once(
+            route=args.route, run_id=args.run_id or None, out_dir=args.out_dir or None,
+            config_snapshot=args.config_snapshot or None, screenshot_manifest=args.screenshot_manifest or None,
+        )
     while True:
-        result = await probe_ws()
+        result = await probe_ws(args.route)
         if result == "NOT_CONFIGURED":
-            write_state({"at": now_bj(), "status": "not_configured"})
-            print("[not-configured] 缺少凭据文件")
+            write_state({"at": now_bj(), "status": "not_configured", "route": args.route})
+            print("[not-configured] hosted runtime credentials are incomplete")
             if not args.loop:
                 return 2
-            await asyncio.sleep(POLL_INTERVAL_S)
-            continue
-        if result == "ACK_OK":
-            print(f"[{now_bj()}] 恢复信号（connection.ack）——启动全链验收流水线")
-            code = await run_full_once()
+        elif result == "ACK_OK":
+            print(f"[{now_bj()}] ACK on {args.route}; starting C1-C6 acceptance")
+            code = await run_full_once(
+                route=args.route, run_id=args.run_id or None, out_dir=args.out_dir or None,
+                config_snapshot=args.config_snapshot or None, screenshot_manifest=args.screenshot_manifest or None,
+            )
             if not args.loop:
                 return code
-            await asyncio.sleep(POLL_INTERVAL_S)
-            continue
-        write_state({"at": now_bj(), "status": "waiting", "probe": result[:120]})
-        print(f"[{now_bj()}] {result[:120]}")
-        if not args.loop:
-            return 1
+        else:
+            write_state({"at": now_bj(), "status": "waiting", "probe": result[:180], "route": args.route})
+            print(f"[{now_bj()}] {result[:180]}")
+            if not args.loop:
+                return 1
         await asyncio.sleep(POLL_INTERVAL_S)
 
 

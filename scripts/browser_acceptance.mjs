@@ -709,7 +709,9 @@ async function acceptance() {
       degraded,
       dashboard_key_apis: keyApiStatus,
       dashboard_api_log: apiLog.map(({ method, path, status }) => ({ method, path, status })),
-      conclusion: 'MQTT 真实断开时只读能力可用；这不等于真实设备或网络压测。',
+      conclusion: deps.mqtt === 'ok'
+        ? '当前环境 MQTT 在线，只读业务读取可用；未执行真实断线降级或网络压测。'
+        : 'MQTT 非 ok 时只读业务读取仍可用；这不等于真实设备或网络压测。',
       screenshot: screenshotFile,
     }
     await context.close()

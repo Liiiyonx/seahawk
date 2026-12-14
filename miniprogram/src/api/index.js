@@ -2,7 +2,7 @@
  * 接口封装（小程序端精简版）—— 只放小程序用得到的接口，
  * 与后端 docs/api.md 契约一一对应。
  */
-import http from './http'
+import http from './http.js'
 
 // ---------- 认证 ----------
 export const authApi = {
@@ -11,6 +11,10 @@ export const authApi = {
   },
   me() {
     return http.get('/auth/me')
+  },
+  /** 每次 WebSocket 建连前签发短时、一次性票据 */
+  createWsTicket() {
+    return http.post('/auth/ws-ticket')
   },
 }
 

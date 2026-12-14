@@ -597,22 +597,19 @@ class TestContractDriftCheckerSelfTest:
         ]
         assert proc.returncode == 0, "契约漂移检查未通过：\n" + "\n".join(fails)
 
-    def test_checker_detects_injected_routing_defect(self, project_root) -> None:
-        """★ 关键一条：确认脚本**真的会红**。
+    def test_checker_detects_injected_routing_defect(self, project_root, tmp_path) -> None:
+        """★ 关键一条：确认脚本**真的会红**，且不污染真实源文件。
 
-        实际注入一次历史缺陷（路由判据退回总段数写法），
-        跑检查确认退出码非 0，然后还原。
-        没有这条，上面那条「通过」毫无意义 —— 脚本可能因为
-        解析不到任何检查项而空转通过。
+        把注入后的副本交给检查脚本（CONTRACT_DRIFT_CLIENT_FILE），
+        真实 client.py 全程只读。历史上这里直接改写工作区文件，
+        在 Windows junction 路径上还原失败会留下缺陷。
         """
+        import os
         import subprocess
         import sys
 
         checker = project_root / "scripts" / "check_contract_drift.py"
         client_py = project_root / "backend" / "app" / "mqtt" / "client.py"
-        # 字节级注入/还原：read_text/write_text 在 Windows 上会把 LF 翻成
-        # CRLF（或反之），导致还原后字节不一致、锚点偶发失效（既有 flaky）。
-        # 这里按目标文件实际行尾构造字节锚点，最终写回原始 bytes。
         original = client_py.read_bytes()
         nl = b"\r\n" if b"\r\n" in original else b"\n"
 
@@ -632,22 +629,25 @@ class TestContractDriftCheckerSelfTest:
         if _b(good) not in original:
             pytest.skip("client.py 路由实现已变动，自证锚点失效 —— 请更新本条测试")
 
-        try:
-            client_py.write_bytes(original.replace(_b(good), _b(bad), 1))
-            proc = subprocess.run(
-                [sys.executable, str(checker)],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                cwd=str(project_root),
-            )
-            assert proc.returncode != 0, (
-                "注入了 robot/cmd/ack 路由缺陷，检查脚本仍然返回全绿 —— "
-                "该检查项已失效，必须修复后才能依赖它"
-            )
-        finally:
-            client_py.write_bytes(original)
+        injected = tmp_path / "client_injected.py"
+        injected.write_bytes(original.replace(_b(good), _b(bad), 1))
+        env = {**os.environ, "CONTRACT_DRIFT_CLIENT_FILE": str(injected)}
+        proc = subprocess.run(
+            [sys.executable, str(checker)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=str(project_root),
+            env=env,
+        )
+        assert proc.returncode != 0, (
+            "注入了 robot/cmd/ack 路由缺陷，检查脚本仍然返回全绿 —— "
+            "该检查项已失效，必须修复后才能依赖它"
+        )
+        assert client_py.read_bytes() == original, (
+            "检查脚本自证不得改写真实 client.py —— 临时副本方案已失效"
+        )
 
     def test_checker_restored_after_selftest(self, project_root) -> None:
         """自证注入必须还原干净，否则会污染后续测试与工作区。"""

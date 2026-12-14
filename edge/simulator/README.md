@@ -117,7 +117,7 @@ python simulator.py --dry-run --duration 10
     {"class": "foam", "confidence": 0.91, "bbox": [412, 288, 468, 331]}
   ],
   "aggregate": {"main_class": "foam", "count": 3, "max_confidence": 0.91},
-  "evidence_url": null,
+  "evidence_key": null,
   "model_version": "det_v0.1.0",
   "seq": 123
 }

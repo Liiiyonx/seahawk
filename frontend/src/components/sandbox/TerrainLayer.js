@@ -168,6 +168,29 @@ function computeBounds(rings) {
 // ---------------------------------------------------------------- 包含判定
 
 /**
+ * 跨任务让出主线程：MessageChannel 回调属于宏任务，浏览器有机会绘制，
+ * 但没有 setTimeout(0) 的 4ms 最小间隔 —— 地形构建的几十次切分因此能省下
+ * 200ms 以上的纯等待时间。
+ */
+function createMainThreadYield() {
+  if (typeof MessageChannel === 'undefined') {
+    return () => new Promise((resolve) => setTimeout(resolve, 0))
+  }
+  let pending = null
+  const channel = new MessageChannel()
+  channel.port1.onmessage = () => {
+    const resolve = pending
+    pending = null
+    if (resolve) resolve()
+  }
+  return () =>
+    new Promise((resolve) => {
+      pending = resolve
+      channel.port2.postMessage(0)
+    })
+}
+
+/**
  * 扫描线栅格化：把多边形环整行填充进"超采样网格"，再降采样为
  * 陆地掩膜 + 每格覆盖率（0..255）。
  *
@@ -189,7 +212,6 @@ async function rasterizeRings(rings, bounds, side, cellLng, cellLat, sub = 2, on
 
   for (let ringIdx = 0; ringIdx < rings.length; ringIdx += 1) {
     const ring = rings[ringIdx]
-    if (onChunk) await onChunk(ringIdx / rings.length)
     const n = ring.length
     xs.length = n
     ys.length = n
@@ -212,7 +234,12 @@ async function rasterizeRings(rings, bounds, side, cellLng, cellLat, sub = 2, on
     const colStart = Math.max(0, Math.floor(minCol - 1))
     const colEnd = Math.min(fineSide - 1, Math.ceil(maxCol + 1))
 
+    const ringRows = Math.max(1, rowEnd - rowStart + 1)
     for (let r = rowStart; r <= rowEnd; r += 1) {
+      // 主岛环可能一次扫描数万行：按块让出，避免整帧被栅格化独占
+      if (onChunk && (r & 63) === 0) {
+        await onChunk((ringIdx + (r - rowStart) / ringRows) / rings.length)
+      }
       const scanY = r + 0.5 // 行中心
       crossX.length = 0
       for (let i = 0, j = n - 1; i < n; j = i, i += 1) {
@@ -240,6 +267,7 @@ async function rasterizeRings(rings, bounds, side, cellLng, cellLat, sub = 2, on
   const subArea = sub * sub
   const scale = 255 / subArea
   for (let r = 0; r < side; r += 1) {
+    if (onChunk && (r & 127) === 0) await onChunk(0.96 + (r / side) * 0.04)
     for (let c = 0; c < side; c += 1) {
       let cnt = 0
       for (let dr = 0; dr < sub; dr += 1) {
@@ -423,6 +451,7 @@ function altitudeColor(h, colorMax, out, snowJitter = 0) {
  * @param {number} options.grid 网格分辨率（顶点数 = (grid+1)²）
  * @param {number} options.maxHeight 陆地最大海拔（场景单位≈米）
  * @param {number} options.coastTaper 海岸渐变窗口（格数，越大岸线越柔和）
+ * @param {Function} [options.shouldAbort] 返回 true 时在下一次让出点中止构建
  * @param {Function} [onProgress] 进度回调 (0..1) => void
  */
 export async function createTerrain(
@@ -430,13 +459,18 @@ export async function createTerrain(
     grid = 256,
     maxHeight = 1400,
     coastTaper = 8,
+    shouldAbort = null,
   } = {},
   onProgress = null,
 ) {
   const report = (p) => {
     if (onProgress) onProgress(p)
   }
-  const yieldFrame = () => new Promise((resolve) => setTimeout(resolve, 0))
+  const rawYield = createMainThreadYield()
+  const yieldFrame = async () => {
+    await rawYield()
+    if (shouldAbort && shouldAbort()) throw new Error('terrain-build-aborted')
+  }
 
   // 先让出一帧：让加载动画（CSS 转圈）画出来再开始重计算
   await yieldFrame()
@@ -527,6 +561,7 @@ export async function createTerrain(
   const seaDist = new Float32Array(vertexCount)
   const inlandDist = new Float32Array(vertexCount)
   for (let i = 0; i < vertexCount; i += 1) {
+    if ((i & 0xFFFF) === 0 && i > 0) await yieldFrame()
     seaDist[i] = insideGrid[i] ? 0 : 1e9
     inlandDist[i] = insideGrid[i] ? 1e9 : 0
   }
@@ -550,7 +585,7 @@ export async function createTerrain(
 
   for (let row = 0; row < side; row += 2) {
     const br = row >> 1
-    if ((row & 255) === 0) {
+    if ((row & 31) === 0) {
       report(0.22 + (row / side) * 0.2)
       await yieldFrame()
     }
@@ -600,6 +635,10 @@ export async function createTerrain(
   for (let iter = 0; iter < 4; iter += 1) {
     const next = Float32Array.from(baseHeights)
     for (let r = 1; r < baseSide - 1; r += 1) {
+      if ((r & 31) === 0) {
+        report(0.42 + ((iter + r / baseSide) / 4) * 0.08)
+        await yieldFrame()
+      }
       for (let c = 1; c < baseSide - 1; c += 1) {
         const i = r * baseSide + c
         const h = baseHeights[i]
@@ -643,7 +682,7 @@ export async function createTerrain(
   for (let row = 0; row < side; row += 1) {
     const x = row >> 1
     const even = (row & 1) === 0
-    if ((row & 255) === 0) {
+    if ((row & 63) === 0) {
       report(0.5 + (row / side) * 0.12)
       await yieldFrame()
     }
@@ -683,7 +722,7 @@ export async function createTerrain(
   const tmpColor = new THREE.Color()
   for (let br = 0; br < baseSide; br += 1) {
     const row = br * 2
-    if ((br & 127) === 0) {
+    if ((br & 31) === 0) {
       report(0.62 + (br / baseSide) * 0.1)
       await yieldFrame()
     }
@@ -733,7 +772,7 @@ export async function createTerrain(
     return n > 0 ? sum / n : null
   }
   for (let br = 0; br < baseSide; br += 1) {
-    if ((br & 127) === 0) {
+    if ((br & 31) === 0) {
       report(0.72 + (br / baseSide) * 0.05)
       await yieldFrame()
     }
@@ -772,7 +811,7 @@ export async function createTerrain(
     return (-p0 + 9 * p1 + 9 * p2 - p3) * 0.0625
   }
   for (let row = 0; row < side; row += 1) {
-    if ((row & 255) === 0) {
+    if ((row & 63) === 0) {
       report(0.77 + (row / side) * 0.07)
       await yieldFrame()
     }
@@ -807,6 +846,10 @@ export async function createTerrain(
   const NEARSHORE_RADIUS = 56
   const coastData = new Uint8Array(vertexCount)
   for (let i = 0; i < vertexCount; i += 1) {
+    if ((i & 0xFFFF) === 0 && i > 0) {
+      report(0.84 + (i / vertexCount) * 0.01)
+      await yieldFrame()
+    }
     const near = Math.max(0, 1 - seaDist[i] / NEARSHORE_RADIUS)
     coastData[i] = Math.round(near * 255)
   }
@@ -826,6 +869,10 @@ export async function createTerrain(
   const baseVertCount = baseSide * baseSide
   const heightHalf = new Uint16Array(baseVertCount)
   for (let i = 0; i < baseVertCount; i += 1) {
+    if ((i & 0xFFFF) === 0 && i > 0) {
+      report(0.85 + (i / baseVertCount) * 0.01)
+      await yieldFrame()
+    }
     heightHalf[i] = THREE.DataUtils.toHalfFloat((baseHeights[i] + HEIGHT_BASE) / HEIGHT_RANGE)
   }
   const heightTex = new THREE.DataTexture(heightHalf, baseSide, baseSide, THREE.RedFormat, THREE.HalfFloatType)
@@ -845,7 +892,7 @@ export async function createTerrain(
   const normalAttr = geometry.attributes.normal
   const nrm = normalAttr.array
   for (let r = 0; r < side; r += 1) {
-    if ((r & 255) === 0) {
+    if ((r & 63) === 0) {
       report(0.86 + (r / side) * 0.08)
       await yieldFrame()
     }
@@ -871,6 +918,10 @@ export async function createTerrain(
   // 陡坡强制染成岩壁色 —— 山脊线立刻"锐"起来，低多边形切面的立体感也靠它
   const normals = geometry.attributes.normal
   for (let i = 0; i < vertexCount; i += 1) {
+    if ((i & 0xFFFF) === 0 && i > 0) {
+      report(0.94 + (i / vertexCount) * 0.05)
+      await yieldFrame()
+    }
     if (pos.getY(i) < 3) continue // 海床不参与
     const slope = 1 - normals.getY(i) // 0=平地，越大越陡
     let t = (slope - 0.12) / 0.3
@@ -1118,9 +1169,8 @@ export async function createTerrain(
   // 回填逐像素基础场的坐标映射（着色器里用它把世界 XZ 换算成噪声坐标）
   uTerrainOrigin.value.set(nwCorner.x, nwCorner.z)
 
-  // 世界坐标 → 地形高度（双线性，墨卡托近似平面内查表）：
-  // 供船体/标记贴地使用 —— 机器人坐标若落在岸上，模型会被山体埋掉，
-  // 有了采样就能把模型抬到地形之上，保证永远可见、可点击
+  // 世界坐标 → 地形高度（双线性，局部等距圆柱近似平面内查表）：
+  // 供贴地机器人与标记使用；船体另按高度场拒绝陆地点位
   // 注：cellW / cellH 已在“解析法线”段于同一函数作用域内声明，此处不再重复声明
   function sampleHeight(worldX, worldZ) {
     const fx = (worldX - nwCorner.x) / cellW

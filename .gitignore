@@ -25,6 +25,7 @@ htmlcov/
 .env.staging
 .env.local
 .env.*.local
+.demo/
 *.pem
 *.key
 secrets/
@@ -214,3 +215,24 @@ review_render/
 tmp_cloudflared_linux
 tmp_sync_builder2.py
 papers/render/
+
+# ---- 2026-12-14 同步最新代码：重型产物/临时目录/第三方资料不入库（本地保留） ----
+.tmp/
+tmp/
+Java实验报告/
+Movelt文档/
+_ruanzhu_batch2/
+_ruanzhu_skill_extract/
+机械臂源码/
+树莓派总线舵机机械臂和麦轮底盘相关资料/
+项目文档/存档/
+artifacts/demo-video-2026/
+artifacts/demo-video-track3/
+artifacts/archive-verification/
+artifacts/originality-check-20261116/
+ml/models/
+papers/ocean_technology_2027/
+qa_test_body.json
+qa_test_resp.json
+# XL 评测原始 CSV 已有同名 .csv.gz 入库，未压缩 25.9MB 副本不再重复入库
+artifacts/evidence-gate-eval-xl/outcomes.csv

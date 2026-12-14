@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "status": "evaluated",
+  "date": "2026-11-05T00:39:44+08:00",
+  "experiment": "bootstrap_ci",
+  "channel": {
+    "channel": "yolo11",
+    "kind": "supervised_finetuned",
+    "model": "YOLO11",
+    "weights": "D:\\seahawk-work\\runs\\floatwaste_yolo11s\\weights\\best.pt",
+    "weights_sha256": "e791274ed68680c502dcef66c57356ae2ef9dabe4d55f6cfbaafb6ced5112bc7",
+    "names": [
+      "litter"
+    ],
+    "imgsz": 1280,
+    "conf_floor": 0.001,
+    "device": "0"
+  },
+  "weights": "D:\\seahawk-work\\runs\\floatwaste_yolo11s\\weights\\best.pt",
+  "label_space": "litter",
+  "results": {
+    "point_estimates": {
+      "mAP50": 0.5135,
+      "mAP50_95": 0.3445
+    },
+    "cross_check_vs_repo_ap_for_class": {
+      "AP@0.50": {
+        "fast": 0.5135,
+        "repo": 0.5135
+      },
+      "AP@0.75": {
+        "fast": 0.3859,
+        "repo": 0.3859
+      }
+    },
+    "mAP50": {
+      "point": 0.5135,
+      "ci95": [
+        0.4327,
+        0.5828
+      ],
+      "boot_mean": 0.5117,
+      "boot_std": 0.0382
+    },
+    "mAP50_95": {
+      "point": 0.3445,
+      "ci95": [
+        0.2856,
+        0.3957
+      ],
+      "boot_mean": 0.3433,
+      "boot_std": 0.0288
+    },
+    "by_region_mAP50": {
+      "Hobart": {
+        "point": 0.405,
+        "ci95": [
+          0.3463,
+          0.4596
+        ],
+        "boot_mean": 0.405,
+        "boot_std": 0.0295,
+        "images": 146
+      },
+      "Indonesia": {
+        "point": 0.7239,
+        "ci95": [
+          0.6345,
+          0.7968
+        ],
+        "boot_mean": 0.7239,
+        "boot_std": 0.0428,
+        "images": 90
+      },
+      "NSW": {
+        "point": 0.3402,
+        "ci95": [
+          0.2802,
+          0.4053
+        ],
+        "boot_mean": 0.3402,
+        "boot_std": 0.0317,
+        "images": 164
+      }
+    },
+    "n_images": 400,
+    "n_gt": 1490,
+    "n_dets": 44061,
+    "B": 1000,
+    "seed": 20261105
+  },
+  "claim_boundary": "SC-FloatWaste 公开基准独立测试集（400 张）上的 mAP 区间估计；第三方公开数据，非连江海域、非本项目设备实测精度。"
+}

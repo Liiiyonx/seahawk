@@ -113,7 +113,7 @@ services:
       /bin/sh -c "
       mc alias set seasight http://minio:9000 ${MINIO_ACCESS_KEY:-minioadmin} ${MINIO_SECRET_KEY};
       mc mb --ignore-existing seasight/${MINIO_BUCKET_EVENTS:-events};
-      mc anonymous set download seasight/${MINIO_BUCKET_EVENTS:-events};
+      mc anonymous set none seasight/${MINIO_BUCKET_EVENTS:-events};
       echo '[minio-init] bucket 就绪';
       "
     networks: [seasight]
@@ -170,6 +170,9 @@ services:
       MQTT_PORT: 1883
       MQTT_USERNAME: ${MQTT_USERNAME:-backend_service}
       MQTT_PASSWORD: ${MQTT_PASSWORD}
+      # clientId 必须全 broker 唯一:fire 栈同连 emqx,重复 id 会被 EMQX 互踢
+      # (5 秒周期断连,[code:128];2026-11-15 实测定位)
+      MQTT_CLIENT_ID: ${MQTT_CLIENT_ID:-seasight-backend}
       MQTT_TOPIC_PREFIX: ${MQTT_TOPIC_PREFIX:-marine}
       MINIO_ENDPOINT: minio:9000
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
@@ -177,6 +180,8 @@ services:
       MINIO_BUCKET_EVENTS: ${MINIO_BUCKET_EVENTS:-events}
       STREAM_BASE_URL: http://go2rtc:1984
       AI_SERVICE_URL: http://ai-service:8081
+      AI_RELOAD_TOKEN: ${AI_RELOAD_TOKEN:-}
+      AI_INFERENCE_TIMEOUT_SECONDS: ${AI_INFERENCE_TIMEOUT_SECONDS:-30}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
       # ---- Agent / 对话助手（容器内不读仓库根 .env，必须在此透传） ----
       # 默认值与 app/core/config.py 完全一致，透传后行为不变；
@@ -218,10 +223,15 @@ services:
       - ./edge:/edge:ro
     ports:
       # 宿主机 8000 被 supabase-kong-mini 占用；容器间调用走内部 DNS
-      # （backend:8000），宿主端口仅调试用。
+      # （oceanus-backend:8000），宿主端口仅调试用。
       - "18000:8000"
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-    networks: [seasight]
+    networks:
+      seasight:
+        # 项目专属别名。通用 ``backend`` 可能与同一主机上手工接入的
+        # 其他 Compose 栈冲突，导致 Nginx 在多个 IP 之间随机转发。
+        aliases:
+          - oceanus-backend
 
   # ---------- AI 推理服务（独立进程，便于算法组单独发版） ----------
   ai-service:
@@ -237,9 +247,15 @@ services:
       - "8081:8081"
     environment:
       AI_MODEL_PATH: /ml/models/best.onnx
+      AI_MODEL_MANIFEST: /ml/models/model_manifest.json
+      AI_MODEL_DIR: ${AI_MODEL_DIR:-/ml/models}
+      AI_FALLBACK_MODEL_PATH: ${AI_FALLBACK_MODEL_PATH:-}
+      AI_ALLOW_STUB: ${AI_ALLOW_STUB:-false}
+      AI_RELOAD_TOKEN: ${AI_RELOAD_TOKEN:-}
       AI_MODEL_VERSION: ${AI_MODEL_VERSION:-det_v0.1.0}
       AI_CONF_THRESHOLD: "0.25"
       AI_IOU_THRESHOLD: "0.45"
+      AI_INPUT_SIZE: "640"
       TZ: Asia/Shanghai
     # 纯 CPU 模式即可满足演示；有 GPU 时取消下面注释
     # deploy:
@@ -269,7 +285,7 @@ services:
       #   前缀为空串，会合并进程环境变量）。此前写的 VITE_API_BASE_URL 从未被
       #   任何代码读取，代理目标回落到 localhost:8000 —— 在容器内指向前端自身，
       #   API 代理全部 500。必须用 compose 网络内的服务名，而不是宿主端口。
-      VITE_BACKEND_URL: http://backend:8000
+      VITE_BACKEND_URL: http://oceanus-backend:8000
       VITE_STREAM_URL: http://go2rtc:1984
       TZ: Asia/Shanghai
     volumes:

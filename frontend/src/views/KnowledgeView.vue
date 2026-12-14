@@ -70,16 +70,27 @@
             v-model.trim="assetFilters.query"
             class="form-input"
             type="search"
+            aria-label="搜索知识资产标题、编号或描述"
             placeholder="搜索标题、编号或描述"
             @keyup.enter="loadAssets(1)"
           />
-          <select v-model="assetFilters.asset_type" class="form-input" @change="loadAssets(1)">
+          <select
+            v-model="assetFilters.asset_type"
+            class="form-input"
+            aria-label="按资产类型筛选"
+            @change="loadAssets(1)"
+          >
             <option value="">全部类型</option>
             <option v-for="item in ASSET_TYPES" :key="item.value" :value="item.value">
               {{ item.label }}
             </option>
           </select>
-          <select v-model="assetFilters.status" class="form-input" @change="loadAssets(1)">
+          <select
+            v-model="assetFilters.status"
+            class="form-input"
+            aria-label="按资产状态筛选"
+            @change="loadAssets(1)"
+          >
             <option value="">全部状态</option>
             <option value="active">有效</option>
             <option value="draft">草稿</option>
@@ -308,22 +319,77 @@
       </section>
     </template>
 
-    <!-- 视觉实测 -->
+    <!-- 离线视觉基准样例 -->
     <template v-else-if="activeTab === 'vision'">
       <section class="panel knowledge-vision">
         <div class="panel-title">
-          <span>AI 视觉实测样例</span>
-          <span class="knowledge-vision__engine">YOLO-World v2 · 4K</span>
+          <span>公开素材离线检测基准样例</span>
+          <span class="knowledge-vision__engine">预计算 · YOLO-World v2</span>
         </div>
 
         <div class="knowledge-vision__intro">
           <div>
-            <strong>真实开放词汇检测输出</strong>
-            <p>照片来自公开许可素材，检测框由本机模型推理生成，未经手工修改。</p>
+            <strong>离线预计算基准，不调用当前在线推理服务</strong>
+            <p>
+              照片来自公开许可素材，不代表连江本地实拍；检测框来自离线
+              YOLO-World v2 基准运行。下方模型状态对应另一条独立在线 ONNX 链路。
+            </p>
           </div>
           <span v-if="visionSamples.length" class="knowledge__pill">
             {{ visionSamples.length }} 个场景 · {{ visionDetectionTotal }} 个候选框
           </span>
+        </div>
+
+        <div
+          class="knowledge-vision__model"
+          :class="`knowledge-vision__model--${modelModeTone}`"
+        >
+          <div class="knowledge-vision__model-head">
+            <div class="knowledge-vision__model-title">
+              <span class="knowledge-vision__mode">{{ modelModeLabel }}</span>
+              <strong>在线 ONNX 检测</strong>
+              <span v-if="modelStatusLoading">状态读取中…</span>
+              <span v-else-if="modelStatus?.reachable === false">推理服务不可达</span>
+              <span v-else>独立推理服务</span>
+            </div>
+            <button
+              type="button"
+              class="knowledge-vision__refresh"
+              :disabled="modelStatusLoading"
+              aria-label="刷新在线模型状态"
+              title="刷新在线模型状态"
+              @click="loadModelStatus"
+            >
+              <RefreshCw :size="14" :stroke-width="1.8" />
+              <span>刷新</span>
+            </button>
+          </div>
+
+          <div
+            v-if="modelStatusError"
+            class="knowledge-vision__model-error"
+            role="status"
+            aria-live="polite"
+          >
+            <span>{{ modelStatusError }}</span>
+            <button type="button" @click="loadModelStatus">重试</button>
+          </div>
+          <div v-if="modelStatusLoading && !modelStatus" class="knowledge-vision__model-loading">
+            正在读取模型清单与运行状态
+          </div>
+          <template v-if="modelStatus">
+            <div class="knowledge-vision__model-meta">
+              <span>模式 <b>{{ modelStatus.mode || modelStatus.status || 'unknown' }}</b></span>
+              <span>版本 <b>{{ modelStatus.model_version || '—' }}</b></span>
+              <span :title="modelStatus.sha256 || ''">
+                SHA-256 <b>{{ modelShaShort }}</b>
+              </span>
+              <span>后端 <b>{{ modelStatus.backend || '—' }}</b></span>
+            </div>
+            <p class="knowledge-vision__model-reason">
+              {{ modelStatusReason }}
+            </p>
+          </template>
         </div>
 
         <div v-if="visionLoading" class="knowledge__skeleton">
@@ -1085,19 +1151,28 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { knowledgeApi } from '@/api'
+import { RefreshCw } from 'lucide-vue-next'
+import { aiApi, knowledgeApi } from '@/api'
 import { canWrite, getUser } from '@/utils/auth'
 import { fmtShortTime } from '@/utils/format'
 import { VISION_SAMPLES, loadVisionSample, visionAssetUrl } from '@/utils/visionSamples'
 
 const TABS = [
   { key: 'assets', label: '资产' },
-  { key: 'vision', label: '视觉实测' },
+  { key: 'vision', label: '离线视觉基准' },
   { key: 'ontology', label: '本体' },
   { key: 'search', label: '检索' },
   { key: 'qa', label: '问答' },
   { key: 'decisions', label: '决策' },
 ]
+
+const MODEL_MODE_META = {
+  real: { label: '真实模型', tone: 'real' },
+  degraded: { label: '备用模型', tone: 'degraded' },
+  stub: { label: '调试模拟', tone: 'stub' },
+  unavailable: { label: '不可用', tone: 'unavailable' },
+  unknown: { label: '未知', tone: 'unavailable' },
+}
 
 const ASSET_TYPES = [
   { value: 'document', label: '文档' },
@@ -1130,6 +1205,9 @@ const notice = reactive({ type: 'ok', text: '' })
 const visionSamples = ref([])
 const visionLoading = ref(false)
 const visionError = ref('')
+const modelStatus = ref(null)
+const modelStatusLoading = ref(false)
+const modelStatusError = ref('')
 
 const assets = ref([])
 const assetMeta = reactive({ total: 0, page: 1, page_size: 20 })
@@ -1237,6 +1315,22 @@ const publishedOntologyCount = computed(() => publishedOntologies.value.length)
 const visionDetectionTotal = computed(() =>
   visionSamples.value.reduce((total, sample) => total + Number(sample.item?.count || 0), 0),
 )
+const modelModeKey = computed(() => {
+  const mode = String(modelStatus.value?.mode || modelStatus.value?.status || 'unknown').toLowerCase()
+  return MODEL_MODE_META[mode] ? mode : 'unknown'
+})
+const modelModeTone = computed(() => MODEL_MODE_META[modelModeKey.value].tone)
+const modelModeLabel = computed(() => MODEL_MODE_META[modelModeKey.value].label)
+const modelShaShort = computed(() => {
+  const sha = String(modelStatus.value?.sha256 || '')
+  return sha ? `${sha.slice(0, 12)}…` : '未提供'
+})
+const modelStatusReason = computed(() =>
+  modelStatus.value?.reason ||
+  (modelStatus.value?.reachable === false
+    ? '无法连接独立 AI 推理服务'
+    : '推理服务未返回模型不可用原因'),
+)
 const selectedOntology = computed(() =>
   ontologyVersions.value.find((version) => version.version_id === selectedOntologyId.value) || null,
 )
@@ -1299,6 +1393,21 @@ async function loadVisionBenchmark() {
     visionError.value = error.message || '视觉样例加载失败'
   } finally {
     visionLoading.value = false
+  }
+}
+
+async function loadModelStatus() {
+  modelStatusLoading.value = true
+  modelStatusError.value = ''
+  try {
+    modelStatus.value = await aiApi.modelStatus()
+  } catch (error) {
+    modelStatusError.value = error.message || '在线模型状态读取失败'
+    if (error.data && typeof error.data === 'object') {
+      modelStatus.value = error.data
+    }
+  } finally {
+    modelStatusLoading.value = false
   }
 }
 
@@ -1926,6 +2035,7 @@ async function refreshAll() {
 onMounted(() => {
   void refreshAll()
   void loadVisionBenchmark()
+  void loadModelStatus()
 })
 </script>
 
@@ -2872,6 +2982,174 @@ onMounted(() => {
   font-size: 12px;
 }
 
+.knowledge-vision__model {
+  min-width: 0;
+  margin: 12px 16px 0;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  border-left-width: 3px;
+  border-radius: 8px;
+  background: var(--bg-panel-2);
+}
+
+.knowledge-vision__model--real {
+  border-left-color: var(--c-success);
+  background: color-mix(in srgb, var(--c-success) 7%, var(--bg-panel-2));
+}
+
+.knowledge-vision__model--degraded {
+  border-left-color: var(--c-warn);
+  background: color-mix(in srgb, var(--c-warn) 7%, var(--bg-panel-2));
+}
+
+.knowledge-vision__model--stub {
+  border-left-color: var(--c-info);
+  background: color-mix(in srgb, var(--c-info) 7%, var(--bg-panel-2));
+}
+
+.knowledge-vision__model--unavailable {
+  border-left-color: var(--c-danger);
+  background: color-mix(in srgb, var(--c-danger) 6%, var(--bg-panel-2));
+}
+
+.knowledge-vision__model-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.knowledge-vision__model-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  min-width: 0;
+  color: var(--text-sub);
+  font-size: 11.5px;
+}
+
+.knowledge-vision__model-title strong {
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+.knowledge-vision__mode {
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--text-sub);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.knowledge-vision__model--real .knowledge-vision__mode {
+  color: var(--c-success);
+}
+
+.knowledge-vision__model--degraded .knowledge-vision__mode {
+  color: var(--c-warn);
+}
+
+.knowledge-vision__model--stub .knowledge-vision__mode {
+  color: var(--c-info);
+}
+
+.knowledge-vision__model--unavailable .knowledge-vision__mode {
+  color: var(--c-danger);
+}
+
+.knowledge-vision__refresh,
+.knowledge-vision__model-error button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 1px solid var(--panel-border);
+  border-radius: 7px;
+  background: var(--bg-panel);
+  color: var(--text-sub);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.knowledge-vision__refresh:hover,
+.knowledge-vision__model-error button:hover {
+  border-color: var(--border-bright);
+  color: var(--text-main);
+}
+
+.knowledge-vision__refresh:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.knowledge-vision__model-error,
+.knowledge-vision__model-loading {
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.knowledge-vision__model-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: color-mix(in srgb, var(--c-danger) 8%, transparent);
+  color: var(--c-danger);
+}
+
+.knowledge-vision__model-loading {
+  background: var(--bg-hover);
+  color: var(--text-sub);
+}
+
+.knowledge-vision__model-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.knowledge-vision__model-meta > span {
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--separator);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  color: var(--text-dim);
+  font-size: 10.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.knowledge-vision__model-meta b {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-main);
+  font-family: 'SF Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.knowledge-vision__model-reason {
+  margin: 8px 1px 0;
+  color: var(--text-sub);
+  font-size: 11.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
 .knowledge-vision__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3043,6 +3321,10 @@ onMounted(() => {
   .knowledge-vision__grid {
     grid-template-columns: 1fr;
   }
+
+  .knowledge-vision__model-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
@@ -3107,6 +3389,17 @@ onMounted(() => {
   .knowledge-vision__intro {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .knowledge-vision__model-head,
+  .knowledge-vision__model-error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .knowledge-vision__refresh,
+  .knowledge-vision__model-error button {
+    width: 100%;
   }
 }
 
@@ -3180,6 +3473,15 @@ onMounted(() => {
 
   .knowledge-vision__sample {
     padding: 13px 12px;
+  }
+
+  .knowledge-vision__model {
+    margin-inline: 12px;
+    padding: 10px;
+  }
+
+  .knowledge-vision__model-meta {
+    grid-template-columns: 1fr;
   }
 
   .knowledge-vision__title-row,

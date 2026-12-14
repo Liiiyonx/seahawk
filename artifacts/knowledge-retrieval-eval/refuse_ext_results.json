@@ -1,0 +1,3203 @@
+{
+  "registration": "R-KN-07-ext-refuse_ext",
+  "run_at": "2026-10-26T00:57:26.155545+00:00",
+  "benchmark_ontology_version": "ont_20261025131815_936b3738",
+  "n_items": 42,
+  "summary": {
+    "baseline": {
+      "top1_min": 3.0,
+      "top1_max": 93.0,
+      "top1_median": 19.5
+    },
+    "bm25": {
+      "top1_min": 2.620032,
+      "top1_max": 13.465134,
+      "top1_median": 6.049445
+    },
+    "twostage": {
+      "top1_min": 9.9e-05,
+      "top1_max": 0.00502,
+      "top1_median": 0.001367
+    }
+  },
+  "per_item": {
+    "baseline": {
+      "refuse-ext-01": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-PERMIT-2022-01",
+          "KA-DEMO-POLICY-001"
+        ],
+        "top1_score": 16.5
+      },
+      "refuse-ext-02": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "KA-DEMO-EVENT-001",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 7.5
+      },
+      "refuse-ext-03": {
+        "ranked_assets": [
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-07"
+        ],
+        "top1_score": 27.0
+      },
+      "refuse-ext-04": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 25.5
+      },
+      "refuse-ext-05": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 36.0
+      },
+      "refuse-ext-06": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ],
+        "top1_score": 4.5
+      },
+      "refuse-ext-07": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01"
+        ],
+        "top1_score": 7.5
+      },
+      "refuse-ext-08": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 40.5
+      },
+      "refuse-ext-09": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-01"
+        ],
+        "top1_score": 10.5
+      },
+      "refuse-ext-10": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-04",
+          "OD-NOAA-MICROPLASTICS-2026"
+        ],
+        "top1_score": 24.0
+      },
+      "refuse-ext-11": {
+        "ranked_assets": [
+          "OD-SEA-EX-02",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-PERMIT-2022-01"
+        ],
+        "top1_score": 19.5
+      },
+      "refuse-ext-12": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-STD-2025-01",
+          "KA-DEMO-DATASET-001"
+        ],
+        "top1_score": 55.5
+      },
+      "refuse-ext-13": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-PERMIT-2022-01"
+        ],
+        "top1_score": 93.0
+      },
+      "refuse-ext-14": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2026-04"
+        ],
+        "top1_score": 27.0
+      },
+      "refuse-ext-15": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-EX-02"
+        ],
+        "top1_score": 16.5
+      },
+      "refuse-ext-16": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "KA-DEMO-POLICY-001"
+        ],
+        "top1_score": 6.0
+      },
+      "refuse-ext-17": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-STD-2026-04"
+        ],
+        "top1_score": 12.0
+      },
+      "refuse-ext-18": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "KA-DEMO-DATASET-001"
+        ],
+        "top1_score": 43.5
+      },
+      "refuse-ext-19": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ],
+        "top1_score": 10.5
+      },
+      "refuse-ext-20": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-NOAA-MICROPLASTICS-2026",
+          "KA-DEMO-IMAGE-001"
+        ],
+        "top1_score": 3.0
+      },
+      "refuse-ext-21": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "KA-DEMO-POLICY-001",
+          "KA-DEMO-MONITOR-001"
+        ],
+        "top1_score": 15.0
+      },
+      "refuse-ext-22": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 15.0
+      },
+      "refuse-ext-23": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 25.5
+      },
+      "refuse-ext-24": {
+        "ranked_assets": [
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-09"
+        ],
+        "top1_score": 7.5
+      },
+      "refuse-ext-25": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-09"
+        ],
+        "top1_score": 22.5
+      },
+      "refuse-ext-26": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ],
+        "top1_score": 12.0
+      },
+      "refuse-ext-27": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 25.5
+      },
+      "refuse-ext-28": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-03",
+          "KA-DEMO-IMAGE-001"
+        ],
+        "top1_score": 13.5
+      },
+      "refuse-ext-29": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-09"
+        ],
+        "top1_score": 27.0
+      },
+      "refuse-ext-30": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-09"
+        ],
+        "top1_score": 27.0
+      },
+      "refuse-ext-31": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ],
+        "top1_score": 30.0
+      },
+      "refuse-ext-32": {
+        "ranked_assets": [
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-01",
+          "KA-DEMO-MONITOR-001",
+          "KA-DEMO-IMAGE-001",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-02",
+          "KA-DEMO-DATASET-001",
+          "KA-DEMO-TELEMETRY-001"
+        ],
+        "top1_score": 13.5
+      },
+      "refuse-ext-33": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-NOAA-MICROPLASTICS-2026"
+        ],
+        "top1_score": 4.5
+      },
+      "refuse-ext-34": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 33.0
+      },
+      "refuse-ext-35": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 18.0
+      },
+      "refuse-ext-36": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-STD-2025-02"
+        ],
+        "top1_score": 33.0
+      },
+      "refuse-ext-37": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-04"
+        ],
+        "top1_score": 15.0
+      },
+      "refuse-ext-38": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-04"
+        ],
+        "top1_score": 21.0
+      },
+      "refuse-ext-39": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-07"
+        ],
+        "top1_score": 28.5
+      },
+      "refuse-ext-40": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-01",
+          "KA-DEMO-POLICY-001",
+          "KA-DEMO-MONITOR-001"
+        ],
+        "top1_score": 10.5
+      },
+      "refuse-ext-41": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 18.0
+      },
+      "refuse-ext-42": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05"
+        ],
+        "top1_score": 28.5
+      }
+    },
+    "bm25": {
+      "refuse-ext-01": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-07",
+          "OD-SEA-PERMIT-2022-01",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-04"
+        ],
+        "top1_score": 7.963498191264029
+      },
+      "refuse-ext-02": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "KA-DEMO-IMAGE-001",
+          "KA-DEMO-EVENT-001",
+          "KA-DEMO-TELEMETRY-001",
+          "OD-SEA-EX-01",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-02"
+        ],
+        "top1_score": 5.073378326754393
+      },
+      "refuse-ext-03": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-02"
+        ],
+        "top1_score": 4.573796848082583
+      },
+      "refuse-ext-04": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-07"
+        ],
+        "top1_score": 6.075619708816616
+      },
+      "refuse-ext-05": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02"
+        ],
+        "top1_score": 12.180349437903326
+      },
+      "refuse-ext-06": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-06",
+          "OD-SEA-PERMIT-2022-01"
+        ],
+        "top1_score": 3.162296514846899
+      },
+      "refuse-ext-07": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-07"
+        ],
+        "top1_score": 7.921000114568262
+      },
+      "refuse-ext-08": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-03"
+        ],
+        "top1_score": 6.049445465161488
+      },
+      "refuse-ext-09": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-06"
+        ],
+        "top1_score": 5.692936420212386
+      },
+      "refuse-ext-10": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06",
+          "KA-DEMO-IMAGE-001",
+          "OD-NOAA-MICROPLASTICS-2026",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ],
+        "top1_score": 4.708415269721735
+      },
+      "refuse-ext-11": {
+        "ranked_assets": [
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "KA-DEMO-EVENT-001"
+        ],
+        "top1_score": 6.362192165103085
+      },
+      "refuse-ext-12": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "KA-DEMO-DATASET-001",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08"
+        ],
+        "top1_score": 13.465134488366044
+      },
+      "refuse-ext-13": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-04",
+          "OD-SEA-STD-2025-02",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05"
+        ],
+        "top1_score": 4.702973344594786
+      },
+      "refuse-ext-14": {
+        "ranked_assets": [
+          "OD-SEA-EX-07",
+          "OD-NOAA-MICROPLASTICS-2026",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05"
+        ],
+        "top1_score": 3.7814783598046695
+      },
+      "refuse-ext-15": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-02",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-STD-2026-03"
+        ],
+        "top1_score": 7.937263352706272
+      },
+      "refuse-ext-16": {
+        "ranked_assets": [
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 3.8588634948998273
+      },
+      "refuse-ext-17": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "KA-DEMO-IMAGE-001",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02"
+        ],
+        "top1_score": 6.125756539390807
+      },
+      "refuse-ext-18": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "KA-DEMO-DATASET-001",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08"
+        ],
+        "top1_score": 9.222888149396233
+      },
+      "refuse-ext-19": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 5.537023050520111
+      },
+      "refuse-ext-20": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-PERMIT-2022-01",
+          "KA-DEMO-IMAGE-001",
+          "OD-SEA-EX-12",
+          "OD-NOAA-MICROPLASTICS-2026",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10"
+        ],
+        "top1_score": 5.718162063820422
+      },
+      "refuse-ext-21": {
+        "ranked_assets": [
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-01",
+          "KA-DEMO-MONITOR-001",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08"
+        ],
+        "top1_score": 7.0919239421994185
+      },
+      "refuse-ext-22": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08"
+        ],
+        "top1_score": 4.938552637636792
+      },
+      "refuse-ext-23": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04"
+        ],
+        "top1_score": 3.4088207626951177
+      },
+      "refuse-ext-24": {
+        "ranked_assets": [
+          "KA-DEMO-IMAGE-001",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 4.797928969098073
+      },
+      "refuse-ext-25": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11"
+        ],
+        "top1_score": 4.426537148401704
+      },
+      "refuse-ext-26": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-NOAA-MICROPLASTICS-2026",
+          "KA-DEMO-MONITOR-001",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-11"
+        ],
+        "top1_score": 9.295524489829548
+      },
+      "refuse-ext-27": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-09"
+        ],
+        "top1_score": 5.422793029995343
+      },
+      "refuse-ext-28": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "KA-DEMO-IMAGE-001",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 8.479838594753558
+      },
+      "refuse-ext-29": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04"
+        ],
+        "top1_score": 4.814515856164315
+      },
+      "refuse-ext-30": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-07",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-09"
+        ],
+        "top1_score": 5.057172156979618
+      },
+      "refuse-ext-31": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 9.499915475156097
+      },
+      "refuse-ext-32": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "KA-DEMO-POLICY-001",
+          "KA-DEMO-IMAGE-001",
+          "KA-DEMO-MONITOR-001",
+          "OD-SEA-EX-12",
+          "KA-DEMO-TELEMETRY-001",
+          "KA-DEMO-DATASET-001",
+          "OD-SEA-EX-02"
+        ],
+        "top1_score": 8.931157771863772
+      },
+      "refuse-ext-33": {
+        "ranked_assets": [
+          "OD-NOAA-MICROPLASTICS-2026",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-07"
+        ],
+        "top1_score": 2.808638619386458
+      },
+      "refuse-ext-34": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-07"
+        ],
+        "top1_score": 9.222888149396233
+      },
+      "refuse-ext-35": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-10"
+        ],
+        "top1_score": 8.112071212835074
+      },
+      "refuse-ext-36": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-11"
+        ],
+        "top1_score": 6.505436684333343
+      },
+      "refuse-ext-37": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-09",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 2.6200318256215605
+      },
+      "refuse-ext-38": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-09",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 7.175773717232236
+      },
+      "refuse-ext-39": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-01"
+        ],
+        "top1_score": 6.909608596466457
+      },
+      "refuse-ext-40": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "KA-DEMO-MONITOR-001",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08"
+        ],
+        "top1_score": 5.692936420212386
+      },
+      "refuse-ext-41": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-08"
+        ],
+        "top1_score": 3.7874091602222486
+      },
+      "refuse-ext-42": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ],
+        "top1_score": 8.185880554095792
+      }
+    },
+    "twostage": {
+      "refuse-ext-01": {
+        "ranked_assets": [
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-05"
+        ],
+        "top1_score": 0.001483917236328125
+      },
+      "refuse-ext-02": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 0.0003528594970703125
+      },
+      "refuse-ext-03": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 0.0015430450439453125
+      },
+      "refuse-ext-04": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-06"
+        ],
+        "top1_score": 0.0008459091186523438
+      },
+      "refuse-ext-05": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-06"
+        ],
+        "top1_score": 0.0035648345947265625
+      },
+      "refuse-ext-06": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-07"
+        ],
+        "top1_score": 0.004364013671875
+      },
+      "refuse-ext-07": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-04"
+        ],
+        "top1_score": 0.0005974769592285156
+      },
+      "refuse-ext-08": {
+        "ranked_assets": [
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-05"
+        ],
+        "top1_score": 0.0019121170043945312
+      },
+      "refuse-ext-09": {
+        "ranked_assets": [
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 0.0010480880737304688
+      },
+      "refuse-ext-10": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-03"
+        ],
+        "top1_score": 0.0005211830139160156
+      },
+      "refuse-ext-11": {
+        "ranked_assets": [
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-04",
+          "KA-DEMO-POLICY-001"
+        ],
+        "top1_score": 0.0001302957534790039
+      },
+      "refuse-ext-12": {
+        "ranked_assets": [
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-11"
+        ],
+        "top1_score": 0.004299163818359375
+      },
+      "refuse-ext-13": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-06"
+        ],
+        "top1_score": 0.0050201416015625
+      },
+      "refuse-ext-14": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-06"
+        ],
+        "top1_score": 0.002414703369140625
+      },
+      "refuse-ext-15": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-04",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 0.0006613731384277344
+      },
+      "refuse-ext-16": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-06"
+        ],
+        "top1_score": 0.0009698867797851562
+      },
+      "refuse-ext-17": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-03"
+        ],
+        "top1_score": 0.0006880760192871094
+      },
+      "refuse-ext-18": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 0.0015249252319335938
+      },
+      "refuse-ext-19": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 0.0013666152954101562
+      },
+      "refuse-ext-20": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-PERMIT-2022-01"
+        ],
+        "top1_score": 0.0006337165832519531
+      },
+      "refuse-ext-21": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-08",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2025-02"
+        ],
+        "top1_score": 0.0005617141723632812
+      },
+      "refuse-ext-22": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 0.00284576416015625
+      },
+      "refuse-ext-23": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-09"
+        ],
+        "top1_score": 0.000690460205078125
+      },
+      "refuse-ext-24": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-08"
+        ],
+        "top1_score": 0.0002913475036621094
+      },
+      "refuse-ext-25": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-08",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 0.0036067962646484375
+      },
+      "refuse-ext-26": {
+        "ranked_assets": [
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-07"
+        ],
+        "top1_score": 0.0015010833740234375
+      },
+      "refuse-ext-27": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-04",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 0.0004189014434814453
+      },
+      "refuse-ext-28": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 9.918212890625e-05
+      },
+      "refuse-ext-29": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 0.0032100677490234375
+      },
+      "refuse-ext-30": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-06"
+        ],
+        "top1_score": 0.0023784637451171875
+      },
+      "refuse-ext-31": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-06"
+        ],
+        "top1_score": 0.0012445449829101562
+      },
+      "refuse-ext-32": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 0.00327301025390625
+      },
+      "refuse-ext-33": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03"
+        ],
+        "top1_score": 0.002471923828125
+      },
+      "refuse-ext-34": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 0.0036792755126953125
+      },
+      "refuse-ext-35": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-02"
+        ],
+        "top1_score": 0.00142669677734375
+      },
+      "refuse-ext-36": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 0.0005483627319335938
+      },
+      "refuse-ext-37": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-04"
+        ],
+        "top1_score": 0.0033512115478515625
+      },
+      "refuse-ext-38": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-03"
+        ],
+        "top1_score": 0.0008625984191894531
+      },
+      "refuse-ext-39": {
+        "ranked_assets": [
+          "OD-SEA-EX-03",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-08",
+          "OD-SEA-STD-2025-02"
+        ],
+        "top1_score": 0.0018825531005859375
+      },
+      "refuse-ext-40": {
+        "ranked_assets": [
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 0.00042891502380371094
+      },
+      "refuse-ext-41": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 0.001056671142578125
+      },
+      "refuse-ext-42": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-07"
+        ],
+        "top1_score": 0.0013561248779296875
+      }
+    },
+    "rrf": {
+      "refuse-ext-01": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-03",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-02"
+        ]
+      },
+      "refuse-ext-02": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-02",
+          "KA-DEMO-EVENT-001",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-07"
+        ]
+      },
+      "refuse-ext-03": {
+        "ranked_assets": [
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2025-02"
+        ]
+      },
+      "refuse-ext-04": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08"
+        ]
+      },
+      "refuse-ext-05": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05"
+        ]
+      },
+      "refuse-ext-06": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-02"
+        ]
+      },
+      "refuse-ext-07": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-04"
+        ]
+      },
+      "refuse-ext-08": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2025-01"
+        ]
+      },
+      "refuse-ext-09": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2026-02"
+        ]
+      },
+      "refuse-ext-10": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-08",
+          "OD-NOAA-MICROPLASTICS-2026"
+        ]
+      },
+      "refuse-ext-11": {
+        "ranked_assets": [
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-05",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-08",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01"
+        ]
+      },
+      "refuse-ext-12": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "KA-DEMO-DATASET-001",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-08"
+        ]
+      },
+      "refuse-ext-13": {
+        "ranked_assets": [
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-PERMIT-2022-01"
+        ]
+      },
+      "refuse-ext-14": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08"
+        ]
+      },
+      "refuse-ext-15": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2025-02"
+        ]
+      },
+      "refuse-ext-16": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-03",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-PERMIT-2022-01"
+        ]
+      },
+      "refuse-ext-17": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05"
+        ]
+      },
+      "refuse-ext-18": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "KA-DEMO-DATASET-001",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2025-02"
+        ]
+      },
+      "refuse-ext-19": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-10"
+        ]
+      },
+      "refuse-ext-20": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12",
+          "KA-DEMO-IMAGE-001",
+          "OD-NOAA-MICROPLASTICS-2026",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06"
+        ]
+      },
+      "refuse-ext-21": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "KA-DEMO-POLICY-001",
+          "KA-DEMO-MONITOR-001",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-12"
+        ]
+      },
+      "refuse-ext-22": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-11",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12"
+        ]
+      },
+      "refuse-ext-23": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05"
+        ]
+      },
+      "refuse-ext-24": {
+        "ranked_assets": [
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-09"
+        ]
+      },
+      "refuse-ext-25": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01"
+        ]
+      },
+      "refuse-ext-26": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05"
+        ]
+      },
+      "refuse-ext-27": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ]
+      },
+      "refuse-ext-28": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06",
+          "KA-DEMO-IMAGE-001",
+          "OD-SEA-STD-2025-01"
+        ]
+      },
+      "refuse-ext-29": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-09"
+        ]
+      },
+      "refuse-ext-30": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-09"
+        ]
+      },
+      "refuse-ext-31": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-04"
+        ]
+      },
+      "refuse-ext-32": {
+        "ranked_assets": [
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "KA-DEMO-MONITOR-001",
+          "OD-SEA-EX-02",
+          "KA-DEMO-IMAGE-001",
+          "KA-DEMO-DATASET-001",
+          "KA-DEMO-TELEMETRY-001"
+        ]
+      },
+      "refuse-ext-33": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-NOAA-MICROPLASTICS-2026",
+          "OD-SEA-EX-03",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12"
+        ]
+      },
+      "refuse-ext-34": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-05"
+        ]
+      },
+      "refuse-ext-35": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2026-04"
+        ]
+      },
+      "refuse-ext-36": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-11"
+        ]
+      },
+      "refuse-ext-37": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-05"
+        ]
+      },
+      "refuse-ext-38": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-04"
+        ]
+      },
+      "refuse-ext-39": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-07"
+        ]
+      },
+      "refuse-ext-40": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "KA-DEMO-MONITOR-001",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08"
+        ]
+      },
+      "refuse-ext-41": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-04"
+        ]
+      },
+      "refuse-ext-42": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04"
+        ]
+      }
+    },
+    "tb": {
+      "refuse-ext-01": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-03",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-03"
+        ]
+      },
+      "refuse-ext-02": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-02",
+          "KA-DEMO-EVENT-001",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-07"
+        ]
+      },
+      "refuse-ext-03": {
+        "ranked_assets": [
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2025-02"
+        ]
+      },
+      "refuse-ext-04": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-06"
+        ]
+      },
+      "refuse-ext-05": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08"
+        ]
+      },
+      "refuse-ext-06": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-02"
+        ]
+      },
+      "refuse-ext-07": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03"
+        ]
+      },
+      "refuse-ext-08": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2025-01"
+        ]
+      },
+      "refuse-ext-09": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2026-06"
+        ]
+      },
+      "refuse-ext-10": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-02",
+          "OD-NOAA-MICROPLASTICS-2026"
+        ]
+      },
+      "refuse-ext-11": {
+        "ranked_assets": [
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-08",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01"
+        ]
+      },
+      "refuse-ext-12": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "KA-DEMO-DATASET-001",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-05"
+        ]
+      },
+      "refuse-ext-13": {
+        "ranked_assets": [
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-02",
+          "OD-SEA-PERMIT-2022-01"
+        ]
+      },
+      "refuse-ext-14": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08"
+        ]
+      },
+      "refuse-ext-15": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-04"
+        ]
+      },
+      "refuse-ext-16": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-PERMIT-2022-01"
+        ]
+      },
+      "refuse-ext-17": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05"
+        ]
+      },
+      "refuse-ext-18": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "KA-DEMO-DATASET-001",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-03"
+        ]
+      },
+      "refuse-ext-19": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-10"
+        ]
+      },
+      "refuse-ext-20": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12",
+          "KA-DEMO-IMAGE-001",
+          "OD-NOAA-MICROPLASTICS-2026",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06"
+        ]
+      },
+      "refuse-ext-21": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "KA-DEMO-POLICY-001",
+          "KA-DEMO-MONITOR-001",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-PERMIT-2022-01"
+        ]
+      },
+      "refuse-ext-22": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-EX-12"
+        ]
+      },
+      "refuse-ext-23": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04"
+        ]
+      },
+      "refuse-ext-24": {
+        "ranked_assets": [
+          "OD-SEA-EX-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-09"
+        ]
+      },
+      "refuse-ext-25": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-09",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01"
+        ]
+      },
+      "refuse-ext-26": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05"
+        ]
+      },
+      "refuse-ext-27": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-08"
+        ]
+      },
+      "refuse-ext-28": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06",
+          "KA-DEMO-IMAGE-001",
+          "OD-SEA-STD-2025-02"
+        ]
+      },
+      "refuse-ext-29": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-09"
+        ]
+      },
+      "refuse-ext-30": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-09"
+        ]
+      },
+      "refuse-ext-31": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ]
+      },
+      "refuse-ext-32": {
+        "ranked_assets": [
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "KA-DEMO-MONITOR-001",
+          "OD-SEA-EX-02",
+          "KA-DEMO-IMAGE-001",
+          "KA-DEMO-DATASET-001",
+          "KA-DEMO-TELEMETRY-001"
+        ]
+      },
+      "refuse-ext-33": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-NOAA-MICROPLASTICS-2026",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-08",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-04"
+        ]
+      },
+      "refuse-ext-34": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-04",
+          "OD-SEA-STD-2026-03"
+        ]
+      },
+      "refuse-ext-35": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-04"
+        ]
+      },
+      "refuse-ext-36": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-11"
+        ]
+      },
+      "refuse-ext-37": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-05"
+        ]
+      },
+      "refuse-ext-38": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-04"
+        ]
+      },
+      "refuse-ext-39": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-07"
+        ]
+      },
+      "refuse-ext-40": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "KA-DEMO-MONITOR-001",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08"
+        ]
+      },
+      "refuse-ext-41": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-04"
+        ]
+      },
+      "refuse-ext-42": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-02"
+        ]
+      }
+    },
+    "router": {
+      "refuse-ext-01": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-PERMIT-2022-01",
+          "KA-DEMO-POLICY-001"
+        ],
+        "top1_score": 16.5,
+        "title_cover": 0.029,
+        "route": "baseline"
+      },
+      "refuse-ext-02": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "KA-DEMO-EVENT-001",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-07",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 7.5,
+        "title_cover": 0.083,
+        "route": "baseline"
+      },
+      "refuse-ext-03": {
+        "ranked_assets": [
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-07"
+        ],
+        "top1_score": 27.0,
+        "title_cover": 0.04,
+        "route": "baseline"
+      },
+      "refuse-ext-04": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 25.5,
+        "title_cover": 0.027,
+        "route": "baseline"
+      },
+      "refuse-ext-05": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 36.0,
+        "title_cover": 0.054,
+        "route": "baseline"
+      },
+      "refuse-ext-06": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ],
+        "top1_score": 4.5,
+        "title_cover": 0.029,
+        "route": "baseline"
+      },
+      "refuse-ext-07": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01"
+        ],
+        "top1_score": 7.5,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-08": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 40.5,
+        "title_cover": 0.038,
+        "route": "baseline"
+      },
+      "refuse-ext-09": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-01"
+        ],
+        "top1_score": 10.5,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-10": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-04",
+          "OD-NOAA-MICROPLASTICS-2026"
+        ],
+        "top1_score": 24.0,
+        "title_cover": 0.057,
+        "route": "baseline"
+      },
+      "refuse-ext-11": {
+        "ranked_assets": [
+          "OD-SEA-EX-02",
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-PERMIT-2022-01"
+        ],
+        "top1_score": 19.5,
+        "title_cover": 0.062,
+        "route": "baseline"
+      },
+      "refuse-ext-12": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-STD-2025-01",
+          "KA-DEMO-DATASET-001"
+        ],
+        "top1_score": 55.5,
+        "title_cover": 0.027,
+        "route": "baseline"
+      },
+      "refuse-ext-13": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-PERMIT-2022-01"
+        ],
+        "top1_score": 93.0,
+        "title_cover": 0.08,
+        "route": "baseline"
+      },
+      "refuse-ext-14": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2026-04"
+        ],
+        "top1_score": 27.0,
+        "title_cover": 0.04,
+        "route": "baseline"
+      },
+      "refuse-ext-15": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-EX-02"
+        ],
+        "top1_score": 16.5,
+        "title_cover": 0.029,
+        "route": "baseline"
+      },
+      "refuse-ext-16": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03",
+          "KA-DEMO-POLICY-001"
+        ],
+        "top1_score": 6.0,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-17": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-STD-2026-04"
+        ],
+        "top1_score": 12.0,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-18": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "KA-DEMO-DATASET-001"
+        ],
+        "top1_score": 43.5,
+        "title_cover": 0.054,
+        "route": "baseline"
+      },
+      "refuse-ext-19": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-07",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ],
+        "top1_score": 10.5,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-20": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-NOAA-MICROPLASTICS-2026",
+          "KA-DEMO-IMAGE-001"
+        ],
+        "top1_score": 3.0,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-21": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "KA-DEMO-POLICY-001",
+          "KA-DEMO-MONITOR-001"
+        ],
+        "top1_score": 15.0,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-22": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 15.0,
+        "title_cover": 0.026,
+        "route": "baseline"
+      },
+      "refuse-ext-23": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-06",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 25.5,
+        "title_cover": 0.029,
+        "route": "baseline"
+      },
+      "refuse-ext-24": {
+        "ranked_assets": [
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-09"
+        ],
+        "top1_score": 7.5,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-25": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-09"
+        ],
+        "top1_score": 22.5,
+        "title_cover": 0.027,
+        "route": "baseline"
+      },
+      "refuse-ext-26": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ],
+        "top1_score": 12.0,
+        "title_cover": 0.038,
+        "route": "baseline"
+      },
+      "refuse-ext-27": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 25.5,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-28": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-03",
+          "KA-DEMO-IMAGE-001"
+        ],
+        "top1_score": 13.5,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-29": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-09"
+        ],
+        "top1_score": 27.0,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-30": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-09"
+        ],
+        "top1_score": 27.0,
+        "title_cover": 0.067,
+        "route": "baseline"
+      },
+      "refuse-ext-31": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-03"
+        ],
+        "top1_score": 30.0,
+        "title_cover": 0.027,
+        "route": "baseline"
+      },
+      "refuse-ext-32": {
+        "ranked_assets": [
+          "KA-DEMO-POLICY-001",
+          "OD-SEA-EX-01",
+          "KA-DEMO-MONITOR-001",
+          "KA-DEMO-IMAGE-001",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-02",
+          "KA-DEMO-DATASET-001",
+          "KA-DEMO-TELEMETRY-001"
+        ],
+        "top1_score": 13.5,
+        "title_cover": 0.083,
+        "route": "baseline"
+      },
+      "refuse-ext-33": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-NOAA-MICROPLASTICS-2026"
+        ],
+        "top1_score": 4.5,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-34": {
+        "ranked_assets": [
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-01",
+          "OD-SEA-STD-2025-01"
+        ],
+        "top1_score": 33.0,
+        "title_cover": 0.054,
+        "route": "baseline"
+      },
+      "refuse-ext-35": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-05",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-STD-2026-06",
+          "OD-SEA-STD-2026-04",
+          "OD-SEA-STD-2026-02"
+        ],
+        "top1_score": 18.0,
+        "title_cover": 0.029,
+        "route": "baseline"
+      },
+      "refuse-ext-36": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-03",
+          "OD-SEA-STD-2025-02"
+        ],
+        "top1_score": 33.0,
+        "title_cover": 0.027,
+        "route": "baseline"
+      },
+      "refuse-ext-37": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-04"
+        ],
+        "top1_score": 15.0,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-38": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2026-04"
+        ],
+        "top1_score": 21.0,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-39": {
+        "ranked_assets": [
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-STD-2025-01",
+          "OD-SEA-EX-06",
+          "OD-SEA-STD-2026-03",
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-12",
+          "OD-SEA-STD-2025-02",
+          "OD-SEA-EX-07"
+        ],
+        "top1_score": 28.5,
+        "title_cover": 0.04,
+        "route": "baseline"
+      },
+      "refuse-ext-40": {
+        "ranked_assets": [
+          "OD-SEA-EX-12",
+          "OD-SEA-EX-01",
+          "KA-DEMO-POLICY-001",
+          "KA-DEMO-MONITOR-001"
+        ],
+        "top1_score": 10.5,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-41": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-03",
+          "OD-SEA-EX-02",
+          "OD-SEA-EX-05",
+          "OD-SEA-EX-08",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-12"
+        ],
+        "top1_score": 18.0,
+        "title_cover": 0.0,
+        "route": "baseline"
+      },
+      "refuse-ext-42": {
+        "ranked_assets": [
+          "OD-SEA-EX-01",
+          "OD-SEA-EX-11",
+          "OD-SEA-EX-10",
+          "OD-SEA-STD-2026-02",
+          "OD-SEA-EX-02",
+          "OD-SEA-PERMIT-2022-01",
+          "OD-SEA-EX-04",
+          "OD-SEA-EX-05"
+        ],
+        "top1_score": 28.5,
+        "title_cover": 0.0,
+        "route": "baseline"
+      }
+    }
+  }
+}

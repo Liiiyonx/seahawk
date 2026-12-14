@@ -255,7 +255,7 @@
  * 工单看板 —— 用看板而不是纯表格，是因为工单是有"流动"的：
  * 从待派单一路走到完成，看板能一眼看出一堆积压在哪一列。
  */
-import { ref, reactive, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
+import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { tasksApi, downloadBlob } from '@/api'
 import { useRealtimeStore } from '@/stores/realtime'
@@ -264,7 +264,7 @@ import {
   TASK_TRANSITIONS,
   REVIEW_RESULT,
 } from '@/utils/constants'
-import { fmtCoord, fmtRelative, fmtTime } from '@/utils/format'
+import { fmtCoord, fmtRelative, fmtTime, hasValidCoord } from '@/utils/format'
 import { canWrite } from '@/utils/auth'
 import { toast } from '@/utils/toast'
 
@@ -487,7 +487,7 @@ function openManual() {
     robots.find((r) => r.status === 'online') ||
     robots[0]
   manualForm.robot_id = picked ? picked.robot_id : ''
-  const hasCoord = picked && picked.lng != null && picked.lat != null
+  const hasCoord = picked && hasValidCoord(picked.lng, picked.lat, picked)
   manualForm.lng = hasCoord ? String(picked.lng) : ''
   manualForm.lat = hasCoord ? String(picked.lat) : ''
 }
@@ -495,7 +495,7 @@ function openManual() {
 /** 把目标点对齐到「当前选中的机器人」所在位置（演示时手边的快捷操作）。 */
 function useRobotPosition() {
   const picked = (store.robots || []).find((r) => r.robot_id === manualForm.robot_id)
-  if (!picked || picked.lng == null || picked.lat == null) {
+  if (!picked || !hasValidCoord(picked.lng, picked.lat, picked)) {
     store.error = '该机器人没有可用坐标'
     return
   }
@@ -507,7 +507,7 @@ async function submitManual() {
   if (creating.value) return
   const lng = Number(manualForm.lng)
   const lat = Number(manualForm.lat)
-  if (manualForm.lng === '' || manualForm.lat === '' || Number.isNaN(lng) || Number.isNaN(lat)) {
+  if (!hasValidCoord(manualForm.lng, manualForm.lat)) {
     store.error = '请输入有效的目标经纬度'
     return
   }
@@ -624,10 +624,11 @@ watch(
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 14px;
+  padding: 10px 14px;
   background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   flex-shrink: 0;
 }
 
@@ -635,13 +636,20 @@ watch(
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 3px 11px;
-  min-height: 34px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
+  padding: 5px 12px;
+  min-height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: var(--bg-fill-soft);
   cursor: pointer;
   font-size: 13px;
-  transition: all 0.15s;
+  font-weight: 500;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease),
+    transform 0.18s var(--ease-spring);
+}
+
+.status-chip:active {
+  transform: scale(var(--press-scale));
 }
 
 .status-chip:hover {
@@ -753,12 +761,19 @@ watch(
 }
 
 .tcard {
-  background: var(--bg-panel-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 10px;
+  background: var(--bg-fill-soft);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 10px 11px;
   cursor: pointer;
-  transition: border-color 0.15s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025);
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease),
+    transform 0.18s var(--ease-spring), box-shadow var(--dur-fast) var(--ease);
+}
+
+.tcard:active {
+  transform: scale(0.985);
+  box-shadow: none;
 }
 
 .tcard:hover {
@@ -808,14 +823,20 @@ watch(
 
 .tcard__btn {
   flex: 1;
-  min-height: 34px;
-  padding: 6px 8px;
+  min-height: 36px;
+  padding: 7px 9px;
   font-size: 12px;
+  font-weight: 600;
   color: var(--c-primary);
   background: var(--bg-active);
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   cursor: pointer;
+  transition: transform 0.18s var(--ease-spring), background var(--dur-fast) var(--ease);
+}
+
+.tcard__btn:active:not(:disabled) {
+  transform: scale(var(--press-scale));
 }
 
 .tcard__btn:hover {
@@ -892,7 +913,9 @@ watch(
 .drawer {
   position: fixed;
   inset: 0;
-  background: rgba(3, 6, 10, 0.6);
+  background: rgba(3, 6, 10, 0.42);
+  backdrop-filter: blur(8px) saturate(0.9);
+  -webkit-backdrop-filter: blur(8px) saturate(0.9);
   display: flex;
   justify-content: flex-end;
   z-index: 900;

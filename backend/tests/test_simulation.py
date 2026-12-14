@@ -97,6 +97,35 @@ class TestSimulationRunContract:
         assert snapshot["home"] == run.home
         assert snapshot["target"] == run.target
         assert snapshot["task_id"] == "tsk_sim_001"
+        assert snapshot["battery"] is None
+
+    def test_snapshot_and_telemetry_preserve_unknown_battery(self) -> None:
+        run = _make_run()
+        calls: list[dict] = []
+
+        async def handler(topic: str, payload: dict, **kwargs) -> None:
+            calls.append(payload)
+
+        manager = SimulationManager()
+        snapshot = run.snapshot()
+        asyncio.run(manager._send_telemetry(run, handler, lambda: None, "navigating"))
+
+        assert snapshot["battery"] is None
+        assert calls[0]["battery"] is None
+        assert decay_battery(None, 10.0) is None
+
+    def test_snapshot_and_telemetry_keep_real_battery(self) -> None:
+        run = _make_run(battery=88.4)
+        calls: list[dict] = []
+
+        async def handler(topic: str, payload: dict, **kwargs) -> None:
+            calls.append(payload)
+
+        manager = SimulationManager()
+        asyncio.run(manager._send_telemetry(run, handler, lambda: None, "navigating"))
+
+        assert run.snapshot()["battery"] == 88
+        assert calls[0]["battery"] == 88
 
     def test_send_ack_emits_ack_then_navigating_progress(self) -> None:
         manager = SimulationManager(tick_seconds=0.01, ack_seconds=0.0)
@@ -148,9 +177,22 @@ class TestSimulationRunContract:
 
 
 class TestSimulationSessionFactory:
+    @pytest.mark.parametrize(
+        ("robot_meta", "expected_battery"),
+        [
+            ({"battery": 88, "bins": {"foam": 0.1}}, 88.0),
+            ({"bins": {"foam": 0.1}}, None),
+            ({"battery": None, "bins": {"foam": 0.1}}, None),
+            ({"battery": "", "bins": {"foam": 0.1}}, None),
+            ({"battery": "unknown", "bins": {"foam": 0.1}}, None),
+            ({"battery": 101, "bins": {"foam": 0.1}}, None),
+        ],
+    )
     def test_load_context_uses_nested_session_factory(
         self,
         monkeypatch: pytest.MonkeyPatch,
+        robot_meta: dict,
+        expected_battery: float | None,
     ) -> None:
         session = _SessionContext()
         task = SimpleNamespace(
@@ -162,7 +204,7 @@ class TestSimulationSessionFactory:
         )
         robot = SimpleNamespace(
             location="POINT(119.86 26.35)",
-            meta={"battery": 88, "bins": {"foam": 0.1}},
+            meta=robot_meta,
         )
 
         class TaskRepository:
@@ -202,6 +244,8 @@ class TestSimulationSessionFactory:
 
         assert context.robot_id == task.robot_id
         assert context.main_class == "foam"
+        assert context.battery == expected_battery
+        assert robot.meta["battery"] == expected_battery
         assert context.home == {"lng": 119.86, "lat": 26.35}
         assert context.target == {"lng": 119.87, "lat": 26.36}
         assert robot.meta["simulated"] is True
@@ -291,6 +335,7 @@ class TestSimulationResources:
         assert decay_battery(92.0, 10.0, factor=0.1) == pytest.approx(91.0)
         assert decay_battery(92.0, -1.0, factor=10.0) == pytest.approx(92.0)
         assert decay_battery(5.2, 1000.0, factor=1.0) == pytest.approx(5.0)
+        assert decay_battery(None, 10.0) is None
 
     def test_grow_bins_maps_class_and_clamps(self) -> None:
         initial = {"foam": 0.2, "plastic": 0.3, "mixed": 0.4}
@@ -308,3 +353,35 @@ class TestSimulationResources:
         capped = grow_bins({"foam": 0.99, "plastic": 0.0, "mixed": 0.0}, 100.0, "foam")
         assert capped["foam"] == pytest.approx(1.0)
         assert grow_bins(initial, -10.0, "foam") == pytest.approx(initial)
+
+
+class TestRobotBatteryContract:
+    @pytest.mark.parametrize(
+        ("meta", "expected"),
+        [
+            ({}, None),
+            ({"battery": None}, None),
+            ({"battery": ""}, None),
+            ({"battery": "unknown"}, None),
+            ({"battery": 101}, None),
+            ({"battery": 0}, 0),
+            ({"battery": 88}, 88),
+        ],
+    )
+    def test_robot_status_preserves_unknown_and_zero_battery(
+        self,
+        meta: dict,
+        expected: int | None,
+    ) -> None:
+        from app.api.v1.robots import _to_robot_out
+
+        device = SimpleNamespace(
+            device_id="RBT-SIM-01",
+            name="仿真机器人",
+            location=None,
+            status="idle",
+            meta=meta,
+            last_heartbeat=None,
+        )
+
+        assert _to_robot_out(device, None).battery == expected

@@ -31,6 +31,6 @@ COPY app/services/ai /app/ai
 EXPOSE 8081
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD curl -f http://localhost:8081/infer/health || exit 1
+    CMD python -c "import json,urllib.request; d=json.load(urllib.request.urlopen('http://localhost:8081/infer/health', timeout=4)); assert d.get('status') == 'ok' and d.get('mode') == 'real' and d.get('simulated_allowed') is False, d"
 
 CMD ["uvicorn", "ai.server:app", "--host", "0.0.0.0", "--port", "8081"]

@@ -6,6 +6,19 @@
       <text>{{ wsConnected ? '实时推送已连接' : '实时已断开 · 30 秒轮询兜底' }}</text>
     </view>
 
+    <!-- 任务与机器人推送：保留最新一条，避免三类业务消息被静默丢弃 -->
+    <view v-if="latestTask || latestRobot" class="card alerts__live">
+      <view class="alerts__live-title">实时任务 / 机器人</view>
+      <view v-if="latestTask" class="alerts__live-row">
+        <text>工单 {{ latestTask.task_id }}</text>
+        <text>{{ TASK_STATUS[latestTask.status] || latestTask.status || '状态未知' }} · {{ latestTask.robot_id || '未分配' }}</text>
+      </view>
+      <view v-if="latestRobot" class="alerts__live-row">
+        <text>{{ latestRobot.robot_id }}</text>
+        <text>{{ ROBOT_STATUS_LABEL[latestRobot.status] || latestRobot.status || '状态未知' }} · 电量 {{ batteryText(latestRobot.battery) }}</text>
+      </view>
+    </view>
+
     <!-- 告警流 -->
     <view v-if="events.length" class="alerts__list">
       <view v-for="(evt, i) in events" :key="evt.event_id" class="card alerts__item">
@@ -33,23 +46,58 @@
 <script setup>
 /**
  * 告警页：WebSocket 实时推送（docs/api.md 第十节）+ 30s 轮询兜底。
- * 与 Web 大屏同一信道：ws /api/v1/ws/alerts?token=<access_token>。
+ * 每次建连先通过 HTTP Authorization 换取一次性 ticket，WS URL 不携带长期 JWT。
  * 收到新事件震动一下 —— 现场场景里手机多在口袋里，视觉提醒不可靠。
  */
-import { ref, onUnmounted } from 'vue'
+import { ref, reactive, computed, onUnmounted } from 'vue'
 import { onShow, onHide, onPullDownRefresh } from '@dcloudio/uni-app'
 import { statsApi } from '@/api'
-import { wsUrl, getToken } from '@/api/http'
+import { createAlertsSocket, createAlertMessageState } from '@/api/alertsSocket'
 import { isLoggedIn } from '@/stores/auth'
-import { classLabel } from '@/utils/constants'
+import { classLabel, TASK_STATUS } from '@/utils/constants'
 
-const events = ref([])
+const messageState = reactive(createAlertMessageState())
+const events = messageState.events
 const loading = ref(false)
 const wsConnected = ref(false)
+const latestTask = computed(() => messageState.taskUpdates[0] || null)
+const latestRobot = computed(() => messageState.robotStatuses[0] || null)
 
-let socketTask = null
+const ROBOT_STATUS_LABEL = {
+  online: '在线',
+  offline: '离线',
+  idle: '待命',
+  navigating: '前往中',
+  collecting: '作业中',
+  returning: '返航中',
+  done: '已完成',
+  error: '异常',
+}
+
 let pollTimer = null
 let visible = false
+
+const alertSocket = createAlertsSocket({
+  state: messageState,
+  isVisible: () => visible,
+  onConnectionChange: (connected) => {
+    wsConnected.value = connected
+  },
+  onMessage: (result) => {
+    if (result.type === 'new_event' && result.isNew) {
+      // 新告警：短震动（App/微信真机支持，工具内静默失败）
+      uni.vibrateShort({ type: 'light', fail: () => {} })
+    }
+  },
+})
+
+function batteryText(value) {
+  if (value == null || (typeof value === 'string' && !value.trim())) return '未知'
+  const battery = Number(value)
+  return Number.isFinite(battery) && battery >= 0 && battery <= 100
+    ? `${battery}%`
+    : '未知'
+}
 
 function fmtRelative(time) {
   if (!time) return '—'
@@ -63,63 +111,6 @@ function fmtRelative(time) {
   return `${Math.floor(h / 24)} 天前`
 }
 
-function upsertEvent(evt) {
-  if (!evt?.event_id) return
-  const idx = events.value.findIndex((e) => e.event_id === evt.event_id)
-  const item = { ...evt, _isNew: idx < 0 }
-  if (idx >= 0) {
-    events.value.splice(idx, 1, item)
-  } else {
-    events.value.unshift(item)
-    if (events.value.length > 100) events.value.pop()
-    // 新告警：短震动（App/微信真机支持，工具内静默失败）
-    uni.vibrateShort({ type: 'light', fail: () => {} })
-  }
-}
-
-/** WS 推送的消息结构见 api.md：{type: 'event'|'task', data: {...}} */
-function handleWsMessage(raw) {
-  try {
-    const msg = typeof raw === 'string' ? JSON.parse(raw) : raw
-    if (msg?.type === 'event' && msg.data) upsertEvent(msg.data)
-  } catch {
-    /* 非 JSON 帧忽略 */
-  }
-}
-
-function connectWs() {
-  if (!getToken()) return
-  closeWs()
-  socketTask = uni.connectSocket({
-    url: wsUrl(),
-    complete: () => {},
-  })
-  socketTask.onOpen(() => {
-    wsConnected.value = true
-  })
-  socketTask.onMessage((res) => handleWsMessage(res.data))
-  socketTask.onClose(() => {
-    wsConnected.value = false
-    // 页面还活着就 5 秒后重连（指数退避可后续再加）
-    if (visible) setTimeout(() => visible && connectWs(), 5000)
-  })
-  socketTask.onError(() => {
-    wsConnected.value = false
-  })
-}
-
-function closeWs() {
-  if (socketTask) {
-    try {
-      socketTask.close()
-    } catch {
-      /* 已关闭 */
-    }
-    socketTask = null
-  }
-  wsConnected.value = false
-}
-
 async function load() {
   if (!isLoggedIn.value) {
     uni.reLaunch({ url: '/pages/login/login' })
@@ -127,11 +118,17 @@ async function load() {
   }
   loading.value = true
   try {
-    // notifications 与 WS 推送同构（event/task 两条流），作轮询兜底
+    // notifications 与 WS 推送同构（event/task 两条流），作轮询兜底。
+    // 后端通知时间字段是 time，告警卡片使用 event_time，这里显式对齐。
     const items = await statsApi.notifications({ hours: 24, limit: 50 })
-    events.value = (items || [])
+    events.splice(0, events.length, ...(items || [])
       .filter((n) => n.type === 'event')
-      .map((n) => ({ ...n, _isNew: false }))
+      .map((n) => ({
+        ...n,
+        event_time: n.event_time || n.time,
+        max_confidence: n.max_confidence ?? n.confidence,
+        _isNew: false,
+      })))
   } catch {
     /* 轮询失败不打断页面：WS 推送仍在工作 */
   } finally {
@@ -142,7 +139,8 @@ async function load() {
 function startAll() {
   visible = true
   load()
-  connectWs()
+  alertSocket.connect()
+  if (pollTimer) clearInterval(pollTimer)
   pollTimer = setInterval(load, 30000)
 }
 
@@ -150,7 +148,7 @@ function stopAll() {
   visible = false
   if (pollTimer) clearInterval(pollTimer)
   pollTimer = null
-  closeWs()
+  alertSocket.close()
 }
 
 onShow(startAll)
@@ -196,6 +194,31 @@ onPullDownRefresh(async () => {
 .alerts__item {
   position: relative;
   margin-bottom: 20rpx;
+}
+
+.alerts__live {
+  margin: 0 24rpx 20rpx;
+  padding: 18rpx 24rpx;
+}
+
+.alerts__live-title {
+  margin-bottom: 10rpx;
+  color: var(--text-sub);
+  font-size: 22rpx;
+}
+
+.alerts__live-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20rpx;
+  color: var(--text-main);
+  font-size: 24rpx;
+  line-height: 1.8;
+}
+
+.alerts__live-row text:last-child {
+  color: var(--text-sub);
+  text-align: right;
 }
 
 .alerts__head {

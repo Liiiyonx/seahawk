@@ -32,7 +32,7 @@
       <div class="summary__spacer"></div>
 
       <div class="summary__actions">
-        <select v-model.number="days" @change="load">
+        <select v-model.number="days" aria-label="治理报表统计周期" @change="load">
           <option :value="7">近 7 天</option>
           <option :value="14">近 14 天</option>
           <option :value="30">近 30 天</option>
@@ -308,12 +308,13 @@ onMounted(load)
 .summary__card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 9px 15px;
+  gap: 3px;
+  padding: 12px 16px;
   background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  min-width: 118px;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  min-width: 126px;
 }
 
 .summary__label {
@@ -322,9 +323,11 @@ onMounted(load)
 }
 
 .summary__value {
-  font-size: 19px;
-  font-weight: 600;
-  font-family: 'SF Mono', Consolas, monospace;
+  font-family: var(--font-rounded);
+  font-size: 21px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
   color: var(--text-main);
 }
 

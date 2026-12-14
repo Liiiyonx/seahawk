@@ -7,8 +7,10 @@ PostgreSQL, Redis, MQTT, or robot infrastructure.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 import pytest_asyncio
@@ -45,12 +47,15 @@ from app.services.knowledge import (
     TermCandidate,
     KnowledgeService,
     SearchHitData,
+    _matches_terms,
     _year_metric_rerank,
     cooccurrence_relations,
+    detect_query_route,
     content_digest,
     extract_term_candidates,
     normalize_as_of,
     query_terms,
+    rank_documents,
     relation_paths,
     score_document,
     version_covers,
@@ -184,6 +189,286 @@ def test_relation_paths_supports_three_hop_paths_and_skips_unapproved_edges() ->
     assert [step["relation_id"] for step in paths["c"]] == ["r1", "r2"]
     assert [step["relation_id"] for step in paths["d"]] == ["r1", "r2", "r3"]
     assert "e" not in paths
+
+
+def _rank_node(
+    node_id: str,
+    name: str,
+    version_id: str,
+    *,
+    status: str = OntologyReviewStatus.APPROVED,
+) -> OntologyNode:
+    return OntologyNode(
+        node_id=node_id,
+        ontology_version_id="ont_rank",
+        entity_type="concept",
+        name=name,
+        canonical_name=name,
+        aliases=[],
+        properties_json={},
+        source_version_id=version_id,
+        confidence=0.9,
+        review_status=status,
+    )
+
+
+def _rank_document(asset_id: str, title: str, text: str) -> DocumentCandidate:
+    return DocumentCandidate(
+        asset_id=asset_id,
+        asset_version_id=f"kav_{asset_id}",
+        title=title,
+        text=text,
+        asset_type="document",
+        source_uri=None,
+    )
+
+
+def _legacy_rank_snapshot(query, documents, nodes, relations, mode):
+    """Independent scoring loop: exact formula, evidence and tie-break."""
+    terms = query_terms(query)
+    approved = [n for n in nodes if n.review_status == OntologyReviewStatus.APPROVED]
+    seeds = {
+        n.node_id for n in approved
+        if _matches_terms(" ".join([n.name, n.canonical_name, *(n.aliases or [])]), terms)
+    }
+    approved_ids = {node.node_id for node in approved}
+    edges = [
+        r for r in relations
+        if r.review_status == OntologyReviewStatus.APPROVED
+        and r.source_node_id in approved_ids
+        and r.target_node_id in approved_ids
+    ]
+    paths = relation_paths(seeds, edges, hop_depth=2)
+    depth = {node_id: len(path) for node_id, path in paths.items()}
+    expected = []
+    for document in documents:
+        direct, snippet = score_document(query, document)
+        matched = [
+            n for n in approved
+            if n.source_version_id == document.asset_version_id and n.node_id in depth
+        ]
+        graph = sum(3.0 / (1 + depth[n.node_id]) for n in matched) if mode == "lex_graph" else 0.0
+        if direct + graph <= 0:
+            continue
+        steps = []
+        for node in matched:
+            for step in paths[node.node_id]:
+                if step not in steps:
+                    steps.append(step)
+        expected.append({
+            "asset_id": document.asset_id,
+            "direct_score": direct,
+            "graph_score": graph,
+            "score": round(direct + graph, 6),
+            "snippet": snippet,
+            "matched_node_ids": sorted(n.node_id for n in matched),
+            "path": steps,
+            "node_depth": {n.node_id: depth[n.node_id] for n in matched},
+        })
+    return sorted(expected, key=lambda item: (-item["score"], next(
+        d.title for d in documents if d.asset_id == item["asset_id"]
+    )))
+
+
+def _rank_snapshot(candidate):
+    return {
+        "asset_id": candidate.document.asset_id,
+        "direct_score": candidate.direct_score,
+        "graph_score": candidate.graph_score,
+        "score": candidate.score,
+        "snippet": candidate.snippet,
+        "matched_node_ids": sorted(n.node_id for n in candidate.matched_nodes),
+        "path": candidate.path,
+        "node_depth": candidate.node_depth,
+    }
+
+
+def test_rank_documents_matches_legacy_formula_per_candidate() -> None:
+    documents = [
+        _rank_document("source", "红树林生态修复规范", "红树林生态修复需要监测水质。"),
+        _rank_document("bridge", "清理优先级记录", "红树林区域的清理优先级为五。"),
+        _rank_document("target", "处置预案", "红树林处置预案包括人员调度。"),
+        _rank_document("miss", "无关文件", "普通说明正文。"),
+    ]
+    nodes = [
+        _rank_node("seed", "红树林", "kav_source"),
+        _rank_node("bridge_node", "清理优先级", "kav_bridge"),
+        _rank_node("target_node", "处置预案", "kav_target"),
+    ]
+    relations = [
+        _relation("rel_seed_bridge", "seed", "bridge_node", ontology_version_id="ont_rank"),
+        _relation("rel_bridge_target", "bridge_node", "target_node", ontology_version_id="ont_rank"),
+    ]
+
+    for mode in ("pure_lexical", "lex_graph"):
+        actual = rank_documents("红树林", documents, nodes, relations, mode=mode)
+        assert [_rank_snapshot(c) for c in actual] == _legacy_rank_snapshot(
+            "红树林", documents, nodes, relations, mode
+        )
+
+    graph = {c.document.asset_id: c for c in rank_documents(
+        "红树林", documents, nodes, relations, mode="lex_graph"
+    )}
+    assert graph["source"].graph_score == 3.0
+    assert graph["bridge"].graph_score == 1.5
+    assert graph["target"].graph_score == 1.0
+    assert len(graph["target"].path) == 2
+    assert "miss" not in graph
+
+
+def test_rank_documents_title_route_disables_only_graph_score() -> None:
+    documents = [
+        _rank_document("source", "红树林生态修复规范", "红树林生态修复需要监测水质。"),
+        _rank_document("target", "处置预案", "红树林处置预案包括调度。"),
+    ]
+    nodes = [
+        _rank_node("seed", "红树林", "kav_source"),
+        _rank_node("target_node", "处置预案", "kav_target"),
+    ]
+    relations = [_relation("rel", "seed", "target_node", ontology_version_id="ont_rank")]
+    query = "红树林生态修复规范"
+    route, _reason = detect_query_route(query, documents)
+    assert route == "title"
+
+    lexical = rank_documents(query, documents, nodes, relations, mode="pure_lexical")
+    assert all(c.graph_score == 0.0 and c.score == c.direct_score for c in lexical)
+    # Production keeps evidence metadata even when the graph contribution is off.
+    assert [n.node_id for n in lexical[0].matched_nodes] == ["seed"]
+    assert lexical[0].path == []
+
+
+def test_rank_documents_excludes_unreviewed_seeds_matches_and_edges() -> None:
+    documents = [
+        _rank_document(asset_id, title, "红树林处置说明")
+        for asset_id, title in (
+            ("seed_doc", "修复规范"), ("bridge_doc", "清理记录"),
+            ("rejected_doc", "调度记录"), ("proposed_doc", "预案"),
+        )
+    ]
+    nodes = [
+        _rank_node("seed", "红树林", "kav_seed_doc"),
+        _rank_node("bridge", "清理优先级", "kav_bridge_doc"),
+        _rank_node("rejected", "响应等级", "kav_rejected_doc"),
+        _rank_node("proposed", "红树林", "kav_proposed_doc", status=OntologyReviewStatus.PROPOSED),
+    ]
+    relations = [
+        _relation("ok", "seed", "bridge", ontology_version_id="ont_rank"),
+        _relation("bad_edge", "seed", "rejected", status=OntologyReviewStatus.REJECTED, ontology_version_id="ont_rank"),
+        _relation("bad_node", "seed", "proposed", ontology_version_id="ont_rank"),
+    ]
+    ranked = rank_documents("红树林", documents, nodes, relations, mode="lex_graph")
+    by_id = {c.document.asset_id: c for c in ranked}
+    assert by_id["bridge_doc"].graph_score == 1.5
+    for asset_id in ("rejected_doc", "proposed_doc"):
+        assert by_id[asset_id].graph_score == 0.0
+        assert by_id[asset_id].matched_nodes == []
+        assert by_id[asset_id].path == []
+
+
+@pytest.mark.parametrize("bridge_status", [
+    OntologyReviewStatus.PROPOSED,
+    OntologyReviewStatus.REJECTED,
+])
+def test_rank_documents_excludes_unreviewed_path_bridges(bridge_status) -> None:
+    document = _rank_document("target", "目标记录", "红树林目标记录")
+    nodes = [
+        _rank_node("seed", "红树林", "kav_other"),
+        _rank_node("bridge", "未审核中继", "kav_bridge", status=bridge_status),
+        _rank_node("target_node", "处置预案", document.asset_version_id),
+    ]
+    relations = [
+        _relation("inbound", "seed", "bridge", ontology_version_id="ont_rank"),
+        _relation("outbound", "bridge", "target_node", ontology_version_id="ont_rank"),
+    ]
+    ranked = rank_documents("红树林", [document], nodes, relations, mode="lex_graph")
+    assert len(ranked) == 1
+    assert ranked[0].direct_score > 0
+    assert ranked[0].graph_score == 0.0
+    assert ranked[0].matched_nodes == []
+    assert ranked[0].path == []
+    assert [_rank_snapshot(c) for c in ranked] == _legacy_rank_snapshot(
+        "红树林", [document], nodes, relations, "lex_graph"
+    )
+
+
+def test_rank_documents_preserves_graph_only_candidate_rule() -> None:
+    document = _rank_document("graph_only", "无关标题", "没有任何词法命中")
+    nodes = [_rank_node("seed", "红树林", "kav_other")]
+    relations = [_relation("rel", "seed", "linked", ontology_version_id="ont_rank")]
+    linked = _rank_node("linked", "处置预案", document.asset_version_id)
+    ranked = rank_documents(
+        "红树林", [document], [*nodes, linked], relations, mode="lex_graph"
+    )
+    # This is the existing production rule: direct=0 is retained when graph>0.
+    assert len(ranked) == 1
+    assert ranked[0].direct_score == 0.0
+    assert ranked[0].graph_score == 1.5
+    assert ranked[0].score == 1.5
+    assert [step["relation_id"] for step in ranked[0].path] == ["rel"]
+    assert rank_documents(
+        "红树林", [document], [*nodes, linked], relations, mode="pure_lexical"
+    ) == []
+
+
+def test_rank_documents_tie_break_is_score_then_title() -> None:
+    documents = [
+        _rank_document("z", "Zeta", "红树林"),
+        _rank_document("a", "Alpha", "红树林"),
+    ]
+    for corpus in (documents, list(reversed(documents))):
+        ranked = rank_documents("红树林", corpus, [], [], mode="pure_lexical")
+        assert [c.document.title for c in ranked] == ["Alpha", "Zeta"]
+        assert ranked[0].score == ranked[1].score
+    with pytest.raises(ValueError, match="pure_lexical.*lex_graph"):
+        rank_documents("红树林", documents, [], [], mode="auto")
+
+
+@pytest.mark.asyncio
+async def test_calibration_script_uses_offline_snapshot_without_database(
+    project_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    script_path = project_root / "scripts" / "calibrate_production_gate.py"
+    spec = importlib.util.spec_from_file_location("calibrate_production_gate_test", script_path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for key in ("POSTGRES_HOST", "POSTGRES_PORT", "POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB"):
+        monkeypatch.delenv(key, raising=False)
+
+    bench = json.loads((project_root / "artifacts" / "knowledge-retrieval-eval" / "benchmark.json").read_text(encoding="utf-8"))
+    snapshot = tmp_path / "corpus.json"
+    snapshot.write_text(json.dumps({
+        "documents": [
+            {
+                "asset_id": f"ast_snapshot_{i}", "asset_version_id": f"kav_snapshot_{i}",
+                "title": f"离线文件{i}", "text": "〔p1-r1:text〕红树林处置说明",
+                "asset_type": "document", "standard_codes": [],
+            }
+            for i in range(bench["asset_count"])
+        ],
+        "nodes": [], "relations": [],
+    }, ensure_ascii=False), encoding="utf-8")
+    documents, nodes, relations = await module.load_corpus_and_ontology(corpus_snapshot=snapshot)
+    assert len(documents) == bench["asset_count"]
+    assert documents[0].text == " 红树林处置说明"
+    assert nodes == relations == []
+
+    output = tmp_path / "new_calibration.json"
+    await module.main([
+        "--corpus-snapshot", str(snapshot), "--ontology-version", "ont_snapshot",
+        "--out", str(output),
+    ])
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert result["benchmark"]["ontology_version_id"] == "ont_snapshot"
+    assert result["scoring"] == "生产与评测共用 rank_documents 直调（无模型调用）"
+    assert "seasight" not in capsys.readouterr().out
+
+    frozen = project_root / "artifacts" / "knowledge-retrieval-eval" / "production_calibration_306.json"
+    before = frozen.read_bytes()
+    with pytest.raises(SystemExit):
+        await module.main(["--out", str(frozen), "--corpus-snapshot", str(snapshot)])
+    assert frozen.read_bytes() == before
 
 
 @pytest_asyncio.fixture
@@ -458,6 +743,62 @@ async def test_search_and_decision_use_approved_multihop_evidence(
     assert target_hit.hop_count == 2
     assert set(target_hit.matched_relation_ids) == {"rel_ab", "rel_bc"}
     assert "红树林" in target_hit.citations[1]
+
+    # auto must be exactly the caller-selected shared rank mode, including all
+    # score/snippet/node/path/citation fields and the retained route decision.
+    entity_query = "红树林垃圾如何处置"
+    _, _, entity_lexical_hits, _, _ = await service.search(
+        KnowledgeSearchRequest(
+            query=entity_query,
+            ontology_version_id=ontology.version_id,
+            retrieval_mode="lexical",
+            hop_depth=2,
+            limit=10,
+        )
+    )
+    auto_mode, _, auto_hits, auto_route, _ = await service.search(
+        KnowledgeSearchRequest(
+            query=entity_query,
+            ontology_version_id=ontology.version_id,
+            retrieval_mode="auto",
+            hop_depth=2,
+            limit=10,
+        )
+    )
+    assert auto_route is not None
+    assert auto_route["route"] == "entity_or_multihop"
+    assert auto_route["graph_boost_enabled"] is True
+    assert auto_mode.endswith("auto_entity_or_multihop")
+    assert auto_hits == entity_lexical_hits
+
+    title_query = source_asset.title
+    title_documents = [
+        _rank_document(asset.asset_id, asset.title, version.content_text or "")
+        for asset, version in (
+            (source_asset, source_version),
+            (bridge_asset, bridge_version),
+            (target_asset, target_version),
+        )
+    ]
+    title_auto_mode, _, title_auto_hits, title_auto_route, _ = await service.search(
+        KnowledgeSearchRequest(
+            query=title_query,
+            ontology_version_id=ontology.version_id,
+            retrieval_mode="auto",
+            hop_depth=2,
+            limit=10,
+        )
+    )
+    assert title_auto_route is not None
+    assert title_auto_route["route"] == "title"
+    assert title_auto_route["graph_boost_enabled"] is False
+    assert title_auto_mode.endswith("auto_title")
+    assert [(h.asset_id, h.score, h.snippet) for h in title_auto_hits] == [
+        (c.document.asset_id, c.score, c.snippet)
+        for c in rank_documents(
+            title_query, title_documents, nodes, relations, mode="pure_lexical"
+        )
+    ]
 
     trace = await service.create_decision(
         DecisionCreate(

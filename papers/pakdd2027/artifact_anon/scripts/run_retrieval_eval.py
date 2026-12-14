@@ -33,11 +33,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BENCH = ROOT / "artifacts" / "knowledge-retrieval-eval" / "benchmark.json"
-DEFAULT_OUT = ROOT / "artifacts" / "knowledge-retrieval-eval" / "latest.json"
-EMB_CACHE = ROOT / "artifacts" / "knowledge-retrieval-eval" / "embeddings_cache.json"
+BENCH = ROOT / "artifacts" / "benchmark.json"
+DEFAULT_OUT = ROOT / "artifacts" / "latest.json"
+EMB_CACHE = ROOT / "artifacts" / "embeddings_cache.json"
 
-API_BASE = os.getenv("API_BASE_URL", "http://127.0.0.1:18000/api/v1").rstrip("/")
+API_BASE = os.getenv("SEASIGHT_API_BASE_URL", "http://127.0.0.1:18000/api/v1").rstrip("/")
 MaaS_URL = "https://api.modelarts-maas.com/v1"
 EMBED_MODEL = os.getenv("BENCH_EMBED_MODEL", "bge-m3")
 RERANK_MODEL = os.getenv("BENCH_RERANK_MODEL", "bge-reranker-v2-m3")
@@ -114,7 +114,7 @@ def cosine(a: list[float], b: list[float]) -> float:
     return dot / (na * nb)
 
 
-RR_CACHE_PATH = ROOT / "artifacts" / "knowledge-retrieval-eval" / "rerank_cache.json"
+RR_CACHE_PATH = ROOT / "artifacts" / "rerank_cache.json"
 
 
 def _rr_cache() -> dict:

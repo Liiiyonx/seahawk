@@ -14,7 +14,8 @@
     GET /runs 按创建时间倒序分页（PageResult 风格）。
 
 权限边界（测试强制）：
-    viewer / 匿名  —— 只读（GET 类全部放行，POST 一律 403）
+    viewer          —— 登录后可读
+    anonymous       —— 全部业务接口 401
     operator       —— 可写（创建 run / 取消 run），但不可审批
     admin/approver —— 可决定人工审批（审批续跑按 WP-01 语义推进）
     写操作全部落审计（复用 services/audit.record_audit）。
@@ -40,9 +41,19 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.deps import CurrentUser, get_current_user, require_operator
-from app.core.exceptions import ApiResponse, AppException, ErrorCode as ApiErrorCode
+from app.core.deps import (
+    CurrentUser,
+    require_authenticated,
+    require_operator,
+)
+from app.core.exceptions import (
+    ApiResponse,
+    AppException,
+    ErrorCode as ApiErrorCode,
+    NoRobotAvailableError,
+)
 from app.core.geo import nearest_township
+from app.core.scope import ScopePolicy
 from app.db.session import get_session
 from app.models.agent import AgentApproval as AgentApprovalORM
 from app.models.agent import AgentRun as AgentRunORM
@@ -50,8 +61,8 @@ from app.models.agent import AgentStep as AgentStepORM
 from app.models.agent import AgentRunStatus
 from app.models.agent_state import AgentRunState as AgentRunStateORM
 from app.models.device import Device, DeviceType
-from app.models.event import Event, EventStatus, WasteClass
-from app.models.task import Task, TaskPriority, TaskStatus
+from app.models.event import Event, EventStatus, WasteClass, is_dispatch_ready
+from app.models.task import Task, TaskStatus
 from app.repositories import DeviceRepository, EventRepository, TaskRepository
 from app.schemas import (
     AgentApprovalDecision,
@@ -101,7 +112,7 @@ from app.services.agents.model_adapter import (
     OpenAICompatibleModelClient,
 )
 from app.services.audit import record_audit
-from app.services.dispatch import _parse_point, finalize_dispatch
+from app.services.dispatch import DispatchEngine, _parse_point, finalize_dispatch
 from app.services.knowledge import KnowledgeService
 
 router = APIRouter()
@@ -175,8 +186,8 @@ class AgentEventSnapshot:
     candidates: list[RobotSnapshot] = field(default_factory=list)
     conflict_reason: str | None = None
     merge_task_id: str | None = None
-    prepared_task: Task | None = None
     selected_robot_id: str | None = None
+    dispatch_intent_id: str | None = None
     # ---- 研判 Agent 的只读依据（仅在多角色计划下加载） ----
     # 政策检索是异步的，工具 handler 是同步的，所以按「异步预取 → 同步只读」
     # 的既有快照模式一次性搬进内存；policy_degraded 为真时表示知识库缺席，
@@ -204,6 +215,8 @@ def _current_snapshot() -> AgentEventSnapshot:
 async def _load_agent_snapshot(
     session: AsyncSession,
     event_id: str,
+    *,
+    lock_event: bool = False,
 ) -> AgentEventSnapshot:
     """异步加载一次运行所需的完整只读业务快照。
 
@@ -211,7 +224,12 @@ async def _load_agent_snapshot(
     由调用方显式调 `_prefetch_policy_refs` 追加 —— 这样单角色默认路径
     连一次多余的知识库查询都不产生，也保持本函数的签名稳定。
     """
-    event = await EventRepository(session).get_by_event_id(event_id)
+    event_repo = EventRepository(session)
+    event = (
+        await event_repo.get_by_event_id_for_update(event_id)
+        if lock_event
+        else await event_repo.get_by_event_id(event_id)
+    )
     if event is None:
         raise AppException(
             code=AGENT_EVENT_NOT_FOUND,
@@ -235,8 +253,13 @@ async def _load_agent_snapshot(
     lng, lat = float(row[0]), float(row[1])
 
     snapshot = AgentEventSnapshot(event=event, lng=lng, lat=lat)
-    if event.status != EventStatus.NEW:
-        snapshot.conflict_reason = f"事件当前状态为 {event.status}，仅 new 可派单"
+    if not is_dispatch_ready(event):
+        if event.status != EventStatus.NEW:
+            snapshot.conflict_reason = (
+                f"事件当前状态为 {event.status}，仅 new 可派单"
+            )
+        else:
+            snapshot.conflict_reason = "事件仍需人工复核，禁止自动派单"
         return snapshot
 
     task_repo = TaskRepository(session)
@@ -364,15 +387,23 @@ def _dispatch_plan(ctx: ToolContext) -> dict[str, Any]:
 
 
 def _task_create_or_merge(ctx: ToolContext) -> dict[str, Any]:
+    """提交建单/合并意图；真实工单只能由统一派单引擎落库。
+
+    同步工具 handler 不持有 AsyncSession，不能写库。这里返回的
+    ``intent_id`` 是流程内幂等键，不是数据库 task_id；运行成功后由
+    `_commit_successful_task` 调 `DispatchEngine` 生成或合并真实 Task。
+    """
     snapshot = _current_snapshot()
     if ctx.input.get("event_id") != snapshot.event.event_id:
         raise TaskConflictError("工具输入事件与请求快照不一致")
     if snapshot.conflict_reason:
         raise TaskConflictError(snapshot.conflict_reason)
     if snapshot.merge_task_id:
+        intent_id = f"intent_{uuid.uuid4().hex[:12]}"
+        snapshot.dispatch_intent_id = intent_id
         return {
-            "task_id": snapshot.merge_task_id,
-            "action": "merged",
+            "intent_id": intent_id,
+            "action": "merge_requested",
             "created": False,
         }
 
@@ -380,20 +411,14 @@ def _task_create_or_merge(ctx: ToolContext) -> dict[str, Any]:
     if robot_id not in {item.device.device_id for item in snapshot.candidates}:
         raise TaskConflictError("派单机器人不在候选快照中")
 
-    task = Task(
-        task_id=f"task_{uuid.uuid4().hex[:12]}",
-        event_id=snapshot.event.event_id,
-        robot_id=robot_id,
-        target_location=f"SRID=4326;POINT({snapshot.lng} {snapshot.lat})",
-        status=TaskStatus.ASSIGNED,
-        priority=TaskPriority.for_waste_class(snapshot.event.main_class),
-        township=snapshot.event.township
-        or nearest_township(snapshot.lng, snapshot.lat),
-        assigned_at=datetime.now(),
-    )
-    snapshot.prepared_task = task
     snapshot.selected_robot_id = robot_id
-    return {"task_id": task.task_id, "action": "created", "created": True}
+    intent_id = f"intent_{uuid.uuid4().hex[:12]}"
+    snapshot.dispatch_intent_id = intent_id
+    return {
+        "intent_id": intent_id,
+        "action": "create_requested",
+        "created": False,
+    }
 
 
 # ----------------------------------------------------------------------
@@ -491,7 +516,7 @@ def _lessons_context(snapshot: AgentEventSnapshot) -> dict[str, Any]:
         "merge_candidate": snapshot.merge_task_id is not None,
         "no_candidate": len(candidates) == 0,
         "high_priority": snapshot.event.main_class in WasteClass.HIGH_PRIORITY,
-        "evidence_insufficient": (not snapshot.event.evidence_url)
+    "evidence_insufficient": (not snapshot.event.evidence_key)
         or confidence < ASSESS_CONFIDENCE_FLOOR,
         "township": str(snapshot.event.township or ""),
     }
@@ -534,7 +559,7 @@ def _analysis_assess(ctx: ToolContext) -> dict[str, Any]:
     event = snapshot.event
     confidence = float(event.max_confidence or 0)
     det_count = int(event.det_count or 0)
-    has_evidence = bool(event.evidence_url)
+    has_evidence = bool(event.evidence_key)
     high_priority = event.main_class in WasteClass.HIGH_PRIORITY
 
     basis: list[str] = [
@@ -544,7 +569,7 @@ def _analysis_assess(ctx: ToolContext) -> dict[str, Any]:
     if high_priority:
         basis.append("该类别属政策重点治理类别，需优先处置")
     if not has_evidence:
-        basis.append("事件缺少证据图（evidence_url 为空），不足以支撑自动派单")
+        basis.append("事件缺少私有证据图，不足以支撑自动派单")
     elif confidence < ASSESS_CONFIDENCE_FLOOR:
         basis.append(
             f"识别置信度 {confidence:.2f} 低于自动派单下限 {ASSESS_CONFIDENCE_FLOOR:.2f}"
@@ -613,8 +638,12 @@ WORK_ORDER_PLAN: list[dict[str, Any]] = [
     {
         "tool": "task.create_or_merge",
         "input": {"event_id": "{event_id}", "robot_id": "{robot_id}"},
-        "summary": "创建或合并真实清理工单",
-        "expect": {"key": "task_id", "error_code": ErrorCode.TOOL_FAILED},
+        "summary": "提交清理工单的建单/合并意图",
+        "expect": {
+            "key": "action",
+            "contains": ("create_requested", "merge_requested"),
+            "error_code": ErrorCode.TOOL_FAILED,
+        },
     },
 ]
 
@@ -753,7 +782,7 @@ def _tool_definitions() -> list[ToolDefinition]:
         ToolDefinition(
             name="task.create_or_merge",
             version="1.0.0",
-            description="创建真实清理工单，或复用附近可合并工单",
+            description="提交清理工单建单/合并意图（真实落库由统一派单引擎完成）",
             input_schema={
                 "type": "object",
                 "required": ["event_id", "robot_id"],
@@ -764,9 +793,9 @@ def _tool_definitions() -> list[ToolDefinition]:
             },
             output_schema={
                 "type": "object",
-                "required": ["task_id", "action", "created"],
+                "required": ["intent_id", "action", "created"],
                 "properties": {
-                    "task_id": {"type": "string"},
+                    "intent_id": {"type": "string"},
                     "action": {"type": "string"},
                     "created": {"type": "boolean"},
                 },
@@ -1404,50 +1433,67 @@ async def _commit_successful_task(
             run.runtime_state["task_result"] = dict(result)
             runtime.runs.save(run)
 
-    task = snapshot.prepared_task
-    if task is None:
-        if snapshot.merge_task_id is None:
-            return
-        snapshot.event.status = EventStatus.DISPATCHED
-        await session.flush()
-        _record_task_result(snapshot.merge_task_id, "merged")
-        await record_audit(
-            session,
-            username=user.username,
-            role=user.role,
-            action="agent_task_merge",
-            target_type="task",
-            target_id=snapshot.merge_task_id,
-            detail=f"run={run_id}; event={snapshot.event.event_id}; action=merged",
+    """以统一派单引擎的真实结果为唯一成功依据。
+
+    Agent 工具阶段只提交意图，不构造内存 Task。这里重新查询候选并校验
+    在线/电量/仓容/距离，再由引擎原子地完成建单、事件状态与机器人指针。
+    合并时复用既有任务且不重复下发；只有真正新建的任务才走 finalize。
+    """
+    engine = DispatchEngine(session)
+    try:
+        task = await engine.dispatch_for_event(
+            snapshot.event,
+            preferred_robot_id=snapshot.selected_robot_id,
         )
-        return
+    except NoRobotAvailableError as exc:
+        raise AppException(
+            code=AGENT_TASK_CONFLICT,
+            message=f"派单意图提交后机器人已不可用：{exc}",
+            http_status=200,
+        ) from exc
 
-    session.add(task)
-    snapshot.event.status = EventStatus.DISPATCHED
-
-    if snapshot.selected_robot_id:
-        robot = (
-            await session.execute(
-                select(Device).where(Device.device_id == snapshot.selected_robot_id)
+    if task is None:
+        if await TaskRepository(session).has_active_task_for_event(
+            snapshot.event.event_id
+        ):
+            raise AppException(
+                code=AGENT_TASK_CONFLICT,
+                message="事件已存在活跃工单，Agent 不重复建单",
+                http_status=200,
             )
-        ).scalar_one_or_none()
-        if robot is not None:
-            meta = dict(robot.meta or {})
-            meta["current_task_id"] = task.task_id
-            robot.meta = meta
+        raise AppException(
+            code=AGENT_EVENT_NOT_DISPATCHABLE,
+            message="事件已不满足派单门禁，未创建工单",
+            http_status=200,
+        )
 
-    await session.flush()
-    _record_task_result(task.task_id, "created")
+    is_merge = task.event_id != snapshot.event.event_id
+    action = "merged" if is_merge else "created"
+    _record_task_result(task.task_id, action)
     await record_audit(
         session,
         username=user.username,
         role=user.role,
-        action="agent_task_create",
+        action="agent_task_merge" if is_merge else "agent_task_create",
         target_type="task",
         target_id=task.task_id,
-        detail=f"run={run_id}; event={snapshot.event.event_id}; robot={snapshot.selected_robot_id}",
+        detail=(
+            f"run={run_id}; event={snapshot.event.event_id}; "
+            f"intent={snapshot.dispatch_intent_id}; action={action}; "
+            f"robot={task.robot_id}"
+        ),
     )
-    await finalize_dispatch(task)
+    if not is_merge:
+        await finalize_dispatch(task)
+    runtime.record_business_outcome(
+        run_id,
+        bindings={
+            "action": action,
+            "task_id": task.task_id,
+            "event_id": snapshot.event.event_id,
+            "robot_id": task.robot_id,
+        },
+    )
 
 
 async def _record_team_decision_trace(
@@ -1529,10 +1575,8 @@ async def _record_team_decision_trace(
                 },
             ),
             username=user.username,
-            # 决策链本身不按辖区过滤（DecisionTrace 无 township 列，列表接口
-            # 也从不做辖区过滤）；这里显式传 None 是为了让知识库里
-            # township 为空的县级政策文件也能作为证据被引用。
-            township_scope=None,
+            # 县级政策仍可作为证据，但决策本身必须带辖区标签供列表隔离。
+            township_scope=user.township_scope if user.role == "operator" else None,
         )
     except Exception as exc:  # noqa: BLE001 —— 留痕失败不得影响已完成的派单
         logger.warning(f"[Agent] 决策链留痕失败（不影响派单结果）：{exc}")
@@ -1580,6 +1624,83 @@ async def _load_persisted_run(
     return run, steps, state
 
 
+def _request_event_id(request: Any) -> str | None:
+    params = getattr(request, "params", None)
+    if not isinstance(params, dict):
+        return None
+    value = str(params.get("event_id") or "").strip()
+    return value or None
+
+
+def _persisted_event_id(state: AgentRunStateORM | None) -> str | None:
+    if state is None or not state.request_json:
+        return None
+    try:
+        payload = json.loads(state.request_json)
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    params = payload.get("params")
+    if not isinstance(params, dict):
+        return None
+    value = str(params.get("event_id") or "").strip()
+    return value or None
+
+
+async def _assert_run_scope(
+    session: AsyncSession,
+    *,
+    user: CurrentUser,
+    event_id: str | None,
+) -> None:
+    """运行资源只能由其关联事件的辖区操作员访问。"""
+    scope = ScopePolicy(user)
+    if not scope.is_operator:
+        return
+    if not event_id:
+        raise AppException(
+            code=ApiErrorCode.FORBIDDEN,
+            message="该运行缺少可校验辖区的事件关联",
+            http_status=403,
+        )
+    township = (
+        await session.execute(
+            select(Event.township).where(Event.event_id == event_id)
+        )
+    ).scalar_one_or_none()
+    if township is None:
+        raise AppException(
+            code=ApiErrorCode.FORBIDDEN,
+            message="运行关联事件不存在或辖区不可校验",
+            http_status=403,
+        )
+    scope.assert_township(township, resource="Agent 运行")
+
+
+async def _visible_event_ids(
+    session: AsyncSession,
+    *,
+    user: CurrentUser,
+    event_ids: set[str],
+) -> set[str]:
+    """把一批运行关联事件收窄到当前用户可见范围。"""
+    scope = ScopePolicy(user)
+    if not scope.is_operator:
+        return event_ids
+    if not event_ids:
+        return set()
+    rows = (
+        await session.execute(
+            select(Event.event_id).where(
+                Event.event_id.in_(event_ids),
+                Event.township == scope.township,
+            )
+        )
+    ).all()
+    return {str(row[0]) for row in rows}
+
+
 # ----------------------------------------------------------------------
 # 冻结 API（手册 3.8：前缀 /api/v1/agents）
 # ----------------------------------------------------------------------
@@ -1591,7 +1712,7 @@ async def _load_persisted_run(
     summary="Agent 运行时状态",
 )
 async def get_runtime_status(
-    _user: CurrentUser = Depends(get_current_user),
+    _user: CurrentUser = Depends(require_authenticated),
 ):
     """真实运行时快照：无活跃 run → state=idle（不写死 running）。"""
     runtime = get_agent_runtime()
@@ -1608,7 +1729,7 @@ async def list_runs(
     page: int = Query(default=1, ge=1, description="页码（从 1 开始）"),
     page_size: int = Query(default=20, ge=1, le=100, description="每页条数"),
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """按创建时间倒序分页返回运行列表（PageResult 风格）。
 
@@ -1630,6 +1751,32 @@ async def list_runs(
         (run, state)
         for run, state in (await session.execute(stmt)).all()
         if run.run_id not in memory_ids
+    ]
+
+    event_ids = {
+        event_id
+        for event_id in (
+            [_request_event_id(run.request) for run in memory_runs]
+            + [_persisted_event_id(state) for _, state in persisted]
+        )
+        if event_id
+    }
+    visible_event_ids = await _visible_event_ids(
+        session,
+        user=user,
+        event_ids=event_ids,
+    )
+    memory_runs = [
+        run
+        for run in memory_runs
+        if not ScopePolicy(user).is_operator
+        or _request_event_id(run.request) in visible_event_ids
+    ]
+    persisted = [
+        (run, state)
+        for run, state in persisted
+        if not ScopePolicy(user).is_operator
+        or _persisted_event_id(state) in visible_event_ids
     ]
 
     combined: list[AgentRunOut] = [
@@ -1657,11 +1804,17 @@ async def list_runs(
 async def get_run(
     run_id: str,
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """返回真实 status（含 waiting_approval 等非终态）；无该 run → 6001。"""
     runtime = get_agent_runtime()
-    if runtime.runs.get(run_id) is not None:
+    memory_run = runtime.runs.get(run_id)
+    if memory_run is not None:
+        await _assert_run_scope(
+            session,
+            user=user,
+            event_id=_request_event_id(memory_run.request),
+        )
         return ApiResponse.ok(_run_out(runtime, run_id))
 
     persisted = await _load_persisted_run(session, run_id)
@@ -1671,6 +1824,11 @@ async def get_run(
             message=f"Agent 运行 {run_id} 不存在",
             http_status=200,
         )
+    await _assert_run_scope(
+        session,
+        user=user,
+        event_id=_persisted_event_id(persisted[2]),
+    )
     return ApiResponse.ok(_run_out_from_orm(*persisted))
 
 
@@ -1682,11 +1840,16 @@ async def get_run(
 async def list_run_steps(
     run_id: str,
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     runtime = get_agent_runtime()
-    if runtime.runs.get(run_id) is not None:
-        run = runtime.runs.get(run_id)
+    run = runtime.runs.get(run_id)
+    if run is not None:
+        await _assert_run_scope(
+            session,
+            user=user,
+            event_id=_request_event_id(run.request),
+        )
         roles = _step_roles(run)
         return ApiResponse.ok(
             [_step_out(step, roles) for step in runtime.runs.steps(run_id)]
@@ -1699,6 +1862,11 @@ async def list_run_steps(
             message=f"Agent 运行 {run_id} 不存在",
             http_status=200,
         )
+    await _assert_run_scope(
+        session,
+        user=user,
+        event_id=_persisted_event_id(persisted[2]),
+    )
     return ApiResponse.ok(_run_out_from_orm(*persisted).steps)
 
 
@@ -1720,12 +1888,18 @@ async def start_run(
     if payload.idempotency_key:
         existing = runtime.runs.find_by_idempotency_key(payload.idempotency_key)
         if existing is not None:
+            await _assert_run_scope(
+                session,
+                user=user,
+                event_id=_request_event_id(existing.request),
+            )
             return ApiResponse.ok(
                 _run_out(runtime, existing.run_id, idempotent_replay=True),
                 message="幂等重放：返回已有运行",
             )
 
     snapshot = await _load_agent_snapshot(session, payload.event_id)
+    ScopePolicy(user).assert_event(snapshot.event)
     if (payload.mode or PLAN_SINGLE) == PLAN_TEAM:
         # 研判依据是异步知识检索，必须在这里预取进快照；
         # 只有多角色计划会走这条路，单角色基线不多一次查询。
@@ -1790,6 +1964,11 @@ async def cancel_run(
             message=f"Agent 运行 {run_id} 不存在",
             http_status=200,
         )
+    await _assert_run_scope(
+        session,
+        user=user,
+        event_id=_request_event_id(run.request),
+    )
     # 终态 run 不可取消（非运行中取消属非法操作）→ 6004
     if run.status in TERMINAL_STATUSES:
         raise AppException(
@@ -1817,7 +1996,7 @@ async def cancel_run(
     response_model=ApiResponse[list[AgentToolOut]],
     summary="Agent 工具目录",
 )
-async def list_tools(_user: CurrentUser = Depends(get_current_user)):
+async def list_tools(_user: CurrentUser = Depends(require_authenticated)):
     runtime = get_agent_runtime()
     return ApiResponse.ok(
         [
@@ -1846,9 +2025,37 @@ async def list_tools(_user: CurrentUser = Depends(get_current_user)):
     response_model=ApiResponse[list[AgentApprovalOut]],
     summary="人工审批列表",
 )
-async def list_approvals(_user: CurrentUser = Depends(get_current_user)):
+async def list_approvals(
+    session: AsyncSession = Depends(get_session),
+    user: CurrentUser = Depends(require_authenticated),
+):
     runtime = get_agent_runtime()
     records = runtime.approvals.list_all()
+    if ScopePolicy(user).is_operator:
+        event_ids = {
+            event_id
+            for event_id in (
+                _request_event_id(run.request)
+                for run in (
+                    runtime.runs.get(record.run_id) for record in records
+                )
+                if run is not None
+            )
+            if event_id
+        }
+        visible = await _visible_event_ids(
+            session,
+            user=user,
+            event_ids=event_ids,
+        )
+        records = [
+            record
+            for record in records
+            if (
+                (run := runtime.runs.get(record.run_id)) is not None
+                and _request_event_id(run.request) in visible
+            )
+        ]
     return ApiResponse.ok([_approval_out(record) for record in records])
 
 
@@ -1861,7 +2068,7 @@ async def decide_approval(
     approval_id: str,
     payload: AgentApprovalDecision,
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """审批权限守卫（admin/approver）→ 6003/6001/6002 → decide → resume。
 
@@ -1898,6 +2105,26 @@ async def decide_approval(
             http_status=200,
         )
 
+    event_id = str((run.request.params or {}).get("event_id") or "")
+    if payload.decision == "approved":
+        # ★ 审批不是“先消费再检查”。批准前先在行锁事务里重新确认事件：
+        #   仍为 new、无需复核、且没有活跃工单。否则会出现审批已成功、
+        #   工单却因为门禁关闭而无法落库的不可解释状态。
+        snapshot = await _load_agent_snapshot(session, event_id, lock_event=True)
+        if snapshot.conflict_reason:
+            code = (
+                AGENT_TASK_CONFLICT
+                if "活跃工单" in snapshot.conflict_reason
+                else AGENT_EVENT_NOT_DISPATCHABLE
+            )
+            raise AppException(
+                code=code,
+                message=f"批准前复核派单门禁失败：{snapshot.conflict_reason}",
+                http_status=200,
+            )
+    else:
+        snapshot = await _load_agent_snapshot(session, event_id)
+
     record = runtime.approvals.decide(
         approval_id,
         user.username,
@@ -1906,8 +2133,6 @@ async def decide_approval(
     )
     await _mirror_approval(session, record)
 
-    event_id = str((run.request.params or {}).get("event_id") or "")
-    snapshot = await _load_agent_snapshot(session, event_id)
     if getattr(run.request, "plan_key", None) == PLAN_TEAM:
         # 审批续跑会从 plan_idx=0 重新进入执行阶段，研判两步也在其中，
         # 所以这里必须用同一套快照重放研判依据，否则续跑后的研判是空依据。
@@ -2380,7 +2605,7 @@ def _eval_out(payload: dict[str, Any]) -> AgentEvalOut:
     response_model=ApiResponse[AgentEvalOut],
     summary="最新固定场景评测结果",
 )
-async def latest_eval(_user: CurrentUser = Depends(get_current_user)):
+async def latest_eval(_user: CurrentUser = Depends(require_authenticated)):
     """读取 WP-05/WP-12 产物 artifacts/agent_evals/latest_v2.json。
 
     严格校验契约（镜像 contract.py 冻结清单）：产物缺失 / JSON

@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import CurrentUser, get_current_user
+from app.core.deps import CurrentUser, require_authenticated
 from app.core.exceptions import ApiResponse, AppException, ErrorCode
 from app.db.session import get_session
 from app.models.misc import AuditLog
@@ -21,6 +21,7 @@ ACTION_LABELS = {
     "task_create": "人工建单",
     "task_status_update": "更新工单状态",
     "event_status_update": "更新事件状态",
+    "event_review": "人工复核事件",
 }
 
 
@@ -30,7 +31,7 @@ async def list_audit_logs(
     page_size: int = Query(50, ge=1, le=200),
     username: str | None = Query(None),
     action: str | None = Query(None),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
     session: AsyncSession = Depends(get_session),
 ):
     """分页查询操作审计日志，仅管理员可访问。"""

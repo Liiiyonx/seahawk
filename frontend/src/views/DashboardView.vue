@@ -37,21 +37,29 @@
       <!-- 地图 -->
       <section class="panel col-map">
         <div class="panel-title">
-          <span>3D海域态势</span>
+          <span>{{ use3DMap ? '3D海域态势' : '2D海域态势' }}</span>
           <div class="map-mode-switch">
             <button
               :class="{ on: use3DMap }"
-              @click="use3DMap = true"
+              @click="selectMapMode(true)"
             >
               3D
             </button>
             <button
               :class="{ on: !use3DMap }"
-              @click="use3DMap = false"
+              @click="selectMapMode(false)"
             >
               2D
             </button>
           </div>
+        </div>
+        <div v-if="sandboxFallback" class="dashboard__notice" role="status">
+          <span>3D 场景不可用，已切换 2D 地图{{ sandboxFallbackReason ? `（${sandboxFallbackReason}）` : '' }}</span>
+          <button type="button" @click="selectMapMode(true)">重新加载 3D</button>
+        </div>
+        <div v-if="decisionError" class="dashboard__notice dashboard__notice--error" role="status">
+          <span>派单决策暂不可用：{{ decisionError }}</span>
+          <button type="button" @click="loadAgentDecision">重试</button>
         </div>
         <SandBoxMap
           v-if="use3DMap"
@@ -61,6 +69,7 @@
           :decision="agentDecision"
           :routes="mapRoutes"
           :center="{ lng: 119.86, lat: 26.35 }"
+          @fallback="handleSandboxFallback"
         />
         <MapPanel
           v-else
@@ -106,6 +115,10 @@
     </div>
 
     <!-- 底部：趋势 + 类别分布 + 机器人状态 -->
+    <div v-if="chartError" class="dashboard__notice dashboard__notice--error" role="status">
+      <span>统计图表暂不可用：{{ chartError }}</span>
+      <button type="button" @click="loadCharts">重试</button>
+    </div>
     <div class="dashboard__bottom">
       <ChartPanel title="24 小时事件趋势" :option="trendOption" :height="180" class="bottom-chart" />
       <ChartPanel title="垃圾类别分布" :option="classOption" :height="180" class="bottom-chart" />
@@ -132,12 +145,12 @@
                   <div
                     class="bar__fill"
                     :style="{
-                      width: `${r.battery ?? 0}%`,
-                      background: batteryColor(r.battery),
+                      width: `${batteryPercent(r.battery) ?? 0}%`,
+                      background: batteryPercent(r.battery) == null ? 'var(--text-dim)' : batteryColor(r.battery),
                     }"
                   ></div>
                 </div>
-                <span class="bar__val">{{ r.battery ?? '—' }}%</span>
+                <span class="bar__val">{{ fmtBattery(r.battery) }}</span>
               </div>
               <div class="bar" v-for="(v, k) in (r.bins || {})" :key="k">
                 <span class="bar__label">{{ BIN_LABEL[k] || k }}</span>
@@ -180,11 +193,24 @@ import {
   WASTE_CLASSES,
 } from '@/utils/constants'
 import { palette, classThemeColor } from '@/utils/palette'
-import { fmtRelative, fmtConfidence, fmtUsage, batteryColor } from '@/utils/format'
+import { fmtRelative, fmtConfidence, fmtUsage, batteryColor, batteryPercent, fmtBattery } from '@/utils/format'
 
 const store = useRealtimeStore()
 const gridSize = ref(4)
 const use3DMap = ref(true) // 默认启用3D地图
+const sandboxFallback = ref(false) // 3D 初始化失败/超时后自动降级到 2D
+const sandboxFallbackReason = ref('')
+
+function selectMapMode(use3D) {
+  use3DMap.value = use3D
+  if (use3D) sandboxFallback.value = false
+}
+
+function handleSandboxFallback(payload) {
+  sandboxFallback.value = true
+  sandboxFallbackReason.value = payload?.reason || ''
+  use3DMap.value = false
+}
 
 // 传给地图的事件必须是稳定引用：模板里直接 slice() 每次渲染都产生新数组，
 // 会触发 MapPanel 的 watch 重画覆盖物（哪怕内容一个字没变）
@@ -193,10 +219,11 @@ const mapEvents = computed(() => store.recentEvents.slice(0, 60))
 // ---------- 派单决策联动 ----------
 // 取最近一条"带决策快照"的 agent run，把候选/选中/理由标到地图上。
 // 两条纪律：
-//  1) 失败静默：大屏的主线是实时态势，不能因为 agent 接口不可用就空掉地图；
+//  1) 失败可见：决策接口不可用时明确提示，地图仍退回纯态势；
 //  2) 不造点：只有决策里出现的机器人在 store 的设备列表里真实存在时才上色，
 //     否则宁可不标 —— 地图上多一个来路不明的点比少标一个更糟。
 const agentDecision = ref(null)
+const decisionError = ref('')
 let decisionTimer = null
 
 const mapRobots = computed(() => {
@@ -236,8 +263,10 @@ async function loadAgentDecision() {
     const items = page?.items || []
     const found = items.find((item) => item?.decision?.selected_robot_id)
     agentDecision.value = found?.decision || null
-  } catch {
-    /* 决策联动是增强项：取不到就退回纯态势地图，不打断大屏 */
+    decisionError.value = ''
+  } catch (err) {
+    // 保留上次成功快照，同时明确提示本次刷新失败，避免旧数据被当成最新数据。
+    decisionError.value = err?.message || '加载失败，请稍后重试'
   }
 }
 
@@ -311,14 +340,17 @@ function detectionsFor(deviceId) {
 // ---------- 图表 ----------
 const trend = ref([])
 const classes = ref([])
+const chartError = ref('')
 
 async function loadCharts() {
   try {
     const [t, c] = await Promise.all([statsApi.trend(24), statsApi.classes(24)])
     trend.value = t || []
     classes.value = c || []
-  } catch {
-    /* 图表失败不阻断大屏 */
+    chartError.value = ''
+  } catch (err) {
+    // 已有图表保留为上次成功数据；错误条明确说明本次未刷新。
+    chartError.value = err?.message || '加载失败，请稍后重试'
   }
 }
 
@@ -428,6 +460,31 @@ onUnmounted(() => {
 
 .dashboard__stats {
   flex-shrink: 0;
+}
+
+.dashboard__notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.dashboard__notice--error {
+  color: var(--c-danger);
+  background: color-mix(in srgb, var(--c-danger) 10%, var(--bg-panel));
+}
+
+.dashboard__notice button {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  cursor: pointer;
 }
 
 /* 主区三列：视频 3 / 地图 4 / 告警 2.4 */

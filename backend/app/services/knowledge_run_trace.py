@@ -291,7 +291,10 @@ async def replay_trace(
                     limit=int(stored_input.get("limit") or 8),
                     as_of=stored_input.get("as_of"),  # ISO 字符串，pydantic 解析
                 )
-                _mode, _onto, hits, _route, as_of_info = await service.search(request)
+                _mode, _onto, hits, _route, as_of_info = await service.search(
+                    request,
+                    township_scope=stored_input.get("township_scope"),
+                )
                 replay_output = {
                     "mode": _mode,
                     "hits": [

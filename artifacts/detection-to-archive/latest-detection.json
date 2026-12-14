@@ -1,0 +1,294 @@
+{
+  "detections": [
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.7289,
+      "bbox": [
+        382,
+        2000,
+        884,
+        2560
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.546,
+      "bbox": [
+        2899,
+        1312,
+        3822,
+        1969
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.463,
+      "bbox": [
+        3104,
+        2412,
+        3247,
+        2537
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.4566,
+      "bbox": [
+        3719,
+        1861,
+        3840,
+        2060
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.4331,
+      "bbox": [
+        777,
+        878,
+        1937,
+        1701
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.4167,
+      "bbox": [
+        9,
+        374,
+        220,
+        521
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.4098,
+      "bbox": [
+        923,
+        2002,
+        1170,
+        2177
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.3968,
+      "bbox": [
+        3219,
+        993,
+        3482,
+        1241
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.3576,
+      "bbox": [
+        2349,
+        43,
+        2492,
+        131
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.3553,
+      "bbox": [
+        3492,
+        1681,
+        3817,
+        1944
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.3488,
+      "bbox": [
+        2275,
+        742,
+        3190,
+        1004
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.3392,
+      "bbox": [
+        1932,
+        982,
+        2121,
+        1096
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.3269,
+      "bbox": [
+        2944,
+        2254,
+        3047,
+        2328
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.3078,
+      "bbox": [
+        3122,
+        1969,
+        3833,
+        2560
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.3077,
+      "bbox": [
+        2665,
+        1597,
+        3258,
+        2226
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.3063,
+      "bbox": [
+        110,
+        607,
+        236,
+        708
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.2776,
+      "bbox": [
+        3451,
+        522,
+        3552,
+        599
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    },
+    {
+      "class": "other",
+      "model_class": "litter",
+      "main_class": "other",
+      "confidence": 0.2646,
+      "bbox": [
+        1245,
+        1360,
+        2503,
+        2094
+      ],
+      "class_mapping_rule": "litter_to_other_review_required",
+      "class_mapping_version": "1",
+      "review_required": true
+    }
+  ],
+  "aggregate": {
+    "main_class": "other",
+    "model_class": "litter",
+    "count": 18,
+    "max_confidence": 0.7289,
+    "class_counts": {
+      "other": 18
+    },
+    "review_required": true
+  },
+  "engine": "onnx",
+  "mode": "real",
+  "simulated": false,
+  "sha256": "1e737054e2208d9999c21ca5411e63f74712f7a10f6388245065ca61f2a9176d",
+  "backend": "onnxruntime:CPUExecutionProvider",
+  "elapsed_ms": 388.65,
+  "model_version": "onnx640-seed0-20261121",
+  "model_id": "floatwaste-yolo11s-seed0",
+  "class_mapping_version": "1",
+  "review_required": true
+}

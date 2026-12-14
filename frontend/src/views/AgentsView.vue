@@ -58,7 +58,7 @@
         <span class="agents__ov-v">{{ runtime.active_runs }}</span>
       </div>
       <div class="agents__ov-chip">
-        <span class="agents__ov-k">累计运行</span>
+        <span class="agents__ov-k">本次累计</span>
         <span class="agents__ov-v">{{ runtime.total_runs }}</span>
       </div>
       <div class="agents__ov-chip">
@@ -98,7 +98,7 @@
         <div class="panel-title">
           <span>运行列表（按创建时间倒序）</span>
           <div class="agents__runs-tools">
-            <select v-model="runsStatus" class="agents__select" @change="onFilterChange">
+            <select v-model="runsStatus" class="agents__select" aria-label="运行状态筛选" @change="onFilterChange">
               <option value="">全部状态</option>
               <option v-for="(m, s) in RUN_STATUS_META" :key="s" :value="s">{{ m.label }}</option>
             </select>
@@ -2607,12 +2607,18 @@ onBeforeUnmount(() => {
 .tools__name { font-size: 12.5px; color: var(--c-primary); }
 .tools__desc { margin-top: 2px; font-size: 11.5px; color: var(--text-sub); }
 .tools__schema-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 24px;
   margin-top: 5px;
-  padding: 0;
+  padding: 0 8px;
   font-size: 11px;
   color: var(--c-info);
   background: none;
   border: none;
+  border-radius: 6px;
   cursor: pointer;
 }
 .tools__schema-toggle:hover { text-decoration: underline; }
@@ -3317,6 +3323,12 @@ onBeforeUnmount(() => {
    ============================================================================ */
 
 @media (max-width: 640px) {
+  .tools__schema-toggle {
+    min-height: 44px;
+    margin-top: 8px;
+    padding-inline: 12px;
+  }
+
   /* ---------- 回放控制条 ---------- */
   /* 手机上「播放 + 重置 + 三档速度 + 进度」一行排不下。把速度档位与进度各占一整行：
      进度必须清掉 margin-left:auto —— 换行后 auto 会把它顶到最右、紧贴上一行的按钮，

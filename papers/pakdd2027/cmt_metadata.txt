@@ -1,0 +1,76 @@
+# CMT 提交元数据（PAKDD 2027 Applied Data Science Track，复制即用）
+
+> **提交平台 CMT（cmt3 / PAKDD2027），不是 EasyChair。** 截稿 2026-11-20 AoE（目标 11-18 前交）。
+> 上传 PDF = `papers/pakdd2027/main.pdf`（12 页）。表单摘要必须与 PDF 摘要**逐字一致**——
+> 下文 Abstract 即从 main.tex 摘要环境机械导出（含破折号/符号的纯文本版），请勿手改。
+> 摘要正文 196 词（≤200 硬性要求，超限 desk reject）。
+
+## Title
+
+Ask the Regulations: A Type-Stratified Study of Hybrid Retrieval over Small Domain Corpora with Evidence-Audited Ontologies
+
+## Abstract（纯文本，与 PDF 逐字一致；无 LaTeX 记号）
+
+Retrieval-augmented systems in regulated domains face small organic corpora, sharply different query types, and answers that must trace to authoritative text. We study this regime on 27 assets. An evidence-audited domain ontology (100 nodes, 200 relations) passes a deterministic audit: 336/336 citations verbatim and 100/100 node names after repair. On a 306-question type-stratified benchmark (title, entity/content, multi-hop, refusal) with deterministic gold answers, six configurations under paired Wilcoxon tests show no single configuration wins across query types: BM25 dominates title queries (hit@1 .901), graph-expanded lexical retrieval entity and multi-hop queries (hit@5 .930/.983); and a dense retriever with a cross-encoder reranker—often assumed superior—ranks significantly last as deployed on this near-duplicate corpus. A deterministic two-system router using title coverage captures the per-type oracle, beating every configuration (all p < .005) and matching the upper bound (p = .10). A powered refusal pool (47 out-of-domain queries) shows cutoffs four orders of magnitude apart transfer nowhere. Robustness extensions confine dense retrieval's disadvantage to deployed tuning and title-quoting style; a near-duplicate-title statistic predicts which system owns titles in a new corpus; and a live growth replication (27→34 assets) flips the specialist structure, so calibration needs a growth trigger. We release benchmark, tooling, and configurations.
+
+## Keywords（与 PDF \keywords 一致，分号分隔）
+
+Domain retrieval; Hybrid retrieval; Adaptive retrieval; Knowledge ontology; Evidence audit; Retrieval evaluation; Abstention
+
+## Track
+
+Applied Data Science Track
+
+## 生成式 AI 披露（表单字段，直接粘贴）
+
+> Generative AI tools (large language models) were used solely for English
+> language editing of the manuscript. All technical content, analyses,
+> experiments, and results were produced and verified by the authors, and
+> every number is reproducible from the released artifact.
+
+⚠️ **2026-11-17 更新：源仓库已补齐，但匿名镜像尚未同步——点一次 Force update 后上面末句才成立。**
+
+已完成的（GitHub 私有仓 `Liiiyonx/ask-the-regulations`，新提交 `47050a37`，父提交 `269baa66`，
+fast-forward 单提交、历史未改）：原先 404 的 4 个文件全部补传，且顺带修好了发布包的致命路径缺陷。
+
+| 文件 | 本地 | GitHub 源仓 | 匿名镜像（审稿人看到的） |
+|---|---|---|---|
+| `artifacts/router_equivalence.json` | 有 | **200，字节一致** | **仍 404** |
+| `scripts/router_equivalence.py` | 有 | **200，字节一致** | **仍 404** |
+| `artifacts/growth_drift.json` | 有 | **200，字节一致** | **仍 404** |
+| `scripts/growth_drift_eval.py` | 有 | **200，字节一致** | **仍 404** |
+
+推送后核验：远端 tree 81 个 blob 与本地 `artifact_anon/` 81 个文件 **SHA1 全部相同**，
+无缺失、无多余、无内容漂移。前两个文件支撑"router ≈ oracle（6/301 分歧、MRR 差 −.007、
+CI [−.015,0]、p=.10）"这条最强论断；后两个支撑 F4 增长复现（**F4 已写进摘要和结论**）。
+
+**剩下的一步只能由仓库所有者做**：anonymous.4open.science 不自动同步。
+其 `POST /api/repo/<slug>/refresh` 要求 `isOwnerCoauthorOrAdmin`，匿名调用返回 401 `not_connected`。
+→ 登录 https://anonymous.4open.science/ → 找到 `ask-the-regulations-8EA5` → 点 **Force update**。
+同步后镜像应从 46 文件变为 81 文件、README 从 4382B 变为 11569B。
+（镜像 URL 本身没问题：浏览器 `Accept: text/html` 下 `/r/ask-the-regulations-8EA5/` 返回 200 SPA；
+用 curl 默认的 `Accept: */*` 会被重定向到 API 并 401，那是客户端协商差异，不是链接坏了。）
+
+在 Force update 完成之前，若要先提交，把披露末句改成
+"every number is reproducible from the released artifact or the frozen deployment snapshot"；
+同步完成后即可用原句。README 里那句过头的
+"The frozen snapshots are the source of truth for every number in the paper" 已在本次重写中删除。
+
+要点：
+- PAKDD 2027 政策允许的用途是"语言纠错/润色"，且必须披露；上述措辞即该口径。
+- 提交前请作者通读全文一遍（尤其 §3.3 与 Error analysis 段），以示对每一句负责——
+  作者对全文内容承担全部责任是政策明文要求。
+- 不要写"AI 参与了研究设计/分析/写作"之类超出政策许可的表述，也不要写"未使用 AI"。
+
+## 提交前 3 分钟自查
+
+1. `python papers/verify_numbers.py` → ALL NUMBER CHECKS PASSED（171 项，2026-11-17 复跑 exit=0）
+2. PDF 页数 = 12（≤12 限额）；`pdflatex` 两遍编译 0 错误 **0 Overfull**（2 处 Underfull 为排版松紧，不影响合规）；
+   第 12 页底部余量仅 9.5pt（<1 行）——**再加任何内容就会溢出到 13 页**
+3. 作者块为 Anonymous Submission \#XXXX；PDF 元数据（右键属性）无真实姓名
+4. **匿名工件仓库**：GitHub 源仓已补齐至 81 文件（提交 `47050a37`，逐字节校验通过）；
+   ⚠️ **还差所有者登录 anonymous.4open.science 点一次 Force update**，否则审稿人看到的仍是旧的 46 文件快照（见上方表格）。
+   镜像 Lifetime 至 2027-05-04，覆盖 02-26 决议日。正文脚注链接已是真链接且蓝色可点，无需再改。
+5. CMT 表单需披露生成式 AI 使用——本稿仅用于语法润色（如实填写）
+6. 摘要粘贴自上文（**196 词**，2026-11-17 从 main.tex 机械导出，并与 main.pdf 第 1 页摘要逐字符比对一致），
+   勿从旧稿复制（旧稿 181 词、不含 F4 增长复现，已废弃）

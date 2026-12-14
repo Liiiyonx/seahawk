@@ -1,0 +1,165 @@
+{
+  "n_seeds": 3,
+  "stack": "torch 2.9.1+cu128 / ultralytics 8.4.115 (current at repeat time)",
+  "best": {
+    "mAP50": {
+      "mean": 0.4913,
+      "std": 0.0121,
+      "min": 0.482,
+      "max": 0.5049,
+      "values": [
+        0.482,
+        0.5049,
+        0.4869
+      ]
+    },
+    "mAP50_95": {
+      "mean": 0.3276,
+      "std": 0.0171,
+      "min": 0.3174,
+      "max": 0.3474,
+      "values": [
+        0.3181,
+        0.3474,
+        0.3174
+      ]
+    },
+    "best_f1": {
+      "mean": 0.5281,
+      "std": 0.016,
+      "min": 0.5161,
+      "max": 0.5463,
+      "values": [
+        0.5161,
+        0.5463,
+        0.5218
+      ]
+    },
+    "by_region_mAP50": {
+      "Indonesia": {
+        "mean": 0.6896,
+        "std": 0.0237,
+        "min": 0.6681,
+        "max": 0.715,
+        "values": [
+          0.6681,
+          0.715,
+          0.6857
+        ]
+      },
+      "NSW": {
+        "mean": 0.3491,
+        "std": 0.0434,
+        "min": 0.3034,
+        "max": 0.3898,
+        "values": [
+          0.3542,
+          0.3034,
+          0.3898
+        ]
+      },
+      "Hobart": {
+        "mean": 0.4256,
+        "std": 0.0357,
+        "min": 0.3916,
+        "max": 0.4628,
+        "values": [
+          0.4225,
+          0.4628,
+          0.3916
+        ]
+      }
+    }
+  },
+  "last": {
+    "mAP50": {
+      "mean": 0.5207,
+      "std": 0.0234,
+      "min": 0.5008,
+      "max": 0.5465,
+      "values": [
+        0.5148,
+        0.5465,
+        0.5008
+      ]
+    },
+    "mAP50_95": {
+      "mean": 0.3478,
+      "std": 0.0247,
+      "min": 0.3276,
+      "max": 0.3753,
+      "values": [
+        0.3404,
+        0.3753,
+        0.3276
+      ]
+    },
+    "by_region_mAP50": {
+      "Indonesia": {
+        "mean": 0.7179,
+        "std": 0.0176,
+        "min": 0.6997,
+        "max": 0.7348,
+        "values": [
+          0.6997,
+          0.7348,
+          0.7191
+        ]
+      },
+      "NSW": {
+        "mean": 0.3579,
+        "std": 0.0037,
+        "min": 0.3547,
+        "max": 0.3619,
+        "values": [
+          0.3547,
+          0.3619,
+          0.3571
+        ]
+      },
+      "Hobart": {
+        "mean": 0.4855,
+        "std": 0.0086,
+        "min": 0.4761,
+        "max": 0.493,
+        "values": [
+          0.4875,
+          0.493,
+          0.4761
+        ]
+      }
+    }
+  },
+  "last_minus_best_by_region_mAP50": {
+    "Indonesia": {
+      "per_seed": [
+        0.0316,
+        0.0198,
+        0.0334
+      ],
+      "all_negative": false
+    },
+    "NSW": {
+      "per_seed": [
+        0.0005,
+        0.0585,
+        -0.0327
+      ],
+      "all_negative": false
+    },
+    "Hobart": {
+      "per_seed": [
+        0.065,
+        0.0302,
+        0.0845
+      ],
+      "all_negative": false
+    }
+  },
+  "original_single_run_reference": {
+    "mAP50": 0.5135,
+    "mAP50_95": 0.3444,
+    "best_f1": 0.5376,
+    "note": "historical single run, older stack; superseded by 3-seed mean"
+  }
+}

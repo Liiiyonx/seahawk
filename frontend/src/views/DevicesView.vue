@@ -249,11 +249,12 @@ onMounted(() => {
 .dev-stat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 9px 14px;
+  gap: 3px;
+  padding: 12px 16px;
   background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
 
 .dev-stat__label {
@@ -262,9 +263,11 @@ onMounted(() => {
 }
 
 .dev-stat__value {
-  font-size: 20px;
-  font-weight: 600;
-  font-family: 'SF Mono', Consolas, monospace;
+  font-family: var(--font-rounded);
+  font-size: 22px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
 }
 
 .dev-layout {
@@ -288,14 +291,21 @@ onMounted(() => {
 }
 
 .dev-filter button {
-  min-height: 32px;
-  padding: 5px 10px;
+  min-height: 34px;
+  padding: 6px 11px;
   font-size: 12px;
+  font-weight: 600;
   color: var(--text-sub);
-  background: var(--bg-panel-2);
+  background: var(--bg-fill-soft);
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease),
+    transform 0.18s var(--ease-spring);
+}
+
+.dev-filter button:active {
+  transform: scale(var(--press-scale));
 }
 
 .dev-filter button.on {
@@ -314,12 +324,17 @@ onMounted(() => {
 }
 
 .dev-item {
-  padding: 8px 11px;
-  background: var(--bg-panel-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--bg-fill-soft);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease),
+    transform 0.18s var(--ease-spring);
+}
+
+.dev-item:active {
+  transform: scale(0.985);
 }
 
 .dev-item:hover {

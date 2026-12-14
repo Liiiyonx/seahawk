@@ -79,7 +79,7 @@
                              │ best.onnx
 ┌────────────────────────────▼────────────────────────────────────────┐
 │  ⑤ AI 推理服务  backend/app/services/ai/                             │
-│     HTTP 包装模型，支持热加载；模型缺失时降级 stub 模式                │
+│     HTTP 包装模型，支持热加载；清单校验失败时 fail-closed               │
 │     关键：独立进程，算法组可单独发版                                  │
 └─────────────────────────────────────────────────────────────────────┘
 ```
@@ -103,7 +103,7 @@ RTSP 流（1080p@25fps）
 ```
 
 > ② 处的 letterbox 细节与还原公式见 §3.3 —— 它是「框画偏了」这类
-> 问题的头号嫌疑，且不在 stub 路径上，改预处理后务必单独验证。
+> 问题的头号嫌疑，改预处理后必须同时跑真实 ONNX 服务验收。
 
 ### 2.2 为什么抽帧到 8fps
 
@@ -326,20 +326,31 @@ will_set(
 | `POST /infer/detect` | 上传图片，返回 `detections` + `aggregate` |
 | `POST /infer/reload` | 热加载，不重启 |
 
-### 3.2 stub 模式（重要的工程妥协）
+### 3.2 模型清单与失败关闭
 
-模型文件不存在时，服务**不崩溃**，而是进入 stub 模式返回确定性模拟结果：
+当前交付版采用 **fail-closed**：启动时读取 `AI_MODEL_MANIFEST`，核对
+ONNX 文件 SHA-256、类别、输入/输出名称和形状，再创建 ONNX Runtime
+会话。任何一项不一致或文件缺失，都进入 `unavailable`，检测接口拒绝返回
+伪造结果。
 
-```python
-def _stub_infer(self, image_bytes: bytes) -> list[dict]:
-    """用字节哈希生成确定性结果——同一张图结果一致，便于写测试断言。"""
-    digest = int(hashlib.md5(image_bytes).hexdigest()[:8], 16)
-    count = digest % 4 + 1
-    cls = CLASS_NAMES[digest % len(CLASS_NAMES)]
-    ...
-```
+开发早期曾经使用“模型不存在就自动返回哈希模拟框”的 stub 方案，以便
+平台组在算法模型尚未就绪时并行联调。这个方案现在只保留为显式调试能力：
+必须人工设置 `AI_ALLOW_STUB=true`，健康检查和检测响应都会返回
+`simulated=true`、`stub` 模式及原因，不能进入“真实识别”演示。
 
-**为什么这很重要**：数据集采集与标注需要时间（W1–W2），但平台组从 W1 就要开始联调。stub 模式让平台组在**没有任何模型**的情况下跑通全链路——这是三组并行开发能成立的关键。
+交付模型当前是严格单类：
+
+- 原生类别：`["litter"]`
+- 输入：`images [1,3,640,640]`，RGB、NCHW、0..1、letterbox、pad=114
+- 输出：`output0 [1,5,8400]`
+- 平台事件映射：`litter -> other`，规则 `litter_to_other_review_required`，
+  映射版本 `1`，强制人工复核；未知类别失败关闭
+
+该映射只解决单类模型安全进入四类事件契约的问题，不代表四类原生模型已经交付。
+`foam/plastic/fishing_gear` 的原生识别精度与真实视频链路仍未验收。
+
+**为什么这很重要**：演示可信度优先于“看起来一直有框”。模型不可用时明确
+显示不可用，比静默伪造检测结果更适合治理软件。
 
 ### 3.3 预处理：必须用 letterbox，不能直接 resize
 
@@ -368,7 +379,7 @@ y_原图 = (y_640 - pad_y) / scale
 ```
 
 > **为什么不直接 resize 完事**：项目早期确实是直接 resize，也没报错 ——
-> 因为那时走的是 stub 模式，压根没跑真实推理。等真模型挂上去，
+> 因为那时开发联调走的是 stub，压根没跑真实推理。等真模型挂上去，
 > 框会整体偏移，而"偏移多少"取决于原图宽高比，看起来像是模型不准，
 > 实际是预处理错了。这类缺陷的修复成本远高于预防成本。
 
@@ -402,8 +413,8 @@ if out.ndim == 2 and out.shape[-1] == 6:
 > 用构造张量才把它钉出来。
 >
 > **教训**：stub 模式让三组能并行开发，代价是**真实推理路径不被覆盖**。
-> 所以这条路径必须靠「构造符合真实形状的张量」来测，
-> 不能指望端到端测试 —— 端到端跑的是 stub。
+> 所以这条路径既要靠「构造符合真实形状的张量」做单元测试，也要靠
+> `scripts/validate_onnx_service.ps1` 启动真实模型做服务级验收。
 
 ### 3.5 输出框必须裁剪到图像范围内
 
@@ -755,7 +766,7 @@ location        geometry(Point, 4326)  -- 空间索引
 main_class      waste_class_enum
 det_count       SMALLINT
 max_confidence  NUMERIC(5,4)
-evidence_url    TEXT                   -- MinIO 地址
+evidence_key    TEXT                   -- MinIO 相对对象键；仅服务端读取
 model_version   VARCHAR(32)            -- 可追溯到具体模型
 seq             BIGINT                 -- 幂等序号
 status          event_status_enum
@@ -928,7 +939,7 @@ user_role_enum:      admin / operator / approver / viewer
 | Redis | 队列失效，`pending_dispatcher` 定时扫表补派 | ✅ |
 | MQTT Broker | 设备通道不可用，可用 HTTP `/events` 备用通道 | ✅ |
 | MinIO | 证据帧不上传 | ✅ |
-| 模型文件 | AI 服务进 stub 模式，返回确定性模拟结果 | ✅ |
+| 模型文件 | AI 状态为 `unavailable`，检测接口失败关闭，不自动伪造结果 | ✅ 进程能启动，AI 不可用 |
 | passlib/bcrypt | 登录降级为演示账号比对 | ✅ |
 
 **为什么这很重要**：演示现场一个组件挂掉就全盘皆输，是最不可接受的风险。宁可功能降级，也要保证"能演示"。
@@ -1090,10 +1101,10 @@ user_role_enum:      admin / operator / approver / viewer
 | `make check-data` | 训练数据完整性 | 否 |
 | `make smoke` | 端到端链路（**只打 HTTP，不经过 MQTT 与 WS 推送**） | **是** |
 
-> ⚠️ **覆盖盲区（一）真实推理路径**：`make smoke` 与 `make test` 走的都是
-> `stub` 推理，真实 ONNX 路径（letterbox、两种输出格式、越界框裁剪）
-> **只有靠构造张量的单元测试覆盖**。改动 `services/ai/server.py` 后
-> 务必跑 `pytest tests/test_ai_postprocess.py`，端到端测试抓不到那里。
+> ⚠️ **真实推理路径**：单元测试用构造张量覆盖解析、letterbox 和越界框裁剪；
+> `scripts/validate_onnx_service.ps1` 再启动真实 ONNX 服务覆盖清单校验、
+> Runtime 推理、HTTP 响应和后端代理。改动 `services/ai/server.py` 或模型清单后，
+> 两组验收都必须跑。默认 smoke/test 不应依赖 stub。
 >
 > ⚠️ **覆盖盲区（二）MQTT 协议层**：`make smoke` 只打 HTTP 接口，
 > **完全不经过 MQTT**。因此 MQTT 路由与状态映射必须靠

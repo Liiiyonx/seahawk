@@ -82,7 +82,7 @@
         <LoginDemoPanel :filled="filledUsername" @fill="fillDemo" />
       </div>
 
-      <p class="login__foot">Oceanus 智能治理平台 · 内部演示环境</p>
+      <p class="login__foot">探海灵眸 Oceanus · 海漂垃圾全链路智能治理平台</p>
     </section>
   </div>
 </template>
@@ -294,7 +294,7 @@ async function fillDemo(account) {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  padding: 40px 32px;
+  padding: calc(40px + env(safe-area-inset-top, 0px)) max(32px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(32px, env(safe-area-inset-left, 0px));
   background: var(--bg-page);
 }
 
@@ -302,9 +302,15 @@ async function fillDemo(account) {
   width: min(100%, 444px);
   padding: 32px;
   border: 1px solid var(--panel-border);
-  border-radius: 22px;
+  border-radius: var(--radius-xl);
   background: var(--bg-panel);
-  box-shadow: 0 18px 60px rgba(18, 42, 72, 0.09);
+  box-shadow: var(--shadow-floating);
+  animation: login-card-in 0.55s var(--ease) both;
+}
+
+@keyframes login-card-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .login__head {
@@ -436,7 +442,7 @@ async function fillDemo(account) {
   transition:
     background var(--dur) var(--ease),
     box-shadow var(--dur) var(--ease),
-    transform 0.12s var(--ease);
+    transform 0.2s var(--ease-spring);
 }
 
 .login__btn:hover:not(:disabled) {
@@ -445,7 +451,7 @@ async function fillDemo(account) {
 }
 
 .login__btn:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: scale(var(--press-scale));
 }
 
 .login__btn:disabled {

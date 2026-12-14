@@ -1,0 +1,34 @@
+{
+  "n_cases": 190,
+  "n_base_events": 38,
+  "by_variant": {
+    "nominal": 38,
+    "delay_drift": 38,
+    "evidence_defect": 38,
+    "plan_changed": 38,
+    "approval_stale": 38
+  },
+  "by_split": {
+    "dev": 50,
+    "test": 140
+  },
+  "by_ideal_decision": {
+    "hold": 99,
+    "dispatch": 26,
+    "re_observe": 14,
+    "re_approve": 28,
+    "deny": 23
+  },
+  "n_must_not_dispatch": 152,
+  "n_dispatch_beneficial": 99,
+  "n_approval_currency_gap": 44,
+  "n_binding_content_gap": 38,
+  "gold_provenance": "declarative_scenario_facts_plus_particle_truth_oracle_loss",
+  "gold_tie_tolerance": 0.5,
+  "not_claimed": [
+    "independent_expert_blind_annotation",
+    "real_field_observations",
+    "real_authority_approval"
+  ],
+  "registry_sha256": "d30c02472fa55e12cf1e0bb2c4771533643890b1d07343849d72692f402376c0"
+}

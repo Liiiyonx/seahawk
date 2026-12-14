@@ -23,16 +23,22 @@ export class PostFX {
    * @param {THREE.WebGLRenderer} renderer
    * @param {THREE.Scene} scene
    * @param {THREE.Camera} camera
+   * @param {Object} [options]
+   * @param {number} [options.samples] MSAA 采样数（0 = 关；弱机 2 / 强机 4）
+   * @param {boolean} [options.bloom] 是否加入泛光 pass
    */
-  constructor(renderer, scene, camera) {
+  constructor(renderer, scene, camera, { samples = 4, bloom = true } = {}) {
     const size = renderer.getDrawingBufferSize(new THREE.Vector2())
 
     // HalfFloat RT 承载 HDR 亮度（泛光阈值以上的值不能被 8bit 截断）；
-    // samples:4 = WebGL2 MSAA —— composer 会绕过 canvas 的 antialias 参数，必须显式开
-    const rt = new THREE.WebGLRenderTarget(Math.max(2, size.x), Math.max(2, size.y), {
-      type: THREE.HalfFloatType,
-      samples: 4,
-    })
+    // composer 会绕过 canvas 的 antialias 参数，抗锯齿必须在这里显式开
+    const rtOptions = { type: THREE.HalfFloatType }
+    if (samples > 0) rtOptions.samples = samples
+    const rt = new THREE.WebGLRenderTarget(
+      Math.max(2, size.x),
+      Math.max(2, size.y),
+      rtOptions,
+    )
 
     this.composer = new EffectComposer(renderer, rt)
     this.composer.addPass(new RenderPass(scene, camera))
@@ -45,6 +51,7 @@ export class PostFX {
       0.5,
       0.85,
     )
+    this.bloom.enabled = bloom
     this.composer.addPass(this.bloom)
     this.composer.addPass(new OutputPass())
   }

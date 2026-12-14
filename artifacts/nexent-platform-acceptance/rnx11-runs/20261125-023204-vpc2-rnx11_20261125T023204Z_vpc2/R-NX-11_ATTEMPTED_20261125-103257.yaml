@@ -1,0 +1,29 @@
+{
+  "acceptance": {
+    "record_id": "R-NX-11",
+    "recorded_at": "2026-11-25T10:32:57+08:00",
+    "verdict": "attempted",
+    "route": "vpc2",
+    "run_id": "rnx11_20261125T023204Z_vpc2",
+    "session_id": null,
+    "chat_id": null,
+    "criteria": {
+      "identity_valid": false,
+      "c1_skill_events": false,
+      "c2_mcp_knowledge_search_200": false,
+      "c3_citation_or_refusal": false,
+      "c4_answer_derives_from_mcp": false,
+      "c5_server_log_correlation": false,
+      "c6_evidence_archived": false
+    },
+    "frames_file": null,
+    "question": "连江县海漂垃圾治理的巡查处置流程是什么？请调用知识检索工具给出依据，逐条标注引用；如果知识库中没有依据，请明确说明证据缺口。\n本次验收 run_id=rnx11_20261125T023204Z_vpc2。调用 knowledge_search 时必须显式传入 run_id=rnx11_20261125T023204Z_vpc2 与 as_of=2024-03-01。先加载并执行 policy-evidence-qa Skill，再检索。正向回答逐条使用【资产ID｜版本｜条款/记录定位】引用；证据不足时明确写“证据不足/not_evaluated”，不得编造引用。",
+    "evidence_manifest_sha256": "0dab672ed085a71d74391912dde9e0d754050f09a7fbadf6e4c8ea949d2a9df0",
+    "c6_detail": {
+      "c6": false,
+      "reason": "ECS precheck timed out before handshake"
+    },
+    "c5_matched_lines": [],
+    "c5_trace_check": null
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "registration": "R-KN-07-abstention-powered",
+  "run_at": "2026-11-01T04:52:58.834318+00:00",
+  "n_answerable": 301,
+  "n_refusal": 47,
+  "configs": {
+    "lex_graph": {
+      "answerable": {
+        "min": 0.0,
+        "p5": 7.5,
+        "median": 123.0,
+        "max": 514.5,
+        "n": 301
+      },
+      "refusal": {
+        "min": 1.5,
+        "median": 18.0,
+        "max": 93.0,
+        "n": 47
+      },
+      "mannwhitney_p_answerable_gt_refusal": 0.0,
+      "score_auc_answerable_vs_refusal": 0.9056,
+      "youden_optimal_cutoff": 57.0,
+      "youden_J": 0.7993,
+      "optimal_cutoff_accuracy": 0.842,
+      "behaviour": "inversion",
+      "threshold_portability": {
+        "lex_graph": {
+          "own_optimal_acc": 0.842,
+          "applied_from_lex_graph_cutoff_acc": 0.842
+        },
+        "bm25": {
+          "own_optimal_acc": 0.8707,
+          "applied_from_lex_graph_cutoff_acc": 0.1724
+        },
+        "dense_rerank": {
+          "own_optimal_acc": 0.9109,
+          "applied_from_lex_graph_cutoff_acc": 0.1351
+        }
+      }
+    },
+    "bm25": {
+      "answerable": {
+        "min": 6.3442,
+        "p5": 7.5955,
+        "median": 22.1885,
+        "max": 72.8794,
+        "n": 301
+      },
+      "refusal": {
+        "min": 1.8545,
+        "median": 5.692936420212386,
+        "max": 13.7199,
+        "n": 47
+      },
+      "mannwhitney_p_answerable_gt_refusal": 0.0,
+      "score_auc_answerable_vs_refusal": 0.9591,
+      "youden_optimal_cutoff": 9.5801,
+      "youden_J": 0.7966,
+      "optimal_cutoff_accuracy": 0.8707,
+      "behaviour": "low-tail overlap",
+      "threshold_portability": {
+        "lex_graph": {
+          "own_optimal_acc": 0.842,
+          "applied_from_bm25_cutoff_acc": 0.8333
+        },
+        "bm25": {
+          "own_optimal_acc": 0.8707,
+          "applied_from_bm25_cutoff_acc": 0.8707
+        },
+        "dense_rerank": {
+          "own_optimal_acc": 0.9109,
+          "applied_from_bm25_cutoff_acc": 0.1351
+        }
+      }
+    },
+    "dense_rerank": {
+      "answerable": {
+        "min": 0.0005154609680175781,
+        "p5": 0.0021820068359375,
+        "median": 0.54345703125,
+        "max": 0.99609375,
+        "n": 301
+      },
+      "refusal": {
+        "min": 9.918212890625e-05,
+        "median": 0.0013666152954101562,
+        "max": 0.0050201416015625,
+        "n": 47
+      },
+      "mannwhitney_p_answerable_gt_refusal": 0.0,
+      "score_auc_answerable_vs_refusal": 0.9672,
+      "youden_optimal_cutoff": 0.0053863525390625,
+      "youden_J": 0.897,
+      "optimal_cutoff_accuracy": 0.9109,
+      "behaviour": "separable",
+      "threshold_portability": {
+        "lex_graph": {
+          "own_optimal_acc": 0.842,
+          "applied_from_dense_rerank_cutoff_acc": 0.8534
+        },
+        "bm25": {
+          "own_optimal_acc": 0.8707,
+          "applied_from_dense_rerank_cutoff_acc": 0.8649
+        },
+        "dense_rerank": {
+          "own_optimal_acc": 0.9109,
+          "applied_from_dense_rerank_cutoff_acc": 0.9109
+        }
+      }
+    }
+  }
+}

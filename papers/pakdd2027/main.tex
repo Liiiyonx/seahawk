@@ -15,7 +15,7 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
 \sisetup{detect-weight=true, group-digits=false, drop-zero-decimal=true}
-\usepackage[hidelinks]{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \newcommand{\best}[1]{\textbf{#1}}
 \setlength{\emergencystretch}{3em}
 
@@ -35,26 +35,26 @@ over Small Domain Corpora with Evidence-Audited Ontologies}
 \begin{abstract}
 Retrieval-augmented systems in regulated domains face small organic
 corpora, sharply different query types, and answers that must trace
-to authoritative text. We study this regime on 27 registered assets (20
-regulatory, 7 operational). We construct a domain ontology (100
-nodes, 200 relations) with mandatory source citations; a deterministic audit
-verifies 336/336 citations verbatim and 100/100 node names after
-repair. We build a
-306-question type-stratified benchmark (title, entity/content, multi-hop,
-refusal) with deterministic gold answers, comparing six configurations with
-paired Wilcoxon tests:
-\emph{no single configuration wins across query types}: BM25 dominates
-title queries (hit@1 .901), graph-expanded lexical retrieval entity and
-multi-hop queries (hit@5 .930/.983); and a dense retriever with a
-cross-encoder reranker---often assumed superior---ranks significantly last
-as deployed on this near-duplicate corpus. A deterministic two-system router via a
-title-coverage signal
-captures the per-type oracle, beating every single configuration (all
-$p{<}.005$) and matching the upper bound ($p{=}.10$). A powered refusal pool
-(47 out-of-domain queries) shows cutoffs differ by four orders of
-magnitude and transfer nowhere. Robustness extensions confine dense
-retrieval's disadvantage to deployed tuning and title-quoting query style.
-We release benchmark, tooling, and configurations.
+to authoritative text. We study this regime on 27 assets.
+An evidence-audited domain ontology (100 nodes, 200 relations) passes a
+deterministic audit: 336/336 citations verbatim and 100/100 node names
+after repair. On a 306-question type-stratified benchmark (title,
+entity/content, multi-hop, refusal) with deterministic gold answers, six
+configurations under paired Wilcoxon tests show \emph{no single
+configuration wins across query types}: BM25 dominates title queries
+(hit@1 .901), graph-expanded lexical retrieval entity and multi-hop
+queries (hit@5 .930/.983); and a dense retriever with a cross-encoder
+reranker---often assumed superior---ranks significantly last as deployed
+on this near-duplicate corpus. A deterministic two-system router using
+title coverage captures the per-type oracle, beating every configuration
+(all $p{<}.005$) and matching the upper bound ($p{=}.10$). A powered
+refusal pool (47 out-of-domain queries) shows cutoffs four orders of
+magnitude apart transfer nowhere. Robustness extensions confine dense
+retrieval's disadvantage to deployed tuning and title-quoting style; a
+near-duplicate-title statistic predicts which system owns titles in a
+new corpus; and a live growth replication (27$\to$34 assets) flips the
+specialist structure, so calibration needs a growth trigger. We release
+benchmark, tooling, and configurations.
 
 \keywords{Domain retrieval \and Hybrid retrieval \and Adaptive retrieval \and
 Knowledge ontology \and Evidence audit \and Retrieval evaluation \and
@@ -149,16 +149,16 @@ rerankers~\cite{monobert}, are commonly fused; reciprocal rank fusion
 (RRF)~\cite{rrf} is a robust parameter-light combiner. BEIR~\cite{beir}
 showed no single retriever dominates across heterogeneous corpora; we show
 the same holds \emph{within} one small domain across \emph{query types},
-a granularity hidden by corpus-level averages~\cite{dacrema2019}.
+a granularity hidden by corpus-level averages.
 LegalBench~\cite{legalbench} measures legal reasoning at scale; our
 benchmark complements it with a within-deployment, type-stratified study
 of the retrieval layer.
 
 \paragraph{Adaptive and routed retrieval.} Adaptive-RAG~\cite{adaptiverag}
-routes queries by learned complexity; Self-Route~\cite{selfroute} lets the
-model choose between retrieval and long-context reading. Both pay for a
-learned or prompted router over large corpora; in the small-corpus regime
-the router is free: one deterministic title-coverage statistic captures
+routes by learned complexity; Self-Route~\cite{selfroute} chooses between
+retrieval and long-context reading. Both pay for a
+learned or prompted router; in the small-corpus regime
+routing is free: one deterministic title-coverage statistic captures
 the per-type oracle.
 
 \paragraph{KG-augmented retrieval and abstention.}
@@ -190,7 +190,7 @@ Each asset is registered once and versioned immutably.
 \subsection{Ontology construction with mandatory citations}
 The ontology (100 nodes, 200 relations) is built through a
 candidate-extraction, human-review, publish lifecycle; extraction mixes rules
-(167 relations) and an LLM (33). The invariant that makes it auditable is
+(167 relations) and an LLM (33). What makes it auditable is
 \emph{mandatory evidence}: every node and relation must carry at least one
 evidence item $\langle$asset\_id, asset\_version\_id, citation$\rangle$, where
 \emph{citation} is a snippet of the cited asset's text. Publishing records the
@@ -287,9 +287,9 @@ connected to the responsible organization?'' (EX-02/EX-09/STD-2025-01);
 \section{Experimental Setup}
 \label{sec:configs}
 
-All configurations share the corpus representation: assets are chunked at 800
-characters, each chunk prefixed with the asset title (capped at 1600
-characters). Table~\ref{tab:configs} summarizes the six systems.
+All configurations share one representation: assets chunked at 800
+characters, each chunk prefixed with its title (capped at 1600).
+Table~\ref{tab:configs} lists the six systems.
 
 \begin{table}[t]
 \caption{The six configurations.}
@@ -318,22 +318,22 @@ everything else $\to$ Lex+Graph. \\
 \end{tabular}
 \end{table}
 
-BM25 uses our own index (deterministic tokenizer, no segmenter dependency);
-Lex+Graph is the deployed production service; the rest run in the evaluation
-harness over identical chunks.
+BM25 uses our index (deterministic tokenizer, no segmenter);
+Lex+Graph is the production service; the rest run in the
+harness on identical chunks.
 
-\paragraph{Metrics.} We report hit@\{1,3,5\} and MRR over each system's
-ranked asset list; refusal queries carry no gold asset and are analyzed in
-Sect.~\ref{sec:route}. Significance claims use two-sided paired Wilcoxon
-signed-rank tests over per-question reciprocal rank, Holm-corrected within
-families (Sect.~\ref{sec:route}).
+\paragraph{Metrics.} We report hit@\{1,3,5\} and MRR per system's
+ranked assets; refusal queries have no gold asset
+(Sect.~\ref{sec:route}). Significance uses two-sided paired Wilcoxon
+signed-rank tests on per-question reciprocal rank, Holm-corrected per
+family.
 
 \paragraph{Implementation details.} The harness is pure Python; BGE-M3
-embeddings~\cite{bge-m3} and BGE-Reranker-V2-M3 scores come from a managed
-inference endpoint and are cached, so every number regenerates from the frozen
-run artifact without further model calls; Lex+Graph is queried over HTTP on
+embeddings and BGE-Reranker-V2-M3 reranker scores~\cite{bge-m3} are cached from a
+managed endpoint, so every number regenerates from the frozen
+artifact without further model calls; Lex+Graph is queried over HTTP on
 the same machine. Deployment-grounded claims are observed in operation;
-estimated quantities are labeled as such.
+estimates are labeled as such.
 
 \section{Results}
 \label{sec:results}
@@ -405,12 +405,14 @@ ranked first or missing from the reranker's candidate window entirely. A
 dense-channel ablation locates the failure in the pipeline, not the
 representation: halving chunks to 400 characters or dropping the reranker
 lifts title hit@1 .481$\to$.864 and multi-hop hit@5 .725$\to$.942, yet no
-variant overtakes the type specialists---F1's no-free-lunch reading
-survives, while the ``dense is worst'' result is a property of the deployed
-chunking/reranker tuning. This pattern is consistent with the corpus's
-near-duplicate families~\cite{beir}: whole-chunk embeddings dilute the few discriminative
-tokens (an edition year, a place name), and the reranker can only reorder
-the dense top-20 chunks. A second-domain probe without near-duplicate
+variant overtakes the type specialists---echoing the recommendation-systems
+warning that neural gains can vanish against simple baselines~\cite{dacrema2019}.
+F1's no-free-lunch reading survives, while the ``dense is worst'' result is a
+property of the deployed chunking/reranker tuning. This pattern is consistent
+with the corpus's near-duplicate families: whole-chunk embeddings dilute the few
+discriminative tokens (an edition year, a place name), the failure mode sparse
+representations are known to avoid~\cite{luan2021}, and the reranker can only
+reorder the dense top-20 chunks. A second-domain probe without near-duplicate
 families confirms the mechanism: there, dense+rerank wins title queries
 outright (Sect.~\ref{sec:limits}).
 
@@ -422,13 +424,26 @@ configuration---yet below the title specialist (BM25 .901,
 $p{=}9.0{\times}10^{-4}$) and the graph specialist on entity queries (.860
 vs.\ .930 hit@5, $p{=}4.0{\times}10^{-3}$); title-boosting the dense channel
 adds little. Fusion averages toward the specialists instead of reaching
-them---the gap is exactly what routing recovers.
+them---the gap is what routing recovers.
 
-\paragraph{F4: The deployment regime ages benchmarks.} The corpus grew
-organically (15$\to$27 similarly styled announcements) and every absolute
-number moved with it; growth is a property of the regime, not a controlled
-variable---type-stratified reporting keeps such drift visible instead of
-hiding it in an average.
+\paragraph{F4: Organic growth is not benign---a live replication.} The
+corpus grew organically (15$\to$27 similarly styled announcements) and
+every absolute number moved with it: growth is a regime property,
+not a controlled variable. On 2026-11-14 the deployment grew 27$\to$34
+assets, absorbing seven broad, high-authority documents (a statute codex's
+marine-pollution excerpts, the 2023 marine environment protection law,
+five annual bulletins). Re-scoring the frozen 301 questions collapses the
+graph-expanded specialist---entity hit@1 .600$\to$.280, multi-hop
+.800$\to$.217---while BM25 drifts only .510$\to$.490 and .692$\to$.625.
+Hub documents sharing vocabulary with everything invert the
+type-specialist structure: BM25 now leads \emph{every} type and the
+router's frozen calibration turns anti-optimal (overall .429 vs.\ .648
+for BM25-everywhere, at 1.2\,ms median per query vs.\ 53.8\,ms for the
+production service). Growth flipped the winner rather than diluting
+conclusions gradually; type-stratified reporting made the flip
+visible the day it happened. Routing calibration needs a \emph{growth
+trigger}: re-run the two-specialist comparison whenever high-authority
+documents join.
 
 \paragraph{F5: Robustness extensions bound the findings to query style.}
 Three extension sets probe whether the findings rest on the benchmark's
@@ -455,7 +470,7 @@ extraction; of 40 entity queries Lex+Graph does not rank first, 17 confuse
 edition siblings. The headroom lies in ranking priors, not routing: a
 content-coverage boost (the entity analogue of title coverage) lifts entity
 hit@1 .600$\to$.740 ($p{=}2.3{\times}10^{-4}$) and overall router MRR
-.848$\to$.878---reported as a ceiling probe, not a seventh configuration.
+.848$\to$.878---a ceiling probe, not a seventh configuration.
 
 \section{A Two-System Router and Abstention}
 \label{sec:route}
@@ -478,7 +493,7 @@ every single configuration}
 (vs.\ Lex+Graph $p{=}2.3{\times}10^{-7}$, vs.\ BM25 $p{=}3.3{\times}10^{-4}$,
 vs.\ both hybrids $p{<}5{\times}10^{-4}$) and disagrees with the per-type
 oracle on only six of the 301 answerable queries---hit@5 identical (.970),
-mean MRR difference $-.007$ (95\% CI $[0,.015]$; paired Wilcoxon
+mean MRR difference $-.007$ (95\% CI $[-.015,0]$; paired Wilcoxon
 $p{=}.10$). This mirrors Adaptive-RAG~\cite{adaptiverag} with a regime-fit
 simplification: one string statistic instead of a trained classifier. All highlighted comparisons in Tables~\ref{tab:sig}
 and~\ref{tab:confusion} survive Holm correction (largest adjusted $p$ .013;
@@ -537,10 +552,10 @@ Dense+Rerank & .00052 / .0022 / .543 & .00010 / .0014 / .0050 & .967 &
 \end{table}
 
 \paragraph{Abstention: no safe cutoff, and cutoffs do not transfer.} We
-extend the refusal pool from 5 to 47 out-of-domain questions spanning 18
+extend the refusal pool from 5 to 47 out-of-domain questions across 18
 adjacent regulatory domains, powered against
-the 301 answerable queries (Table~\ref{tab:refuse}, Fig.~\ref{fig:refuse}). Scores
-differ in the expected direction (Mann--Whitney $p<10^{-6}$) but overlap in
+the 301 answerables (Table~\ref{tab:refuse}, Fig.~\ref{fig:refuse}). Scores
+separate as expected (Mann--Whitney $p<10^{-6}$) but overlap in
 configuration-specific ways: Lex+Graph keeps its zero-floor overlap and
 grows a two-sided one (refusal range 1.5--93, median 18 vs.\ answerable 5th
 percentile 7.5; four answerables score 0); under BM25 the
@@ -550,8 +565,8 @@ refusal tail \emph{inverts} into the answerable low tail (13.7 vs.\ min
 accuracy. The optimal cutoffs---57, 9.58, .0054---are four orders of
 magnitude apart and do not transfer: a lexical cutoff on dense scores
 collapses to .135 accuracy, and the dense cutoff sits below every lexical
-refusal score, so it would refuse nothing. Our production QA layer abstains on
-\emph{evidence coverage} rather than retrieval score.
+refusal score, refusing nothing. Our production QA layer abstains on
+\emph{evidence coverage}, not retrieval score.
 
 \begin{figure}[t]
 \centering
@@ -644,56 +659,63 @@ near-duplicate families dense+rerank wins title queries outright (1.000),
 confirming F2's mechanism and bounding F1 to \emph{no single winner across
 types and corpora}. The title-coverage signal still separates types
 (27/27), but the type-to-system mapping needs per-domain calibration.
+The divergence is predicted by a corpus statistic: 9/27 marine titles
+(33\%) have a near-duplicate sibling (title-bigram Jaccard ${\ge}0.5$)
+versus 0/9 fire titles, so which system should own titles is choosable
+at index-build time from title statistics alone.
 
-\emph{Refusal questions are author-written.} The powered pool (47 queries,
-18 adjacent domains) was not sampled from production traffic; Youden cutoffs
+\emph{Refusal questions are author-written.} The pool (47 queries,
+18 adjacent domains) is not production traffic; Youden cutoffs
 (Table~\ref{tab:refuse}) are in-sample optima.
 
 \emph{Audit is not a gold standard.} Traceability verifies quotes, not
 completeness (Sect.~\ref{sec:audit-method}).
 
-\emph{Router scope.} The $0.5$ cutoff reflects this corpus; the sweep
-(Sect.~\ref{sec:route}) is the calibration recipe, and neural-sparse or
-late-interaction retrievers (SPLADE, ColBERT) were not evaluated.
+\emph{Router scope.} The $0.5$ cutoff is corpus-specific; the sweep
+(Sect.~\ref{sec:route}) calibrates it. SPLADE~\cite{splade} and
+ColBERT~\cite{colbert} (neural-sparse, late-interaction) are untested.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-On a small, near-duplicate regulatory corpus---the regime real governance
-deployments live in---no retrieval configuration wins across query types:
-plain BM25 owns title lookup, graph-expanded lexical retrieval owns entity
-and multi-hop queries, and the deployed dense-plus-reranker tuning
-ranks significantly last on every type (ablations recover most of the gap). A deterministic two-system router---title
-coverage to BM25, everything else to the graph---disagrees with the per-type
-oracle on six of 301 queries and beats every single system;
-score thresholds refuse nothing safely and transfer nowhere. The practical
-recipe our deployment adopted: keep the ontology evidence-audited, put
+On a small, near-duplicate regulatory corpus---the regime real deployments
+live in---no configuration wins across types: BM25 owns title lookup,
+graph-expanded lexical retrieval owns entity and multi-hop, and the
+deployed dense-plus-reranker tuning ranks significantly last on every type
+(ablations recover most of the gap). A deterministic two-system
+router---title coverage to BM25, everything else to the graph---disagrees
+with the per-type oracle on six of 301 queries and beats every single
+system; score thresholds refuse nothing safely and transfer nowhere.
+Organic growth is the sharpest hazard: seven broad statutes flipped the
+specialist structure within a day (graph-specialist entity hit@1
+.600$\to$.280 while BM25 held), so routing calibration must carry a growth
+trigger. Our deployment's recipe: keep the ontology evidence-audited, put
 BM25-honest title matching behind a one-signal router, and abstain on
-evidence coverage rather than retrieval score. We release everything needed
+evidence coverage, not retrieval score. We release everything needed
 to re-run this study on a new domain.
 
 \subsubsection*{Reproducibility Statement.} The frozen run artifact,
 benchmark, ablation, router, audit, and significance scripts are in the
-anonymized repository (footnote~1). All numbers regenerate deterministically
-from the frozen snapshot. During preparation we fixed a benchmark-builder
-bug that emitted non-unique question ids (306 items mapping to only 22 ids),
+anonymized repository (footnote~1); all numbers regenerate deterministically
+from the frozen snapshot. We fixed a benchmark-builder
+bug emitting non-unique question ids (306 items mapping to only 22 ids),
 silently corrupting id-keyed analyses; all numbers come from the corrected
-benchmark, with pre-fix artifacts retained for provenance. Extension sets
-regenerate from the released caches with per-item paraphrase-model provenance.
+benchmark, pre-fix artifacts kept for provenance. Extension sets
+regenerate from released caches with per-item paraphrase-model provenance.
 
 %
 % Bibliography (llncs numeric style)
 %
-\begin{thebibliography}{25}
+\begin{thebibliography}{26}
 \bibitem{beir}
 Thakur, N., Reimers, N., R{\"u}ckl{\'e}, A., Srivastava, A., Gurevych, I.:
 BEIR: A heterogeneous benchmark for zero-shot evaluation of information
 retrieval models. In: Proc.\ NeurIPS Datasets and Benchmarks (2021)
 
 \bibitem{dpr}
-Karpukhin, V., Oguz, B., Min, S., Lewis, P., Wu, L., Edunov, S., Chen, D.,
-Yih, W.: Dense passage retrieval for open-domain question answering. In:
-Proc.\ EMNLP (2020)
+Karpukhin, V., O{\u{g}}uz, B., Min, S., Lewis, P., Wu, L., Edunov, S., et al.:
+Dense passage retrieval for open-domain question answering. In: Proc.\ EMNLP,
+pp. 6769--6781 (2020)
 
 \bibitem{bm25}
 Robertson, S., Zaragoza, H.: The probabilistic relevance framework: BM25 and
@@ -701,7 +723,8 @@ beyond. Found.\ Trends Inf.\ Retr.\ \textbf{3}(4), 333--389 (2009)
 
 \bibitem{realm}
 Guu, K., Lee, K., Tung, Z., Pasupat, P., Chang, M.: REALM: Retrieval-augmented
-language model pre-training. In: Proc.\ ICML (2020)
+language model pre-training. In: Proc.\ ICML, PMLR \textbf{119}, pp. 3929--3938
+(2020)
 
 \bibitem{monobert}
 Nogueira, R., Cho, K.: Passage re-ranking with BERT (2019).
@@ -709,85 +732,101 @@ arXiv:1901.04085
 
 \bibitem{rrf}
 Cormack, G.V., Clarke, C.L.A., B{\"u}ttcher, S.: Reciprocal rank fusion
-outperforms Condorcet and individual rank learning methods. In: Proc.\ SIGIR
-(2009)
+outperforms Condorcet and individual rank learning methods. In: Proc.\ SIGIR,
+pp. 758--759 (2009)
 
 \bibitem{dacrema2019}
 Ferrari Dacrema, M., Cremonesi, P., Jannach, D.: Are we really making much
 progress? A worrying analysis of recent neural recommendation approaches.
-In: Proc.\ RecSys (2019)
+In: Proc.\ RecSys, pp. 101--109 (2019)
 
 \bibitem{legalbench}
-Guha, N., et al.: LegalBench: A collaboratively built benchmark for
-measuring legal reasoning in large language models. In: Proc.\ NeurIPS
-Datasets and Benchmarks (2023)
+Guha, N., Nyarko, J., Ho, D.E., R{\'e}, C., Chilton, A., Narayana, A., et al.:
+LegalBench: A collaboratively built benchmark for measuring legal reasoning in
+large language models. In: Proc.\ NeurIPS Datasets and Benchmarks (2023)
 
 \bibitem{adaptiverag}
 Jeong, S., Baek, J., Cho, S., Hwang, S.J., Park, J.C.: Adaptive-RAG:
 Learning to adapt retrieval-augmented large language models through
-question complexity. In: Proc.\ NAACL (2024)
+question complexity. In: Proc.\ NAACL-HLT, pp. 7036--7050 (2024)
 
 \bibitem{selfroute}
 Li, Z., Li, C., Zhang, M., Mei, Q., Bendersky, M.: Retrieval augmented
 generation or long-context LLMs? A comprehensive study and hybrid approach.
-In: Proc.\ EMNLP (Industry Track) (2024)
+In: Proc.\ EMNLP (Industry Track), pp. 881--893 (2024)
 
 \bibitem{graphrag}
-Edge, D., Trinh, H., Cheng, N., et al.: From local to global: A Graph RAG
-approach to query-focused summarization (2024). arXiv:2404.16130
+Edge, D., Trinh, H., Cheng, N., Bradley, J., Chao, A., Mody, A., et al.: From
+local to global: A Graph RAG approach to query-focused summarization (2024).
+arXiv:2404.16130
 
 \bibitem{lightrag}
 Guo, Z., Xia, L., Yu, Y., Ao, T., Huang, C.: LightRAG: Simple and fast
-retrieval-augmented generation. In: Proc.\ Findings of EMNLP (2025)
+retrieval-augmented generation. In: Findings of EMNLP, pp. 10746--10761 (2025)
 
 \bibitem{hipporag}
 Guti{\'e}rrez, B.J., Shu, Y., Gu, Y., Yasunaga, M., Su, Y.: HippoRAG:
 Neurobiologically inspired long-term memory for large language models. In:
-Proc.\ NeurIPS (2024)
+NeurIPS, vol.\ \textbf{37}, pp. 59532--59569 (2024)
 
 \bibitem{hipporag2}
 Guti{\'e}rrez, B.J., Shu, Y., Qi, W., Zhou, S., Su, Y.: From RAG to
-memory: Non-parametric continual learning for large language models. In: Proc.\ ICML (2025)
+memory: Non-parametric continual learning for large language models. In:
+Proc.\ ICML, PMLR \textbf{267}, pp. 21497--21515 (2025)
 
 \bibitem{zhu2024llmkg}
-Zhu, Y., Wang, X., Chen, J., et al.: LLMs for knowledge graph construction and
-reasoning: recent capabilities and future opportunities. World Wide Web
-\textbf{27}, 58 (2024)
+Zhu, Y., Wang, X., Chen, J., Qiao, S., Ou, Y., Yao, Y., et al.: LLMs for
+knowledge graph construction and reasoning: recent capabilities and future
+opportunities. World Wide Web \textbf{27}(5), 58 (2024)
 
 \bibitem{pan2024roadmap}
-Pan, S., Luo, L., Wang, Y., et al.: Unifying large language models and
-knowledge graphs: A roadmap. IEEE TKDE \textbf{36}(7), 3580--3599 (2024)
+Pan, S., Luo, L., Wang, Y., Chen, C., Wang, J., Wu, X.: Unifying large language
+models and knowledge graphs: A roadmap. IEEE TKDE \textbf{36}(7), 3580--3599 (2024)
 
 \bibitem{hallucination-survey}
-Ji, Z., Lee, N., Frieske, R., et al.: Survey of hallucination in natural
-language generation. ACM Comput.\ Surv.\ \textbf{55}(12), 1--38 (2023)
+Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., et al.: Survey of
+hallucination in natural language generation. ACM Comput.\ Surv.\
+\textbf{55}(12), 1--38 (2023)
 
 \bibitem{lewis-rag}
-Lewis, P., Perez, E., Piktus, A., et al.: Retrieval-augmented generation for
-knowledge-intensive NLP tasks. In: Proc.\ NeurIPS (2020)
+Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., et al.:
+Retrieval-augmented generation for knowledge-intensive NLP tasks. In:
+NeurIPS, vol.\ \textbf{33} (2020)
 
 \bibitem{rag-survey}
-Gao, Y., Xiong, Y., Gao, X., et al.: Retrieval-augmented generation for large
-language models: A survey (2023). arXiv:2312.10997
+Gao, Y., Xiong, Y., Gao, X., Jia, K., Pan, J., Bi, Y., et al.:
+Retrieval-augmented generation for large language models: A survey (2023).
+arXiv:2312.10997
 
 \bibitem{lmknow}
 Yin, Z., Sun, Q., Guo, Q., Wu, J., Qiu, X., Huang, X.: Do large
-language models know what they do not know? In: Proc.\ Findings of ACL
-(2023)
+language models know what they don't know? In: Findings of ACL,
+pp. 8653--8665 (2023)
 
 \bibitem{kadavath}
-Kadavath, S., Conerly, T., Askell, A., et al.: Language models (mostly) know
-what they know (2022). arXiv:2207.05221
+Kadavath, S., Conerly, T., Askell, A., Henighan, T., Drain, D., Perez, E.,
+et al.: Language models (mostly) know what they know (2022). arXiv:2207.05221
 
 \bibitem{selfrag}
 Asai, A., Wu, Z., Wang, Y., Sil, A., Hajishirzi, H.: Self-RAG: Learning to
-retrieve, generate, and critique through self-reflection. In: Proc.\ ICLR
-(2024)
+retrieve, generate, and critique through self-reflection. In: Proc.\ ICLR (2024)
 
 \bibitem{bge-m3}
 Chen, J., Xiao, S., Zhang, P., Luo, K., Lian, D., Liu, Z.: M3-Embedding:
 Multi-linguality, multi-functionality, multi-granularity text embeddings through
-self-knowledge distillation. In: Proc.\ Findings of ACL (2024)
+self-knowledge distillation. In: Findings of ACL, pp. 2318--2335 (2024)
+
+\bibitem{luan2021}
+Luan, Y., Eisenstein, J., Toutanova, K., Collins, M.: Sparse, dense, and
+attentional representations for text retrieval. TACL \textbf{9}, 329--345 (2021)
+
+\bibitem{splade}
+Formal, T., Piwowarski, B., Clinchant, S.: SPLADE: Sparse lexical and expansion
+model for first stage ranking. In: Proc.\ SIGIR, pp. 2288--2292 (2021)
+
+\bibitem{colbert}
+Khattab, O., Zaharia, M.: ColBERT: Efficient and effective passage search via
+contextualized late interaction over BERT. In: Proc.\ SIGIR, pp. 39--48 (2020)
 
 \end{thebibliography}
 

@@ -1,4 +1,4 @@
-r"""只读统计 extended_abstract / main 的词数与页数合规性（OCEANS 500-1000 词闸门）。"""
+r"""只读统计 extended_abstract / main 词数；500--1000 词为待门户核实的内部保守闸门。"""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def section_breakdown(tex: Path) -> None:
         a = src.find("\\begin{abstract}")
         abstract = src[a:src.find("\\end{abstract}", a)]
     print(f"  abstract paragraph words : {len(words(abstract))}")
-    print(f"  whole body words         : {len(words(core))}  (limit 1000 -> "
+    print(f"  whole body words         : {len(words(core))}  (internal target <=1000 -> "
           f"{'OK' if len(words(core)) <= 1000 else 'OVER by %d' % (len(words(core)) - 1000)})")
 
     parts = re.split(r"(?=\\section\{)", core)

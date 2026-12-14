@@ -13,10 +13,12 @@ from typing import Any
 
 from loguru import logger
 
+from app.core.geo import nearest_township
 from app.db.partitions import ensure_track_partitions_around
 from app.db.session import get_session_factory
-from app.models.event import EventStatus, WasteClass
+from app.models.event import EventStatus, WasteClass, is_dispatch_ready
 from app.models.task import Task
+from app.repositories import EventRepository
 from app.schemas import EventIngest, GeoPoint, EventAggregate, DetectionItem
 from app.services.dispatch import DispatchEngine, finalize_dispatch
 from app.services.event import EventService
@@ -40,12 +42,17 @@ async def handle_event(topic: str, payload: dict[str, Any]) -> None:
             ),
             detections=[
                 DetectionItem(
-                    **{"class": d["class"], "confidence": d["confidence"], "bbox": d["bbox"]}
+                    **{
+                        "class": d["class"],
+                        "confidence": d["confidence"],
+                        "bbox": d["bbox"],
+                        "model_class": d.get("model_class"),
+                    }
                 )
                 for d in payload.get("detections", [])
             ],
             aggregate=EventAggregate(**payload["aggregate"]),
-            evidence_url=payload.get("evidence_url"),
+            evidence_key=payload.get("evidence_key"),
             model_version=payload.get("model_version"),
             seq=payload["seq"],
         )
@@ -62,31 +69,46 @@ async def handle_event(topic: str, payload: dict[str, Any]) -> None:
         if result.duplicate:
             return
 
+        # 告警与派单必须读取数据库中的映射结果与复核门禁，
+        # 不能用客户端报文里的 main_class 自证。
+        event = await EventRepository(session).get_by_event_id(result.event_id)
+        if event is None:
+            logger.error(f"[MQTT] 事件入库后反查失败：{result.event_id}")
+            return
+
         # 推送大屏告警
         await ws_manager.push_new_event(
             {
-                "event_id": ingest.event_id,
-                "device_id": ingest.device_id,
-                "main_class": ingest.aggregate.main_class,
+                "event_id": event.event_id,
+                "device_id": event.device_id,
+                "main_class": event.main_class,
+                "model_class": event.model_class,
+                "review_required": event.review_required,
+                "has_evidence": event.has_evidence,
                 "lng": ingest.location.lng,
                 "lat": ingest.location.lat,
-                "det_count": ingest.aggregate.count,
-                "confidence": ingest.aggregate.max_confidence,
-                "event_time": ingest.timestamp.isoformat(),
-            }
+                "det_count": event.det_count,
+                "confidence": float(event.max_confidence),
+                "event_time": event.event_time.isoformat(),
+            },
+            township=event.township,
         )
 
-        # 告警外发到企业微信（仅高优先级类别）。
+        # 待复核事件只入库、不在大屏之外告警，避免把模型猜测当成事实。
+        # 告警外发仅针对已通过复核门禁的高优先级类别。
         # ★ 用 create_task 异步旁路，绝不 await：外发失败/超时不能阻塞派单主流程。
-        if ingest.aggregate.main_class in WasteClass.HIGH_PRIORITY:
+        if (
+            is_dispatch_ready(event)
+            and event.main_class in WasteClass.HIGH_PRIORITY
+        ):
             from app.services.notify import build_alert_text, send_wecom_alert
 
             alert = build_alert_text(
-                WasteClass.LABELS.get(ingest.aggregate.main_class, ingest.aggregate.main_class),
-                ingest.device_id,
+                WasteClass.LABELS.get(event.main_class, event.main_class),
+                event.device_id,
                 ingest.location.lng,
                 ingest.location.lat,
-                ingest.timestamp.isoformat(),
+                event.event_time.isoformat(),
             )
             asyncio.create_task(send_wecom_alert(alert))
 
@@ -94,8 +116,8 @@ async def handle_event(topic: str, payload: dict[str, Any]) -> None:
         # ★ 白名单必须取自 WasteClass.HIGH_PRIORITY，不能在此硬编码字面量：
         #   api/v1/events.py 的 HTTP 入库路径用的是同一个常量。两处各写一份
         #   必然漂移 —— 改了策略却只改一处，MQTT 与 HTTP 两条入口行为就不一致。
-        if ingest.aggregate.main_class in WasteClass.HIGH_PRIORITY:
-            await _try_dispatch(ingest.event_id)
+        if event.main_class in WasteClass.HIGH_PRIORITY:
+            await _try_dispatch(event.event_id)
 
 
 async def _try_dispatch(event_id: str) -> Task | None:
@@ -114,10 +136,8 @@ async def _try_dispatch(event_id: str) -> Task | None:
 
     async with get_session_factory()() as session:
         engine = DispatchEngine(session)
-        from app.repositories import EventRepository
-
         event = await EventRepository(session).get_by_event_id(event_id)
-        if event is None or event.status != EventStatus.NEW:
+        if event is None or not is_dispatch_ready(event):
             return None
 
         try:
@@ -191,6 +211,12 @@ async def handle_telemetry(
     bins = payload.get("bins")
     if not isinstance(bins, dict):
         bins = {}
+    push_lng, push_lat = _valid_lnglat(loc)
+    push_township = (
+        nearest_township(push_lng, push_lat)
+        if push_lng is not None and push_lat is not None
+        else None
+    )
     # ★ 逐舵机遥测（机械臂驱动从舵机回读后随 telemetry 上报）。
     #   它是「机械臂真的动了」的硬证据：数字来自舵机本身，而 status/battery 是
     #   平台侧自报。此前**只有本地仿真路径**（simulations.py 读这一列）有数据，
@@ -253,13 +279,14 @@ async def handle_telemetry(
             "robot_id": device_id,
             "battery": payload.get("battery"),
             "status": payload.get("status", "idle"),
-            "lng": loc.get("lng"),
-            "lat": loc.get("lat"),
+            "lng": push_lng,
+            "lat": push_lat,
             "task_id": payload.get("task_id"),
             "bins": bins,
             "heading": payload.get("heading"),
             "speed": payload.get("speed"),
-        }
+        },
+        township=push_township,
     )
 
 
@@ -320,7 +347,7 @@ async def handle_robot_progress(
     | `navigating`  | assigned → navigating      | — |
     | `collecting`  | navigating → collecting    | — |
     | `returning`   | 映射为 collecting（返航仍属作业中） | — |
-    | `done`        | collecting → done          | `collected_weight` / `review_result` / `evidence_url` |
+    | `done`        | collecting → done          | `collected_weight` / `review_result` |
 
     `done` 由 `DispatchEngine.transition` 负责写 `finished_at`
     并把事件同步为 `resolved` —— 闭环在这一步合上。
@@ -371,7 +398,6 @@ async def handle_robot_progress(
                     review_result=(
                         payload.get("review_result") if target == TaskStatus.DONE else None
                     ),
-                    remark=payload.get("evidence_url") if target == TaskStatus.DONE else None,
                 )
                 changed = True
             else:
@@ -403,7 +429,8 @@ async def handle_robot_progress(
                 "robot_id": task.robot_id,
                 "status": task.status,
                 "finished_at": task.finished_at.isoformat() if task.finished_at else None,
-            }
+            },
+            township=task.township,
         )
 
     if changed:

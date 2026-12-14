@@ -154,7 +154,7 @@ CONSTRAINT uq_event_device_seq UNIQUE (device_id, seq)
     { "class": "foam", "confidence": 0.83, "bbox": [520, 305, 561, 344] }
   ],
   "aggregate": { "main_class": "foam", "count": 2, "max_confidence": 0.91 },
-  "evidence_url": "http://minio:9000/events/2026/09/18/evt_...jpg",
+  "evidence_key": "events/2026/09/18/evt_...jpg",
   "model_version": "det_v0.1.0",
   "seq": 123
 }
@@ -175,11 +175,15 @@ CONSTRAINT uq_event_device_seq UNIQUE (device_id, seq)
 | `aggregate.main_class` | enum | ✅ | `foam` / `plastic` / `fishing_gear` / `other` |
 | `aggregate.count` | int | ✅ | ≥1 |
 | `aggregate.max_confidence` | float | ✅ | 0~1 |
-| `evidence_url` | string | ❌ | 证据帧地址，可后补 |
+| `evidence_key` | string(512) | ❌ | 服务端确认的对象存储相对 key；不得提交 URL、绝对路径或 `..` |
 | `model_version` | string(32) | ❌ | 缺省用平台配置值 |
 | `seq` | int | ✅ | ≥0，同设备单调递增 |
 
 **关于 `bbox` 的坐标系**：约定原点在**左上角**，单位像素，基于设备原始分辨率。前端叠加检测框时按 `bbox / 分辨率 × 100%` 转成百分比定位，所以报文的 `bbox` 与分辨率必须同源，否则框会错位。
+
+**证据字段边界**：事件表只保存受控的相对 `evidence_key`，不保存外部可写 URL。
+上报报文若携带旧字段 `evidence_url` 会被严格 schema 拒绝，避免证据在入口被静默丢弃。
+机械臂作业回传中的 `evidence_url` 属于任务结果契约，与事件证据字段分开管理。
 
 **为什么平台不重新聚合**：边缘端已经算过一遍，平台再算一遍纯属浪费算力，还会因为采样时机不同产生不一致。平台**信任 edge 的 aggregate，只把 detections 存档**。
 

@@ -1,9 +1,13 @@
 <template>
   <!--
-    ★ accounts 为空（生产构建未注入 VITE_DEMO_ACCOUNTS）时整个面板不渲染。
-      演示前要它出现：设 VITE_DEMO_ACCOUNTS 后重新 npm run build。
+    ★ 只有显式开启 VITE_DEMO_PANEL=true 且注入了 VITE_DEMO_ACCOUNTS
+      时整个面板才渲染。正式构建默认不出现测试账号入口。
 -->
-  <section v-if="accounts.length" class="login-demo" aria-labelledby="demo-account-title">
+  <section
+    v-if="panelEnabled && accounts.length"
+    class="login-demo"
+    aria-labelledby="demo-account-title"
+  >
     <div class="login-demo__head">
       <div>
         <h3 id="demo-account-title" class="login-demo__title">测试账号</h3>
@@ -19,7 +23,7 @@
         class="login-demo__item"
         :class="{ 'login-demo__item--filled': filled === account.username }"
         type="button"
-        :aria-label="`填入${account.label}账号 ${account.username}`"
+        :aria-label="`填入${account.label}：${account.username}`"
         @click="$emit('fill', account)"
       >
         <span class="login-demo__avatar" :class="`login-demo__avatar--${account.tone}`">
@@ -61,15 +65,23 @@ defineEmits(['fill'])
  * 默认 false —— 演示时点一下就能填入，并不需要看见口令。
  */
 const showPassword = import.meta.env.VITE_SHOW_DEMO_PASSWORD === '1'
+const panelEnabled = import.meta.env.VITE_DEMO_PANEL === 'true'
 
 /** 打码占位：固定长度，避免从位数泄露口令长度 */
 const masked = '••••••••'
+
+const DEMO_ROLE_META = {
+  admin: { label: '系统管理员', short: '管', tone: 'blue' },
+  operator: { label: '乡镇操作员', short: '操', tone: 'green' },
+  approver: { label: '值班审批员', short: '审', tone: 'orange' },
+  viewer: { label: '访客账号', short: '客', tone: 'gray' },
+}
 
 /**
  * 演示账号表。
  *
  * ★ 口令**不在源码里**，改由构建期环境变量注入：
- *     VITE_DEMO_ACCOUNTS='[{"username":"admin","password":"...","label":"系统管理员","short":"管","tone":"blue"}]'
+ *     VITE_DEMO_ACCOUNTS='[{"username":"admin","password":"..."}]'
  *   未配置时 accounts 为空数组，面板整体不渲染 ——
  *   这样生产构建的产物里**不会残留任何明文口令**。
  *
@@ -89,14 +101,19 @@ function parseDemoAccounts(raw) {
     if (!Array.isArray(arr)) return []
     return arr
       .filter((a) => a && a.username)
-      .map((a) => ({
-        username: String(a.username),
-        password: String(a.password || ''),
-        label: String(a.label || a.username),
-        short: String(a.short || a.username.slice(0, 1)),
-        tone: ['blue', 'green', 'orange', 'gray'].includes(a.tone)
-          ? a.tone : 'blue',
-      }))
+      .map((a) => {
+        const username = String(a.username)
+        const roleMeta = DEMO_ROLE_META[username]
+        return {
+          username,
+          password: String(a.password || ''),
+          label: roleMeta?.label || String(a.label || username),
+          short: roleMeta?.short || String(a.short || username.slice(0, 1)),
+          tone: roleMeta?.tone || (
+            ['blue', 'green', 'orange', 'gray'].includes(a.tone) ? a.tone : 'blue'
+          ),
+        }
+      })
   } catch {
     return []
   }

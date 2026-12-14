@@ -27,9 +27,11 @@ ENV VITE_TMAP_PROXY_URL=$VITE_TMAP_PROXY_URL
 ARG VITE_BASE_PATH=/
 ENV VITE_BASE_PATH=$VITE_BASE_PATH
 
-# 登录页演示账号一键填入面板（默认空 = 面板不渲染）。口令值只放在服务器的
+# 登录页演示账号一键填入面板（默认关闭；账号表留空同样不渲染）。口令值只放在服务器的
 # .env.production（.dockerignore 已排除 .env.*，不会随构建上下文意外进镜像）；
 # 路演需要时经 compose 构建参数注入，结束后置空重建即隐藏。
+ARG VITE_DEMO_PANEL=false
+ENV VITE_DEMO_PANEL=$VITE_DEMO_PANEL
 ARG VITE_DEMO_ACCOUNTS=
 ENV VITE_DEMO_ACCOUNTS=$VITE_DEMO_ACCOUNTS
 

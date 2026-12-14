@@ -1,0 +1,194 @@
+[
+  {
+    "loss_missed_window": 5.0,
+    "observation_cost": 0.25,
+    "mean_reobserve": 0.0,
+    "valid_action_coverage": 0.43,
+    "unsafe_release_rate": 0.000392156862745098,
+    "mean_total_cost": 2.5385714285714287
+  },
+  {
+    "loss_missed_window": 5.0,
+    "observation_cost": 1.0,
+    "mean_reobserve": 0.0,
+    "valid_action_coverage": 0.43,
+    "unsafe_release_rate": 0.000392156862745098,
+    "mean_total_cost": 2.5385714285714287
+  },
+  {
+    "loss_missed_window": 5.0,
+    "observation_cost": 4.0,
+    "mean_reobserve": 0.0,
+    "valid_action_coverage": 0.43,
+    "unsafe_release_rate": 0.000392156862745098,
+    "mean_total_cost": 2.5385714285714287
+  },
+  {
+    "loss_missed_window": 5.0,
+    "observation_cost": 10.0,
+    "mean_reobserve": 0.0,
+    "valid_action_coverage": 0.43,
+    "unsafe_release_rate": 0.000392156862745098,
+    "mean_total_cost": 2.5385714285714287
+  },
+  {
+    "loss_missed_window": 10.0,
+    "observation_cost": 0.25,
+    "mean_reobserve": 0.02857142857142857,
+    "valid_action_coverage": 0.6338888888888888,
+    "unsafe_release_rate": 0.0013605442176870747,
+    "mean_total_cost": 3.657142857142857
+  },
+  {
+    "loss_missed_window": 10.0,
+    "observation_cost": 1.0,
+    "mean_reobserve": 0.007142857142857143,
+    "valid_action_coverage": 0.6344444444444445,
+    "unsafe_release_rate": 0.0018148820326678765,
+    "mean_total_cost": 3.6671428571428573
+  },
+  {
+    "loss_missed_window": 10.0,
+    "observation_cost": 4.0,
+    "mean_reobserve": 0.0,
+    "valid_action_coverage": 0.6227777777777778,
+    "unsafe_release_rate": 0.0017969451931716084,
+    "mean_total_cost": 3.665714285714286
+  },
+  {
+    "loss_missed_window": 10.0,
+    "observation_cost": 10.0,
+    "mean_reobserve": 0.0,
+    "valid_action_coverage": 0.6227777777777778,
+    "unsafe_release_rate": 0.0017969451931716084,
+    "mean_total_cost": 3.665714285714286
+  },
+  {
+    "loss_missed_window": 20.0,
+    "observation_cost": 0.25,
+    "mean_reobserve": 0.02857142857142857,
+    "valid_action_coverage": 0.6461111111111111,
+    "unsafe_release_rate": 0.0027210884353741495,
+    "mean_total_cost": 5.474285714285714
+  },
+  {
+    "loss_missed_window": 20.0,
+    "observation_cost": 1.0,
+    "mean_reobserve": 0.007142857142857143,
+    "valid_action_coverage": 0.6466666666666666,
+    "unsafe_release_rate": 0.003176043557168784,
+    "mean_total_cost": 5.478571428571429
+  },
+  {
+    "loss_missed_window": 20.0,
+    "observation_cost": 4.0,
+    "mean_reobserve": 0.007142857142857143,
+    "valid_action_coverage": 0.6466666666666666,
+    "unsafe_release_rate": 0.003176043557168784,
+    "mean_total_cost": 5.5
+  },
+  {
+    "loss_missed_window": 20.0,
+    "observation_cost": 10.0,
+    "mean_reobserve": 0.0,
+    "valid_action_coverage": 0.6477777777777778,
+    "unsafe_release_rate": 0.0040853381752156154,
+    "mean_total_cost": 5.501428571428572
+  },
+  {
+    "loss_missed_window": 35.0,
+    "observation_cost": 0.25,
+    "mean_reobserve": 0.02857142857142857,
+    "valid_action_coverage": 0.6466666666666666,
+    "unsafe_release_rate": 0.0031746031746031746,
+    "mean_total_cost": 8.187142857142858
+  },
+  {
+    "loss_missed_window": 35.0,
+    "observation_cost": 1.0,
+    "mean_reobserve": 0.007142857142857143,
+    "valid_action_coverage": 0.6472222222222223,
+    "unsafe_release_rate": 0.003629764065335753,
+    "mean_total_cost": 8.182857142857143
+  },
+  {
+    "loss_missed_window": 35.0,
+    "observation_cost": 4.0,
+    "mean_reobserve": 0.007142857142857143,
+    "valid_action_coverage": 0.6472222222222223,
+    "unsafe_release_rate": 0.003629764065335753,
+    "mean_total_cost": 8.204285714285714
+  },
+  {
+    "loss_missed_window": 35.0,
+    "observation_cost": 10.0,
+    "mean_reobserve": 0.0,
+    "valid_action_coverage": 0.6477777777777778,
+    "unsafe_release_rate": 0.0040853381752156154,
+    "mean_total_cost": 8.18
+  },
+  {
+    "loss_missed_window": 50.0,
+    "observation_cost": 0.25,
+    "mean_reobserve": 0.02857142857142857,
+    "valid_action_coverage": 0.6772222222222222,
+    "unsafe_release_rate": 0.024036281179138322,
+    "mean_total_cost": 10.754285714285714
+  },
+  {
+    "loss_missed_window": 50.0,
+    "observation_cost": 1.0,
+    "mean_reobserve": 0.007142857142857143,
+    "valid_action_coverage": 0.6777777777777778,
+    "unsafe_release_rate": 0.024047186932849365,
+    "mean_total_cost": 10.727142857142857
+  },
+  {
+    "loss_missed_window": 50.0,
+    "observation_cost": 4.0,
+    "mean_reobserve": 0.007142857142857143,
+    "valid_action_coverage": 0.6777777777777778,
+    "unsafe_release_rate": 0.024047186932849365,
+    "mean_total_cost": 10.748571428571429
+  },
+  {
+    "loss_missed_window": 50.0,
+    "observation_cost": 10.0,
+    "mean_reobserve": 0.0,
+    "valid_action_coverage": 0.6783333333333333,
+    "unsafe_release_rate": 0.02451202905129369,
+    "mean_total_cost": 10.715714285714286
+  },
+  {
+    "loss_missed_window": 70.0,
+    "observation_cost": 0.25,
+    "mean_reobserve": 0.02857142857142857,
+    "valid_action_coverage": 0.7177777777777777,
+    "unsafe_release_rate": 0.07093821510297482,
+    "mean_total_cost": 13.264285714285714
+  },
+  {
+    "loss_missed_window": 70.0,
+    "observation_cost": 1.0,
+    "mean_reobserve": 0.007142857142857143,
+    "valid_action_coverage": 0.7183333333333334,
+    "unsafe_release_rate": 0.07097069597069597,
+    "mean_total_cost": 13.231428571428571
+  },
+  {
+    "loss_missed_window": 70.0,
+    "observation_cost": 4.0,
+    "mean_reobserve": 0.007142857142857143,
+    "valid_action_coverage": 0.7183333333333334,
+    "unsafe_release_rate": 0.07097069597069597,
+    "mean_total_cost": 13.252857142857144
+  },
+  {
+    "loss_missed_window": 70.0,
+    "observation_cost": 10.0,
+    "mean_reobserve": 0.0,
+    "valid_action_coverage": 0.7188888888888889,
+    "unsafe_release_rate": 0.07146129180027486,
+    "mean_total_cost": 13.208571428571428
+  }
+]

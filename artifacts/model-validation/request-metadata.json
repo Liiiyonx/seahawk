@@ -1,0 +1,77 @@
+{
+    "generated_at":  "2026-11-24T14:17:55.0756135+08:00",
+    "service_started_at":  "2026-11-24T14:17:52.9366728+08:00",
+    "command":  "C:\\Users\\Liii\\Desktop\\seahawk\\.venv\\Scripts\\python.exe -m uvicorn app.services.ai.server:app --host 127.0.0.1 --port 18081 --log-level info",
+    "working_directory":  "C:\\Users\\Liii\\Desktop\\seahawk\\backend",
+    "base_url":  "http://127.0.0.1:18081",
+    "environment":  {
+                        "AI_MODEL_PATH":  "C:\\Users\\Liii\\Desktop\\seahawk\\ml\\models\\best.onnx",
+                        "AI_MODEL_MANIFEST":  "C:\\Users\\Liii\\Desktop\\seahawk\\ml\\models\\model_manifest.json",
+                        "AI_MODEL_DIR":  "C:\\Users\\Liii\\Desktop\\seahawk\\ml\\models",
+                        "AI_ALLOW_STUB":  "false",
+                        "AI_RELOAD_TOKEN_CONFIGURED":  true,
+                        "AI_MODEL_VERSION":  "onnx640-seed0-20261121",
+                        "AI_INPUT_SIZE":  "640",
+                        "PYTHONIOENCODING":  "utf-8"
+                    },
+    "model":  {
+                  "path":  "C:\\Users\\Liii\\Desktop\\seahawk\\ml\\models\\best.onnx",
+                  "size_bytes":  37927827,
+                  "sha256":  "1e737054e2208d9999c21ca5411e63f74712f7a10f6388245065ca61f2a9176d",
+                  "manifest_path":  "C:\\Users\\Liii\\Desktop\\seahawk\\ml\\models\\model_manifest.json",
+                  "manifest_sha256":  "d4d65d00161e1e8a36b1bd3baeaae516a3ac9fab0fd01981a9d8ba38de77e8da",
+                  "model_id":  "floatwaste-yolo11s-seed0",
+                  "model_version":  "onnx640-seed0-20261121",
+                  "classes":  [
+                                  "litter"
+                              ],
+                  "input":  {
+                                "name":  "images",
+                                "shape":  [
+                                              1,
+                                              3,
+                                              640,
+                                              640
+                                          ],
+                                "color_space":  "RGB",
+                                "channel_order":  "NCHW",
+                                "normalization":  "0..1",
+                                "resize_policy":  "letterbox",
+                                "pad_value":  114
+                            },
+                  "output":  {
+                                 "name":  "output0",
+                                 "shape":  [
+                                               1,
+                                               5,
+                                               8400
+                                           ],
+                                 "expected_channels":  5
+                             }
+              },
+    "image":  {
+                  "path":  "C:\\Users\\Liii\\Desktop\\seahawk\\frontend\\public\\demo\\beach-mixed-debris-4k.webp",
+                  "size_bytes":  1193996,
+                  "sha256":  "63b0fe5c5cb7faa4be038d7984ab76e6381678bbba011b26ddbefa3678163370",
+                  "purpose":  "integration smoke sample only; not a model-accuracy sample"
+              },
+    "runtime":  {
+                    "python":  "3.12.14",
+                    "platform":  "Windows-11-10.0.26200-SP0",
+                    "onnxruntime":  "1.32.0",
+                    "providers":  [
+                                      "AzureExecutionProvider",
+                                      "CPUExecutionProvider"
+                                  ],
+                    "numpy":  "1.26.4",
+                    "pillow":  "11.0.0"
+                },
+    "request":  {
+                    "health_endpoint":  "http://127.0.0.1:18081/infer/health",
+                    "detect_endpoint":  "http://127.0.0.1:18081/infer/detect",
+                    "method":  "multipart/form-data",
+                    "field_name":  "file"
+                },
+    "evidence_level":  "E2 software integration: real ONNX artifact, real HTTP service, real CPU inference, negative security contracts",
+    "claim_boundary":  "Public benchmark inference evidence only; not a field-accuracy claim for Lianjiang or project hardware."
+}

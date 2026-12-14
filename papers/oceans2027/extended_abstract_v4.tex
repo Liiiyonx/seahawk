@@ -112,8 +112,7 @@ dev-calibrated dispatch threshold). M5 ablations: \textbf{A1} no delay-awareness
 \begin{table}[t]
 \caption{Test-split results (11{,}000 decisions; 95\% event-clustered
 bootstrap CIs). For tabulated systems with unsafe-rate upper bound at or below
-0.02, bold marks lowest cost and, separately, fewest interventions; A1--A4 are
-defined in the text.}
+0.02, bold marks lowest cost and, separately, fewest interventions.}
 \label{tab:results}
 \centering
 \footnotesize
@@ -136,11 +135,13 @@ plan change and approval staleness.
 (unsafe 0.341/0.282); over tested nontrivial thresholds their minima are
 0.017/0.010 at coverage 0.072. Dropping semantic support (A2) raises unsafe from
 0.005 to 0.025; letting approval override hard constraints (A3), to 0.115.
+Removing final re-observation (A4) stays close (unsafe 0.008; cost 6.49;
+coverage 0.552).
 
 \textbf{At a common unsafe-release ceiling the closed-form rule does not dominate.}
 Under a 0.02 ceiling, B3 attains 0.573; M5's envelope optimum is 0.563 (cost
 9.74); its untuned default, 0.550 (cost 6.46), is safer and cheaper than B3
-(0.005 vs.\ 0.013). M6's zero-observed envelope is 0.461 vs.\ 0.423 for B3; not
+(\mbox{0.005 vs.\ 0.013}). M6's zero-observed envelope is 0.461 vs.\ 0.423 for B3; not
 a dev-validated zero-risk setting.
 
 \textbf{Delay-awareness lowers burden, not risk:} A1, which ignores the approval

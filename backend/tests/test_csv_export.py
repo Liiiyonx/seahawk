@@ -13,6 +13,7 @@ from urllib.parse import quote
 from app.api.v1.reports import export_report
 from app.api.v1.tasks import export_tasks, router as tasks_router
 from app.core.downloads import attachment_header
+from app.core.deps import CurrentUser
 
 
 class _Rows:
@@ -65,7 +66,12 @@ def test_report_export_has_safe_header_and_empty_null_area() -> None:
     )
 
     response = asyncio.run(
-        export_report(days=7, township=None, session=_Session([row]))
+        export_report(
+            days=7,
+            township=None,
+            session=_Session([row]),
+            user=CurrentUser("admin", "admin"),
+        )
     )
 
     export_date = date.today().isoformat()
@@ -99,7 +105,12 @@ def test_task_export_has_safe_header() -> None:
     )
 
     response = asyncio.run(
-        export_tasks(status=None, robot_id=None, session=_Session([(task, 119.9, 26.3)]))
+        export_tasks(
+            status=None,
+            robot_id=None,
+            session=_Session([(task, 119.9, 26.3)]),
+            user=CurrentUser("admin", "admin"),
+        )
     )
 
     disposition = response.headers["content-disposition"]

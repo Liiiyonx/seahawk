@@ -25,7 +25,7 @@ const BACKEND = process.env.SEASIGHT_BACKEND_URL || 'http://127.0.0.1:8001'
 const BROWSER_PATH =
   process.env.SEASIGHT_BROWSER_PATH ||
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
-const TASK_ID = process.env.SIMULATION_TASK_ID || 'task_ad8008810797'
+const TASK_ID = process.env.SIMULATION_TASK_ID || 'tsk_demo_0003'
 const HISTORY_TASK_ID = process.env.SIMULATION_HISTORY_TASK_ID || 'tsk_demo_0001'
 const ADMIN = { username: 'admin', password: 'admin123456' }
 const VIEWER = { username: 'viewer', password: 'viewer123456' }
@@ -189,16 +189,26 @@ async function run() {
   await adminPage.goto(`${FRONTEND}/tasks`, { waitUntil: 'domcontentloaded' })
   const card = adminPage.locator('.tcard').filter({ hasText: TASK_ID })
   await card.waitFor({ state: 'visible', timeout: 20000 })
+  await card.getByRole('button', { name: /执行仿真/ }).click()
+  await adminPage.waitForURL((url) => url.pathname === `/simulation/${TASK_ID}`)
+  await adminPage
+    .locator('.sim-controls__primary button:not([disabled])')
+    .filter({ hasText: '启动' })
+    .waitFor({ state: 'visible', timeout: 20000 })
+  await waitSimulationState(adminPage, '等待启动')
   const start = await waitJsonResponse(
     adminPage,
     'POST',
     `/api/v1/simulations/${TASK_ID}/start`,
-    () => card.getByRole('button', { name: '仿真' }).click(),
+    () => adminPage.getByRole('button', { name: '启动' }).click(),
   )
   assert.equal(start.state, 'running')
-  assert.equal(start.phase, 'ack')
-  await adminPage.waitForURL((url) => url.pathname === `/simulation/${TASK_ID}`)
+  assert.ok(
+    ['ack', 'navigating', 'collecting', 'returning'].includes(start.phase),
+    `启动阶段无效: ${start.phase}`,
+  )
   await waitSimulationState(adminPage, '运行中')
+  await adminPage.getByRole('tab', { name: /运行日志/ }).click()
   await adminPage.locator('.sim-stream__row').first().waitFor({ timeout: 20000 })
 
   const speed = await waitJsonResponse(

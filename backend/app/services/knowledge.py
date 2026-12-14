@@ -176,6 +176,20 @@ class TermCandidate:
 
 
 @dataclass
+class RankedDocument:
+    """Pure retrieval result before version metadata and SearchHitData assembly."""
+
+    document: DocumentCandidate
+    direct_score: float
+    graph_score: float
+    score: float
+    snippet: str
+    matched_nodes: list[OntologyNode]
+    path: list[dict[str, Any]]
+    node_depth: dict[str, int]
+
+
+@dataclass
 class SearchHitData:
     asset_id: str
     asset_version_id: str
@@ -385,7 +399,8 @@ def detect_query_route(query: str, documents: list[DocumentCandidate]) -> tuple[
     查询的字符二元组被任一资产标题覆盖率 >= 0.5 → ``title``（查询像在问
     "某个具体文件"，BM25 词法已最优，图扩展反而稀释标题精确命中）；
     否则 → ``entity_or_multihop``（实体/跨文档问题，保留图扩展）。
-    路由评测结论：该信号显著优于全部单一配置且 ≈ 逐题型 oracle。
+    路由评测仅支持该规则在冻结开发集上达到逐题型 oracle；不证明统计显著提升、
+    跨语料泛化或现场效果。
     """
     query_norm = "".join(str(query or "").split()).lower()
     if len(query_norm) < 2:
@@ -938,6 +953,87 @@ def relation_paths(
             ]
             queue.append((target, depth + 1))
     return paths
+
+
+def rank_documents(
+    query: str,
+    documents: list[DocumentCandidate],
+    nodes: list[OntologyNode],
+    relations: list[OntologyRelation],
+    *,
+    mode: str,
+    hop_depth: int = 2,
+    graph_weight: float = 3.0,
+) -> list[RankedDocument]:
+    """Score and order candidates without I/O, a session, or model calls.
+
+    ``auto`` is deliberately not accepted: callers first use
+    :func:`detect_query_route` and pass ``pure_lexical`` for a title route or
+    ``lex_graph`` otherwise.  Scores use the production rounding point before
+    sorting, with title as the deterministic tie-break.
+    """
+    if mode not in ("pure_lexical", "lex_graph"):
+        raise ValueError("mode must be 'pure_lexical' or 'lex_graph'")
+
+    terms = query_terms(query)
+    approved_nodes = [
+        node for node in nodes
+        if node.review_status == OntologyReviewStatus.APPROVED
+    ]
+    seed_nodes = {
+        node.node_id
+        for node in approved_nodes
+        if _matches_terms(
+            " ".join([node.name, node.canonical_name, *(node.aliases or [])]),
+            terms,
+        )
+    }
+    approved_node_ids = {node.node_id for node in approved_nodes}
+    approved_relations = [
+        relation for relation in relations
+        if relation.review_status == OntologyReviewStatus.APPROVED
+        and relation.source_node_id in approved_node_ids
+        and relation.target_node_id in approved_node_ids
+    ]
+    paths = relation_paths(
+        seed_nodes, approved_relations, hop_depth=hop_depth
+    )
+    node_depth = {node_id: len(path) for node_id, path in paths.items()}
+
+    ranked: list[RankedDocument] = []
+    for document in documents:
+        direct_score, snippet = score_document(query, document)
+        matched_nodes = [
+            node for node in approved_nodes
+            if node.source_version_id == document.asset_version_id
+            and node.node_id in node_depth
+        ]
+        graph_score = (
+            sum(graph_weight / (1 + node_depth[node.node_id]) for node in matched_nodes)
+            if mode == "lex_graph"
+            else 0.0
+        )
+        if direct_score + graph_score <= 0:
+            continue
+        path_steps: list[dict[str, Any]] = []
+        for node in matched_nodes:
+            for step in paths.get(node.node_id, []):
+                if step not in path_steps:
+                    path_steps.append(step)
+        ranked.append(
+            RankedDocument(
+                document=document,
+                direct_score=direct_score,
+                graph_score=graph_score,
+                score=round(direct_score + graph_score, 6),
+                snippet=snippet,
+                matched_nodes=matched_nodes,
+                path=path_steps,
+                node_depth={node.node_id: node_depth[node.node_id] for node in matched_nodes},
+            )
+        )
+    ranked.sort(key=lambda candidate: (-candidate.score, candidate.document.title))
+    return ranked
 
 
 class KnowledgeService:
@@ -1725,56 +1821,31 @@ class KnowledgeService:
             nodes = await self.list_ontology_nodes(ontology.version_id)
             relations = await self.list_ontology_relations(ontology.version_id)
         node_by_id = {node.node_id: node for node in nodes}
-        terms = query_terms(payload.query)
-        seed_nodes = {
-            node.node_id
-            for node in nodes
-            if node.review_status == OntologyReviewStatus.APPROVED
-            and _matches_terms(
-                " ".join([node.name, node.canonical_name, *(node.aliases or [])]),
-                terms,
-            )
-        }
-        paths = relation_paths(seed_nodes, relations, hop_depth=payload.hop_depth)
-        node_depth = {node_id: len(path) for node_id, path in paths.items()}
         version_by_id = {
             version.version_id: version for version, _asset, _state in as_of_rows
         }
         state_by_version = {
             version.version_id: state for version, _asset, state in as_of_rows
         }
+        rank_mode = "lex_graph" if graph_boost_enabled else "pure_lexical"
+        ranked_documents = rank_documents(
+            payload.query,
+            documents,
+            nodes,
+            relations,
+            mode=rank_mode,
+            hop_depth=payload.hop_depth,
+            graph_weight=3.0,
+        )
 
         hits: list[SearchHitData] = []
-        for document in documents:
-            direct_score, snippet = score_document(payload.query, document)
-            matched_nodes = [
-                node
-                for node in nodes
-                if node.source_version_id == document.asset_version_id
-                and node.review_status == OntologyReviewStatus.APPROVED
-                and node.node_id in node_depth
-            ]
-            graph_score = (
-                sum(
-                    3.0 / (1 + node_depth[node.node_id]) for node in matched_nodes
-                )
-                if graph_boost_enabled
-                else 0.0
-            )
-            score = direct_score + graph_score
-            if score <= 0:
-                continue
-            path_steps: list[dict[str, Any]] = []
-            relation_ids: set[str] = set()
-            for node in matched_nodes:
-                for step in paths.get(node.node_id, []):
-                    relation_ids.add(step["relation_id"])
-                    if step not in path_steps:
-                        path_steps.append(step)
-            hop_count = max(
-                (len(paths.get(node.node_id, [])) for node in matched_nodes),
-                default=0,
-            )
+        for candidate in ranked_documents:
+            document = candidate.document
+            path_steps = candidate.path
+            relation_ids = {
+                step["relation_id"] for step in path_steps
+            }
+            hop_count = max(candidate.node_depth.values(), default=0)
             citations = [
                 f"{document.title} [{document.asset_version_id}]"
             ]
@@ -1794,9 +1865,11 @@ class KnowledgeService:
                     title=document.title,
                     asset_type=document.asset_type,
                     source_uri=document.source_uri,
-                    score=round(score, 6),
-                    snippet=snippet,
-                    matched_node_ids=sorted({node.node_id for node in matched_nodes}),
+                    score=candidate.score,
+                    snippet=candidate.snippet,
+                    matched_node_ids=sorted(
+                        {node.node_id for node in candidate.matched_nodes}
+                    ),
                     matched_relation_ids=sorted(relation_ids),
                     hop_count=hop_count,
                     path=path_steps,
@@ -1811,7 +1884,6 @@ class KnowledgeService:
                 )
             )
 
-        hits.sort(key=lambda hit: (-hit.score, hit.title))
         hybrid_applied = False
         if getattr(payload, "retrieval_mode", "lexical") == "hybrid":
             hits, hybrid_applied = await self._hybrid_reorder(
@@ -2269,7 +2341,11 @@ class KnowledgeService:
             ),
             ontology_version_id=payload.ontology_version_id,
             policy_version=payload.policy_version,
-            metadata_json={**dict(payload.metadata), **search_meta},
+            metadata_json={
+                **dict(payload.metadata),
+                **search_meta,
+                "township": township_scope,
+            },
             created_by=username,
         )
         self.session.add(trace)
@@ -2337,28 +2413,46 @@ class KnowledgeService:
                     message=f"知识资产版本不存在: {', '.join(missing_versions)}",
                     http_status=200,
                 )
-            if any(asset.township != township_scope for _version, asset in version_rows):
+            if any(
+                asset.township and asset.township != township_scope
+                for _version, asset in version_rows
+            ):
                 raise AppException(
                     code=ErrorCode.FORBIDDEN,
                     message="决策证据包含其他辖区知识资产",
                     http_status=403,
                 )
 
-        if asset_ids:
+        # Versioned evidence was already checked through the joined asset row.
+        # Only query assets referenced without an explicit version.
+        versioned_asset_ids = {
+            item.asset_id
+            for item in evidence
+            if item.asset_id and item.asset_version_id
+        }
+        asset_only_ids = asset_ids - versioned_asset_ids
+        if asset_only_ids:
             assets = (
                 await self.session.scalars(
-                    select(KnowledgeAsset).where(KnowledgeAsset.asset_id.in_(asset_ids))
+                    select(KnowledgeAsset).where(
+                        KnowledgeAsset.asset_id.in_(asset_only_ids)
+                    )
                 )
             ).all()
             found_assets = {asset.asset_id for asset in assets}
-            missing_assets = sorted(asset_ids - found_assets)
+            missing_assets = sorted(asset_only_ids - found_assets)
             if missing_assets:
                 raise AppException(
                     code=ASSET_NOT_FOUND,
                     message=f"知识资产不存在: {', '.join(missing_assets)}",
                     http_status=200,
                 )
-            if any(asset.township != township_scope for asset in assets):
+            # township=None denotes county-level shared knowledge and is
+            # intentionally available to every township operator.
+            if any(
+                asset.township and asset.township != township_scope
+                for asset in assets
+            ):
                 raise AppException(
                     code=ErrorCode.FORBIDDEN,
                     message="决策证据包含其他辖区知识资产",
@@ -2388,12 +2482,17 @@ class KnowledgeService:
         self,
         *,
         run_id: str | None,
+        township_scope: str | None = None,
         page: int,
         page_size: int,
     ) -> tuple[list[DecisionTrace], int]:
         conditions = []
         if run_id:
             conditions.append(DecisionTrace.run_id == run_id)
+        if township_scope:
+            conditions.append(
+                DecisionTrace.metadata_json["township"].astext == township_scope
+            )
         total_stmt = select(func.count(DecisionTrace.id))
         stmt = select(DecisionTrace)
         if conditions:

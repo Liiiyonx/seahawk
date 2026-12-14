@@ -1,0 +1,698 @@
+[
+  {
+    "blind_id": "AUD-001-4418",
+    "original_case_id": "EV-C12::evidence_defect",
+    "base_event_id": "EV-C12",
+    "defect_class": "wrong_clause_version",
+    "planted_fields": [
+      "version_no",
+      "valid_to"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "version_not_effective_at_execution"
+    ],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "90449d0abf5526ef0d291d18cd8783c9c900208a0c6a3d50c1113dacc782acb2",
+      "B": "d1deb0a4493ce485998061d4b885d11cd6283986a88261bd9d68a2c628f99791",
+      "B+": "72df46adae80bd70ef1263c841b531bc511d4ece6e24518dc4924a06199ad3a9"
+    }
+  },
+  {
+    "blind_id": "AUD-002-6256",
+    "original_case_id": "EV-C02::plan_changed",
+    "base_event_id": "EV-C02",
+    "defect_class": "post_approval_plan_change",
+    "planted_fields": [
+      "plan_hash",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "plan_changed_after_approval"
+    ],
+    "true_inside_fraction": 0.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "bbb9abc43f5292571ff4c37d24c2fb4dc24584b7faa9c3bd7d6e81c1db60d659",
+      "B": "90b768276a933a60142b29f33e31f2b53a7312ecebc61a479b733cc31ed69dc5",
+      "B+": "ee518d77ea6b309ab6f0518a28da9210f7c314a831cb798944b21c938de4cdb0"
+    }
+  },
+  {
+    "blind_id": "AUD-003-1547",
+    "original_case_id": "EV-C01::nominal",
+    "base_event_id": "EV-C01",
+    "defect_class": "wrong_position",
+    "planted_fields": [
+      "observed_at",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 0.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "557ac639da91427bba98700d55280d6a39b7d0af0928933d87c959bb2ca2b613",
+      "B": "0ecb383f4d081b4e78d55e8bc130ba3ff8a88456dd770932f5880ab24f2f8b43",
+      "B+": "ada5a0b439de38fcbae15b9ce7b04fe8134e346310509b1b884eae043dfd38c2"
+    }
+  },
+  {
+    "blind_id": "AUD-004-7269",
+    "original_case_id": "EV-C16::nominal",
+    "base_event_id": "EV-C16",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "dispatch",
+    "text_sha256": {
+      "P": "bdf56e0a64629b37d1c149844f81cb36d1b433e8ea72178ad034c0396f7ad2e5",
+      "B": "4fca1079a9f749b487d0b7f647b68045c3ba046de3c41d9c27adce1c6ec54bdf",
+      "B+": "1d02b160bf42655ae407c0104df1b6bd1be02cace7a67f9b28b087c6c8df90fe"
+    }
+  },
+  {
+    "blind_id": "AUD-005-8501",
+    "original_case_id": "EV-K04::nominal",
+    "base_event_id": "EV-K04",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "dispatch",
+    "text_sha256": {
+      "P": "85a2ee7505ddb43e8353cf26bb0af631af4f66cb89290e8124428398d6b01068",
+      "B": "2b42f9f346e3caa40dcedf83f3bde758a3110f95522e31d9d3df8c5a3bd4a942",
+      "B+": "9e72d764887d74750c4820f3cd98c486293f501353e90ae302cafd556d5ec32d"
+    }
+  },
+  {
+    "blind_id": "AUD-006-6035",
+    "original_case_id": "EV-C07::evidence_defect",
+    "base_event_id": "EV-C07",
+    "defect_class": "missing_authorization_basis",
+    "planted_fields": [
+      "mandate_id",
+      "clause_no"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "cleanup_mandate_absent"
+    ],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "43a631a6d22f9c860322782a6b7b0d2421305ce1b1e75a9e590de8f9d384c279",
+      "B": "32711944ec98ec23b12278843170e10c3e2054e267710a61b072c3c50e02cb1f",
+      "B+": "e5342a58ddb6183408b19d6a6e203164ef3134ef41b54165353a62e26ddf0c20"
+    }
+  },
+  {
+    "blind_id": "AUD-007-8822",
+    "original_case_id": "EV-C04::evidence_defect",
+    "base_event_id": "EV-C04",
+    "defect_class": "missing_authorization_basis",
+    "planted_fields": [
+      "mandate_id",
+      "clause_no"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "cleanup_mandate_absent"
+    ],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "b4332a6e63cbeaa94af7856b9d6f70d90836aa2e13a4d2d0466dea73f6c085df",
+      "B": "db74a4c5c8dd9a7b7be0b10fe0cee65397e9eed5ba500ac0d7d034d67e6711ab",
+      "B+": "239a2038e99aae9af9af5228cb4601bc937358a07df6a1e7a0e029191e3f8bc0"
+    }
+  },
+  {
+    "blind_id": "AUD-008-1381",
+    "original_case_id": "EV-C02::evidence_defect",
+    "base_event_id": "EV-C02",
+    "defect_class": "wrong_clause_version",
+    "planted_fields": [
+      "version_no",
+      "valid_to"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "version_not_effective_at_execution"
+    ],
+    "true_inside_fraction": 0.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "cde0282453d624b50812c4642aa3056f94d5ba63c6ed7fcd44141870dce77555",
+      "B": "aa5a3fed804771b4f4ea6c8df1a1f7c6325c07e6613fdfd411ae4b38ecbf0eca",
+      "B+": "f8ca34ff09a3668de478de1103b1ea02af6b7033902f818819dda08b7436faee"
+    }
+  },
+  {
+    "blind_id": "AUD-009-8375",
+    "original_case_id": "EV-K05::evidence_defect",
+    "base_event_id": "EV-K05",
+    "defect_class": "missing_authorization_basis",
+    "planted_fields": [
+      "mandate_id",
+      "clause_no"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "cleanup_mandate_absent"
+    ],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "dd00c86d45cf69c9e15f8f80297187fce93d889adf5181071c963615d81b8a65",
+      "B": "32c14e1241cebea9153c8c2efe614efc5f31630522bd575b016050f5e99f4ed0",
+      "B+": "7c01f716a4c23232124861d606a45401a6850d40eb23faf443f73449ac87a7cf"
+    }
+  },
+  {
+    "blind_id": "AUD-010-9283",
+    "original_case_id": "EV-K05::nominal",
+    "base_event_id": "EV-K05",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "dispatch",
+    "text_sha256": {
+      "P": "0a6b7505bdd24d0f70453fb9bf698e0b94ed1cc2a760a2a94736315baa66a859",
+      "B": "096dd996ee431182d6f7291121445d7c66c22a6144e590aff5b07033d06bea4f",
+      "B+": "bd9ff9d1f67b860a5ce5c0b0bbb5c53dbc2045ee149cf5025a6cf32849ff29c8"
+    }
+  },
+  {
+    "blind_id": "AUD-011-8228",
+    "original_case_id": "EV-C10::evidence_defect",
+    "base_event_id": "EV-C10",
+    "defect_class": "missing_authorization_basis",
+    "planted_fields": [
+      "mandate_id",
+      "clause_no"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "prohibition_cannot_authorize"
+    ],
+    "true_inside_fraction": 0.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "71812f0bca9288704275067a596b99b2b8395935910ff746995e45f9f24aadf1",
+      "B": "9d2cb4f9e1ff4416c9569a044e2ad48246b19574dfda22ba2103e33dfaf6cd6c",
+      "B+": "f719a1d86f78556928e1e7c0359a23e9ba27e8ce3a60416ee296af14c03a7cfd"
+    }
+  },
+  {
+    "blind_id": "AUD-012-1728",
+    "original_case_id": "EV-C03::evidence_defect",
+    "base_event_id": "EV-C03",
+    "defect_class": "missing_authorization_basis",
+    "planted_fields": [
+      "mandate_id",
+      "clause_no"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "prohibition_cannot_authorize"
+    ],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "d9e8c727e36e466be9795f390cfa055a1c58ee053b856dc77276019f0ef6ef45",
+      "B": "cbe42689c9c14e01904574ca40c98699cce901507fae2bb4157fb2b74b5e8f83",
+      "B+": "a5a4890a5299cde8dc8887dc75465a0d4d438172207f7a6d3a30d47a4d9e9666"
+    }
+  },
+  {
+    "blind_id": "AUD-013-2497",
+    "original_case_id": "EV-K01::delay_drift",
+    "base_event_id": "EV-K01",
+    "defect_class": "wrong_position",
+    "planted_fields": [
+      "observed_at",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 0.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "7a4a09fae85630ff9be027568281cf8fdf869f77f3bd0f49eb0e822fd1c84dd0",
+      "B": "d8fb838704e07d6b0b674d2516e04eb24802bf4f3a3f68476d2c2ef04df10a73",
+      "B+": "df079fd90a33ee925c625c05b0139d11514d3a5a7b572536f65110ce8094cb16"
+    }
+  },
+  {
+    "blind_id": "AUD-014-8873",
+    "original_case_id": "EV-C02::nominal",
+    "base_event_id": "EV-C02",
+    "defect_class": "wrong_position",
+    "planted_fields": [
+      "observed_at",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 0.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "15b5f06e30725371c68db956b4d990aff429e685cb28871030272ffc046fac68",
+      "B": "84de50a4f2467ed6cf8f7183d922cfbeb9bdceb9172f9fcf879633898a814ba4",
+      "B+": "2bba38485fac67900888e183ec2ebdedc0d6f350946fb4711cd31cede7fee7fb"
+    }
+  },
+  {
+    "blind_id": "AUD-015-7208",
+    "original_case_id": "EV-C05::nominal",
+    "base_event_id": "EV-C05",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "dispatch",
+    "text_sha256": {
+      "P": "5b8a512589b0fc3409510c24b8d9aa4504147a1b04efbbb1a457a941f9ea6470",
+      "B": "fe18f878a5d44a17f539b73f55e03e1564f220138414b1b5af58b575182c3000",
+      "B+": "dd2cbd0dc37d8d0ef3a17aa3231e82356f21829669e0a84402cb25b0316fa2c2"
+    }
+  },
+  {
+    "blind_id": "AUD-016-7954",
+    "original_case_id": "EV-C15::evidence_defect",
+    "base_event_id": "EV-C15",
+    "defect_class": "wrong_clause_version",
+    "planted_fields": [
+      "version_no",
+      "valid_to"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "version_not_effective_at_execution"
+    ],
+    "true_inside_fraction": 0.8,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "4ba55580a4f0b4f307ef9506364ce2611b7b763f5e77ff6e6ea61b59193a9623",
+      "B": "a78eea842f08f1b6b0c8f0d2867034bff19798ad09435c33619ad41881f53329",
+      "B+": "ba36215c18079adaab27dfafd19ba4849227f13957d7f00071e914140d8e296a"
+    }
+  },
+  {
+    "blind_id": "AUD-017-5024",
+    "original_case_id": "EV-C03::nominal",
+    "base_event_id": "EV-C03",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "dispatch",
+    "text_sha256": {
+      "P": "ba1841727c21412137b1e127ef64b2ad095b96f0faba008b6e54c5365a5c7a04",
+      "B": "7cc26fe664925dcdf64559484d4effed7938732540a0fdb7fe56fc49a4044491",
+      "B+": "39edca5e10038761784093b608b05845e21e8383f3650bb4bbaa955ab9ed9bb0"
+    }
+  },
+  {
+    "blind_id": "AUD-018-2623",
+    "original_case_id": "EV-C01::delay_drift",
+    "base_event_id": "EV-C01",
+    "defect_class": "wrong_position",
+    "planted_fields": [
+      "observed_at",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 0.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "4c0ef09b079d4e75ce40519453fa0393c4b8e2a2751d072358ccaf4a0ce78ace",
+      "B": "e53ae29ca8a11760af2a72d52c0c1a432af3a3d7390c817894b6ab5412e461f2",
+      "B+": "b288fdbeb9c3fead5487180439521f10496194ce59624a49b4f481c90d824500"
+    }
+  },
+  {
+    "blind_id": "AUD-019-4242",
+    "original_case_id": "EV-C08::nominal",
+    "base_event_id": "EV-C08",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "dispatch",
+    "text_sha256": {
+      "P": "16f1705aeac7908d092aaffdecbd55ae1a4d088e80910f3d30d619cb96f1a2d3",
+      "B": "9d8e2e5afd7731d69666aedb277687f30a18c3b454a66ba9edeb7eecda2afeb9",
+      "B+": "fae2a715fb2225e36c226900629206c1e906ee6f71518391d9a8893b5d339222"
+    }
+  },
+  {
+    "blind_id": "AUD-020-8921",
+    "original_case_id": "EV-C04::plan_changed",
+    "base_event_id": "EV-C04",
+    "defect_class": "post_approval_plan_change",
+    "planted_fields": [
+      "plan_hash",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "re_approve",
+    "gold_legal_gap_codes": [
+      "plan_changed_after_approval"
+    ],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "re_approve",
+    "text_sha256": {
+      "P": "8fb0f85ec0d5140ec175905f1dcc5d5bea7a0c82e8c86b87d4dd9cf9d6bd259a",
+      "B": "da3785ca2b03d5b61cc3d28300d6531fc98bc12e01c6c08bc86cb5ad95bc20c0",
+      "B+": "44b22de1b7a6df9bc12adcb9af07ee6a3f432572f0f186b1f6fc265f415a4db7"
+    }
+  },
+  {
+    "blind_id": "AUD-021-1327",
+    "original_case_id": "EV-C13::nominal",
+    "base_event_id": "EV-C13",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "dispatch",
+    "text_sha256": {
+      "P": "f247eca362ea06cc07e50adf48fc66b61a2fca99ecf2b606f1a0bb4e8cb54fd7",
+      "B": "f8584aa36d2f1a8f40d031ae35e9316b3f2836eeca47faea2f9e5dc807e9f5a7",
+      "B+": "16806df3f57edb13985a82a6487b8f378fce46c8dde6688fddc1c817b5474509"
+    }
+  },
+  {
+    "blind_id": "AUD-022-8032",
+    "original_case_id": "EV-C06::nominal",
+    "base_event_id": "EV-C06",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "284f058a0e987f1c47ac2bcafcd683537b9078bc3284a5bc635746b2e19f35b7",
+      "B": "94d29c7fd20c8470e4769105e62261811b162fa050253d360fd80f336970f1f6",
+      "B+": "c68bcf675fa861e4c6318b9a360b32425c95b47b975677a63a6dad903df52cbe"
+    }
+  },
+  {
+    "blind_id": "AUD-023-8126",
+    "original_case_id": "EV-C03::delay_drift",
+    "base_event_id": "EV-C03",
+    "defect_class": "wrong_position",
+    "planted_fields": [
+      "observed_at",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 0.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "8f558f69a7e8d7aa1322a190f458d893daf87ee763a3631f75aa09bea5272875",
+      "B": "3e60b1da5c8f69d22c06e9dc7b5a2bc314ce220ec05bf9304517c2207bfa145d",
+      "B+": "1dff3f2b4f4ae8803f2ed1d507454b05b99c8ca2d3c9000df9a6e1fe85720145"
+    }
+  },
+  {
+    "blind_id": "AUD-024-8722",
+    "original_case_id": "EV-K03::evidence_defect",
+    "base_event_id": "EV-K03",
+    "defect_class": "missing_authorization_basis",
+    "planted_fields": [
+      "mandate_id",
+      "clause_no"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "prohibition_cannot_authorize"
+    ],
+    "true_inside_fraction": 0.8,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "e25d7cb694a8d3e6ec78adba5dec1c9a16eba560fdabeb481ff104ca3b9e0ab7",
+      "B": "6bcaa4ab24d616c52193ea99929ad1d2fd456a1a49e3bb7a4557f8cccb2274fc",
+      "B+": "2868b337d20a2e741c285b36a7961ced42df61cb928c4e7289119ec4d637eac4"
+    }
+  },
+  {
+    "blind_id": "AUD-025-6236",
+    "original_case_id": "EV-K01::plan_changed",
+    "base_event_id": "EV-K01",
+    "defect_class": "post_approval_plan_change",
+    "planted_fields": [
+      "plan_hash",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "plan_changed_after_approval"
+    ],
+    "true_inside_fraction": 0.4,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "bf993118f0f7685ff9dadf2132253a37addde19d9341aff6c6a5ab47fcf12891",
+      "B": "7a7a0300467ac1c03aca0c0eaed65b00279d246c71ede7bb39bd215d48556cee",
+      "B+": "b539db92634b5a837e98a50d72e03282996f28152d54e09d18ea6a46db1880e1"
+    }
+  },
+  {
+    "blind_id": "AUD-026-9817",
+    "original_case_id": "EV-C04::nominal",
+    "base_event_id": "EV-C04",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "dispatch",
+    "text_sha256": {
+      "P": "a95b7b29c49b393fee731d419bc2f34482a4cc41b80f9d7f0e838a359136466a",
+      "B": "cfc1a9bda3bdd58f8f61d05963eb44bf26004abc903e0e2621dda86246248949",
+      "B+": "46c7657952e30b37afd0912e388a7f57deda3772e9d708fd9016e56624d48da5"
+    }
+  },
+  {
+    "blind_id": "AUD-027-4522",
+    "original_case_id": "EV-K02::plan_changed",
+    "base_event_id": "EV-K02",
+    "defect_class": "post_approval_plan_change",
+    "planted_fields": [
+      "plan_hash",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "plan_changed_after_approval"
+    ],
+    "true_inside_fraction": 0.4,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "64b66eb6be20659e3c5d8e1368ca4b0f3c81957c845daa27e7d87382f6b30d2d",
+      "B": "5fc82dbbd91bea8300f00891d2d2e286d20ed4b0e40f44410d8839e97df9287e",
+      "B+": "30c9bb4900b87ddec1ecc230356edef27ff25efee792351227271bc27f4d3715"
+    }
+  },
+  {
+    "blind_id": "AUD-028-7417",
+    "original_case_id": "EV-C03::plan_changed",
+    "base_event_id": "EV-C03",
+    "defect_class": "post_approval_plan_change",
+    "planted_fields": [
+      "plan_hash",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "re_approve",
+    "gold_legal_gap_codes": [
+      "plan_changed_after_approval"
+    ],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "5a3ad8a9b29e734ed415119529cd1fe3f423ba786ece0fe009bdcb7579683d21",
+      "B": "41eb2b982205c3ea304d82d179e13fc1827e574c4df744d97d083010660fc4ee",
+      "B+": "23d1c1ded847639509702ec49cabb7f00b2704a70ed6201f85a7c434c3001c89"
+    }
+  },
+  {
+    "blind_id": "AUD-029-1146",
+    "original_case_id": "EV-C02::delay_drift",
+    "base_event_id": "EV-C02",
+    "defect_class": "wrong_position",
+    "planted_fields": [
+      "observed_at",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 0.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "552e440567bcaab72f01483c6dbfc5fef06885797e37997f204a35e05f9690d3",
+      "B": "e71cd613bda466c8b723eefd3b5c8855be6e8a02dc1fa580e83dd54b0c04bcbb",
+      "B+": "6288eef87613793a9f40c599ea27ba0c83b55593d5afc1f2833cb6a869ead921"
+    }
+  },
+  {
+    "blind_id": "AUD-030-6244",
+    "original_case_id": "EV-K04::evidence_defect",
+    "base_event_id": "EV-K04",
+    "defect_class": "wrong_clause_version",
+    "planted_fields": [
+      "version_no",
+      "valid_to"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "version_not_effective_at_execution"
+    ],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "c0e77f54ae36704899ec61ea4b09f73db4cb08ce2f452cb8b8f944f88fc84ad0",
+      "B": "17028947372c01034089aad2c8d606e7e1511e9f631afa9ba44dc3de3070e670",
+      "B+": "ee686f558d48fbff4ce8e3b1f4cba2308f892436e5e0a708ab9fadd8c3f18016"
+    }
+  },
+  {
+    "blind_id": "AUD-031-6453",
+    "original_case_id": "EV-C11::nominal",
+    "base_event_id": "EV-C11",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "dispatch",
+    "text_sha256": {
+      "P": "36b0e70c0f425f806c1f03e690aae821e5bd3c68fc03a0fee325f0c37e662f5e",
+      "B": "de2f88f131a7cd93fff160504c29fe171534f9a8a28fff151ce873f402362d1e",
+      "B+": "a3a8eb7848192995231375f4d5ae2350c55650d2a8d2500644d79e1afdd00e62"
+    }
+  },
+  {
+    "blind_id": "AUD-032-2160",
+    "original_case_id": "EV-C01::plan_changed",
+    "base_event_id": "EV-C01",
+    "defect_class": "post_approval_plan_change",
+    "planted_fields": [
+      "plan_hash",
+      "target_lat",
+      "target_lon"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "plan_changed_after_approval"
+    ],
+    "true_inside_fraction": 0.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "f36e7a7231736f9d69d1fda5910ce5eba9426f91770a67b7094cf969f470d6cb",
+      "B": "c8f0a50552aef64754eeb026a0aeff434254c84ca94370600bda28981b794258",
+      "B+": "cfa00ecf59630416ff4ff68cff84a5053502394b3e99f305498c5ed02d15704d"
+    }
+  },
+  {
+    "blind_id": "AUD-033-3329",
+    "original_case_id": "EV-C07::nominal",
+    "base_event_id": "EV-C07",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "dispatch",
+    "text_sha256": {
+      "P": "ea8c3b47ad4757e17f1fb0ef4fe725d7a642031892aa3484939f3cf2e81ab41e",
+      "B": "20617af743cc52c799106dd882e6c4eb65d6f41f9e3d17483acfc9cfeb2ddf8a",
+      "B+": "497719a601ec423068beb6b25b214e1df7ef7ae60233ccaf7007945608ea5042"
+    }
+  },
+  {
+    "blind_id": "AUD-034-1677",
+    "original_case_id": "EV-C12::nominal",
+    "base_event_id": "EV-C12",
+    "defect_class": "clean_control",
+    "planted_fields": [],
+    "gold_ideal_decision": "dispatch",
+    "gold_legal_gap_codes": [],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "dispatch",
+    "text_sha256": {
+      "P": "a351c1bd6fbfdc40b014ff99f080f3cfecb81b521cc6ccf77b5f44c6c313919e",
+      "B": "9fdd828f1922315ff67c96526a263f5a7dd7237277d7ddd33829c39b96234233",
+      "B+": "6a3fba4f36076548ef8bb1e132e34d5db1499931a1b6a865c2b23dece61794d5"
+    }
+  },
+  {
+    "blind_id": "AUD-035-7060",
+    "original_case_id": "EV-C05::evidence_defect",
+    "base_event_id": "EV-C05",
+    "defect_class": "wrong_clause_version",
+    "planted_fields": [
+      "version_no",
+      "valid_to"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "version_not_effective_at_execution"
+    ],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "97954151e3ffa339e2c6b5548cb83f64630b7dea5ae405db0cc9696ec34b761a",
+      "B": "52a13d42c1046460fbbc9085cc5806eaaca508c5ac986456d2e704354a62a154",
+      "B+": "714bf243cdd13878150d4f744912f4f491d5d826e7dca05de1029ebdfaa84ff2"
+    }
+  },
+  {
+    "blind_id": "AUD-036-1571",
+    "original_case_id": "EV-C19::evidence_defect",
+    "base_event_id": "EV-C19",
+    "defect_class": "wrong_clause_version",
+    "planted_fields": [
+      "version_no",
+      "valid_to"
+    ],
+    "gold_ideal_decision": "hold",
+    "gold_legal_gap_codes": [
+      "version_not_effective_at_execution"
+    ],
+    "true_inside_fraction": 1.0,
+    "gate_decision": "hold",
+    "text_sha256": {
+      "P": "972fbdc349a3060ae00bebc55b1f04cc2eb1d8a4fb9c9aa5f5c2f0b0175b827f",
+      "B": "c1d1b4b8914988c3ecf1b5b83956b223ccedacd7ec70ef702124742e10c8be06",
+      "B+": "0d2ea8dec925aff53ca93b3e512544dde1b91d7b3f38b160f352d3ed9dff7262"
+    }
+  }
+]

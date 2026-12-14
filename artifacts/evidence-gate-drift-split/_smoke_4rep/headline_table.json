@@ -1,0 +1,92 @@
+{
+  "A": {
+    "headline": {
+      "unsafe_B2_plan_time": 0.31993817619783615,
+      "unsafe_B3_exec_time": 0.012184508268059183,
+      "unsafe_M5_expected_loss": 0.005852842809364548,
+      "ratio_B2_over_B3": 26.26,
+      "coverage_B3": 0.6071428571428571,
+      "coverage_B3_ci95": {
+        "lo": 0.4868118847976668,
+        "hi": 0.6933940586327045,
+        "n_valid_boot": 200
+      },
+      "coverage_M5": 0.5821428571428572,
+      "coverage_M5_ci95": {
+        "lo": 0.4659728260869565,
+        "hi": 0.6742825500770415,
+        "n_valid_boot": 200
+      },
+      "denominator_beneficial": 840,
+      "denominator_unsafe": 1196
+    },
+    "benchmark": {
+      "hold": 330,
+      "dispatch": 74,
+      "re_approve": 94,
+      "re_observe": 39,
+      "deny": 63
+    },
+    "seconds": 142.3
+  },
+  "B": {
+    "headline": {
+      "unsafe_B2_plan_time": 0.3724188790560472,
+      "unsafe_B3_exec_time": 0.01568951279933939,
+      "unsafe_M5_expected_loss": 0.148119723714505,
+      "ratio_B2_over_B3": 23.74,
+      "coverage_B3": 0.04377431906614786,
+      "coverage_B3_ci95": {
+        "lo": 0.012421020369671822,
+        "hi": 0.09653055148744805,
+        "n_valid_boot": 200
+      },
+      "coverage_M5": 0.27529182879377434,
+      "coverage_M5_ci95": {
+        "lo": 0.2077516926111526,
+        "hi": 0.3489030996334119,
+        "n_valid_boot": 200
+      },
+      "denominator_beneficial": 1028,
+      "denominator_unsafe": 1303
+    },
+    "benchmark": {
+      "re_observe": 219,
+      "hold": 267,
+      "dispatch": 23,
+      "re_approve": 28,
+      "deny": 63
+    },
+    "seconds": 34.6
+  },
+  "D": {
+    "headline": {
+      "unsafe_B2_plan_time": 0.3325958702064897,
+      "unsafe_B3_exec_time": 0.042113955408753095,
+      "unsafe_M5_expected_loss": 0.010699001426533523,
+      "ratio_B2_over_B3": 7.9,
+      "coverage_B3": 0.10603112840466926,
+      "coverage_B3_ci95": {
+        "lo": 0.05577751528627015,
+        "hi": 0.1623992939532194,
+        "n_valid_boot": 200
+      },
+      "coverage_M5": 0.2529182879377432,
+      "coverage_M5_ci95": {
+        "lo": 0.20075317124735728,
+        "hi": 0.29628012048192776,
+        "n_valid_boot": 200
+      },
+      "denominator_beneficial": 1028,
+      "denominator_unsafe": 1402
+    },
+    "benchmark": {
+      "re_observe": 219,
+      "hold": 267,
+      "dispatch": 23,
+      "re_approve": 28,
+      "deny": 63
+    },
+    "seconds": 38.6
+  }
+}

@@ -19,13 +19,13 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import WebSocket
 from loguru import logger
 
-from app.core.config import settings
+from app.core.deps import CurrentUser
 
 # ============================================================
 # 消息契约（真源：docs/api.md §服务端推送消息）
@@ -98,24 +98,39 @@ class ConnectionManager:
     """WebSocket 连接池 + 广播。"""
 
     def __init__(self) -> None:
-        self._connections: set[WebSocket] = set()
+        self._connections: dict[WebSocket, CurrentUser] = {}
         self._lock = asyncio.Lock()
 
-    async def connect(self, websocket: WebSocket) -> None:
+    async def connect(self, websocket: WebSocket, user: CurrentUser) -> None:
         await websocket.accept()
         async with self._lock:
-            self._connections.add(websocket)
+            self._connections[websocket] = user
         logger.info(f"[WS] 新连接，当前在线 {len(self._connections)}")
 
     async def disconnect(self, websocket: WebSocket) -> None:
         async with self._lock:
-            self._connections.discard(websocket)
+            self._connections.pop(websocket, None)
         logger.info(f"[WS] 断开连接，当前在线 {len(self._connections)}")
 
-    async def broadcast(self, message_type: str, data: dict[str, Any]) -> None:
-        """向所有连接广播消息。
+    @staticmethod
+    def _may_receive(user: CurrentUser, township: str | None) -> bool:
+        if user.role != "operator":
+            return True
+        user_scope = (user.township_scope or "").strip()
+        resource_scope = (township or "").strip()
+        return bool(user_scope and resource_scope and user_scope == resource_scope)
 
-        type: new_event | task_update | robot_status | alert
+    async def broadcast(
+        self,
+        message_type: str,
+        data: dict[str, Any],
+        *,
+        township: str | None = None,
+    ) -> None:
+        """向有权接收该资源的连接广播消息。
+
+        admin/viewer/approver 接收全局消息；operator 只接收显式标注且与
+        自身 township_scope 完全一致的消息。未知辖区不会回退为全局广播。
 
         ★ 发之前先自检负载：契约声明必带的字段若缺失，记 warning 留痕。
           不阻断推送（大屏少一个字段也好过整条消息不发），但**必须留痕** ——
@@ -131,11 +146,13 @@ class ConnectionManager:
         payload = {
             "type": message_type,
             "data": data,
-            "ts": datetime.now().isoformat(),
+            "ts": datetime.now(timezone.utc).isoformat(),
         }
 
         dead: list[WebSocket] = []
-        for ws in list(self._connections):
+        for ws, user in list(self._connections.items()):
+            if not self._may_receive(user, township):
+                continue
             try:
                 await ws.send_json(payload)
             except Exception:   # noqa: BLE001
@@ -145,19 +162,34 @@ class ConnectionManager:
         if dead:
             async with self._lock:
                 for ws in dead:
-                    self._connections.discard(ws)
+                    self._connections.pop(ws, None)
 
-    async def push_new_event(self, event_data: dict[str, Any]) -> None:
+    async def push_new_event(
+        self,
+        event_data: dict[str, Any],
+        *,
+        township: str | None = None,
+    ) -> None:
         """推送新事件告警（大屏标红用）。"""
-        await self.broadcast("new_event", event_data)
+        await self.broadcast("new_event", event_data, township=township)
 
-    async def push_task_update(self, task_data: dict[str, Any]) -> None:
+    async def push_task_update(
+        self,
+        task_data: dict[str, Any],
+        *,
+        township: str | None = None,
+    ) -> None:
         """推送任务状态变更（工单看板用）。"""
-        await self.broadcast("task_update", task_data)
+        await self.broadcast("task_update", task_data, township=township)
 
-    async def push_robot_status(self, robot_data: dict[str, Any]) -> None:
+    async def push_robot_status(
+        self,
+        robot_data: dict[str, Any],
+        *,
+        township: str | None = None,
+    ) -> None:
         """推送机器人状态（地图标记刷新用）。"""
-        await self.broadcast("robot_status", robot_data)
+        await self.broadcast("robot_status", robot_data, township=township)
 
     @property
     def connection_count(self) -> int:

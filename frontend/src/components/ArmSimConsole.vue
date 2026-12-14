@@ -82,7 +82,7 @@
         <span>真机热点</span>
         <code>{{ DEFAULT_ARM_IP }}</code>
       </div>
-      <div class="arm-console__row">
+      <div v-if="showDefaultArmCredentials" class="arm-console__row">
         <span>登录账号</span>
         <code>ubuntu / hiwonder</code>
       </div>
@@ -198,6 +198,8 @@ const consoleMode = String(import.meta.env.VITE_ARM_CONSOLE_MODE || '').trim()
 
 /** 树莓派厂商默认 AP 地址，作为 IP 输入框的预填值与占位符 */
 const DEFAULT_ARM_IP = '192.168.149.1'
+const showDefaultArmCredentials =
+  import.meta.env.DEV && import.meta.env.VITE_SHOW_ARM_DEFAULT_CREDENTIALS === 'true'
 
 const useTemplate = computed(() => consoleTemplate.includes('{ip}'))
 const ipInput = ref(DEFAULT_ARM_IP)
@@ -382,17 +384,22 @@ async function openConsole() {
 }
 
 async function copyConnection() {
-  const text = [
+  const lines = [
     useTemplate.value ? 'Oceanus 机械臂训练作业台' : 'ArmPiFPV 远程桌面',
     `地址：${resolvedUrl.value || '192.168.149.1'}`,
-    // ★ 树莓派厂商**公开默认**密码（资料包与官方文档都写明），不是平台凭证。
-    //   演示后应收敛：改密码或改用密钥登录。它进包是因为「复制连接信息」
-    //   的用途本身就是要给现场备用手段 —— 抹掉就没有应急价值了。
-    '热点直连：192.168.149.1/ 账号 ubuntu / 密码 hiwonder（厂商默认，演示后请改）',
+    '热点直连：192.168.149.1（维护凭据由现场负责人单独保管）',
     '',
     '若平台与真机需同网：把树莓派改 STA 模式接入演示网，',
     '用上面的地址，不要用 AP 直连（会独占网卡）。',
-  ].join('\n')
+  ]
+  if (showDefaultArmCredentials) {
+    lines.splice(
+      2,
+      0,
+      '开发环境默认账号：ubuntu / hiwonder（仅限本地联调，正式演示前必须改密）',
+    )
+  }
+  const text = lines.join('\n')
   try {
     await navigator.clipboard.writeText(text)
     copied.value = true

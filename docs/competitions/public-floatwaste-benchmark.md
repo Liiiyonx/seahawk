@@ -104,7 +104,31 @@ AP 需要完整 PR 曲线，故**模型侧打分下限压到 0.001**（这不是
 
 ## 4. 结果
 
-### 4.1 主结果（独立测试集，400 张 / 1,490 框 / 三区域汇总）
+> **2026-11-22 交付口径**：当前随包交付物是 `ml/models/best.onnx`
+> （seed0、imgsz=640、FP32、严格单类 `litter`），其独立测试集结果为
+> mAP@0.5 **0.4782**、mAP@0.5:0.95 **0.2995**、best-F1 **0.5174**
+> （best-F1 conf 0.4486）；分区域 mAP@0.5 为 Indonesia 0.5803、
+> Hobart 0.5515、NSW 0.3264。报告见
+> `artifacts/metrics/public_floatwaste_yolo11_onnx640_seed0_best.json`，
+> 契约见 `ml/models/model_manifest.json`，真实 Runtime 验收见
+> `artifacts/model-validation/acceptance-summary.json`。
+> 下文的 PyTorch 1280 单运行和三种子汇总属于研究记录，不是当前 ONNX 交付指标。
+
+> **2026-11-20 更新（3 种子重复，论文 v3 口径）**：下文 §4.1/§4.2 的 `yolo11` 微调
+> 单运行数字（0.5135 / 0.3444 / 0.5376；分区域 0.7229 / 0.3341 / 0.4029）为
+> **历史单运行口径，已被 3 种子重复取代**。现口径：seeds 0/1/2 × 60 epochs
+> （当前栈 torch 2.9.1+cu128 / ultralytics 8.4.115），test 评测统一原口径
+> `--conf 0.001 --max-det 300`（runner 首遍漏 `--max-det`，默认 100 截断检测，
+> 已用 `scripts/eval_seed_repeats_maxdet300.sh` 纠正重跑）。early-stopping
+> checkpoint 3-seed mean±std：mAP@0.5 **0.4913±0.0121**、mAP@0.5:0.95
+> **0.3276±0.0171**、best-F1 **0.5281±0.0160**；分区域 mAP@0.5 均值：
+> Indonesia 0.6896±0.0237、NSW 0.3491±0.0434、Hobart 0.4256±0.0357。
+> **单运行"训得更久牺牲跨域"的发现跨种子不成立**：last−best 在 9 个
+> 种子×区域组合中 8 个为正（唯一例外 NSW seed2 −0.0327），属种子噪声级差异。
+> 汇总产物 `artifacts/metrics/seed_repeat_summary.json`；论文 Table V 与 §VI
+> 已同步，零样本通道冻结不动。
+
+### 4.1 历史 PyTorch 1280 单运行结果（研究记录，非当前交付指标）
 
 | 通道 | 配置 | mAP@0.5 | mAP@0.5:0.95 | best-F1 | 检测数 |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -134,7 +158,7 @@ best-F1 从 0.2702 提到 0.5376（P 0.5665 / R 0.5114 @ conf 0.5276）。
 > **口径说明**：两种通道都用 `--conf 0.001` 的极低模型侧下限（AP 需要完整 PR 曲线），
 > `--max-det 300`。这个 0.001 **不是**产品运行门限（产品侧开放词汇通道默认 0.02，见 §5 第 6 条）。
 
-### 4.2 分区域（跨域泛化证据 · 本轮最有价值的一张表）
+### 4.2 历史 PyTorch 1280 分区域结果（研究记录）
 
 数据集 README 明确要求"分区域报告，不要只报汇总"。
 **训练集只来自 Indonesia**（官方 train 划分），因此 NSW 与 Hobart 是**完全跨域**测试：
@@ -186,9 +210,10 @@ Indonesia 真值最多（850）但零样本检测最少（589）—— **漏检�
 
 | 文件 | 内容 |
 | --- | --- |
+| `artifacts/metrics/public_floatwaste_yolo11_onnx640_seed0_best.json` | 当前交付 ONNX 640 指标（唯一可对应当前 `best.onnx`） |
 | `artifacts/metrics/public_floatwaste_world_test_imgsz960.json` | 零样本 960（主结果） |
 | `artifacts/metrics/public_floatwaste_world_test_imgsz1280.json` | 零样本 1280（分辨率敏感性） |
-| `artifacts/metrics/public_floatwaste_yolo11_test.json` | YOLO11 微调（主结果，`tag=floatwaste_test_yolo11s_maxdet300`） |
+| `artifacts/metrics/public_floatwaste_yolo11_test_seed0_best.json` | 历史 PyTorch 1280 单运行，不得当成当前 ONNX 指标 |
 
 每个 JSON 都含：命令、日期、样本量与分母、逐类与逐区域指标、权重 SHA256、
 清单路径、`claim_boundary`，以及 `not_evaluated` 原因的显式记录。

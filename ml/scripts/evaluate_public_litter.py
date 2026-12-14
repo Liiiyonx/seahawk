@@ -32,8 +32,11 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
+import importlib.metadata
 import json
+import platform
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -168,6 +171,7 @@ def best_f1(points: list[tuple[float, int, int]], n_gt: int) -> dict[str, Any]:
     if best is None:
         return {"status": NOT_EVALUATED, "reason": "无有效工作点"}
     best["status"] = EVALUATED
+    best["selection_basis"] = "test-set oracle; not a validated deployment threshold"
     return best
 
 
@@ -200,6 +204,35 @@ def sha256_file(p: Path) -> str | None:
         return h.hexdigest()
     except OSError:
         return None
+
+
+def package_versions(names: tuple[str, ...]) -> dict[str, str | None]:
+    versions: dict[str, str | None] = {}
+    for name in names:
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = None
+    return versions
+
+
+def tree_manifest(paths: list[Path], root: Path) -> dict[str, Any]:
+    records = [{"path": path.relative_to(root).as_posix(), "sha256": sha256_file(path)} for path in sorted(paths)]
+    payload = "".join(f"{record['path']}\0{record['sha256']}\n" for record in records)
+    return {
+        "file_count": len(records),
+        "tree_sha256": hashlib.sha256(payload.encode("utf-8")).hexdigest(),
+        "files": records,
+    }
+
+
+def write_predictions(path: Path, records: list[dict[str, Any]]) -> dict[str, Any]:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
+            for record in records:
+                compressed.write((json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"))
+    return {"path": str(path), "sha256": sha256_file(path), "records": len(records), "format": "jsonl.gz"}
 
 
 def load_yaml(path: Path) -> dict:
@@ -301,6 +334,8 @@ def load_channel(args: argparse.Namespace):
             "imgsz": args.imgsz,
             "conf_floor": args.conf,
             "device": args.device,
+            "nms_iou": args.iou_nms,
+            "max_det": args.max_det,
             "note": "零样本开放词汇：提示词即类别，未在目标数据集上训练。",
         }
         return "world", det.detect, meta
@@ -336,7 +371,10 @@ def load_channel(args: argparse.Namespace):
         meta = {"channel": "yolo11", "kind": "supervised_finetuned",
                 "model": "YOLO11", "weights": str(wpath),
                 "weights_sha256": sha256_file(wpath), "names": names,
-                "imgsz": args.imgsz, "conf_floor": args.conf, "device": args.device}
+                "imgsz": args.imgsz, "conf_floor": args.conf, "device": args.device,
+                "nms_iou": args.iou_nms, "max_det": args.max_det,
+                "inference_path": "Ultralytics YOLO ONNX predict; not the production PIL/custom-NMS path",
+                "note": "固定有监督微调权重复评；test 是否曾参与历史研发检查见 dataset.development_exposure。"}
         return "yolo11", detect, meta
 
     raise ConfigError("未知通道：%s" % args.channel)
@@ -349,6 +387,7 @@ def main(argv=None) -> int:
     ap.add_argument("--channel", default="world", choices=["world", "yolo11"])
     ap.add_argument("--weights", default=None)
     ap.add_argument("--output", required=True)
+    ap.add_argument("--predictions-out", default=None, help="可选：逐图逐框预测 JSONL.GZ，用于独立复算")
     ap.add_argument("--imgsz", type=int, default=1280)
     ap.add_argument("--conf", type=float, default=0.001,
                     help="模型侧打分下限；AP 需要完整 PR 曲线，故取极低值")
@@ -390,8 +429,24 @@ def main(argv=None) -> int:
         "manifest_dir": str(manifest_dir), "manifest_path": manifest.get("_path"),
         "manifest_name": manifest.get("name"), "split": args.split,
         "status": manifest.get("status"), "data_type": manifest.get("data_type"),
-        "evidence_level": ev, "isolation": manifest.get("isolation"),
+        "source_data_evidence_level": ev,
+        "evaluation_evidence_level": manifest.get("evaluation_evidence_level", "E2"),
+        "isolation": manifest.get("isolation"),
         "source": manifest.get("source"), "description": manifest.get("description"),
+        "development_exposure": manifest.get("development_exposure", "unknown"),
+        "sealed_independent_test": manifest.get("status") == "sealed" and manifest.get("development_exposure") == "none",
+    }
+    report["metric_protocol"] = {
+        "matching": "per-image greedy IoU matching in descending confidence order",
+        "ap": "all-point precision-envelope integration (VOC-style), not official COCO AP",
+        "best_f1": "oracle maximum on this evaluation set; descriptive only, not a deployment threshold",
+        "fixed_confidence_metrics": [0.25, 0.10, 0.05],
+        "iou_evaluation_thresholds": IOU_THRESHOLDS,
+    }
+    report["environment"] = {
+        "python": platform.python_version(), "platform": platform.platform(),
+        "packages": package_versions(("ultralytics", "torch", "onnxruntime", "opencv-python", "numpy", "pyyaml")),
+        "determinism": "fixed weights, manifest, CPU device and thresholds; runtime floating-point variation remains possible",
     }
 
     if manifest.get("status") != "ready":
@@ -433,6 +488,15 @@ def main(argv=None) -> int:
     report["dataset"]["sample_size"] = len(imgs)
     report["dataset"]["images_root"] = str(images_root)
     report["dataset"]["labels_root"] = str(labels_root)
+    label_paths = [yolo_labels_for(image, images_root, labels_root) for image in imgs]
+    missing_labels = [path.relative_to(labels_root).as_posix() for path in label_paths if not path.is_file()]
+    report["integrity"] = {
+        "manifest_sha256": sha256_file(Path(manifest["_path"])),
+        "images": tree_manifest(imgs, images_root),
+        "labels": tree_manifest([path for path in label_paths if path.is_file()], labels_root),
+        "missing_labels": missing_labels,
+    }
+    prediction_records: list[dict[str, Any]] = []
 
     try:
         ch_name, detect, ch_meta = load_channel(args)
@@ -464,10 +528,14 @@ def main(argv=None) -> int:
         regions[key] = region_of(img)
         h, w = frame.shape[:2]
         names = CONTRACT4_NAMES if args.label_space == "contract4" else ["litter"]
-        gt_by_img[key] = read_yolo(
-            yolo_labels_for(img, images_root, labels_root), w, h, list(names))
+        label_path = yolo_labels_for(img, images_root, labels_root)
+        gt_by_img[key] = read_yolo(label_path, w, h, list(names))
         n_gt += len(gt_by_img[key])
         dets = detect(frame)
+        if args.predictions_out:
+            prediction_records.append({"image": img.relative_to(images_root).as_posix(),
+                                       "width": w, "height": h,
+                                       "ground_truth": gt_by_img[key], "detections": dets})
         if args.label_space == "litter":
             # 单类任务：开放词汇通道输出的四个契约类在这里全部并入
             # 「漂浮垃圾」这一类再与真值匹配 —— 评测的是「有没有找到垃圾」，
@@ -488,6 +556,14 @@ def main(argv=None) -> int:
         "images": len(gt_by_img), "gt_boxes": n_gt, "detections": n_det,
         "images_missing": len(missing_imgs),
     }
+    if args.predictions_out:
+        report["predictions"] = write_predictions(Path(args.predictions_out), prediction_records)
+    if missing_labels:
+        report["not_evaluated_reasons"].append(
+            "有 %d 张图缺少标签，禁止把缺标签计为无目标: %s" % (len(missing_labels), missing_labels[:5]))
+        Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("[not_evaluated] 标签缺失")
+        return 0
     if n_gt == 0:
         report["not_evaluated_reasons"].append("真值框数为 0，分母为零 → 不产出精度")
         Path(args.output).parent.mkdir(parents=True, exist_ok=True)
@@ -560,11 +636,12 @@ def main(argv=None) -> int:
     }
     report["status"] = EVALUATED if valid else NOT_EVALUATED
     report["elapsed_seconds"] = round((datetime.now() - t0).total_seconds(), 1)
+    exposure = manifest.get("development_exposure", "unknown")
     report["claim_boundary"] = (
-        "本结果是**第三方公开数据集**（SC-FloatWaste，非连江海域、非本项目设备）上的"
-        "独立测试集精度。只能表述为『在公开漂浮垃圾基准上的独立评测精度』；"
-        "不得表述为『连江现场验证』『真实海域验证』或『本项目设备实测精度』。"
-        "开放词汇通道为零样本，未使用本测试集训练或调参。"
+        "第三方公开 SC-FloatWaste 数据上的固定权重复评，不是连江现场、本项目设备或组织试点证据。"
+        f"development_exposure={exposure}；只有 status=sealed 且 development_exposure=none 才可称密封独立测试。"
+        "AP 为逐图贪心匹配和 VOC 全点插值，不是官方 COCO AP；best-F1 是 test oracle，不可作部署门限。"
+        "YOLO11 通道走 Ultralytics ONNX，不代表生产 PIL/自定义 NMS 链路；开放词汇通道为零样本。"
     )
     if args.tag:
         report["tag"] = args.tag

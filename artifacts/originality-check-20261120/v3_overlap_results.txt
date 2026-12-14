@@ -1,0 +1,38 @@
+papers/pakdd2027/main.tex: 0 shared 8-grams
+papers/pakdd2027/main_elsevier.tex: 0 shared 8-grams
+papers/oceans2027/main.tex: 26 shared 8-grams (0.56% of target), 4 passages
+   | 89.9 of citations verify verbatim 302 336 90 of relation endpoints are traceable 85 of relations are fully traceable and 96 of node names occur in their source document
+   | version 100 nodes 200 relations over 27 assets
+   | the public sc floatwaste benchmark cc by 4.0
+   | 7 906 images 27 583 boxes 25 fine classes
+papers/oceans2027/main_rev.tex: 29 shared 8-grams (0.62% of target), 5 passages
+   | 89.9 of citations verify verbatim 302 336 90 of relation endpoints are traceable 85 of relations are fully traceable and 96 of node names occur in their source document
+   | version 100 nodes 200 relations over 27 assets
+   | the public sc floatwaste benchmark cc by 4.0
+   | 60 epochs at imgsz 1280 batch 4 adamw 33 min
+   | 7 906 images 27 583 boxes 25 fine classes
+source_text/adaptiverag.txt: 0 shared 8-grams
+source_text/beir.txt: 0 shared 8-grams
+source_text/bge_m3.txt: 0 shared 8-grams
+source_text/bm25.txt: 0 shared 8-grams
+source_text/dacrema2019.txt: 0 shared 8-grams
+source_text/dpr.txt: 0 shared 8-grams
+source_text/graphrag.txt: 0 shared 8-grams
+source_text/hallucination-survey.txt: 0 shared 8-grams
+source_text/hipporag.txt: 0 shared 8-grams
+source_text/hipporag2.txt: 0 shared 8-grams
+source_text/kadavath.txt: 0 shared 8-grams
+source_text/legalbench.txt: 0 shared 8-grams
+source_text/lewis-rag.txt: 0 shared 8-grams
+source_text/lewis_rag.txt: 0 shared 8-grams
+source_text/lightrag.txt: 0 shared 8-grams
+source_text/lmknow.txt: 0 shared 8-grams
+source_text/monobert.txt: 0 shared 8-grams
+source_text/pan2024roadmap.txt: 0 shared 8-grams
+source_text/rag_survey.txt: 0 shared 8-grams
+source_text/realm.txt: 0 shared 8-grams
+source_text/rrf.txt: 0 shared 8-grams
+source_text/selfrag.txt: 0 shared 8-grams
+source_text/selfroute.txt: 0 shared 8-grams
+source_text/zhu2024llmkg.txt: 0 shared 8-grams
+TOTAL shared 8-grams across sources: 55 of 4641 target 8-grams

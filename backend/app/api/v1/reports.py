@@ -24,14 +24,25 @@ from pydantic import BaseModel
 from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.deps import CurrentUser, require_authenticated
 from app.core.downloads import attachment_header
-from app.core.exceptions import ApiResponse
+from app.core.exceptions import AppException, ApiResponse, ErrorCode
+from app.core.scope import ScopePolicy
 from app.db.session import get_session
 from app.models.event import WasteClass
 from app.models.misc import ReportDaily
 from app.services.report import coverage_summary_availability
 
 router = APIRouter()
+
+
+def _requested_township(scope: ScopePolicy, requested: str | None) -> str | None:
+    """operator 只能读取本辖区；管理员可按需选择乡镇。"""
+    if scope.is_operator:
+        if requested:
+            scope.assert_township(requested, resource="报表")
+        return scope.township
+    return requested
 
 
 def coverage_area_out(value: Decimal | float | None) -> float | None:
@@ -61,12 +72,15 @@ async def daily_report(
     days: int = Query(7, ge=1, le=90),
     township: str | None = Query(None),
     session: AsyncSession = Depends(get_session),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """查询日报表（读预聚合宽表，毫秒响应）。"""
+    scope = ScopePolicy(user)
     since = date.today() - timedelta(days=days)
     conditions = [ReportDaily.stat_date >= since]
-    if township:
-        conditions.append(ReportDaily.township == township)
+    scoped_township = _requested_township(scope, township)
+    if scoped_township:
+        conditions.append(ReportDaily.township == scoped_township)
 
     stmt = (
         select(ReportDaily)
@@ -99,6 +113,7 @@ async def daily_report(
 async def report_summary(
     days: int = Query(7, ge=1, le=90),
     session: AsyncSession = Depends(get_session),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """按乡镇聚合的治理成果汇总（报表页顶部卡片）。
 
@@ -106,6 +121,8 @@ async def report_summary(
     （available / partial / not_available，见 coverage_summary_availability）。
     """
     since = _date.today() - timedelta(days=days)
+    scope = ScopePolicy(user)
+    township_condition = scope.report_condition()
     stmt = (
         select(
             ReportDaily.township,
@@ -120,6 +137,8 @@ async def report_summary(
         .group_by(ReportDaily.township)
         .order_by(func.sum(ReportDaily.event_count).desc())
     )
+    if township_condition is not None:
+        stmt = stmt.where(township_condition)
     rows = await session.execute(stmt)
 
     items = [
@@ -143,6 +162,7 @@ async def report_summary(
 async def aggregate_now(
     payload: AggregateRequest | None = None,
     session: AsyncSession = Depends(get_session),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """把明细表（t_event / t_task）聚合进 t_report_daily。
 
@@ -150,6 +170,13 @@ async def aggregate_now(
     幂等：重复聚合同一日期会 UPSERT 覆盖，不会产生重复行。
     """
     from app.services.report import aggregate_daily
+
+    if user.role != "admin":
+        raise AppException(
+            code=ErrorCode.FORBIDDEN,
+            message="仅管理员可触发全局报表聚合",
+            http_status=403,
+        )
 
     target = date.today()
     if payload and payload.target_date:
@@ -171,15 +198,18 @@ async def export_report(
     days: int = Query(30, ge=1, le=90),
     township: str | None = Query(None),
     session: AsyncSession = Depends(get_session),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """导出治理日报表为 CSV（带 UTF-8 BOM，Excel 打开中文不乱码）。
 
     WP-07：覆盖面积为 NULL（未统计）时导出**留空**，不写成 0。
     """
+    scope = ScopePolicy(user)
     since = date.today() - timedelta(days=days)
     conditions = [ReportDaily.stat_date >= since]
-    if township:
-        conditions.append(ReportDaily.township == township)
+    scoped_township = _requested_township(scope, township)
+    if scoped_township:
+        conditions.append(ReportDaily.township == scoped_township)
 
     stmt = (
         select(ReportDaily)

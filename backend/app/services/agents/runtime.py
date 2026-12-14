@@ -844,6 +844,31 @@ class AgentRuntime:
         if harvested:
             run.runtime_state["lessons_harvested"] = [item.lesson_id for item in harvested]
 
+    def record_business_outcome(
+        self,
+        run_id: str,
+        *,
+        bindings: dict[str, Any],
+        outcome: str = "succeeded",
+        reason: str = "succeeded",
+    ) -> None:
+        """用真实业务提交结果补做一次经验结算。
+
+        Agent 工具阶段只能提交 ``create_requested`` / ``merge_requested``
+        意图，真实工单要等 API 调统一派单引擎后才存在。若复盘只发生在
+        runtime 终止时，经验库会把意图误当成结果（例如看不到 ``merged``）。
+        本方法在真实工单落库后回填业务绑定并补做复盘，按 run 幂等。
+        """
+        run = self.runs.get(run_id)
+        if run is None or run.runtime_state.get("business_outcome_recorded"):
+            return
+        merged = dict(run.runtime_state.get("bindings") or {})
+        merged.update(bindings)
+        run.runtime_state["bindings"] = merged
+        self._harvest_lessons(run, outcome=outcome, reason=reason)
+        run.runtime_state["business_outcome_recorded"] = True
+        self.runs.save(run)
+
     def _succeed(self, run: AgentRun) -> AgentRunResult:
         return self._terminate(
             run,

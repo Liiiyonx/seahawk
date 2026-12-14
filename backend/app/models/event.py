@@ -7,6 +7,7 @@ from typing import Any
 from geoalchemy2 import Geometry
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     DateTime,
     Enum as SAEnum,
     Index,
@@ -16,6 +17,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -77,8 +79,20 @@ class Event(Base):
     )
     det_count: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=1)
     max_confidence: Mapped[Decimal] = mapped_column(Numeric(5, 4), nullable=False)
-    evidence_url: Mapped[str | None] = mapped_column(Text)
+    # 只保存对象存储内的键，不保存浏览器可直连 URL。证据统一经鉴权代理读取，
+    # 避免把 MinIO 内网地址、桶名或可分享链接写进业务数据和 API 响应。
+    evidence_key: Mapped[str | None] = mapped_column(Text)
     model_version: Mapped[str | None] = mapped_column(String(32))
+    model_class: Mapped[str | None] = mapped_column(String(64))
+    class_mapping_rule: Mapped[str | None] = mapped_column(String(64))
+    class_mapping_version: Mapped[str | None] = mapped_column(String(32))
+    review_required: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false", index=True
+    )
+    reviewed_by: Mapped[str | None] = mapped_column(String(64))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    review_note: Mapped[str | None] = mapped_column(Text)
+    review_decision: Mapped[str | None] = mapped_column(String(16))
     seq: Mapped[int] = mapped_column(BigInteger, nullable=False)
     status: Mapped[str] = mapped_column(
         SAEnum(*EventStatus.ALL, name="event_status_enum", create_type=False),
@@ -97,7 +111,29 @@ class Event(Base):
         UniqueConstraint("device_id", "seq", name="uq_event_device_seq"),
         Index("idx_event_location", "location", postgresql_using="gist"),
         Index("idx_event_time_class", "event_time", "main_class"),
+        Index(
+            "idx_event_dispatch_ready",
+            "event_time",
+            postgresql_where=text("status = 'new' AND review_required = false"),
+        ),
     )
 
     def __repr__(self) -> str:
         return f"<Event {self.event_id} {self.main_class} from {self.device_id}>"
+
+    @property
+    def has_evidence(self) -> bool:
+        """API 只暴露“是否存在证据”，不暴露对象键或可访问地址。"""
+        return bool(self.evidence_key)
+
+
+def is_dispatch_ready(event: Event) -> bool:
+    """事件是否已通过所有门禁，可以进入自动/人工派单链路。
+
+    这是派单资格的唯一真源。状态为 ``new`` 只说明事件尚未处理；
+    低置信映射、未知原生类别等事件还必须经人工复核，
+    ``review_required=True`` 时任何入口都不能绕过。
+    """
+    # 过渡态 ORM 对象（例如 MQTT 解码后尚未 flush）的健康缺省是 False；
+    # 只有显式真值才代表“待复核”，不能让 None 意外放行或阻塞。
+    return event.status == EventStatus.NEW and not bool(event.review_required)

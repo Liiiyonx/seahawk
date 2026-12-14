@@ -76,16 +76,27 @@ class DetectionItem(BaseModel):
     cls: WasteClassLiteral = Field(..., alias="class", description="类别：foam/plastic/fishing_gear/other")
     confidence: float = Field(..., ge=0, le=1)
     bbox: list[int] = Field(..., min_length=4, max_length=4, description="[x1,y1,x2,y2]")
+    model_class: str | None = Field(
+        default=None,
+        max_length=64,
+        description="模型原生类别；由平台映射为业务类别",
+    )
 
-    model_config = ConfigDict(populate_by_name=True)
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
 
 
 class EventAggregate(BaseModel):
     """边缘端聚合结果（平台不重复聚合，减少算力占用）。"""
 
     main_class: WasteClassLiteral
+    model_class: str | None = Field(
+        default=None,
+        max_length=64,
+        description="模型原生类别；缺省时回退 main_class",
+    )
     count: int = Field(..., ge=1)
     max_confidence: float = Field(..., ge=0, le=1)
+    model_config = ConfigDict(extra="forbid")
 
 
 class EventIngest(BaseModel):
@@ -101,9 +112,11 @@ class EventIngest(BaseModel):
     location: GeoPoint
     detections: list[DetectionItem] = Field(default_factory=list)
     aggregate: EventAggregate
-    evidence_url: str | None = None
+    # 边缘端可先上传对象并回填服务端签发的相对 key；不允许提交任意外部 URL。
+    evidence_key: str | None = Field(default=None, max_length=512)
     model_version: str | None = None
     seq: int = Field(..., ge=0, description="单调递增序号，用于判重")
+    model_config = ConfigDict(extra="forbid")
 
     @field_validator("detections")
     @classmethod
@@ -112,6 +125,20 @@ class EventIngest(BaseModel):
         if len(v) > 100:
             raise ValueError("单次上报目标数不应超过 100")
         return v
+
+    @field_validator("evidence_key")
+    @classmethod
+    def _validate_evidence_key(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        key = value.strip()
+        if not key:
+            return None
+        if "://" in key or key.startswith(("/", "\\")) or "\\" in key:
+            raise ValueError("evidence_key 必须是对象存储内的相对键")
+        if any(part in {"", ".", ".."} for part in key.split("/")):
+            raise ValueError("evidence_key 不得包含空段、. 或 ..")
+        return key
 
 
 class EventOut(BaseModel):
@@ -122,13 +149,22 @@ class EventOut(BaseModel):
     event_id: str
     device_id: str
     event_time: datetime
-    lng: float
-    lat: float
+    lng: float | None = None
+    lat: float | None = None
+    location_available: bool = False
     main_class: str
     main_class_label: str | None = None
     det_count: int
     max_confidence: Decimal
-    evidence_url: str | None
+    has_evidence: bool = False
+    model_class: str | None = None
+    class_mapping_rule: str | None = None
+    class_mapping_version: str | None = None
+    review_required: bool = False
+    reviewed_by: str | None = None
+    reviewed_at: datetime | None = None
+    review_note: str | None = None
+    review_decision: Literal["approved", "rejected"] | None = None
     model_version: str | None
     status: str
     status_label: str | None = None
@@ -143,6 +179,14 @@ class EventIngestResult(BaseModel):
     duplicate: bool = False
     task_created: bool = False
     task_id: str | None = None
+    status: str | None = None
+    review_required: bool | None = None
+    review_decision: Literal["approved", "rejected"] | None = None
+    model_class: str | None = None
+    main_class: str | None = None
+    class_mapping_rule: str | None = None
+    class_mapping_version: str | None = None
+    has_evidence: bool | None = None
     message: str = ""
 
 
@@ -155,6 +199,33 @@ class EventStatusUpdate(BaseModel):
     """
 
     status: Literal["resolved", "ignored"]
+
+
+class EventReviewRequest(BaseModel):
+    """人工复核低置信/未知类别映射事件。"""
+
+    decision: Literal["approved", "rejected"]
+    note: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("note")
+    @classmethod
+    def _normalize_note(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        return value or None
+
+
+class EventReviewResult(BaseModel):
+    event_id: str
+    decision: Literal["approved", "rejected"]
+    review_required: bool
+    review_decision: Literal["approved", "rejected"]
+    status: str
+    reviewed_by: str | None = None
+    reviewed_at: datetime | None = None
+    review_note: str | None = None
+    task_id: str | None = None
 
 
 # ============================================================
@@ -185,8 +256,9 @@ class TaskOut(BaseModel):
     task_id: str
     event_id: str | None
     robot_id: str | None
-    lng: float
-    lat: float
+    lng: float | None = None
+    lat: float | None = None
+    location_available: bool = False
     status: str
     status_label: str | None = None
     priority: int
@@ -233,8 +305,9 @@ class DeviceOut(BaseModel):
     device_id: str
     device_type: str
     name: str
-    lng: float
-    lat: float
+    lng: float | None = None
+    lat: float | None = None
+    location_available: bool = False
     status: str
     last_heartbeat: datetime | None
     stream_url: str | None
@@ -246,8 +319,9 @@ class RobotOut(BaseModel):
 
     robot_id: str
     name: str
-    lng: float
-    lat: float
+    lng: float | None = None
+    lat: float | None = None
+    location_available: bool = False
     status: str
     battery: int | None = None
     bins: dict[str, float] = Field(default_factory=dict)

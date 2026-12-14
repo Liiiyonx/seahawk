@@ -1,0 +1,129 @@
+{
+  "registration": "R-KN-07-extension-significance",
+  "run_at": "2026-11-01T06:04:36.131312+00:00",
+  "protocol": "per-question reciprocal rank, two-sided paired Wilcoxon signed-rank, zero differences dropped",
+  "title_para": {
+    "baseline vs bm25": {
+      "p": 0.00421649904387443,
+      "n_nonzero": 16
+    },
+    "baseline vs twostage": {
+      "p": 0.0009540884871743695,
+      "n_nonzero": 14
+    },
+    "baseline vs rrf": {
+      "p": 0.015625,
+      "n_nonzero": 7
+    },
+    "baseline vs tb": {
+      "p": 0.078125,
+      "n_nonzero": 7
+    },
+    "baseline vs router": {
+      "p": 0.0625,
+      "n_nonzero": 6
+    },
+    "bm25 vs twostage": {
+      "p": 0.3125,
+      "n_nonzero": 5
+    },
+    "bm25 vs rrf": {
+      "p": 0.019775390625,
+      "n_nonzero": 13
+    },
+    "bm25 vs tb": {
+      "p": 0.008839152285497559,
+      "n_nonzero": 15
+    },
+    "bm25 vs router": {
+      "p": 0.0546875,
+      "n_nonzero": 10
+    },
+    "twostage vs rrf": {
+      "p": 0.001953125,
+      "n_nonzero": 11
+    },
+    "twostage vs tb": {
+      "p": 0.0009765625,
+      "n_nonzero": 11
+    },
+    "twostage vs router": {
+      "p": 0.005859375,
+      "n_nonzero": 10
+    },
+    "rrf vs tb": {
+      "p": 0.5,
+      "n_nonzero": 2
+    },
+    "rrf vs router": {
+      "p": 0.6875,
+      "n_nonzero": 7
+    },
+    "tb vs router": {
+      "p": 0.34375,
+      "n_nonzero": 7
+    }
+  },
+  "entity_e1": {
+    "baseline vs bm25": {
+      "p": 0.044581172426639525,
+      "n_nonzero": 50
+    },
+    "baseline vs twostage": {
+      "p": 0.002663399168168288,
+      "n_nonzero": 56
+    },
+    "baseline vs rrf": {
+      "p": 0.0014201359650707801,
+      "n_nonzero": 40
+    },
+    "baseline vs tb": {
+      "p": 0.0039328363507083,
+      "n_nonzero": 36
+    },
+    "baseline vs router": {
+      "p": null,
+      "n_nonzero": 0
+    },
+    "bm25 vs twostage": {
+      "p": 0.02297132451806631,
+      "n_nonzero": 49
+    },
+    "bm25 vs rrf": {
+      "p": 0.8012317868828562,
+      "n_nonzero": 50
+    },
+    "bm25 vs tb": {
+      "p": 0.9381194626939315,
+      "n_nonzero": 52
+    },
+    "bm25 vs router": {
+      "p": 0.044581172426639525,
+      "n_nonzero": 50
+    },
+    "twostage vs rrf": {
+      "p": 0.025410754039329974,
+      "n_nonzero": 57
+    },
+    "twostage vs tb": {
+      "p": 0.03458323719974954,
+      "n_nonzero": 58
+    },
+    "twostage vs router": {
+      "p": 0.002663399168168288,
+      "n_nonzero": 56
+    },
+    "rrf vs tb": {
+      "p": 0.1528848492938505,
+      "n_nonzero": 16
+    },
+    "rrf vs router": {
+      "p": 0.0014201359650707801,
+      "n_nonzero": 40
+    },
+    "tb vs router": {
+      "p": 0.0039328363507083,
+      "n_nonzero": 36
+    }
+  }
+}

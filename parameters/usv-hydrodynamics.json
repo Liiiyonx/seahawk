@@ -1,0 +1,61 @@
+{
+  "schema": "oceanus.usv-hydrodynamics/1.0",
+  "updated": "2026-11-03",
+  "status": "结构设计阶段估算值（E3：内部推算），待水池试验/实船标定后更新",
+  "vessel": {
+    "name": "探海灵眸双浮筒清洁USV（结构布局方案）",
+    "hull_form": "双端尖浮筒（double-ender）×2 + 横梁设备平台 + 中央甲板",
+    "L_pp_m": 4.6,
+    "B_pontoon_m": 0.52,
+    "D_m": 0.6,
+    "pontoon_spacing_m": 1.5,
+    "displacement_est_kg": 1290,
+    "draft_est_m": 0.35,
+    "note": "排水量按两浮筒×0.196m²水线面×4.6m×0.7棱形系数×1025kg/m³估算"
+  },
+  "stability": {
+    "GM_est_m": 0.42,
+    "note": "双浮筒大水线面惯量带来较高初稳性；为估算值，无倾斜试验数据"
+  },
+  "inertia_est": {
+    "Ixx_kgm2": 620,
+    "Iyy_kgm2": 1850,
+    "Izz_kgm2": 2100,
+    "note": "按分项体估算法估算（浮筒+横梁+设备平台+机械臂），误差量级 ±25%"
+  },
+  "attitude_response": {
+    "roll": {
+      "omega_n_rad_s": 1.65,
+      "zeta": 0.18,
+      "T_n_s": 3.81
+    },
+    "pitch": {
+      "omega_n_rad_s": 1.15,
+      "zeta": 0.24,
+      "T_n_s": 5.46
+    },
+    "heave": {
+      "model": "骑波面（运动学跟随，非动力学）"
+    },
+    "note": "二阶弹簧-阻尼模型 θ''=ωn²(θt-θ)-2ζωnθ'；宽双浮筒横摇周期短、瘦长浮体纵摇阻尼高"
+  },
+  "visualization_equiv": {
+    "slopeCoupling": 0.55,
+    "slopeGain": 8,
+    "speedTrim": 0.0035,
+    "workRollAmp": 0.028,
+    "workPitchAmp": 0.018,
+    "note": "百公里场景波幅经视觉放大（TerrainLayer.SEA_WAVE），姿态取视觉等效增益：物理定性正确、数值经缩放"
+  },
+  "sea_state": {
+    "wave_model": "6组非轴向非整倍频正弦叠加（防干涉点阵）",
+    "wave_ref": "frontend/src/components/sandbox/TerrainLayer.js#SEA_WAVE",
+    "current_model": "2组高斯衰减缓变涡旋（空间~30km、时间周期~20-30min）",
+    "current_ref": "frontend/src/components/sandbox/PhysicsTwin.js#CURRENT_EDDIES"
+  },
+  "consumers": [
+    "frontend/src/components/sandbox/PhysicsTwin.js（HULL_DEFAULTS 同源）",
+    "实用新型专利1（双浮筒无人船）实施例",
+    "4C申报书 表2 产品组成实证"
+  ]
+}

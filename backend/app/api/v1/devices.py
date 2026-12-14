@@ -5,14 +5,16 @@ from __future__ import annotations
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.deps import CurrentUser, require_authenticated
+from app.core.exceptions import AppException, ApiResponse, ErrorCode, NotFoundError
+from app.core.scope import ScopePolicy
 from app.db.session import get_session
-from app.core.exceptions import ApiResponse
 from app.repositories import DeviceRepository, TaskRepository
-from app.schemas import DeviceOut, RobotOut
+from app.schemas import DeviceOut
+from app.services.dispatch import _parse_point
 
 router = APIRouter()
 
@@ -37,26 +39,44 @@ def _stream_url(device, endpoint: str) -> str:
     return f"{base}{path}" if base else path
 
 
-async def _to_device_out(session: AsyncSession, device) -> DeviceOut:
-    row = (
-        await session.execute(
-            select(func.ST_X(device.location), func.ST_Y(device.location))
-        )
-    ).first()
-    lng = float(row[0]) if row and row[0] is not None else 0.0
-    lat = float(row[1]) if row and row[1] is not None else 0.0
+def _sanitize_meta(value):
+    """递归移除设备元数据中的凭据和内部流密钥。"""
+    sensitive_markers = (
+        "password",
+        "passwd",
+        "secret",
+        "token",
+        "api_key",
+        "apikey",
+        "private_key",
+        "authorization",
+        "stream_key",
+    )
+    if isinstance(value, dict):
+        cleaned = {}
+        for key, item in value.items():
+            normalized = str(key).lower().replace("-", "_")
+            if any(marker in normalized for marker in sensitive_markers):
+                continue
+            cleaned[key] = _sanitize_meta(item)
+        return cleaned
+    if isinstance(value, list):
+        return [_sanitize_meta(item) for item in value]
+    return value
 
-    meta = dict(device.meta or {})
+
+def _to_device_out(device, current_task_id: str | None = None) -> DeviceOut:
+    point = _parse_point(device.location)
+    lng, lat = point if point is not None else (None, None)
+
+    meta = _sanitize_meta(dict(device.meta or {}))
     # ★ 机器人「当前任务」的单一真源是 t_task 里的活跃工单（与 /robots 同口径）。
     #   meta.current_task_id 只是派单那一刻写的快照 —— 任务终结后它不会自动清、
     #   多任务并存时又只记住最后一次写入，于是同一艘船在设备页与机器人接口
     #   显示两个不同的任务号。这里统一用派生值覆盖，两边永远一致。
     if device.device_type == "robot":
-        active_tasks = await TaskRepository(session).list_active_tasks_for_robot(
-            device.device_id
-        )
-        if active_tasks:
-            meta["current_task_id"] = active_tasks[0].task_id
+        if current_task_id:
+            meta["current_task_id"] = current_task_id
         else:
             meta.pop("current_task_id", None)
 
@@ -66,6 +86,7 @@ async def _to_device_out(session: AsyncSession, device) -> DeviceOut:
         name=device.name,
         lng=lng,
         lat=lat,
+        location_available=point is not None,
         status=device.status,
         last_heartbeat=device.last_heartbeat,
         stream_url=(
@@ -82,37 +103,64 @@ async def list_devices(
     device_type: str | None = Query(None, description="shore_camera / drone / robot"),
     status: str | None = Query(None, description="online / offline / fault"),
     session: AsyncSession = Depends(get_session),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """查询设备列表（设备管理页数据源）。"""
-    devices = await DeviceRepository(session).list_devices(
-        device_type=device_type, status=status
+    scope = ScopePolicy(user)
+    devices = scope.filter_devices(
+        await DeviceRepository(session).list_devices(
+            device_type=device_type, status=status
+        )
     )
-    items = [await _to_device_out(session, d) for d in devices]
+    robot_ids = [d.device_id for d in devices if d.device_type == "robot"]
+    current_tasks = await TaskRepository(session).latest_active_task_ids_by_robot(
+        robot_ids
+    )
+    items = [
+        _to_device_out(d, current_tasks.get(d.device_id)) for d in devices
+    ]
     return ApiResponse.ok([i.model_dump() for i in items])
 
 
 @router.get("/{device_id}", response_model=ApiResponse[DeviceOut], summary="设备详情")
-async def get_device(device_id: str, session: AsyncSession = Depends(get_session)):
-    from app.core.exceptions import NotFoundError
-
+async def get_device(
+    device_id: str,
+    session: AsyncSession = Depends(get_session),
+    user: CurrentUser = Depends(require_authenticated),
+):
     device = await DeviceRepository(session).get_by_device_id(device_id)
     if device is None:
         raise NotFoundError(f"设备 {device_id} 不存在", code=2001)
-    return ApiResponse.ok(await _to_device_out(session, device))
+    ScopePolicy(user).assert_device(device)
+    current_tasks = await TaskRepository(session).latest_active_task_ids_by_robot(
+        [device_id] if device.device_type == "robot" else []
+    )
+    return ApiResponse.ok(
+        _to_device_out(device, current_tasks.get(device.device_id))
+    )
 
 
 @router.get("/{device_id}/stream", response_model=ApiResponse[dict], summary="获取视频流地址")
-async def get_stream_url(device_id: str, session: AsyncSession = Depends(get_session)):
+async def get_stream_url(
+    device_id: str,
+    session: AsyncSession = Depends(get_session),
+    user: CurrentUser = Depends(require_authenticated),
+):
     """获取设备视频流播放地址。
 
     返回 go2rtc 转发地址；前端用 mpegts.js 播放 HTTP-FLV，
     或直接用 WebRTC（延迟更低）。
     """
-    from app.core.exceptions import NotFoundError
-
     device = await DeviceRepository(session).get_by_device_id(device_id)
     if device is None:
         raise NotFoundError(f"设备 {device_id} 不存在", code=2001)
+    ScopePolicy(user).assert_device(device)
+    if device.device_type != "shore_camera":
+        raise AppException(
+            code=ErrorCode.PARAM_INVALID,
+            message="该设备不是岸基摄像头，无视频流地址",
+            http_status=400,
+        )
 
     return ApiResponse.ok(
         {

@@ -11,13 +11,14 @@ from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import CurrentUser, get_current_user, require_operator
+from app.core.deps import CurrentUser, require_authenticated, require_operator
 from app.core.downloads import attachment_header
 from app.core.exceptions import ApiResponse
 from app.core.geo import nearest_township
+from app.core.scope import ScopePolicy
 from app.db.session import get_session
 from app.models.task import ReviewResult, TaskStatus
-from app.repositories import TaskRepository
+from app.repositories import DeviceRepository, EventRepository, TaskRepository
 from app.schemas import TaskCreate, TaskOut, TaskStatusUpdate
 from app.services.dispatch import DispatchEngine, _parse_point, finalize_dispatch
 from app.ws.manager import ws_manager
@@ -35,7 +36,7 @@ def _to_out(task) -> TaskOut:
       更正为同步函数并去掉形参，调用点同步去掉 await。
     """
     point = _parse_point(task.target_location)
-    lng, lat = point if point is not None else (0.0, 0.0)
+    lng, lat = point if point is not None else (None, None)
 
     return TaskOut(
         task_id=task.task_id,
@@ -43,6 +44,7 @@ def _to_out(task) -> TaskOut:
         robot_id=task.robot_id,
         lng=lng,
         lat=lat,
+        location_available=point is not None,
         status=task.status,
         status_label=TaskStatus.LABELS.get(task.status),
         priority=task.priority,
@@ -61,7 +63,7 @@ def _to_out(task) -> TaskOut:
 async def create_task(
     payload: TaskCreate,
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(require_operator),
+    user: CurrentUser = Depends(require_operator),
 ):
     """人工创建清理任务。
 
@@ -77,6 +79,23 @@ async def create_task(
 
     repo = TaskRepository(session)
     task_id = f"tsk_{datetime.now():%Y%m%d}_{uuid.uuid4().hex[:6]}"
+    scope = ScopePolicy(user)
+    scope.assert_location(payload.target.lng, payload.target.lat)
+    if payload.event_id:
+        from app.core.exceptions import NotFoundError
+
+        event = await EventRepository(session).get_by_event_id(payload.event_id)
+        if event is None:
+            raise NotFoundError(f"事件 {payload.event_id} 不存在", code=3001)
+        scope.assert_event(event)
+    if payload.robot_id:
+        from app.core.exceptions import NotFoundError
+
+        robot = await DeviceRepository(session).get_robot_by_id(payload.robot_id)
+        if robot is None:
+            raise NotFoundError(f"机器人 {payload.robot_id} 不存在", code=2001)
+        if not scope.allows_device(robot):
+            scope.assert_township(scope.device_township(robot), resource="机器人")
 
     task = await repo.create(
         task_id=task_id,
@@ -93,8 +112,8 @@ async def create_task(
 
     await record_audit(
         session,
-        username=_user.username,
-        role=_user.role,
+        username=user.username,
+        role=user.role,
         action="task_create",
         target_type="task",
         target_id=task_id,
@@ -122,14 +141,14 @@ async def list_tasks(
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=200),
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """分页查询任务列表（工单看板数据源）。
 
     operator 角色只看自己辖区（township_scope）的数据，admin/viewer 看全部。
     """
     repo = TaskRepository(session)
-    township = user.township_scope if user.role == "operator" else None
+    township = ScopePolicy(user).township
     tasks, total = await repo.list_tasks(
         status=status,
         robot_id=robot_id,
@@ -159,6 +178,7 @@ async def export_tasks(
     status: str | None = Query(None),
     robot_id: str | None = Query(None),
     session: AsyncSession = Depends(get_session),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """导出工单为 CSV（带 UTF-8 BOM，Excel 打开中文不乱码）。"""
     from app.models.task import Task
@@ -168,6 +188,9 @@ async def export_tasks(
         conditions.append(Task.status == status)
     if robot_id:
         conditions.append(Task.robot_id == robot_id)
+    township = ScopePolicy(user).township
+    if township:
+        conditions.append(Task.township == township)
 
     stmt = select(
         Task,
@@ -220,7 +243,7 @@ async def update_task_status(
     task_id: str,
     payload: TaskStatusUpdate,
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(require_operator),
+    user: CurrentUser = Depends(require_operator),
 ):
     """更新任务状态（走状态机校验，非法跳转会被拒绝）。
 
@@ -233,6 +256,14 @@ async def update_task_status(
     task = await repo.get_by_task_id(task_id)
     if task is None:
         raise NotFoundError(f"任务 {task_id} 不存在", code=4001)
+    scope = ScopePolicy(user)
+    scope.assert_task(task)
+    if payload.robot_id:
+        robot = await DeviceRepository(session).get_robot_by_id(payload.robot_id)
+        if robot is None:
+            raise NotFoundError(f"机器人 {payload.robot_id} 不存在", code=2001)
+        if not scope.allows_device(robot):
+            scope.assert_township(scope.device_township(robot), resource="机器人")
 
     engine = DispatchEngine(session)
     await engine.transition(
@@ -249,8 +280,8 @@ async def update_task_status(
 
     await record_audit(
         session,
-        username=_user.username,
-        role=_user.role,
+        username=user.username,
+        role=user.role,
         action="task_status_update",
         target_type="task",
         target_id=task_id,
@@ -262,18 +293,23 @@ async def update_task_status(
     )
 
     out = _to_out(task)
-    await ws_manager.push_task_update(out.model_dump())
+    await ws_manager.push_task_update(out.model_dump(), township=task.township)
 
     return ApiResponse.ok(out, message="状态已更新")
 
 
 @router.get("/{task_id}", response_model=ApiResponse[TaskOut], summary="任务详情")
-async def get_task(task_id: str, session: AsyncSession = Depends(get_session)):
+async def get_task(
+    task_id: str,
+    session: AsyncSession = Depends(get_session),
+    user: CurrentUser = Depends(require_authenticated),
+):
     from app.core.exceptions import NotFoundError
 
     task = await TaskRepository(session).get_by_task_id(task_id)
     if task is None:
         raise NotFoundError(f"任务 {task_id} 不存在", code=4001)
+    ScopePolicy(user).assert_task(task)
     return ApiResponse.ok(_to_out(task))
 
 
@@ -283,7 +319,7 @@ async def list_task_acks(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
     session: AsyncSession = Depends(get_session),
-    user: CurrentUser = Depends(get_current_user),
+    user: CurrentUser = Depends(require_authenticated),
 ):
     """分页查询任务的 ACK 审计账本（WP-14D）。
 
@@ -298,13 +334,6 @@ async def list_task_acks(
     from app.core.exceptions import AppException, ErrorCode, NotFoundError
     from app.repositories import TaskAckRepository
     from app.schemas import TaskAckOut
-
-    if user.username == "anonymous":
-        raise AppException(
-            code=ErrorCode.UNAUTHORIZED,
-            message="需要登录后才能查看 ACK 审计",
-            http_status=401,
-        )
 
     task = await TaskRepository(session).get_by_task_id(task_id)
     if task is None:
@@ -334,7 +363,7 @@ async def list_task_acks(
 async def dispatch_pending(
     limit: int = Query(10, ge=1, le=100),
     session: AsyncSession = Depends(get_session),
-    _user: CurrentUser = Depends(require_operator),
+    user: CurrentUser = Depends(require_operator),
 ):
     """扫描待派单对象并尝试补派。
 
@@ -350,7 +379,10 @@ async def dispatch_pending(
     需要 operator 或 admin 写权限。
     """
     engine = DispatchEngine(session)
-    created = await engine.assign_pending_tasks(limit=limit)
+    created = await engine.assign_pending_tasks(
+        limit=limit,
+        township=ScopePolicy(user).township,
+    )
     return ApiResponse.ok(
         {
             "dispatched": len(created),

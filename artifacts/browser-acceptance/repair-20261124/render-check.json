@@ -1,0 +1,136 @@
+{
+  "checked_on": "2026-11-24",
+  "base": "http://127.0.0.1:5188",
+  "mode": "mocked-api-render",
+  "checks": [
+    {
+      "name": "dashboard renders three battery states",
+      "passed": true,
+      "detail": [
+        "未知电量机器人 在线 电量 未知",
+        "零电量机器人 待命 电量 0%",
+        "正常电量机器人 待命 电量 68%"
+      ]
+    },
+    {
+      "name": "unknown battery is explicit",
+      "passed": true,
+      "detail": "未知电量机器人 在线 电量 未知"
+    },
+    {
+      "name": "zero battery remains zero",
+      "passed": true,
+      "detail": "零电量机器人 待命 电量 0%"
+    },
+    {
+      "name": "valid battery remains valid",
+      "passed": true,
+      "detail": "正常电量机器人 待命 电量 68%"
+    },
+    {
+      "name": "chart failure is visible with retry",
+      "passed": true,
+      "detail": {
+        "rows": [
+          "未知电量机器人 在线 电量 未知",
+          "零电量机器人 待命 电量 0%",
+          "正常电量机器人 待命 电量 68%"
+        ],
+        "notices": [
+          "派单决策暂不可用：派单决策演示失败 重试",
+          "统计图表暂不可用：趋势图演示失败 重试"
+        ],
+        "retryButtons": [
+          "重试",
+          "重试"
+        ]
+      }
+    },
+    {
+      "name": "both dashboard retries recover",
+      "passed": true,
+      "detail": [
+        "派单决策暂不可用：派单决策演示失败 重试",
+        "统计图表暂不可用：趋势图演示失败 重试"
+      ]
+    },
+    {
+      "name": "simulation resource battery unknown",
+      "passed": true,
+      "detail": "电量 未知"
+    },
+    {
+      "name": "simulation telemetry battery unknown",
+      "passed": true,
+      "detail": [
+        "2026-11-24 08:15:00 完成 电量 未知 · 119.87000, 26.36000 heading —° · speed — · task TASK-RENDER-CHECK"
+      ]
+    },
+    {
+      "name": "simulation does not invent battery unknown",
+      "passed": true,
+      "detail": "电量 未知"
+    },
+    {
+      "name": "unknown simulation meter has zero visual width",
+      "passed": true,
+      "detail": "0%"
+    },
+    {
+      "name": "simulation resource battery zero",
+      "passed": true,
+      "detail": "电量 0%"
+    },
+    {
+      "name": "simulation telemetry battery zero",
+      "passed": true,
+      "detail": [
+        "2026-11-24 08:15:00 完成 电量 0% · 119.87000, 26.36000 heading —° · speed — · task TASK-RENDER-CHECK"
+      ]
+    },
+    {
+      "name": "simulation does not invent battery zero",
+      "passed": true,
+      "detail": "电量 0%"
+    },
+    {
+      "name": "simulation resource battery valid",
+      "passed": true,
+      "detail": "电量 68%"
+    },
+    {
+      "name": "simulation telemetry battery valid",
+      "passed": true,
+      "detail": [
+        "2026-11-24 08:15:00 完成 电量 68% · 119.87000, 26.36000 heading —° · speed — · task TASK-RENDER-CHECK"
+      ]
+    },
+    {
+      "name": "simulation does not invent battery valid",
+      "passed": true,
+      "detail": "电量 68%"
+    },
+    {
+      "name": "no uncaught page errors",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "no unexpected failed HTTP requests",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "pageErrors": [],
+  "requestFailures": [],
+  "expectedMediaFailures": [
+    "GET http://192.168.149.1:8090/",
+    "GET http://192.168.149.1:8090/",
+    "GET http://192.168.149.1:8090/"
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+}

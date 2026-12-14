@@ -1,0 +1,32 @@
+{
+  "连江县海漂垃圾巡查处置指南的要求是什么": {
+    "mode": "ontology_graph_auto_title",
+    "route_decision": {
+      "route": "title",
+      "reason": "max_title_char_bigram_coverage=0.67>=0.5",
+      "graph_boost_enabled": false,
+      "ontology_available": true
+    },
+    "top": "连江县海漂垃圾巡查处置指南（演示样本）"
+  },
+  "泡沫垃圾是怎么处理的": {
+    "mode": "ontology_graph_auto_entity_or_multihop",
+    "route_decision": {
+      "route": "entity_or_multihop",
+      "reason": "max_title_char_bigram_coverage=0.33<0.5",
+      "graph_boost_enabled": true,
+      "ontology_available": true
+    },
+    "top": "黄岐渔港泡沫垃圾识别记录（演示）"
+  },
+  "向海洋倾倒废弃物需要遵守哪些法律要求": {
+    "mode": "ontology_graph_auto_entity_or_multihop",
+    "route_decision": {
+      "route": "entity_or_multihop",
+      "reason": "max_title_char_bigram_coverage=0.29<0.5",
+      "graph_boost_enabled": true,
+      "ontology_available": true
+    },
+    "top": "中华人民共和国生态环境法典（海洋污染防治条款摘录）"
+  }
+}
